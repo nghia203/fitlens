@@ -1,8 +1,8 @@
 {
   "id": "memory-llamacpp-qwen3-32b-f16-40960-ollama",
   "kind": "memory",
-  "status": "provisional",
-  "note": "Số đo thật: kích thước KV cache llama.cpp in khi khởi tạo (10240.00 MiB = 10737418240 byte). context_tokens = số ô (cells) trong log. Ollama; general.name = Qwen3 32B, n_embd_k_gqa = 1024. Chỉ đo KV cache, không đo tổng VRAM. Cần người duyệt để lên verified.",
+  "status": "verified",
+  "note": "Số đo thật: kích thước KV cache llama.cpp in khi khởi tạo (10240.00 MiB = 10737418240 byte). context_tokens = số ô (cells) trong log. Ollama; general.name = Qwen3 32B, n_embd_k_gqa = 1024. Chỉ đo KV cache, không đo tổng VRAM. Cần người duyệt để lên verified. Người duyệt nâng lên verified: nghia203, 2026-12-04.",
   "input": {
     "model": {
       "ref": "Qwen/Qwen3-32B"

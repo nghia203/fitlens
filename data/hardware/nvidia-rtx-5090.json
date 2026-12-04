@@ -69,10 +69,6 @@
       "note": "Số chính xác 1792 GB/s chỉ có trong whitepaper RTX Blackwell của NVIDIA; trang sản phẩm không ghi băng thông. Tom's Hardware ghi làm tròn 1.79 TB/s và chép lại số của hãng, không phải nguồn độc lập.",
       "sources": [
         {
-          "url": "https://www.nvidia.com/en-us/geforce/graphics-cards/50-series/rtx-5090/",
-          "retrieved_at": "2026-12-04"
-        },
-        {
           "url": "https://images.nvidia.com/aem-dam/Solutions/geforce/blackwell/nvidia-rtx-blackwell-gpu-architecture.pdf",
           "title": "NVIDIA RTX Blackwell GPU Architecture whitepaper",
           "retrieved_at": "2026-12-04",

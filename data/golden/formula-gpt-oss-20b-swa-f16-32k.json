@@ -1,8 +1,8 @@
 {
   "id": "formula-gpt-oss-20b-swa-f16-32k",
   "kind": "formula",
-  "status": "candidate",
-  "note": "Hình gpt-oss-20b (model_type gpt_oss): 24 layer xen kẽ sliding/full theo layer_types (12 + 12), cửa sổ 128 token, 8 KV head x head_dim 64. Mỗi token mỗi layer = 2 x 8 x 64 x 2 byte = 2048 byte. f16, 32768 token: full 12 x 2048 x 32768 = 805306368; sliding 12 x 2048 x 128 = 3145728; tổng 808452096 byte. Attention sink là tham số mỗi head, không thêm KV.",
+  "status": "verified",
+  "note": "Hình gpt-oss-20b (model_type gpt_oss): 24 layer xen kẽ sliding/full theo layer_types (12 + 12), cửa sổ 128 token, 8 KV head x head_dim 64. Mỗi token mỗi layer = 2 x 8 x 64 x 2 byte = 2048 byte. f16, 32768 token: full 12 x 2048 x 32768 = 805306368; sliding 12 x 2048 x 128 = 3145728; tổng 808452096 byte. Attention sink là tham số mỗi head, không thêm KV. Người duyệt nâng lên verified: nghia203, 2026-12-04.",
   "input": {
     "model": {
       "attention": "hybrid",
