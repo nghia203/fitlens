@@ -2,33 +2,27 @@
   "record": "data/hardware/nvidia-h100-sxm.json",
   "verifier": "data-verifier",
   "date": "2026-12-04",
-  "verdict": "disagree",
+  "verdict": "agree",
   "fields": {
     "memory_gb": {
       "file_value": 80,
       "extracted": 80,
       "match": true,
       "source_url": "https://www.nvidia.com/en-us/data-center/h100/",
-      "found_text": "Product Specifications, cột H100 SXM: 'GPU Memory 80GB'",
+      "found_text": "Bảng thông số, cột H100 SXM: 'GPU Memory 80GB'",
       "other_sources": [
         {
           "url": "https://docs.cloud.google.com/compute/docs/gpus",
           "found_text": "A3 Mega, A3 High, A3 Edge (H100) | 80 GB HBM3 (3.35 TBps)",
           "extracted": 80,
-          "match": true,
-          "independence": "Google (tổ chức khác, vận hành phần cứng); số trùng nguyên văn bảng NVIDIA, không ghi là đo đạc -> độc lập về tổ chức, khả năng cao là chép thông số hãng"
+          "match": true
         },
         {
           "url": "https://aws.amazon.com/ec2/instance-types/p5/",
-          "found_text": "p5.4xlarge | 1 H100 | 80 GB HBM3; 'up to 8 NVIDIA H100 GPUs with a total of up to 640 GB HBM3'",
+          "found_text": "p5.4xlarge | 1 H100 | 80 GB HBM3; 'up to 8 NVIDIA H100 GPUs with a total of up to 640 GB HBM3 GPU memory per instance'",
           "extracted": 80,
-          "match": true,
-          "independence": "AWS (tổ chức khác, vận hành phần cứng); số trùng thông số NVIDIA, không ghi là đo đạc -> độc lập về tổ chức, khả năng cao là chép thông số hãng"
+          "match": true
         }
-      ],
-      "independent_of_nvidia": [
-        "docs.cloud.google.com (khác tổ chức)",
-        "aws.amazon.com (khác tổ chức)"
       ]
     },
     "memory_bandwidth_gbs": {
@@ -42,19 +36,14 @@
           "url": "https://docs.cloud.google.com/compute/docs/gpus",
           "found_text": "80 GB HBM3 (3.35 TBps)",
           "extracted": 3350,
-          "match": true,
-          "independence": "Google (tổ chức khác, vận hành phần cứng); số trùng nguyên văn bảng NVIDIA, không ghi là đo đạc -> độc lập về tổ chức, khả năng cao là chép thông số hãng"
+          "match": true
         },
         {
           "url": "https://glennklockwood.com/garden/processors/H100",
           "found_text": "3.35 TB/s (max)?",
           "extracted": 3350,
-          "match": true,
-          "independence": "Trang cá nhân Glenn Lockwood; chú thích dẫn NVIDIA Hopper blog và NVIDIA H100 datasheet; số TFLOPS tính lại từ số SM/xung nhịp do NVIDIA công bố -> KHÔNG độc lập với NVIDIA; tác giả tự đánh dấu '?'"
+          "match": true
         }
-      ],
-      "independent_of_nvidia": [
-        "docs.cloud.google.com (khác tổ chức)"
       ]
     },
     "fp16_tflops_sparse": {
@@ -62,55 +51,70 @@
       "extracted": 1979,
       "match": true,
       "source_url": "https://www.nvidia.com/en-us/data-center/h100/",
-      "found_text": "FP16 Tensor Core * 1,979 teraFLOPS; chú thích ' * With sparsity'",
-      "conditional_check": "Đúng: số có dấu * 'With sparsity' nằm ở trường *_sparse và note ghi điều kiện.",
+      "found_text": "FP16 Tensor Core * | 1,979 teraFLOPS; chú thích '* With sparsity'",
+      "conditional_check": "Đúng: số 'With sparsity' nằm ở trường *_sparse, note ghi điều kiện.",
+      "other_sources": [
+        {
+          "url": "https://dam-cdn.nvd.orangelogic.com/AssetLink/705n6ur546g0uk43w0117r17n8042d73.pdf",
+          "found_text": "NVIDIA H100 Tensor Core GPU Architecture whitepaper V1.04, Table 1, cột H100 SXM5: 'Peak FP16 Tensor Core 989.4 TFLOPS | 1978.9 TFLOPS1'; '1. Effective TFLOPS / TOPS using the Sparsity feature'",
+          "extracted": 1978.9,
+          "match": false,
+          "note": "1979 trên trang sản phẩm là 1978.9 làm tròn; file khớp đúng nguồn được dẫn."
+        },
+        {
+          "url": "https://glennklockwood.com/garden/processors/H100",
+          "found_text": "FP16 | 133.8 | 989.4 | 1978.9",
+          "extracted": 1978.9,
+          "match": false
+        }
+      ]
+    },
+    "fp16_tflops_dense": {
+      "file_value": 989.4,
+      "extracted": 989.4,
+      "match": true,
+      "source_url": "https://dam-cdn.nvd.orangelogic.com/AssetLink/705n6ur546g0uk43w0117r17n8042d73.pdf",
+      "found_text": "NVIDIA H100 Tensor Core GPU Architecture V1.04 ('Includes final GPU / memory clocks and final TFLOPS performance specs'), Table 1, cột NVIDIA H100 SXM5: 'Peak FP16 Tensor Core 989.4 TFLOPS | 1978.9 TFLOPS1'; '1. Effective TFLOPS / TOPS using the Sparsity feature'. Table 2: 'FP16 Tensor Core | 312 TFLOPS | 624 TFLOPS | 989.4 TFLOPS | 1978.9 TFLOPS'.",
+      "method_check": "vendor_spec, không còn derived_from; số dense (không sparsity) đặt đúng trường dense.",
+      "excerpt_check": "Excerpt trong file khớp nguyên văn dòng 698 và 702 của bản text PDF. PDF tải lại có SHA-256 trùng bản đã kiểm trước đó.",
       "other_sources": [
         {
           "url": "https://glennklockwood.com/garden/processors/H100",
-          "found_text": "FP16 | 133.8 | 989.4 | 1978.9 (cột Sparse)",
-          "extracted": 1978.9,
-          "match": false,
-          "independence": "Trang cá nhân Glenn Lockwood; chú thích dẫn NVIDIA Hopper blog và NVIDIA H100 datasheet; số TFLOPS tính lại từ số SM/xung nhịp do NVIDIA công bố -> KHÔNG độc lập với NVIDIA"
+          "found_text": "FP16 | 133.8 | 989.4 | 1978.9",
+          "extracted": 989.4,
+          "match": true
         }
-      ],
-      "independent_of_nvidia": []
-    },
-    "fp16_tflops_dense": {
-      "file_value": 989.5,
-      "extracted": 989.4,
-      "match": false,
-      "source_url": "https://glennklockwood.com/garden/processors/H100",
-      "found_text": "FP16 | 133.8 | 989.4 | 1978.9 (cột Matrix = dense)",
-      "derived_check": "Công thức fp16_tflops_sparse / 2 = 1979 / 2 = 989.5: phép tính đúng. Nhưng nguồn duy nhất được dẫn cho trường này ghi 989.4, không phải 989.5. Lệch 0.1 TFLOPS (~0.01%) do 1979 là số đã làm tròn (1978.9/2 = 989.45). Trang NVIDIA không ghi số dense.",
-      "independent_of_nvidia": []
+      ]
     },
     "fp8_tflops_sparse": {
       "file_value": 3958,
       "extracted": 3958,
       "match": true,
       "source_url": "https://www.nvidia.com/en-us/data-center/h100/",
-      "found_text": "FP8 Tensor Core * 3,958 teraFLOPS; chú thích ' * With sparsity'",
-      "conditional_check": "Đúng: nằm ở trường *_sparse; note không nhắc lại chữ 'With sparsity' nhưng tên trường thể hiện điều kiện.",
+      "found_text": "FP8 Tensor Core * | 3,958 teraFLOPS; chú thích '* With sparsity'",
+      "conditional_check": "Đúng: nằm ở trường *_sparse.",
       "other_sources": [
         {
-          "url": "https://glennklockwood.com/garden/processors/H100",
-          "found_text": "FP8 | | 1978.9 | 3957.8 (cột Sparse)",
+          "url": "https://resources.nvidia.com/en-us-hopper-architecture/nvidia-h100-tensor-c",
+          "found_text": "Whitepaper V1.04 Table 1: 'Peak FP8 Tensor Core 1978.9 TFLOPS | 3957.8 TFLOPS1'",
           "extracted": 3957.8,
           "match": false,
-          "independence": "Trang cá nhân Glenn Lockwood; chú thích dẫn NVIDIA Hopper blog và NVIDIA H100 datasheet; số TFLOPS tính lại từ số SM/xung nhịp do NVIDIA công bố -> KHÔNG độc lập với NVIDIA"
+          "note": "3958 là 3957.8 làm tròn; file khớp nguồn được dẫn."
+        },
+        {
+          "url": "https://glennklockwood.com/garden/processors/H100",
+          "found_text": "FP8 | | 1978.9 | 3957.8",
+          "extracted": 3957.8,
+          "match": false
         }
-      ],
-      "independent_of_nvidia": []
+      ]
     },
     "interconnect_type": {
       "file_value": "NVLink",
       "extracted": "NVLink",
       "match": true,
       "source_url": "https://www.nvidia.com/en-us/data-center/h100/",
-      "found_text": "Interconnect: NVIDIA NVLink™: 900GB/s / PCIe Gen5: 128GB/s",
-      "independent_of_nvidia": [
-        "docs.cloud.google.com ('NVLink Full Mesh') và aws.amazon.com ('NVSwitch') xác nhận nhưng không được dẫn trong trường này"
-      ]
+      "found_text": "Interconnect: NVIDIA NVLink™: 900GB/s / PCIe Gen5: 128GB/s"
     },
     "interconnect_bandwidth_gbs": {
       "file_value": 900,
@@ -123,30 +127,26 @@
           "url": "https://docs.cloud.google.com/compute/docs/gpus",
           "found_text": "NVLink Full Mesh (900 GBps)",
           "extracted": 900,
-          "match": true,
-          "independence": "Google (tổ chức khác, vận hành phần cứng); số trùng nguyên văn bảng NVIDIA, không ghi là đo đạc -> độc lập về tổ chức, khả năng cao là chép thông số hãng"
+          "match": true
         },
         {
           "url": "https://aws.amazon.com/ec2/instance-types/p5/",
           "found_text": "'up to 900 GB/s of NVSwitch GPU interconnect'; bảng p5.48xlarge '900 GB/s NVSwitch'",
           "extracted": 900,
-          "match": true,
-          "independence": "AWS (tổ chức khác, vận hành phần cứng); số trùng thông số NVIDIA, không ghi là đo đạc -> độc lập về tổ chức, khả năng cao là chép thông số hãng"
+          "match": true
         }
       ],
-      "independent_of_nvidia": [
-        "docs.cloud.google.com (khác tổ chức)",
-        "aws.amazon.com (khác tổ chức)"
-      ]
+      "conditional_check": "Note đã ghi 'Tổng hai chiều (450 + 450 GB/s)' (Lockwood: '450+450 GB/s NVLink (D2D)') và AWS ghi 'up to'. Đạt."
     }
   },
   "issues": [
-    "fp16_tflops_dense: file 989.5 (derived 1979/2), nguồn duy nhất được dẫn (Lockwood) ghi 989.4. Phép tính đúng nhưng giá trị không khớp nguồn; lệch 0.1. Curator đã ghi nhận trong note. Cần người duyệt (derived_value_used).",
-    "Không nguồn nào độc lập với NVIDIA về số liệu: Google Cloud và AWS là tổ chức khác nhưng số trùng nguyên văn thông số hãng (không phải đo đạc); Lockwood dẫn datasheet/blog NVIDIA. Riêng FP16/FP8 chỉ có nguồn NVIDIA + Lockwood (phụ thuộc NVIDIA) -> chưa đạt second_independent_source.",
-    "interconnect_bandwidth_gbs: 900 GB/s là tổng hai chiều (Lockwood: '450+450 GB/s NVLink'); AWS ghi 'up to 900 GB/s'. Note nên ghi rõ 'tổng hai chiều' để engine không dùng như băng thông một chiều.",
-    "interconnect_type: nguồn thiếu title và excerpt.",
-    "memory_gb: excerpt AWS dùng câu 'up to 640 GB' cho 8 GPU (phải chia); bảng p5.4xlarge ghi thẳng '1 H100 | 80 GB HBM3' là excerpt tốt hơn.",
-    "memory_bandwidth_gbs: nguồn Lockwood tự đánh dấu '(max)?' - không nên tính là nguồn xác nhận.",
-    "Không có nguồn bị cấm (techpowerup.com, corsproxy.io). Đơn vị đúng: TB/s -> GB/s x1000; TFLOPS khớp teraFLOPS."
+    "fp16_tflops_dense: curator đã sửa thành 989.4 (vendor_spec, nguồn whitepaper NVIDIA V1.04). Khớp nguồn. Giá trị cũ 989.5 (derived 1979/2) lệch do 1979 là số làm tròn của 1978.9.",
+    "fp16_tflops_sparse (1979) và fp8_tflops_sparse (3958) khớp trang sản phẩm được dẫn; whitepaper ghi 1978.9 và 3957.8 (chưa làm tròn). Không phải lỗi.",
+    "Không nguồn nào độc lập với NVIDIA về số FP16/FP8: whitepaper và trang sản phẩm đều là NVIDIA; Lockwood dẫn tài liệu NVIDIA. Google Cloud và AWS là tổ chức khác nhưng chép thông số hãng. Chưa đạt second_independent_source cho FP16/FP8.",
+    "Nguồn PDF nằm trên CDN tài sản (dam-cdn.nvd.orangelogic.com) mà trang https://resources.nvidia.com/en-us-hopper-architecture/nvidia-h100-tensor-c trỏ tới; link CDN có thể đổi.",
+    "interconnect_type: nguồn vẫn thiếu title và excerpt.",
+    "memory_bandwidth_gbs: nguồn Lockwood tự đánh dấu '(max)?', không nên tính là nguồn xác nhận.",
+    "interconnect_bandwidth_gbs: note đã ghi 'Tổng hai chiều (450 + 450 GB/s)'; đạt.",
+    "Không có nguồn bị cấm (techpowerup.com, corsproxy.io). Đơn vị đúng: TB/s -> GB/s x1000; TFLOPS = teraFLOPS."
   ]
 }

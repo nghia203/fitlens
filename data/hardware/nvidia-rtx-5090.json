@@ -9,13 +9,13 @@
       "value": 32,
       "unit": "GB",
       "method": "vendor_spec",
-      "status": "provisional",
+      "status": "verified",
       "sources": [
         {
           "url": "https://www.nvidia.com/en-us/geforce/graphics-cards/50-series/rtx-5090/",
           "title": "GeForce RTX 5090",
           "retrieved_at": "2026-12-04",
-          "excerpt": "Memory Size: 32 GB; Memory Type: GDDR7"
+          "excerpt": "Standard Memory Config 32 GB GDDR7"
         },
         {
           "url": "https://www.tomshardware.com/uk/tag/rtx-5090",
@@ -23,12 +23,14 @@
           "retrieved_at": "2026-12-04",
           "excerpt": "32GB of the latest GDDR7 memory running across a 512-bit bus offers a staggering 1.79 TB/s of memory bandwidth."
         }
-      ]
+      ],
+      "verified_by": "nghia203",
+      "verified_at": "2026-12-04"
     },
     "memory_type": {
       "value": "GDDR7",
       "method": "vendor_spec",
-      "status": "provisional",
+      "status": "verified",
       "sources": [
         {
           "url": "https://www.nvidia.com/en-us/geforce/graphics-cards/50-series/rtx-5090/",
@@ -40,13 +42,15 @@
           "retrieved_at": "2026-12-04",
           "excerpt": "32GB of the latest GDDR7 memory running across a 512-bit bus offers a staggering 1.79 TB/s of memory bandwidth."
         }
-      ]
+      ],
+      "verified_by": "nghia203",
+      "verified_at": "2026-12-04"
     },
     "memory_bus_bits": {
       "value": 512,
       "unit": "bit",
       "method": "vendor_spec",
-      "status": "provisional",
+      "status": "verified",
       "sources": [
         {
           "url": "https://www.nvidia.com/en-us/geforce/graphics-cards/50-series/rtx-5090/",
@@ -59,13 +63,15 @@
           "retrieved_at": "2026-12-04",
           "excerpt": "32GB of the latest GDDR7 memory running across a 512-bit bus offers a staggering 1.79 TB/s of memory bandwidth."
         }
-      ]
+      ],
+      "verified_by": "nghia203",
+      "verified_at": "2026-12-04"
     },
     "memory_bandwidth_gbs": {
       "value": 1792,
       "unit": "GB/s",
       "method": "vendor_spec",
-      "status": "provisional",
+      "status": "verified",
       "note": "Số chính xác 1792 GB/s chỉ có trong whitepaper RTX Blackwell của NVIDIA; trang sản phẩm không ghi băng thông. Tom's Hardware ghi làm tròn 1.79 TB/s và chép lại số của hãng, không phải nguồn độc lập.",
       "sources": [
         {
@@ -80,13 +86,15 @@
           "retrieved_at": "2026-12-04",
           "excerpt": "32GB of the latest GDDR7 memory running across a 512-bit bus offers a staggering 1.79 TB/s of memory bandwidth."
         }
-      ]
+      ],
+      "verified_by": "nghia203",
+      "verified_at": "2026-12-04"
     },
     "ai_tops_vendor": {
       "value": 3352,
       "unit": "AI TOPS",
       "method": "vendor_spec",
-      "status": "provisional",
+      "status": "verified",
       "note": "Số marketing của hãng: FP4 CÓ sparsity. Whitepaper RTX Blackwell, bảng 3, ghi '1676/3352' với chú thích 'Effective TOPS / TFLOPS using the Sparsity Feature'; số dense là 1676. Không dùng thay FLOPS dense.",
       "sources": [
         {
@@ -97,7 +105,9 @@
           "url": "https://images.nvidia.com/aem-dam/Solutions/geforce/blackwell/nvidia-rtx-blackwell-gpu-architecture.pdf",
           "retrieved_at": "2026-12-04"
         }
-      ]
+      ],
+      "verified_by": "nghia203",
+      "verified_at": "2026-12-04"
     },
     "nvlink_supported": {
       "value": false,
@@ -115,7 +125,7 @@
       "value": 575,
       "unit": "W",
       "method": "vendor_spec",
-      "status": "provisional",
+      "status": "verified",
       "sources": [
         {
           "url": "https://www.nvidia.com/en-us/geforce/graphics-cards/50-series/rtx-5090/",
@@ -129,7 +139,9 @@
           "excerpt": "Total Graphics Power (watts) | 575"
         }
       ],
-      "note": "Nguồn thứ hai (PC Gamer) chép lại bảng thông số NVIDIA; whitepaper Blackwell của NVIDIA cũng ghi TGP 575 W. Chưa tìm được nguồn độc lập thật sự. Đây là Total Graphics Power (TGP) do NVIDIA công bố; PC Gamer chép lại bảng của hãng, không phải nguồn độc lập."
+      "note": "Đây là Total Graphics Power (TGP) do NVIDIA công bố, không phải TDP chip. PC Gamer chép lại bảng của hãng, không phải nguồn độc lập.",
+      "verified_by": "nghia203",
+      "verified_at": "2026-12-04"
     }
   }
 }

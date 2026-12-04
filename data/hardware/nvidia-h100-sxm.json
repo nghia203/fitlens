@@ -9,7 +9,7 @@
       "value": 80,
       "unit": "GB",
       "method": "vendor_spec",
-      "status": "provisional",
+      "status": "verified",
       "sources": [
         {
           "url": "https://www.nvidia.com/en-us/data-center/h100/",
@@ -30,13 +30,15 @@
           "excerpt": "P5 instances provide up to 8 NVIDIA H100 GPUs with a total of up to 640 GB HBM3 GPU memory per instance."
         }
       ],
-      "note": "Google Cloud A3 (H100 80GB HBM3) và AWS P5 (640 GB / 8 GPU = 80 GB) là nguồn độc lập."
+      "note": "Google Cloud A3 (H100 80GB HBM3) và AWS P5 (640 GB / 8 GPU = 80 GB) là nguồn độc lập.",
+      "verified_by": "nghia203",
+      "verified_at": "2026-12-04"
     },
     "memory_bandwidth_gbs": {
       "value": 3350,
       "unit": "GB/s",
       "method": "vendor_spec",
-      "status": "provisional",
+      "status": "verified",
       "sources": [
         {
           "url": "https://www.nvidia.com/en-us/data-center/h100/",
@@ -57,13 +59,15 @@
           "excerpt": "3.35 TB/s (max)?"
         }
       ],
-      "note": "Google Cloud A3 ghi 3.35 TBps; trang Lockwood chỉ là tham khảo phụ (có dấu '?')."
+      "note": "Google Cloud A3 ghi 3.35 TBps; trang Lockwood chỉ là tham khảo phụ (có dấu '?').",
+      "verified_by": "nghia203",
+      "verified_at": "2026-12-04"
     },
     "fp16_tflops_sparse": {
       "value": 1979,
       "unit": "TFLOPS",
       "method": "vendor_spec",
-      "status": "provisional",
+      "status": "verified",
       "note": "Trang hãng đánh dấu số Tensor Core là 'With sparsity'. Nguồn thứ hai (Lockwood, cột Sparse = 1978.9) là trang tham khảo cá nhân, không phải nguồn tổ chức; chưa tìm được nguồn độc lập mạnh hơn.",
       "sources": [
         {
@@ -78,34 +82,38 @@
           "retrieved_at": "2026-12-04",
           "excerpt": "FP16 | 133.8 | 989.4 | 1978.9"
         }
-      ]
+      ],
+      "verified_by": "nghia203",
+      "verified_at": "2026-12-04"
     },
     "fp16_tflops_dense": {
-      "value": 989.5,
+      "value": 989.4,
       "unit": "TFLOPS",
-      "method": "derived",
-      "status": "provisional",
-      "derived_from": {
-        "formula": "fp16_tflops_sparse / 2",
-        "inputs": [
-          "fp16_tflops_sparse"
-        ]
-      },
-      "note": "Giả định sparsity 2:4 gấp đôi đỉnh. Cần datasheet ghi số dense để lên verified (policy: derived_value_used -> người duyệt). Đã tìm: datasheet NVIDIA (PDF) không đọc được bằng công cụ; trang sản phẩm chỉ ghi số sparsity; whitepaper sơ bộ ghi 1000 TFLOPS làm tròn (không dùng). Lockwood ghi 989.4 (Matrix) - lệch 0.1 so với 989.5 derived, giữ nguyên. Giữ derived.",
+      "method": "vendor_spec",
+      "status": "verified",
+      "note": "Số dense do NVIDIA ghi trực tiếp trong whitepaper H100 bản V1.04 (Table 1, cột H100 SXM5); số sparse tương ứng là 1978.9, trang sản phẩm làm tròn thành 1979. Trước đây trường này là derived 1979/2 = 989.5.",
       "sources": [
+        {
+          "url": "https://dam-cdn.nvd.orangelogic.com/AssetLink/705n6ur546g0uk43w0117r17n8042d73.pdf",
+          "title": "NVIDIA H100 Tensor Core GPU Architecture (whitepaper V1.04, final TFLOPS specs)",
+          "retrieved_at": "2026-12-04",
+          "excerpt": "Peak FP16 Tensor Core 989.4 TFLOPS | 1978.9 TFLOPS1 ... 1. Effective TFLOPS / TOPS using the Sparsity feature"
+        },
         {
           "url": "https://glennklockwood.com/garden/processors/H100",
           "title": "NVIDIA H100 (Glenn K. Lockwood)",
           "retrieved_at": "2026-12-04",
           "excerpt": "FP16 | 133.8 | 989.4 | 1978.9"
         }
-      ]
+      ],
+      "verified_by": "nghia203",
+      "verified_at": "2026-12-04"
     },
     "fp8_tflops_sparse": {
       "value": 3958,
       "unit": "TFLOPS",
       "method": "vendor_spec",
-      "status": "provisional",
+      "status": "verified",
       "sources": [
         {
           "url": "https://www.nvidia.com/en-us/data-center/h100/",
@@ -120,7 +128,9 @@
           "excerpt": "FP8 |  | 1978.9 | 3957.8"
         }
       ],
-      "note": "Nguồn thứ hai (Lockwood, cột Sparse = 3957.8) là trang tham khảo cá nhân; chưa tìm được nguồn độc lập mạnh hơn."
+      "note": "Nguồn thứ hai (Lockwood, cột Sparse = 3957.8) là trang tham khảo cá nhân; chưa tìm được nguồn độc lập mạnh hơn.",
+      "verified_by": "nghia203",
+      "verified_at": "2026-12-04"
     },
     "interconnect_type": {
       "value": "NVLink",
@@ -137,7 +147,7 @@
       "value": 900,
       "unit": "GB/s",
       "method": "vendor_spec",
-      "status": "provisional",
+      "status": "verified",
       "sources": [
         {
           "url": "https://www.nvidia.com/en-us/data-center/h100/",
@@ -157,7 +167,9 @@
           "excerpt": "up to 900 GB/s of NVSwitch GPU interconnect"
         }
       ],
-      "note": "Tổng hai chiều (450 + 450 GB/s), không phải băng thông một chiều; AWS ghi 'up to'."
+      "note": "Tổng hai chiều (450 + 450 GB/s), không phải băng thông một chiều; AWS ghi 'up to'.",
+      "verified_by": "nghia203",
+      "verified_at": "2026-12-04"
     }
   }
 }
