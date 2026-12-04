@@ -1,0 +1,58 @@
+{
+  "id": "formula-gpt-oss-20b-swa-f16-32k",
+  "kind": "formula",
+  "status": "candidate",
+  "note": "Hình gpt-oss-20b (model_type gpt_oss): 24 layer xen kẽ sliding/full theo layer_types (12 + 12), cửa sổ 128 token, 8 KV head x head_dim 64. Mỗi token mỗi layer = 2 x 8 x 64 x 2 byte = 2048 byte. f16, 32768 token: full 12 x 2048 x 32768 = 805306368; sliding 12 x 2048 x 128 = 3145728; tổng 808452096 byte. Attention sink là tham số mỗi head, không thêm KV.",
+  "input": {
+    "model": {
+      "attention": "hybrid",
+      "num_hidden_layers": 24,
+      "num_attention_heads": 64,
+      "num_key_value_heads": 8,
+      "head_dim": 64,
+      "sliding_window": 128,
+      "layer_types": [
+        "sliding_attention",
+        "full_attention",
+        "sliding_attention",
+        "full_attention",
+        "sliding_attention",
+        "full_attention",
+        "sliding_attention",
+        "full_attention",
+        "sliding_attention",
+        "full_attention",
+        "sliding_attention",
+        "full_attention",
+        "sliding_attention",
+        "full_attention",
+        "sliding_attention",
+        "full_attention",
+        "sliding_attention",
+        "full_attention",
+        "sliding_attention",
+        "full_attention",
+        "sliding_attention",
+        "full_attention",
+        "sliding_attention",
+        "full_attention"
+      ]
+    },
+    "kv_dtype": "f16",
+    "context_tokens": 32768,
+    "sequences": 1
+  },
+  "expected": {
+    "metric": "kv_cache_bytes",
+    "value": 808452096,
+    "unit": "bytes"
+  },
+  "tolerance_pct": 0.01,
+  "sources": [
+    {
+      "url": "https://huggingface.co/openai/gpt-oss-20b/blob/6cee5e81ee83917806bbde320786a8fb61efebee/config.json",
+      "retrieved_at": "2026-12-04",
+      "excerpt": "\"sliding_window\": 128, \"num_key_value_heads\": 8, \"head_dim\": 64, \"layer_types\": [\"sliding_attention\", \"full_attention\", ...]"
+    }
+  ]
+}

@@ -31,7 +31,7 @@
       "type": "object",
       "required": ["metric", "value", "unit"],
       "properties": {
-        "metric": { "enum": ["kv_cache_bytes", "weights_bytes", "total_vram_bytes", "decode_tokens_per_s", "prefill_tokens_per_s"] },
+        "metric": { "enum": ["kv_cache_bytes", "weights_bytes", "active_weights_bytes", "total_vram_bytes", "decode_tokens_per_s", "prefill_tokens_per_s"] },
         "value": { "type": "number" },
         "unit": { "type": "string" }
       }

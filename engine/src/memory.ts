@@ -17,6 +17,8 @@ export interface ModelShape {
   layer_types?: string[];
   params_total?: number;
   params_active?: number;
+  num_experts?: number;
+  num_experts_per_tok?: number;
 }
 
 // llama.cpp block formats: q8_0 = 34 bytes / 32 values, q4_0 = 18 bytes / 32 values.
@@ -34,6 +36,17 @@ export class EngineError extends Error {}
 export function weightsBytes(params: number, bpw: number): number {
   if (!(params > 0) || !(bpw > 0)) throw new EngineError("params and bpw must be positive");
   return (params * bpw) / 8;
+}
+
+// Parameters whose weights are read for every decoded token. MoE models read only the routed
+// experts, so params_total would overstate memory traffic (about 9x for Qwen3-30B-A3B).
+export function activeParams(m: ModelShape): number {
+  if (m.params_active != null) return m.params_active;
+  if ((m.num_experts ?? 1) > 1) {
+    throw new EngineError("MoE model needs params_active; params_total overstates bytes read per token");
+  }
+  if (m.params_total == null) throw new EngineError("params_total is required");
+  return m.params_total;
 }
 
 function layerKinds(m: ModelShape): Array<"full" | "sliding"> {

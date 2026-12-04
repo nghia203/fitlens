@@ -1,6 +1,6 @@
 // Reads a JSON array of {id, input, metric} from stdin and prints {id: value | {error}}.
 // Used by tools/accuracy.py to cross-check the TypeScript engine against tools/refmodel.py.
-import { kvCacheBytes, weightsBytes, type KvDtype, type ModelShape } from "./memory.ts";
+import { activeParams, kvCacheBytes, weightsBytes, type KvDtype, type ModelShape } from "./memory.ts";
 
 interface Job {
   id: string;
@@ -26,6 +26,8 @@ for (const job of jobs) {
       out[job.id] = kvCacheBytes(i.model, i.context_tokens ?? 4096, i.sequences ?? 1, i.kv_dtype ?? "f16");
     } else if (job.metric === "weights_bytes") {
       out[job.id] = weightsBytes(i.model.params_total ?? NaN, i.weight_bpw ?? NaN);
+    } else if (job.metric === "active_weights_bytes") {
+      out[job.id] = weightsBytes(activeParams(i.model), i.weight_bpw ?? NaN);
     } else {
       out[job.id] = { error: `metric ${job.metric} not handled by cli` };
     }

@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
-import { kvCacheBytes, weightsBytes, decodeUpperBoundTps, EngineError } from "../src/memory.ts";
+import { activeParams, kvCacheBytes, weightsBytes, decodeUpperBoundTps, EngineError, type ModelShape } from "../src/memory.ts";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const goldenDir = join(here, "..", "..", "data", "golden");
@@ -13,7 +13,15 @@ for (const file of readdirSync(goldenDir).filter((f) => f.endsWith(".json"))) {
   const c = JSON.parse(readFileSync(join(goldenDir, file), "utf8"));
   if (c.kind !== "formula" || c.status !== "verified") continue;
   test(`golden ${c.id}`, () => {
-    const got = kvCacheBytes(c.input.model, c.input.context_tokens, c.input.sequences ?? 1, c.input.kv_dtype ?? "f16");
+    const i = c.input;
+    const metrics: Record<string, () => number> = {
+      kv_cache_bytes: () => kvCacheBytes(i.model, i.context_tokens, i.sequences ?? 1, i.kv_dtype ?? "f16"),
+      weights_bytes: () => weightsBytes(i.model.params_total, i.weight_bpw),
+      active_weights_bytes: () => weightsBytes(activeParams(i.model), i.weight_bpw),
+    };
+    const compute = metrics[c.expected.metric];
+    assert.ok(compute, `${c.id}: metric ${c.expected.metric} has no engine function in this test`);
+    const got = compute();
     const errPct = (Math.abs(got - c.expected.value) / c.expected.value) * 100;
     assert.ok(errPct <= c.tolerance_pct, `${c.id}: got ${got}, expected ${c.expected.value} (${errPct.toFixed(4)}%)`);
   });
@@ -33,4 +41,11 @@ test("weights: Q4_K_M on 8B params", () => {
 
 test("decode upper bound is bandwidth / bytes per token", () => {
   assert.equal(decodeUpperBoundTps(4e9, 0, 800), 200);
+});
+
+test("MoE: active params, never params_total as a fallback", () => {
+  const moe: ModelShape = { attention: "gqa", num_hidden_layers: 48, num_experts: 128, params_total: 30e9 };
+  assert.throws(() => activeParams(moe), EngineError);
+  assert.equal(activeParams({ ...moe, params_active: 3e9 }), 3e9);
+  assert.equal(activeParams({ attention: "gqa", num_hidden_layers: 2, params_total: 8e9 }), 8e9);
 });

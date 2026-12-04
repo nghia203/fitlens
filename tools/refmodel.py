@@ -35,6 +35,16 @@ def weights_bytes(params: float, bpw: float) -> float:
     return params * bpw / 8
 
 
+def active_params(model: dict) -> float:
+    """Weights read per decoded token. A mixture-of-experts model only runs the experts its
+    router picks, so using params_total for it would be wrong; refuse instead of guessing."""
+    if model.get("params_active") is not None:
+        return float(model["params_active"])
+    if (model.get("num_experts") or 1) > 1:
+        raise EngineError("MoE model needs params_active (refusing to fall back to params_total)")
+    return float(model["params_total"])
+
+
 def _layer_kinds(model: dict) -> list[str]:
     layers = int(model["num_hidden_layers"])
     kinds = model.get("layer_types")
@@ -96,9 +106,10 @@ def evaluate(case_input: dict, metric: str, efficiency: float | None = None) -> 
         return kv_cache_bytes(model, ctx, seqs, kv_dtype)
     if metric == "weights_bytes":
         return weights_bytes(model["params_total"], case_input["weight_bpw"])
+    if metric == "active_weights_bytes":
+        return weights_bytes(active_params(model), case_input["weight_bpw"])
     if metric == "decode_tokens_per_s":
-        active = model.get("params_active") or model["params_total"]
-        w = weights_bytes(active, case_input["weight_bpw"])
+        w = weights_bytes(active_params(model), case_input["weight_bpw"])
         kv = kv_cache_bytes(model, ctx, seqs, kv_dtype)
         upper = decode_upper_bound_tps(w, kv, case_input["bandwidth_gbs"])
         if efficiency is None:

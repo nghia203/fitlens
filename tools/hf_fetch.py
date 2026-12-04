@@ -90,17 +90,43 @@ def detect_attention(tc: dict) -> str:
     return "gqa"
 
 
-def head_dim_from_tensors(headers: list[dict], n_kv: int | None) -> int | None:
-    """Measure head_dim from the first layer's k_proj weight: shape[0] = n_kv * head_dim."""
+def head_dim_from_tensors(headers: list[dict], n_kv: int | None, n_heads: int | None = None) -> int | None:
+    """Measure head_dim from the first layer's attention weights.
+
+    k_proj: shape[0] = n_kv * head_dim. Fused qkv_proj (Phi-3/Phi-4): shape[0] = (n_heads + 2 * n_kv) * head_dim.
+    """
     if not n_kv:
         return None
-    pat = re.compile(r"(^|\.)layers\.0\.(self_attn|attention)\.(k_proj|wk|key)\.weight$")
+    k_pat = re.compile(r"(^|\.)layers\.0\.(self_attn|attention)\.(k_proj|wk|key)\.weight$")
+    qkv_pat = re.compile(r"(^|\.)layers\.0\.(self_attn|attention)\.qkv_proj\.weight$")
     for header in headers:
         for name, info in header.items():
-            if name != "__metadata__" and pat.search(name):
-                rows = info["shape"][0]
-                return rows // n_kv if rows % n_kv == 0 else None
+            if name == "__metadata__":
+                continue
+            if k_pat.search(name):
+                rows, groups = info["shape"][0], n_kv
+            elif n_heads and qkv_pat.search(name):
+                rows, groups = info["shape"][0], n_heads + 2 * n_kv
+            else:
+                continue
+            return rows // groups if rows % groups == 0 else None
     return None
+
+
+def tensor_params(name: str, info: dict) -> int:
+    """Parameters stored in one tensor. MXFP4 (gpt-oss) packs 2 fp4 values per U8 byte in *_blocks;
+    the U8 *_scales are block scales, not parameters. This matches the Hub API count."""
+    n = math.prod(info["shape"]) if info["shape"] else 1
+    if info["dtype"] == "U8" and name.endswith("_blocks"):
+        return 2 * n
+    if info["dtype"] == "U8" and name.endswith("_scales"):
+        return 0
+    return n
+
+
+def is_packed(name: str, info: dict) -> bool:
+    """Packed storage whose element count is not the parameter count (MXFP4 is handled above)."""
+    return info["dtype"] in PACKED_DTYPES and not (info["dtype"] == "U8" and name.endswith(("_blocks", "_scales")))
 
 
 def count_params(headers: list[dict]) -> tuple[int, dict[str, int]]:
@@ -109,9 +135,20 @@ def count_params(headers: list[dict]) -> tuple[int, dict[str, int]]:
         for name, info in header.items():
             if name == "__metadata__":
                 continue
-            n = math.prod(info["shape"]) if info["shape"] else 1
-            by_dtype[info["dtype"]] = by_dtype.get(info["dtype"], 0) + n
+            by_dtype[info["dtype"]] = by_dtype.get(info["dtype"], 0) + tensor_params(name, info)
     return sum(by_dtype.values()), by_dtype
+
+
+ROUTED_EXPERT = re.compile(r"\.experts\.")  # matches mlp.experts.N.* and fused mlp.experts.*, not shared_experts
+
+
+def routed_expert_params(headers: list[dict]) -> int:
+    """Elements in routed-expert tensors (shared experts and the router are always active)."""
+    return sum(
+        tensor_params(name, info)
+        for header in headers for name, info in header.items()
+        if name != "__metadata__" and ROUTED_EXPERT.search(name)
+    )
 
 
 def build_profile(repo: str, sha: str, cfg: dict, headers: list[dict], api_total: int | None, supported: dict) -> dict:
@@ -148,13 +185,13 @@ def build_profile(repo: str, sha: str, cfg: dict, headers: list[dict], api_total
         fields["num_key_value_heads"] = fld(heads, note="Key absent in config; transformers default = num_attention_heads.")
 
     n_kv = fields.get("num_key_value_heads", {}).get("value")
-    measured_hd = head_dim_from_tensors(headers, n_kv)
+    measured_hd = head_dim_from_tensors(headers, n_kv, heads)
     if tc.get("head_dim") is not None:
         fields["head_dim"] = fld(tc["head_dim"], excerpt=f"head_dim: {tc['head_dim']}")
         if measured_hd is not None and measured_hd != tc["head_dim"]:
             blockers.append(f"head_dim in config ({tc['head_dim']}) != k_proj tensor shape ({measured_hd})")
     elif measured_hd is not None:
-        fields["head_dim"] = fld(measured_hd, src=hdr_url, note="Measured from layers.0 k_proj shape / num_key_value_heads in the safetensors header.")
+        fields["head_dim"] = fld(measured_hd, src=hdr_url, note="Measured from layers.0 k_proj (rows / n_kv) or fused qkv_proj (rows / (n_heads + 2 n_kv)) shape in the safetensors header.")
     elif attention != "mla":
         blockers.append("head_dim missing from config and not measurable from tensor shapes")
 
@@ -175,12 +212,11 @@ def build_profile(repo: str, sha: str, cfg: dict, headers: list[dict], api_total
             break
     if tc.get("num_experts_per_tok"):
         fields["num_experts_per_tok"] = fld(tc["num_experts_per_tok"])
-        notes.append("MoE: params_active not derived automatically; engine-engineer must add it.")
 
     total, by_dtype = count_params(headers)
     if total:
-        packed = PACKED_DTYPES.intersection(by_dtype)
-        fields["params_total"] = fld(total, src=hdr_url, note=f"Sum of tensor elements by dtype: {by_dtype}")
+        packed = {i["dtype"] for h in headers for n, i in h.items() if n != "__metadata__" and is_packed(n, i)}
+        fields["params_total"] = fld(total, src=hdr_url, note=f"Parameters by storage dtype (MXFP4 *_blocks count 2 per byte, *_scales excluded): {by_dtype}")
         if packed:
             blockers.append(f"packed dtypes {sorted(packed)} in headers: element count is not the parameter count")
         if api_total:
@@ -191,6 +227,22 @@ def build_profile(repo: str, sha: str, cfg: dict, headers: list[dict], api_total
                 notes.append(f"Hub API parameter count agrees within {diff:.3f}%.")
     else:
         blockers.append("no safetensors headers found")
+
+    n_exp, k = fields.get("num_experts", {}).get("value"), fields.get("num_experts_per_tok", {}).get("value")
+    if n_exp and n_exp > 1:
+        routed = routed_expert_params(headers)
+        if not (k and routed and total):
+            blockers.append("MoE: cannot derive params_active (need num_experts_per_tok and routed-expert tensors)")
+        else:
+            active = round(total - routed + routed * k / n_exp)
+            fields["params_active"] = fld(
+                active, src=hdr_url, method="derived",
+                note=f"params_total - routed + routed * k / E with routed-expert elements={routed} (tensors named *.experts.*), k={k}, E={n_exp}.",
+            )
+            fields["params_active"]["derived_from"] = {
+                "formula": "params_total - routed_expert_params * (1 - num_experts_per_tok / num_experts)",
+                "inputs": ["params_total", "num_experts", "num_experts_per_tok"],
+            }
 
     engine_ok = attention in supported["attention"]
     model_type = tc.get("model_type") or cfg.get("model_type") or "unknown"

@@ -25,7 +25,7 @@
     },
     "fields": {
       "type": "object",
-      "required": ["num_hidden_layers", "num_attention_heads", "num_key_value_heads", "head_dim", "max_context"],
+      "required": ["num_hidden_layers", "num_attention_heads", "num_key_value_heads", "max_context"],
       "propertyNames": {
         "enum": [
           "params_total", "params_active", "num_hidden_layers", "hidden_size",
@@ -39,6 +39,12 @@
     "notes": { "type": "array", "items": { "type": "string" } }
   },
   "allOf": [
+    {
+      "description": "MLA caches kv_lora_rank + qk_rope_head_dim, not head_dim; every other attention needs head_dim.",
+      "if": { "properties": { "architecture": { "properties": { "attention": { "const": "mla" } } } } },
+      "then": { "properties": { "fields": { "required": ["kv_lora_rank", "qk_rope_head_dim"] } } },
+      "else": { "properties": { "fields": { "required": ["head_dim"] } } }
+    },
     {
       "if": { "properties": { "status": { "enum": ["provisional", "verified"] } } },
       "then": { "properties": { "revision": { "pattern": "^[0-9a-f]{40}$" } } }
