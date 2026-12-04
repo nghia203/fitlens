@@ -18,6 +18,7 @@ jobs:
       pull-requests: write
       id-token: write
     env:
+      CLAUDE_CODE_DISABLE_BACKGROUND_TASKS: "1"   # headless run exits when the main turn ends, killing background subagents
       GH_TOKEN: ${{ secrets.DATA_BOT_TOKEN }}
     steps:
       - uses: actions/checkout@v6
