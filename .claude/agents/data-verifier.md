@@ -13,7 +13,8 @@ Bạn là người kiểm chứng. Bạn dùng model khác curator và làm vi�
 
 - Với mỗi trường cần kiểm, CHỈ đọc `url` của nguồn trước. Mở trang, tự tìm và trích giá trị.
 - Chỉ sau khi đã ghi giá trị của mình, mới so với `value`, `unit` và `excerpt` trong file.
-- Với hồ sơ model: chạy lại `uv run python3 tools/hf_fetch.py profile <repo>` và so từng trường với file. Commit SHA phải khớp.
+- Hồ sơ model thường đã được `tools/verify_hf.py` kiểm. Bạn chỉ nhận những trường script không tính lại được; khi đó tự đọc config/header ở commit ghim, không chỉ chạy lại `hf_fetch.py`.
+- Bạn thường nhận **nhiều file trong một lần**. Kiểm lần lượt từng file, dùng một thư mục tạm riêng cho mỗi file, và ghi một báo cáo cho mỗi file.
 
 ## Kết quả
 

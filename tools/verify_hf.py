@@ -1,0 +1,239 @@
+#!/usr/bin/env python3
+"""Independent re-check of a Hugging Face model profile in data/models, without an LLM.
+
+  python3 tools/verify_hf.py data/models/qwen--qwen3.5-9b.json [more files...]
+
+Re-reads config.json and every safetensors header at the pinned revision, recomputes each
+field with code that does NOT import tools/hf_fetch.py (the curator), and writes
+reports/verification/models--<slug>.json in the format promote.py and diff_guard.py read.
+Web-page sources (hardware, runtimes) still go to the data-verifier agent.
+"""
+from __future__ import annotations
+
+import json
+import math
+import os
+import re
+import struct
+import sys
+import urllib.request
+from datetime import date
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from common import ROOT, load_json, sourced_fields  # noqa: E402
+
+HUB = "https://huggingface.co"
+
+
+# ---------------------------------------------------------------- pure logic (unit-tested)
+
+def language_config(cfg: dict) -> dict:
+    """Multimodal configs keep the language model in a nested block."""
+    for key in ("text_config", "llm_config", "language_config"):
+        if isinstance(cfg.get(key), dict):
+            return cfg[key]
+    return cfg
+
+
+def tensor_param_count(name: str, dtype: str, shape: list[int]) -> int | None:
+    """Parameters in one tensor; None when the storage format is unknown to this checker."""
+    n = math.prod(shape) if shape else 1
+    if dtype == "U8":
+        if name.endswith("_blocks"):  # MXFP4: two 4-bit values per byte
+            return 2 * n
+        if name.endswith("_scales"):  # MXFP4 block scales are not parameters
+            return 0
+        return None
+    if dtype in ("I32", "I8", "U32", "I16"):  # GPTQ/AWQ-style packing: cannot count reliably
+        return None
+    return n
+
+
+def count_parameters(headers: list[dict]) -> tuple[int, int, list[str]]:
+    """(total, routed-expert, tensors with unknown packing). Routed experts = names with '.experts.'."""
+    total = routed = 0
+    unknown: list[str] = []
+    for header in headers:
+        for name, info in header.items():
+            if name == "__metadata__":
+                continue
+            n = tensor_param_count(name, info["dtype"], info["shape"])
+            if n is None:
+                unknown.append(name)
+                continue
+            total += n
+            if ".experts." in name:
+                routed += n
+    return total, routed, unknown
+
+
+def measured_head_dim(headers: list[dict], heads: int | None, kv: int | None) -> int | None:
+    """head_dim from layer-0 attention weights: k_proj rows / kv, or fused qkv rows / (heads + 2 kv)."""
+    for header in headers:
+        for name, info in header.items():
+            if name == "__metadata__" or ".layers.0." not in f".{name}" or re.search(r"vision|visual", name):
+                continue
+            rows = info["shape"][0] if info["shape"] else 0
+            if re.search(r"\.(k_proj|wk|key)\.weight$", name) and kv:
+                return rows // kv if rows % kv == 0 else None
+            if name.endswith(".qkv_proj.weight") and kv and heads:
+                g = heads + 2 * kv
+                return rows // g if rows % g == 0 else None
+    return None
+
+
+def classify_attention(tc: dict) -> str:
+    if tc.get("kv_lora_rank") is not None:
+        return "mla"
+    if any(t != "full_attention" for t in tc.get("layer_types") or []):
+        return "hybrid"
+    heads = tc.get("num_attention_heads")
+    kv = tc.get("num_key_value_heads", heads)
+    if heads is None:
+        return "unknown"
+    return "mha" if kv == heads else ("mqa" if kv == 1 else "gqa")
+
+
+def extract(cfg: dict, headers: list[dict]) -> tuple[dict, dict, list[str]]:
+    """Return (field values, architecture, issues) recomputed from config + headers."""
+    tc = language_config(cfg)
+    issues: list[str] = []
+    v: dict = {}
+    for key in ("num_hidden_layers", "hidden_size", "num_attention_heads", "vocab_size", "torch_dtype",
+                "tie_word_embeddings", "kv_lora_rank", "qk_rope_head_dim", "layer_types", "num_experts_per_tok",
+                "index_head_dim"):
+        if tc.get(key) is not None:
+            v[key] = tc[key]
+    heads = tc.get("num_attention_heads")
+    v["num_key_value_heads"] = tc.get("num_key_value_heads", heads)
+    if tc.get("max_position_embeddings") is not None:
+        v["max_context"] = tc["max_position_embeddings"]
+    if tc.get("sliding_window") and tc.get("use_sliding_window", True) is not False:
+        v["sliding_window"] = tc["sliding_window"]
+    experts = next((tc[k] for k in ("num_experts", "n_routed_experts", "num_local_experts") if tc.get(k)), None)
+    if experts:
+        v["num_experts"] = experts
+
+    measured = measured_head_dim(headers, heads, v["num_key_value_heads"])
+    if tc.get("head_dim") is not None:
+        v["head_dim"] = tc["head_dim"]
+        if measured is not None and measured != tc["head_dim"]:
+            issues.append(f"config head_dim {tc['head_dim']} != tensor-measured {measured}")
+    elif measured is not None:
+        v["head_dim"] = measured
+
+    total, routed, unknown = count_parameters(headers)
+    if unknown:
+        issues.append(f"{len(unknown)} tensors with unknown packing (e.g. {unknown[0]}); params not checked")
+    elif total:
+        v["params_total"] = total
+        k = v.get("num_experts_per_tok")
+        if experts and experts > 1 and k and routed:
+            v["params_active"] = round(total - routed * (1 - k / experts))
+    arch = {"model_type": tc.get("model_type") or cfg.get("model_type"), "attention": classify_attention(tc)}
+    return v, arch, issues
+
+
+def compare(record: dict, values: dict, arch: dict, issues: list[str], source_url: str) -> dict:
+    fields, missing, wrong = {}, [], []
+    for name, f in sourced_fields(record):
+        if f.get("status") in ("candidate", "deprecated") or f.get("value") is None:
+            continue
+        got = values.get(name)
+        ok = name in values and got == f["value"]
+        fields[name] = {"file_value": f["value"], "extracted": got, "match": ok, "source_url": source_url}
+        if not ok:
+            (missing if name not in values else wrong).append(name)
+    issues = list(issues)
+    for key, got in arch.items():
+        want = record.get("architecture", {}).get(key)
+        if want != got:
+            issues.append(f"architecture.{key}: file {want!r} vs recomputed {got!r}")
+            wrong.append(f"architecture.{key}")
+    if missing:
+        issues.append(f"not recomputable here, needs the data-verifier agent: {', '.join(missing)}")
+    verdict = "disagree" if wrong else ("partial" if missing or issues else "agree")
+    return {"record": None, "verifier": "tools/verify_hf.py", "date": date.today().isoformat(),
+            "verdict": verdict, "fields": fields, "issues": issues}
+
+
+# ---------------------------------------------------------------- network
+
+def _open(url: str, rng: str | None = None):
+    h = {"User-Agent": "fitlens-verify/1.0"}
+    if os.environ.get("HF_TOKEN"):
+        h["Authorization"] = f"Bearer {os.environ['HF_TOKEN']}"
+    if rng:
+        h["Range"] = rng
+    return urllib.request.urlopen(urllib.request.Request(url, headers=h), timeout=60)
+
+
+def fetch_json(url: str):
+    with _open(url) as r:
+        return json.load(r)
+
+
+def read_header(url: str) -> dict:
+    with _open(url, "bytes=0-7") as r:
+        size = struct.unpack("<Q", r.read(8))[0]
+    if size > 100_000_000:
+        raise ValueError(f"safetensors header too large at {url}")
+    with _open(url, f"bytes=8-{7 + size}") as r:
+        return json.loads(r.read())
+
+
+def weight_files(repo: str, rev: str) -> list[str]:
+    info = fetch_json(f"{HUB}/api/models/{repo}/revision/{rev}")
+    names = [s["rfilename"] for s in info.get("siblings", [])]
+    if "model.safetensors.index.json" in names:
+        index = fetch_json(f"{HUB}/{repo}/resolve/{rev}/model.safetensors.index.json")
+        return sorted(set(index["weight_map"].values()))
+    # Top-level shards only: skips duplicates such as consolidated.safetensors or original/ copies.
+    return sorted(n for n in names if n.endswith(".safetensors") and "/" not in n and not n.startswith("consolidated"))
+
+
+def verify(path: Path) -> dict:
+    record = load_json(path)
+    repo, rev = record["id"], record["revision"]
+    info = fetch_json(f"{HUB}/api/models/{repo}/revision/{rev}")
+    cfg = fetch_json(f"{HUB}/{repo}/resolve/{rev}/config.json")
+    headers = [read_header(f"{HUB}/{repo}/resolve/{rev}/{f}") for f in weight_files(repo, rev)]
+    values, arch, issues = extract(cfg, headers)
+    if info.get("sha") != rev:
+        issues.append(f"Hub returned sha {info.get('sha')} for pinned revision {rev}")
+        arch["revision"] = info.get("sha")
+    report = compare(record, values, {k: v for k, v in arch.items() if k != "revision"}, issues,
+                     f"{HUB}/{repo}/tree/{rev}")
+    # The Hub API skips some tensors (e.g. FP8 weight_scale_inv), so a gap is reported, not judged.
+    api_total = (info.get("safetensors") or {}).get("total")
+    if api_total and values.get("params_total") and values["params_total"] != api_total:
+        report["notes"] = [f"params_total {values['params_total']} vs Hub API {api_total} "
+                           f"({(values['params_total'] - api_total) / api_total:+.3%})"]
+    if "revision" in arch:
+        report["verdict"] = "disagree"
+    report["record"] = path.resolve().relative_to(ROOT).as_posix()
+    return report
+
+
+def main() -> int:
+    if len(sys.argv) < 2:
+        print(__doc__, file=sys.stderr)
+        return 2
+    worst = 0
+    for arg in sys.argv[1:]:
+        path = Path(arg).resolve()
+        rel = path.relative_to(ROOT).as_posix()
+        if not rel.startswith("data/models/"):
+            print(f"skip {rel}: only data/models profiles are checked here", file=sys.stderr)
+            continue
+        report = verify(path)
+        out = ROOT / "reports" / "verification" / f"models--{path.stem}.json"
+        out.write_text(json.dumps(report, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+        print(f"{report['verdict']:9} {rel}" + "".join(f"\n          - {i}" for i in report["issues"]))
+        worst = max(worst, report["verdict"] != "agree")
+    return worst
+
+
+if __name__ == "__main__":
+    sys.exit(main())

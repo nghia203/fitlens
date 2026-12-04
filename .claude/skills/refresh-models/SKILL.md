@@ -19,9 +19,9 @@ Giao từng nhóm (tối đa 5 repo một lần) cho subagent `model-curator`. T
 
 ## 3. Kiểm chứng độc lập
 
-Với mọi hồ sơ không phải `candidate`, giao cho subagent `data-verifier`. Nó ghi `reports/verification/models--<slug>.json`.
+Với mọi hồ sơ không phải `candidate`, chạy `uv run python3 tools/verify_hf.py data/models/<slug>.json ...`. Script ghi `reports/verification/models--<slug>.json` bằng mã độc lập với `hf_fetch.py`. Chỉ giao cho `data-verifier` các hồ sơ script trả `partial`.
 
-- `agree` → chạy `uv run python3 tools/promote.py data/models/<slug>.json --by data-verifier`.
+- `agree` → chạy `uv run python3 tools/promote.py data/models/<slug>.json --by verify_hf`.
 - `disagree` / `partial` → để nguyên `provisional`, ghi vào báo cáo.
 
 ## 4. Cổng

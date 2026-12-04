@@ -1,0 +1,70 @@
+"""Offline tests for tools/verify_hf.py (the script that re-checks model profiles without an LLM)."""
+import sys
+import unittest
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+from verify_hf import compare, count_parameters, extract  # noqa: E402
+
+CFG = {"model_type": "qwen3_moe", "num_hidden_layers": 1, "hidden_size": 64, "num_attention_heads": 4,
+       "num_key_value_heads": 2, "max_position_embeddings": 2048, "num_experts": 4, "num_experts_per_tok": 1}
+
+
+def t(dtype, *shape):
+    return {"dtype": dtype, "shape": list(shape)}
+
+
+HEADERS = [{
+    "model.layers.0.self_attn.k_proj.weight": t("BF16", 32, 64),          # 2 kv heads x head_dim 16
+    "model.layers.0.mlp.gate.weight": t("BF16", 4, 64),                   # router: always active
+    **{f"model.layers.0.mlp.experts.{e}.up_proj.weight": t("BF16", 10, 10) for e in range(4)},
+    "vision_tower.layers.0.attention.k_proj.weight": t("BF16", 1024, 64),  # must not drive head_dim
+}]
+
+
+def record(**values):
+    return {"architecture": {"model_type": "qwen3_moe", "attention": "gqa"},
+            "fields": {k: {"value": v, "status": "provisional", "method": "file_metadata"} for k, v in values.items()}}
+
+
+class Extract(unittest.TestCase):
+    def test_head_dim_measured_from_language_layers_only(self):
+        values, arch, issues = extract(CFG, HEADERS)
+        self.assertEqual(values["head_dim"], 16)
+        self.assertEqual(arch, {"model_type": "qwen3_moe", "attention": "gqa"})
+        self.assertEqual(issues, [])
+
+    def test_moe_active_params(self):
+        values, _, _ = extract(CFG, HEADERS)
+        total = 32 * 64 + 4 * 64 + 400 + 1024 * 64
+        self.assertEqual(values["params_total"], total)
+        self.assertEqual(values["params_active"], total - 400 + 100)
+
+    def test_mxfp4_counts_like_the_hub(self):
+        total, _, unknown = count_parameters([{"a.experts.down_proj_blocks": t("U8", 2, 3, 16),
+                                                "a.experts.down_proj_scales": t("U8", 2, 3)}])
+        self.assertEqual((total, unknown), (2 * 96, []))
+
+    def test_unknown_packing_is_not_guessed(self):
+        values, _, issues = extract(CFG, [{"model.layers.0.q.qweight": t("I32", 4, 4)}])
+        self.assertNotIn("params_total", values)
+        self.assertTrue(issues)
+
+
+class Compare(unittest.TestCase):
+    def test_agree_only_when_every_value_matches(self):
+        values, arch, issues = extract(CFG, HEADERS)
+        ok = compare(record(head_dim=16, num_key_value_heads=2), values, arch, issues, "u")
+        self.assertEqual(ok["verdict"], "agree")
+        self.assertEqual(ok["fields"]["head_dim"]["file_value"], 16)
+        bad = compare(record(head_dim=128), values, arch, issues, "u")
+        self.assertEqual(bad["verdict"], "disagree")
+
+    def test_field_it_cannot_recompute_is_partial_not_agree(self):
+        values, arch, issues = extract(CFG, HEADERS)
+        r = compare(record(head_dim=16, some_vendor_note=1), values, arch, issues, "u")
+        self.assertEqual(r["verdict"], "partial")
+
+
+if __name__ == "__main__":
+    unittest.main()

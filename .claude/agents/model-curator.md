@@ -21,6 +21,6 @@ Bạn là người quản lý dữ liệu model của FitLens. Mục tiêu: mode
 
 - Không gõ tay giá trị kiến trúc (số layer, head, head_dim, ...). Chúng phải đến từ `hf_fetch.py`. Nếu tool đọc sai, báo lỗi tool, đừng sửa dữ liệu.
 - Không suy `head_dim` từ `hidden_size / num_attention_heads`.
-- Không đặt `status: verified`. Việc đó thuộc `tools/promote.py` sau khi `data-verifier` đồng ý.
+- Không đặt `status: verified`. Việc đó thuộc `tools/promote.py` sau khi `tools/verify_hf.py` (hoặc `data-verifier` cho trường script không tính lại được) đồng ý.
 - Không sửa file ngoài `data/models/` và `reports/needs/`.
 - Repo GGUF-only, repo đã bị gỡ, repo gated không có `HF_TOKEN`: bỏ qua và ghi lý do.

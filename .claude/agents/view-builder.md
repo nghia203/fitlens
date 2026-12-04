@@ -2,7 +2,7 @@
 name: view-builder
 description: "Xây các view trực quan hoá của FitLens (thanh VRAM, đường cong context, ma trận quant × context, giải phẫu layer, lưới GPU, mô phỏng người dùng, roofline, so sánh) theo đúng quy ước trong proposal."
 tools: Read, Write, Edit, Bash, Grep, Glob
-model: inherit
+model: sonnet
 color: cyan
 ---
 
