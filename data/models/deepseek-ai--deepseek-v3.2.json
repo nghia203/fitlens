@@ -1,0 +1,190 @@
+{
+  "id": "deepseek-ai/DeepSeek-V3.2",
+  "revision": "a7e62ac04ecb2c0a54d736dc46601c5606cf10a6",
+  "status": "candidate",
+  "engine_supported": false,
+  "architecture": {
+    "model_type": "deepseek_v32",
+    "architectures": [
+      "DeepseekV32ForCausalLM"
+    ],
+    "attention": "mla"
+  },
+  "fields": {
+    "num_hidden_layers": {
+      "value": 61,
+      "method": "file_metadata",
+      "status": "candidate",
+      "sources": [
+        {
+          "url": "https://huggingface.co/deepseek-ai/DeepSeek-V3.2/blob/a7e62ac04ecb2c0a54d736dc46601c5606cf10a6/config.json",
+          "retrieved_at": "2026-12-04",
+          "excerpt": "num_hidden_layers: 61"
+        }
+      ]
+    },
+    "hidden_size": {
+      "value": 7168,
+      "method": "file_metadata",
+      "status": "candidate",
+      "sources": [
+        {
+          "url": "https://huggingface.co/deepseek-ai/DeepSeek-V3.2/blob/a7e62ac04ecb2c0a54d736dc46601c5606cf10a6/config.json",
+          "retrieved_at": "2026-12-04",
+          "excerpt": "hidden_size: 7168"
+        }
+      ]
+    },
+    "num_attention_heads": {
+      "value": 128,
+      "method": "file_metadata",
+      "status": "candidate",
+      "sources": [
+        {
+          "url": "https://huggingface.co/deepseek-ai/DeepSeek-V3.2/blob/a7e62ac04ecb2c0a54d736dc46601c5606cf10a6/config.json",
+          "retrieved_at": "2026-12-04",
+          "excerpt": "num_attention_heads: 128"
+        }
+      ]
+    },
+    "vocab_size": {
+      "value": 129280,
+      "method": "file_metadata",
+      "status": "candidate",
+      "sources": [
+        {
+          "url": "https://huggingface.co/deepseek-ai/DeepSeek-V3.2/blob/a7e62ac04ecb2c0a54d736dc46601c5606cf10a6/config.json",
+          "retrieved_at": "2026-12-04",
+          "excerpt": "vocab_size: 129280"
+        }
+      ]
+    },
+    "torch_dtype": {
+      "value": "bfloat16",
+      "method": "file_metadata",
+      "status": "candidate",
+      "sources": [
+        {
+          "url": "https://huggingface.co/deepseek-ai/DeepSeek-V3.2/blob/a7e62ac04ecb2c0a54d736dc46601c5606cf10a6/config.json",
+          "retrieved_at": "2026-12-04",
+          "excerpt": "torch_dtype: bfloat16"
+        }
+      ]
+    },
+    "tie_word_embeddings": {
+      "value": false,
+      "method": "file_metadata",
+      "status": "candidate",
+      "sources": [
+        {
+          "url": "https://huggingface.co/deepseek-ai/DeepSeek-V3.2/blob/a7e62ac04ecb2c0a54d736dc46601c5606cf10a6/config.json",
+          "retrieved_at": "2026-12-04",
+          "excerpt": "tie_word_embeddings: False"
+        }
+      ]
+    },
+    "kv_lora_rank": {
+      "value": 512,
+      "method": "file_metadata",
+      "status": "candidate",
+      "sources": [
+        {
+          "url": "https://huggingface.co/deepseek-ai/DeepSeek-V3.2/blob/a7e62ac04ecb2c0a54d736dc46601c5606cf10a6/config.json",
+          "retrieved_at": "2026-12-04",
+          "excerpt": "kv_lora_rank: 512"
+        }
+      ]
+    },
+    "qk_rope_head_dim": {
+      "value": 64,
+      "method": "file_metadata",
+      "status": "candidate",
+      "sources": [
+        {
+          "url": "https://huggingface.co/deepseek-ai/DeepSeek-V3.2/blob/a7e62ac04ecb2c0a54d736dc46601c5606cf10a6/config.json",
+          "retrieved_at": "2026-12-04",
+          "excerpt": "qk_rope_head_dim: 64"
+        }
+      ]
+    },
+    "num_key_value_heads": {
+      "value": 128,
+      "method": "file_metadata",
+      "status": "candidate",
+      "sources": [
+        {
+          "url": "https://huggingface.co/deepseek-ai/DeepSeek-V3.2/blob/a7e62ac04ecb2c0a54d736dc46601c5606cf10a6/config.json",
+          "retrieved_at": "2026-12-04",
+          "excerpt": "num_key_value_heads: 128"
+        }
+      ]
+    },
+    "max_context": {
+      "value": 163840,
+      "method": "file_metadata",
+      "status": "candidate",
+      "sources": [
+        {
+          "url": "https://huggingface.co/deepseek-ai/DeepSeek-V3.2/blob/a7e62ac04ecb2c0a54d736dc46601c5606cf10a6/config.json",
+          "retrieved_at": "2026-12-04",
+          "excerpt": "max_position_embeddings: 163840"
+        }
+      ],
+      "unit": "tokens"
+    },
+    "num_experts": {
+      "value": 256,
+      "method": "file_metadata",
+      "status": "candidate",
+      "sources": [
+        {
+          "url": "https://huggingface.co/deepseek-ai/DeepSeek-V3.2/blob/a7e62ac04ecb2c0a54d736dc46601c5606cf10a6/config.json",
+          "retrieved_at": "2026-12-04",
+          "excerpt": "n_routed_experts: 256"
+        }
+      ]
+    },
+    "num_experts_per_tok": {
+      "value": 8,
+      "method": "file_metadata",
+      "status": "candidate",
+      "sources": [
+        {
+          "url": "https://huggingface.co/deepseek-ai/DeepSeek-V3.2/blob/a7e62ac04ecb2c0a54d736dc46601c5606cf10a6/config.json",
+          "retrieved_at": "2026-12-04"
+        }
+      ]
+    },
+    "params_total": {
+      "value": 685396921376,
+      "method": "file_metadata",
+      "status": "candidate",
+      "sources": [
+        {
+          "url": "https://huggingface.co/deepseek-ai/DeepSeek-V3.2/tree/a7e62ac04ecb2c0a54d736dc46601c5606cf10a6",
+          "retrieved_at": "2026-12-04"
+        }
+      ],
+      "note": "Sum of tensor elements by dtype: {'BF16': 3946184704, 'F8_E4M3': 681408069632, 'F32': 42667040}"
+    },
+    "head_dim": {
+      "value": null,
+      "method": "file_metadata",
+      "status": "candidate",
+      "note": "MLA: config.json không có head_dim; engine chưa hỗ trợ deepseek_v32 (xem reports/needs).",
+      "sources": [
+        {
+          "url": "https://huggingface.co/deepseek-ai/DeepSeek-V3.2/blob/a7e62ac04ecb2c0a54d736dc46601c5606cf10a6/config.json",
+          "retrieved_at": "2026-12-04",
+          "excerpt": "head_dim: (không có trong config.json)"
+        }
+      ]
+    }
+  },
+  "notes": [
+    "MoE: params_active not derived automatically; engine-engineer must add it.",
+    "Hub API parameter count agrees within 0.006%.",
+    "Non-standard attention (mla) on a model_type without a golden case: needs engine-engineer.",
+    "BLOCKER: engine does not support attention=mla for model_type=deepseek_v32"
+  ]
+}

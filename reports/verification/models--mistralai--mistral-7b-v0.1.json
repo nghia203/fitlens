@@ -1,0 +1,118 @@
+{
+  "record": "data/models/mistralai--mistral-7b-v0.1.json",
+  "verifier": "data-verifier",
+  "date": "2026-12-04",
+  "verdict": "agree",
+  "fields": {
+    "revision": {
+      "file_value": "27d67f1b5f57dc0953326b2601d68371d40ea8da",
+      "extracted": "27d67f1b5f57dc0953326b2601d68371d40ea8da",
+      "match": true,
+      "source_url": "https://huggingface.co/mistralai/Mistral-7B-v0.1",
+      "found_text": "hf_fetch.py profile revision"
+    },
+    "architecture.model_type": {
+      "file_value": "mistral",
+      "extracted": "mistral",
+      "match": true,
+      "source_url": "https://huggingface.co/mistralai/Mistral-7B-v0.1/blob/27d67f1b5f57dc0953326b2601d68371d40ea8da/config.json",
+      "found_text": "model_type: mistral"
+    },
+    "architecture.architectures": {
+      "file_value": [
+        "MistralForCausalLM"
+      ],
+      "extracted": [
+        "MistralForCausalLM"
+      ],
+      "match": true,
+      "source_url": "https://huggingface.co/mistralai/Mistral-7B-v0.1/blob/27d67f1b5f57dc0953326b2601d68371d40ea8da/config.json",
+      "found_text": "architectures: ['MistralForCausalLM']"
+    },
+    "num_hidden_layers": {
+      "file_value": 32,
+      "extracted": 32,
+      "match": true,
+      "source_url": "https://huggingface.co/mistralai/Mistral-7B-v0.1/blob/27d67f1b5f57dc0953326b2601d68371d40ea8da/config.json",
+      "found_text": "num_hidden_layers: 32"
+    },
+    "hidden_size": {
+      "file_value": 4096,
+      "extracted": 4096,
+      "match": true,
+      "source_url": "https://huggingface.co/mistralai/Mistral-7B-v0.1/blob/27d67f1b5f57dc0953326b2601d68371d40ea8da/config.json",
+      "found_text": "hidden_size: 4096"
+    },
+    "num_attention_heads": {
+      "file_value": 32,
+      "extracted": 32,
+      "match": true,
+      "source_url": "https://huggingface.co/mistralai/Mistral-7B-v0.1/blob/27d67f1b5f57dc0953326b2601d68371d40ea8da/config.json",
+      "found_text": "num_attention_heads: 32"
+    },
+    "vocab_size": {
+      "file_value": 32000,
+      "extracted": 32000,
+      "match": true,
+      "source_url": "https://huggingface.co/mistralai/Mistral-7B-v0.1/blob/27d67f1b5f57dc0953326b2601d68371d40ea8da/config.json",
+      "found_text": "vocab_size: 32000"
+    },
+    "torch_dtype": {
+      "file_value": "bfloat16",
+      "extracted": "bfloat16",
+      "match": true,
+      "source_url": "https://huggingface.co/mistralai/Mistral-7B-v0.1/blob/27d67f1b5f57dc0953326b2601d68371d40ea8da/config.json",
+      "found_text": "torch_dtype: bfloat16"
+    },
+    "tie_word_embeddings": {
+      "file_value": false,
+      "extracted": false,
+      "match": true,
+      "source_url": "https://huggingface.co/mistralai/Mistral-7B-v0.1/blob/27d67f1b5f57dc0953326b2601d68371d40ea8da/config.json",
+      "found_text": "tie_word_embeddings: False"
+    },
+    "num_key_value_heads": {
+      "file_value": 8,
+      "extracted": 8,
+      "match": true,
+      "source_url": "https://huggingface.co/mistralai/Mistral-7B-v0.1/blob/27d67f1b5f57dc0953326b2601d68371d40ea8da/config.json",
+      "found_text": "num_key_value_heads: 8"
+    },
+    "head_dim": {
+      "file_value": 128,
+      "extracted": 128,
+      "match": true,
+      "source_url": "https://huggingface.co/mistralai/Mistral-7B-v0.1/tree/27d67f1b5f57dc0953326b2601d68371d40ea8da",
+      "found_text": "model.layers.0.self_attn.k_proj.weight shape [1024, 4096] / num_key_value_heads 8 = 128 (model-00001-of-00002.safetensors header)"
+    },
+    "max_context": {
+      "file_value": 32768,
+      "extracted": 32768,
+      "match": true,
+      "source_url": "https://huggingface.co/mistralai/Mistral-7B-v0.1/blob/27d67f1b5f57dc0953326b2601d68371d40ea8da/config.json",
+      "found_text": "max_position_embeddings: 32768",
+      "unit": "tokens"
+    },
+    "sliding_window": {
+      "file_value": 4096,
+      "extracted": 4096,
+      "match": true,
+      "source_url": "https://huggingface.co/mistralai/Mistral-7B-v0.1/blob/27d67f1b5f57dc0953326b2601d68371d40ea8da/config.json",
+      "found_text": "sliding_window: 4096",
+      "unit": "tokens"
+    },
+    "params_total": {
+      "file_value": 7241732096,
+      "extracted": 7241732096,
+      "match": true,
+      "source_url": "https://huggingface.co/mistralai/Mistral-7B-v0.1/tree/27d67f1b5f57dc0953326b2601d68371d40ea8da",
+      "found_text": "hf_fetch profile: Sum of tensor elements by dtype: {'BF16': 7241732096}"
+    }
+  },
+  "issues": [
+    "Không có trường nào lệch. Toàn bộ file trùng khớp với kết quả hf_fetch.py profile chạy lại; config.json tải trực tiếp ở cùng revision cũng khớp. Nguồn duy nhất là huggingface.co (không thuộc danh sách cấm); không có số có điều kiện.",
+    "sliding_window thiếu excerpt trong nguồn (giá trị khớp config: 4096).",
+    "max_context = max_position_embeddings 32768, nhưng attention dùng sliding_window 4096; engine cần xét sliding_window khi tính KV cache.",
+    "head_dim và params_total có nguồn là trang tree (không có excerpt); head_dim đo lại từ header safetensors khớp."
+  ]
+}

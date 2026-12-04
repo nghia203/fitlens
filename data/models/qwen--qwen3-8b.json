@@ -1,0 +1,159 @@
+{
+  "id": "Qwen/Qwen3-8B",
+  "revision": "b968826d9c46dd6066d109eabc6255188de91218",
+  "status": "verified",
+  "engine_supported": true,
+  "architecture": {
+    "model_type": "qwen3",
+    "architectures": [
+      "Qwen3ForCausalLM"
+    ],
+    "attention": "gqa"
+  },
+  "fields": {
+    "num_hidden_layers": {
+      "value": 36,
+      "method": "file_metadata",
+      "status": "verified",
+      "sources": [
+        {
+          "url": "https://huggingface.co/Qwen/Qwen3-8B/blob/b968826d9c46dd6066d109eabc6255188de91218/config.json",
+          "retrieved_at": "2026-12-04",
+          "excerpt": "num_hidden_layers: 36"
+        }
+      ],
+      "verified_by": "data-verifier",
+      "verified_at": "2026-12-04"
+    },
+    "hidden_size": {
+      "value": 4096,
+      "method": "file_metadata",
+      "status": "verified",
+      "sources": [
+        {
+          "url": "https://huggingface.co/Qwen/Qwen3-8B/blob/b968826d9c46dd6066d109eabc6255188de91218/config.json",
+          "retrieved_at": "2026-12-04",
+          "excerpt": "hidden_size: 4096"
+        }
+      ],
+      "verified_by": "data-verifier",
+      "verified_at": "2026-12-04"
+    },
+    "num_attention_heads": {
+      "value": 32,
+      "method": "file_metadata",
+      "status": "verified",
+      "sources": [
+        {
+          "url": "https://huggingface.co/Qwen/Qwen3-8B/blob/b968826d9c46dd6066d109eabc6255188de91218/config.json",
+          "retrieved_at": "2026-12-04",
+          "excerpt": "num_attention_heads: 32"
+        }
+      ],
+      "verified_by": "data-verifier",
+      "verified_at": "2026-12-04"
+    },
+    "vocab_size": {
+      "value": 151936,
+      "method": "file_metadata",
+      "status": "verified",
+      "sources": [
+        {
+          "url": "https://huggingface.co/Qwen/Qwen3-8B/blob/b968826d9c46dd6066d109eabc6255188de91218/config.json",
+          "retrieved_at": "2026-12-04",
+          "excerpt": "vocab_size: 151936"
+        }
+      ],
+      "verified_by": "data-verifier",
+      "verified_at": "2026-12-04"
+    },
+    "torch_dtype": {
+      "value": "bfloat16",
+      "method": "file_metadata",
+      "status": "verified",
+      "sources": [
+        {
+          "url": "https://huggingface.co/Qwen/Qwen3-8B/blob/b968826d9c46dd6066d109eabc6255188de91218/config.json",
+          "retrieved_at": "2026-12-04",
+          "excerpt": "torch_dtype: bfloat16"
+        }
+      ],
+      "verified_by": "data-verifier",
+      "verified_at": "2026-12-04"
+    },
+    "tie_word_embeddings": {
+      "value": false,
+      "method": "file_metadata",
+      "status": "verified",
+      "sources": [
+        {
+          "url": "https://huggingface.co/Qwen/Qwen3-8B/blob/b968826d9c46dd6066d109eabc6255188de91218/config.json",
+          "retrieved_at": "2026-12-04",
+          "excerpt": "tie_word_embeddings: False"
+        }
+      ],
+      "verified_by": "data-verifier",
+      "verified_at": "2026-12-04"
+    },
+    "num_key_value_heads": {
+      "value": 8,
+      "method": "file_metadata",
+      "status": "verified",
+      "sources": [
+        {
+          "url": "https://huggingface.co/Qwen/Qwen3-8B/blob/b968826d9c46dd6066d109eabc6255188de91218/config.json",
+          "retrieved_at": "2026-12-04",
+          "excerpt": "num_key_value_heads: 8"
+        }
+      ],
+      "verified_by": "data-verifier",
+      "verified_at": "2026-12-04"
+    },
+    "head_dim": {
+      "value": 128,
+      "method": "file_metadata",
+      "status": "verified",
+      "sources": [
+        {
+          "url": "https://huggingface.co/Qwen/Qwen3-8B/blob/b968826d9c46dd6066d109eabc6255188de91218/config.json",
+          "retrieved_at": "2026-12-04",
+          "excerpt": "head_dim: 128"
+        }
+      ],
+      "verified_by": "data-verifier",
+      "verified_at": "2026-12-04"
+    },
+    "max_context": {
+      "value": 40960,
+      "method": "file_metadata",
+      "status": "verified",
+      "sources": [
+        {
+          "url": "https://huggingface.co/Qwen/Qwen3-8B/blob/b968826d9c46dd6066d109eabc6255188de91218/config.json",
+          "retrieved_at": "2026-12-04",
+          "excerpt": "max_position_embeddings: 40960"
+        }
+      ],
+      "unit": "tokens",
+      "verified_by": "data-verifier",
+      "verified_at": "2026-12-04"
+    },
+    "params_total": {
+      "value": 8190735360,
+      "method": "file_metadata",
+      "status": "verified",
+      "sources": [
+        {
+          "url": "https://huggingface.co/Qwen/Qwen3-8B/tree/b968826d9c46dd6066d109eabc6255188de91218",
+          "retrieved_at": "2026-12-04"
+        }
+      ],
+      "note": "Sum of tensor elements by dtype: {'BF16': 8190735360}",
+      "verified_by": "data-verifier",
+      "verified_at": "2026-12-04"
+    }
+  },
+  "notes": [
+    "Hub API parameter count agrees within 0.000%."
+  ]
+}
