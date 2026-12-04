@@ -16,6 +16,12 @@
           "title": "GeForce RTX 5090",
           "retrieved_at": "2026-12-04",
           "excerpt": "Memory Size: 32 GB; Memory Type: GDDR7"
+        },
+        {
+          "url": "https://www.tomshardware.com/uk/tag/rtx-5090",
+          "title": "RTX 5090 (Tom's Hardware)",
+          "retrieved_at": "2026-12-04",
+          "excerpt": "32GB of the latest GDDR7 memory running across a 512-bit bus offers a staggering 1.79 TB/s of memory bandwidth."
         }
       ]
     },
@@ -27,6 +33,12 @@
         {
           "url": "https://www.nvidia.com/en-us/geforce/graphics-cards/50-series/rtx-5090/",
           "retrieved_at": "2026-12-04"
+        },
+        {
+          "url": "https://www.tomshardware.com/uk/tag/rtx-5090",
+          "title": "RTX 5090 (Tom's Hardware)",
+          "retrieved_at": "2026-12-04",
+          "excerpt": "32GB of the latest GDDR7 memory running across a 512-bit bus offers a staggering 1.79 TB/s of memory bandwidth."
         }
       ]
     },
@@ -40,19 +52,37 @@
           "url": "https://www.nvidia.com/en-us/geforce/graphics-cards/50-series/rtx-5090/",
           "retrieved_at": "2026-12-04",
           "excerpt": "Memory Interface Width: 512-bit"
+        },
+        {
+          "url": "https://www.tomshardware.com/uk/tag/rtx-5090",
+          "title": "RTX 5090 (Tom's Hardware)",
+          "retrieved_at": "2026-12-04",
+          "excerpt": "32GB of the latest GDDR7 memory running across a 512-bit bus offers a staggering 1.79 TB/s of memory bandwidth."
         }
       ]
     },
     "memory_bandwidth_gbs": {
-      "value": null,
+      "value": 1792,
       "unit": "GB/s",
-      "method": "manual",
-      "status": "candidate",
-      "note": "Trang sản phẩm của NVIDIA không ghi băng thông. hardware-curator cần nguồn thứ hai (datasheet/whitepaper của hãng) rồi data-verifier đối chiếu.",
+      "method": "vendor_spec",
+      "status": "provisional",
+      "note": "Số chính xác 1792 GB/s chỉ có trong whitepaper RTX Blackwell của NVIDIA; trang sản phẩm không ghi băng thông. Tom's Hardware ghi làm tròn 1.79 TB/s và chép lại số của hãng, không phải nguồn độc lập.",
       "sources": [
         {
           "url": "https://www.nvidia.com/en-us/geforce/graphics-cards/50-series/rtx-5090/",
           "retrieved_at": "2026-12-04"
+        },
+        {
+          "url": "https://images.nvidia.com/aem-dam/Solutions/geforce/blackwell/nvidia-rtx-blackwell-gpu-architecture.pdf",
+          "title": "NVIDIA RTX Blackwell GPU Architecture whitepaper",
+          "retrieved_at": "2026-12-04",
+          "excerpt": "The GeForce RTX 5090 ships with 28 Gbps GDDR7 memory and delivers 1.792 TB/sec peak memory bandwidth"
+        },
+        {
+          "url": "https://www.tomshardware.com/uk/tag/rtx-5090",
+          "title": "RTX 5090 (Tom's Hardware)",
+          "retrieved_at": "2026-12-04",
+          "excerpt": "32GB of the latest GDDR7 memory running across a 512-bit bus offers a staggering 1.79 TB/s of memory bandwidth."
         }
       ]
     },
@@ -61,10 +91,14 @@
       "unit": "AI TOPS",
       "method": "vendor_spec",
       "status": "provisional",
-      "note": "Con số marketing của hãng; không dùng thay FLOPS dense.",
+      "note": "Số marketing của hãng: FP4 CÓ sparsity. Whitepaper RTX Blackwell, bảng 3, ghi '1676/3352' với chú thích 'Effective TOPS / TFLOPS using the Sparsity Feature'; số dense là 1676. Không dùng thay FLOPS dense.",
       "sources": [
         {
           "url": "https://www.nvidia.com/en-us/geforce/graphics-cards/50-series/rtx-5090/",
+          "retrieved_at": "2026-12-04"
+        },
+        {
+          "url": "https://images.nvidia.com/aem-dam/Solutions/geforce/blackwell/nvidia-rtx-blackwell-gpu-architecture.pdf",
           "retrieved_at": "2026-12-04"
         }
       ]
@@ -91,8 +125,15 @@
           "url": "https://www.nvidia.com/en-us/geforce/graphics-cards/50-series/rtx-5090/",
           "retrieved_at": "2026-12-04",
           "excerpt": "Total Graphics Power (W): 575"
+        },
+        {
+          "url": "https://www.pcgamer.com/nvidia-geforce-rtx-5090/",
+          "title": "Nvidia GeForce RTX 5090 (PC Gamer)",
+          "retrieved_at": "2026-12-04",
+          "excerpt": "Total Graphics Power (watts) | 575"
         }
-      ]
+      ],
+      "note": "Nguồn thứ hai (PC Gamer) chép lại bảng thông số NVIDIA; whitepaper Blackwell của NVIDIA cũng ghi TGP 575 W. Chưa tìm được nguồn độc lập thật sự. Đây là Total Graphics Power (TGP) do NVIDIA công bố; PC Gamer chép lại bảng của hãng, không phải nguồn độc lập."
     }
   }
 }

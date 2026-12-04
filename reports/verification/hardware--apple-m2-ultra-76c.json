@@ -1,0 +1,60 @@
+{
+  "record": "data/hardware/apple-m2-ultra-76c.json",
+  "verifier": "data-verifier",
+  "date": "2026-12-04",
+  "verdict": "agree",
+  "fields": {
+    "memory_gb": {
+      "file_value": 192,
+      "file_unit": "GB",
+      "extracted": 192,
+      "match": true,
+      "source_url": "https://www.apple.com/newsroom/2023/06/apple-introduces-m2-ultra/",
+      "found_text": "Its unified memory architecture supports up to a breakthrough 192GB of memory capacity ... And it can be configured with a massive 192GB of unified memory",
+      "conditional": "192 GB là cấu hình TỐI ĐA ('supports up to', 'can be configured with'). Wikipedia ghi dải 64–192 GB. File đã ghi chú điều kiện này trong note; hồ sơ chỉ đúng cho bản 192 GB.",
+      "excerpts_checked": {
+        "apple": "khớp nguyên văn ('massive 192GB' có trên trang)",
+        "macworld": "khớp nguyên văn ('supports 192GB of memory with 800GB/s of unified memory bandwidth')",
+        "llama.cpp#4167": "trang KHÔNG nêu dung lượng bộ nhớ M2 Ultra; nguồn này không hỗ trợ trường memory_gb"
+      },
+      "independence": "Độc lập với Apple: không có nguồn nào đo hay xác định dung lượng độc lập. Macworld chỉ trích lại thông số Apple (độc lập về tổ chức, không độc lập về dữ liệu). llama.cpp #4167 không chứa số này."
+    },
+    "memory_bandwidth_gbs": {
+      "file_value": 800,
+      "file_unit": "GB/s",
+      "extracted": 800,
+      "match": true,
+      "source_url": "https://www.apple.com/newsroom/2023/06/apple-introduces-m2-ultra/",
+      "found_text": "M2 Ultra features 800GB/s of system memory bandwidth",
+      "conditional": "Không có điều kiện; là băng thông lý thuyết theo hãng, không phải số đo.",
+      "wikipedia_819_2": "Wikipedia (Apple M2) bảng biến thể ghi 819.2 GB/s, nhưng phần Memory cùng bài ghi 'approximately 800 GB/s' và dẫn press release Apple. 819.2 = 6400 MT/s (LPDDR5-6400, Wikipedia nêu) x 1024 bit / 8 = 819,200 MB/s theo đơn vị thập phân. Độ rộng bus 1024 bit là suy luận của verifier (Ultra = 2 x M2 Max 512 bit), Wikipedia không ghi. Kết luận: cùng một đại lượng vật lý, khác quy ước — Apple làm tròn xuống 800 trong marketing, Wikipedia tính từ thông số bus. Không phải 819.2 GiB-vs-GB (819.2 GB = ~763 GiB). File giữ 800 đúng nguyên văn hãng; lệch 2.4% so với 819.2.",
+      "excerpts_checked": {
+        "apple": "khớp nguyên văn",
+        "macworld": "khớp nguyên văn",
+        "llama.cpp#4167": "khớp: bảng có dòng 'M2 Ultra\", 800, 76, 1401.85, 41.02, ...'"
+      },
+      "independence": "Không nguồn nào độc lập về dữ liệu: Macworld trích Apple; cột BW trong bảng llama.cpp #4167 là thông số danh định nhập tay (cùng 800 cho cả 60 và 76 nhân), không phải số đo. Wikipedia 819.2 là tính toán độc lập từ tốc độ bộ nhớ nhưng không được file dùng làm nguồn."
+    },
+    "gpu_cores": {
+      "file_value": 76,
+      "file_unit": null,
+      "extracted": 76,
+      "match": true,
+      "source_url": "https://www.apple.com/newsroom/2023/06/apple-introduces-m2-ultra/",
+      "found_text": "The GPU can be configured with 60 or 76 next-generation cores.",
+      "conditional": "76 là một trong hai cấu hình (60 hoặc 76); id hồ sơ là bản 76c nên đúng.",
+      "excerpts_checked": {
+        "apple": "khớp nguyên văn",
+        "macworld": "khớp: 'The Mac Studio with M2 Ultra and it's 24-core CPU, up to a 76-core GPU, ...'",
+        "llama.cpp#4167": "khớp: 'M2 Ultra, 16+8 CPU, 76 GPU' và dòng bảng 76 nhân"
+      },
+      "independence": "llama.cpp #4167 là nguồn độc lập thật sự với Apple ở mức có ý nghĩa: người dùng chạy benchmark trên máy M2 Ultra 76 nhân thật và báo số nhân. Macworld chỉ trích Apple."
+    }
+  },
+  "issues": [
+    "memory_gb: nguồn https://github.com/ggml-org/llama.cpp/discussions/4167 không chứa dung lượng bộ nhớ M2 Ultra; nên bỏ khỏi sources của trường này (không ảnh hưởng giá trị).",
+    "memory_gb và memory_bandwidth_gbs: không có nguồn độc lập về dữ liệu với Apple; điều kiện promote 'second_independent_source_or_benchmark' chưa đạt nếu chỉ tính Macworld (trích lại Apple) và cột BW danh định của llama.cpp.",
+    "memory_bandwidth_gbs: Wikipedia 819.2 GB/s là cùng đại lượng tính từ LPDDR5-6400 x 1024 bit; Apple làm tròn 800. File dùng 800 đúng nguyên văn hãng — không phải lỗi, chỉ khác quy ước.",
+    "Không nguồn nào thuộc blocked_sources (techpowerup.com, corsproxy.io)."
+  ]
+}

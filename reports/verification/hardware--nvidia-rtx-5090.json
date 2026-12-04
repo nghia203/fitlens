@@ -1,0 +1,106 @@
+{
+  "record": "data/hardware/nvidia-rtx-5090.json",
+  "verifier": "data-verifier",
+  "date": "2026-12-04",
+  "verdict": "partial",
+  "verdict_reason": "Mọi giá trị số và chữ đều khớp nguồn, nhưng chưa thể là agree vì: (1) ai_tops_vendor=3352 là số FP4 có sparsity (chú thích 2 trong whitepaper NVIDIA) mà file không ghi điều kiện sparsity (quy tắc 6); (2) memory_bandwidth_gbs dẫn trang sản phẩm NVIDIA, nhưng trang này không có con số băng thông.",
+  "fields": {
+    "memory_gb": {
+      "file_value": 32,
+      "extracted": 32,
+      "match": true,
+      "unit_ok": true,
+      "source_url": "https://www.nvidia.com/en-us/geforce/graphics-cards/50-series/rtx-5090/",
+      "found_text": "Memory Specs: Standard Memory Config 32 GB GDDR7",
+      "other_sources": [
+        { "url": "https://www.tomshardware.com/uk/tag/rtx-5090", "found_text": "32GB of the latest GDDR7 memory running across a 512-bit bus offers a staggering 1.79 TB/s of memory bandwidth", "extracted": 32 },
+        { "url": "https://images.nvidia.com/aem-dam/Solutions/geforce/blackwell/nvidia-rtx-blackwell-gpu-architecture.pdf", "found_text": "Frame Buffer Memory Size and Type ... 32 GB GDDR7 (Table 3)", "extracted": 32, "note": "Nguồn kiểm thêm, file không dẫn cho trường này" }
+      ],
+      "independent_of_nvidia": ["tomshardware.com (bài báo bên thứ ba; tuy vậy rất có thể lấy số từ thông cáo của NVIDIA, không phải tự đo)"],
+      "excerpt_issue": "Excerpt NVIDIA trong file ('Memory Size: 32 GB; Memory Type: GDDR7') không nguyên văn; trang ghi 'Standard Memory Config 32 GB GDDR7'."
+    },
+    "memory_type": {
+      "file_value": "GDDR7",
+      "extracted": "GDDR7",
+      "match": true,
+      "source_url": "https://www.nvidia.com/en-us/geforce/graphics-cards/50-series/rtx-5090/",
+      "found_text": "Standard Memory Config 32 GB GDDR7",
+      "other_sources": [
+        { "url": "https://www.tomshardware.com/uk/tag/rtx-5090", "found_text": "32GB of the latest GDDR7 memory", "extracted": "GDDR7" }
+      ],
+      "independent_of_nvidia": ["tomshardware.com (bên thứ ba, chép thông số hãng)"]
+    },
+    "memory_bus_bits": {
+      "file_value": 512,
+      "extracted": 512,
+      "match": true,
+      "unit_ok": true,
+      "source_url": "https://www.nvidia.com/en-us/geforce/graphics-cards/50-series/rtx-5090/",
+      "found_text": "Memory Interface Width 512-bit",
+      "other_sources": [
+        { "url": "https://www.tomshardware.com/uk/tag/rtx-5090", "found_text": "running across a 512-bit bus", "extracted": 512 }
+      ],
+      "independent_of_nvidia": ["tomshardware.com (bên thứ ba, chép thông số hãng)"]
+    },
+    "memory_bandwidth_gbs": {
+      "file_value": 1792,
+      "extracted": 1792,
+      "match": true,
+      "unit_ok": true,
+      "source_url": "https://images.nvidia.com/aem-dam/Solutions/geforce/blackwell/nvidia-rtx-blackwell-gpu-architecture.pdf",
+      "found_text": "The GeForce RTX 5090 ships with 28 Gbps GDDR7 memory and delivers 1.792 TB/sec peak memory bandwidth (tr. ~13); Table 1 và Table 3: 'Memory Bandwidth 936 GB/sec 1008 GB/sec 1792 GB/sec' (cột RTX 5090 = 1792 GB/sec)",
+      "other_sources": [
+        { "url": "https://www.tomshardware.com/uk/tag/rtx-5090", "found_text": "offers a staggering 1.79 TB/s of memory bandwidth", "extracted": 1790, "note": "Làm tròn 2 chữ số; phù hợp với 1792 nhưng không xác nhận chính xác 1792. Không tìm thấy chuỗi '1792 GB/s' trong HTML thô của trang tag này." },
+        { "url": "https://www.nvidia.com/en-us/geforce/graphics-cards/50-series/rtx-5090/", "found_text": null, "extracted": null, "note": "Trang sản phẩm KHÔNG có số băng thông bộ nhớ (chỉ có 32 GB GDDR7, 512-bit). Nguồn này được dẫn trong file nhưng không chứng minh giá trị." }
+      ],
+      "condition": "Số 'peak' (lý thuyết = 28 Gbps x 512 bit / 8 = 1792 GB/s). Đây là định nghĩa thông thường của băng thông, không phải số có điều kiện kiểu 'up to'.",
+      "independent_of_nvidia": ["tomshardware.com (chỉ 1.79 TB/s làm tròn; bên thứ ba nhưng chép số hãng)"]
+    },
+    "ai_tops_vendor": {
+      "file_value": 3352,
+      "extracted": 3352,
+      "match": true,
+      "unit_ok": true,
+      "source_url": "https://www.nvidia.com/en-us/geforce/graphics-cards/50-series/rtx-5090/",
+      "found_text": "Tensor Cores (AI) 5th Generation 3352 AI TOPS",
+      "other_sources": [
+        { "url": "https://images.nvidia.com/aem-dam/Solutions/geforce/blackwell/nvidia-rtx-blackwell-gpu-architecture.pdf", "found_text": "Peak FP4 Tensor TFLOPS with FP32 Accumulate (FP4 AI TOPS) ... 1676/3352 [chú thích 2]; '2. Effective TOPS / TFLOPS using the Sparsity Feature'", "extracted": 3352, "note": "Nguồn kiểm thêm, file không dẫn. Xác nhận 3352 = FP4 có sparsity; dense FP4 = 1676." }
+      ],
+      "condition": "3352 là FP4 Tensor với sparsity (2:4). Trang sản phẩm không ghi điều kiện; whitepaper NVIDIA ghi rõ.",
+      "independent_of_nvidia": []
+    },
+    "nvlink_supported": {
+      "file_value": false,
+      "extracted": false,
+      "match": true,
+      "source_url": "https://www.nvidia.com/en-us/geforce/graphics-cards/50-series/rtx-5090/",
+      "found_text": "NVIDIA NVLink™ (SLI-Ready) No",
+      "independent_of_nvidia": []
+    },
+    "tdp_w": {
+      "file_value": 575,
+      "extracted": 575,
+      "match": true,
+      "unit_ok": true,
+      "source_url": "https://www.nvidia.com/en-us/geforce/graphics-cards/50-series/rtx-5090/",
+      "found_text": "Total Graphics Power (W) 575",
+      "other_sources": [
+        { "url": "https://www.pcgamer.com/nvidia-geforce-rtx-5090/", "found_text": "Total Graphics Power (watts) | 575", "extracted": 575 },
+        { "url": "https://images.nvidia.com/aem-dam/Solutions/geforce/blackwell/nvidia-rtx-blackwell-gpu-architecture.pdf", "found_text": "TGP (Total Graphics Power) 350 W 450 W 575 W", "extracted": 575, "note": "Nguồn kiểm thêm, file không dẫn" }
+      ],
+      "condition": "Là TGP của hãng (Founders Edition), không phải công suất đo. Tên trường tdp_w chứa giá trị TGP; file không ghi chú điều này.",
+      "independent_of_nvidia": ["pcgamer.com (bên thứ ba nhưng chép bảng thông số NVIDIA, như note trong file đã nêu)"]
+    }
+  },
+  "independence_summary": "Không trường nào có nguồn độc lập thực sự với NVIDIA (đo đạc riêng). Tom's Hardware và PC Gamer là bên thứ ba nhưng chép thông số hãng. ai_tops_vendor và nvlink_supported chỉ có nguồn NVIDIA.",
+  "blocked_sources_check": "Không nguồn nào thuộc blocked_sources (techpowerup.com, corsproxy.io).",
+  "issues": [
+    "ai_tops_vendor: 3352 là FP4 Tensor TOPS có sparsity (whitepaper NVIDIA, Table 3, chú thích 2 'Effective TOPS / TFLOPS using the Sparsity Feature'; dense = 1676). Note trong file chỉ nói 'con số marketing', không ghi điều kiện sparsity/FP4 theo quy tắc 6. Nên thêm điều kiện vào note và dẫn whitepaper.",
+    "memory_bandwidth_gbs: nguồn đầu tiên (trang sản phẩm NVIDIA) không chứa số băng thông; nên bỏ hoặc ghi rõ nó không hỗ trợ giá trị. Giá trị 1792 chỉ được chứng minh chính xác bởi whitepaper NVIDIA; Tom's Hardware chỉ có 1.79 TB/s làm tròn.",
+    "memory_bandwidth_gbs note gọi Tom's Hardware là '(độc lập)': đây là bên thứ ba, nhưng không độc lập về dữ liệu (chép số hãng, làm tròn).",
+    "Tom's Hardware dẫn trang tag (/uk/tag/rtx-5090), nội dung thay đổi theo thời gian; nên dẫn bài review/spec cụ thể.",
+    "memory_gb: excerpt NVIDIA không nguyên văn ('Memory Size: 32 GB; Memory Type: GDDR7' so với trang: 'Standard Memory Config 32 GB GDDR7').",
+    "memory_type: nguồn NVIDIA không có excerpt.",
+    "tdp_w: giá trị là TGP (Total Graphics Power) của hãng, không phải TDP; nên ghi chú."
+  ]
+}

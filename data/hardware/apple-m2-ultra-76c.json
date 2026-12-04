@@ -3,28 +3,36 @@
   "vendor": "apple",
   "name": "Apple M2 Ultra (GPU 76 nhân)",
   "kind": "apple_silicon",
-  "status": "candidate",
+  "status": "provisional",
   "notes": [
-    "Hồ sơ này tồn tại để chạy golden test tốc độ từ llama.cpp #4167. Còn thiếu dung lượng bộ nhớ từ nguồn của Apple."
+    "Hồ sơ phục vụ golden test tốc độ từ llama.cpp #4167. Dung lượng, băng thông, số nhân GPU đã có nguồn Apple (newsroom M2 Ultra)."
   ],
   "fields": {
     "memory_gb": {
-      "value": null,
+      "value": 192,
       "unit": "GB",
-      "method": "manual",
-      "status": "candidate",
-      "note": "Chưa có nguồn. hardware-curator lấy từ trang thông số của Apple.",
+      "method": "vendor_spec",
+      "status": "provisional",
+      "note": "Cấu hình bộ nhớ tối đa theo Apple (192 GB); cấu hình thấp hơn cần hồ sơ riêng. Nguồn độc lập: Macworld (trích lại thông số Apple, độc lập ở mức tổ chức).",
       "sources": [
         {
-          "url": "https://github.com/ggml-org/llama.cpp/discussions/4167",
-          "retrieved_at": "2026-12-04"
+          "url": "https://www.apple.com/newsroom/2023/06/apple-introduces-m2-ultra/",
+          "title": "Apple introduces M2 Ultra",
+          "retrieved_at": "2026-12-04",
+          "excerpt": "And it can be configured with a massive 192GB of unified memory, which enables workflows not possible on a PC."
+        },
+        {
+          "url": "https://www.macworld.com/article/1484944/mac-studio-m2-m3-max-ultra-release-date-price-specs.html",
+          "title": "Mac Studio M2 Max / M2 Ultra release date, price, specs (Macworld)",
+          "retrieved_at": "2026-12-04",
+          "excerpt": "supports 192GB of memory with 800GB/s of unified memory bandwidth."
         }
       ]
     },
     "memory_bandwidth_gbs": {
       "value": 800,
       "unit": "GB/s",
-      "method": "secondary_source",
+      "method": "vendor_spec",
       "status": "provisional",
       "sources": [
         {
@@ -32,19 +40,45 @@
           "title": "Performance of llama.cpp on Apple Silicon M-series",
           "retrieved_at": "2026-12-04",
           "excerpt": "Summary table row: M2 Ultra, BW 800 GB/s, GPU cores 76"
+        },
+        {
+          "url": "https://www.apple.com/newsroom/2023/06/apple-introduces-m2-ultra/",
+          "title": "Apple introduces M2 Ultra",
+          "retrieved_at": "2026-12-04",
+          "excerpt": "M2 Ultra features 800GB/s of system memory bandwidth, far greater than anything found in a PC."
+        },
+        {
+          "url": "https://www.macworld.com/article/1484944/mac-studio-m2-m3-max-ultra-release-date-price-specs.html",
+          "title": "Mac Studio M2 Max / M2 Ultra release date, price, specs (Macworld)",
+          "retrieved_at": "2026-12-04",
+          "excerpt": "supports 192GB of memory with 800GB/s of unified memory bandwidth."
         }
-      ]
+      ],
+      "note": "Apple ghi 800GB/s cho M2 Ultra. Nguồn gốc là Apple; llama.cpp #4167 và Macworld là nguồn thứ hai/thứ ba. Wikipedia ghi bảng 819.2 GB/s (giá trị tính từ bus), không dùng."
     },
     "gpu_cores": {
       "value": 76,
-      "method": "secondary_source",
+      "method": "vendor_spec",
       "status": "provisional",
       "sources": [
         {
           "url": "https://github.com/ggml-org/llama.cpp/discussions/4167",
           "retrieved_at": "2026-12-04"
+        },
+        {
+          "url": "https://www.apple.com/newsroom/2023/06/apple-introduces-m2-ultra/",
+          "title": "Apple introduces M2 Ultra",
+          "retrieved_at": "2026-12-04",
+          "excerpt": "The GPU can be configured with 60 or 76 next-generation cores."
+        },
+        {
+          "url": "https://www.macworld.com/article/1484944/mac-studio-m2-m3-max-ultra-release-date-price-specs.html",
+          "title": "Mac Studio M2 Max / M2 Ultra release date, price, specs (Macworld)",
+          "retrieved_at": "2026-12-04",
+          "excerpt": "up to a 76-core GPU"
         }
-      ]
+      ],
+      "note": "Apple: GPU cấu hình 60 hoặc 76 nhân; hồ sơ này là bản 76 nhân."
     }
   }
 }

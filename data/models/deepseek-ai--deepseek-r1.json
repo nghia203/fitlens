@@ -1,8 +1,8 @@
 {
   "id": "deepseek-ai/DeepSeek-R1",
   "revision": "56d4cbbb4d29f4355bab4b9a39ccb717a14ad5ad",
-  "status": "candidate",
-  "engine_supported": false,
+  "status": "verified",
+  "engine_supported": true,
   "architecture": {
     "model_type": "deepseek_v3",
     "architectures": [
@@ -14,115 +14,133 @@
     "num_hidden_layers": {
       "value": 61,
       "method": "file_metadata",
-      "status": "candidate",
+      "status": "verified",
       "sources": [
         {
           "url": "https://huggingface.co/deepseek-ai/DeepSeek-R1/blob/56d4cbbb4d29f4355bab4b9a39ccb717a14ad5ad/config.json",
           "retrieved_at": "2026-12-04",
           "excerpt": "num_hidden_layers: 61"
         }
-      ]
+      ],
+      "verified_by": "data-verifier",
+      "verified_at": "2026-12-04"
     },
     "hidden_size": {
       "value": 7168,
       "method": "file_metadata",
-      "status": "candidate",
+      "status": "verified",
       "sources": [
         {
           "url": "https://huggingface.co/deepseek-ai/DeepSeek-R1/blob/56d4cbbb4d29f4355bab4b9a39ccb717a14ad5ad/config.json",
           "retrieved_at": "2026-12-04",
           "excerpt": "hidden_size: 7168"
         }
-      ]
+      ],
+      "verified_by": "data-verifier",
+      "verified_at": "2026-12-04"
     },
     "num_attention_heads": {
       "value": 128,
       "method": "file_metadata",
-      "status": "candidate",
+      "status": "verified",
       "sources": [
         {
           "url": "https://huggingface.co/deepseek-ai/DeepSeek-R1/blob/56d4cbbb4d29f4355bab4b9a39ccb717a14ad5ad/config.json",
           "retrieved_at": "2026-12-04",
           "excerpt": "num_attention_heads: 128"
         }
-      ]
+      ],
+      "verified_by": "data-verifier",
+      "verified_at": "2026-12-04"
     },
     "vocab_size": {
       "value": 129280,
       "method": "file_metadata",
-      "status": "candidate",
+      "status": "verified",
       "sources": [
         {
           "url": "https://huggingface.co/deepseek-ai/DeepSeek-R1/blob/56d4cbbb4d29f4355bab4b9a39ccb717a14ad5ad/config.json",
           "retrieved_at": "2026-12-04",
           "excerpt": "vocab_size: 129280"
         }
-      ]
+      ],
+      "verified_by": "data-verifier",
+      "verified_at": "2026-12-04"
     },
     "torch_dtype": {
       "value": "bfloat16",
       "method": "file_metadata",
-      "status": "candidate",
+      "status": "verified",
       "sources": [
         {
           "url": "https://huggingface.co/deepseek-ai/DeepSeek-R1/blob/56d4cbbb4d29f4355bab4b9a39ccb717a14ad5ad/config.json",
           "retrieved_at": "2026-12-04",
           "excerpt": "torch_dtype: bfloat16"
         }
-      ]
+      ],
+      "verified_by": "data-verifier",
+      "verified_at": "2026-12-04"
     },
     "tie_word_embeddings": {
       "value": false,
       "method": "file_metadata",
-      "status": "candidate",
+      "status": "verified",
       "sources": [
         {
           "url": "https://huggingface.co/deepseek-ai/DeepSeek-R1/blob/56d4cbbb4d29f4355bab4b9a39ccb717a14ad5ad/config.json",
           "retrieved_at": "2026-12-04",
           "excerpt": "tie_word_embeddings: False"
         }
-      ]
+      ],
+      "verified_by": "data-verifier",
+      "verified_at": "2026-12-04"
     },
     "kv_lora_rank": {
       "value": 512,
       "method": "file_metadata",
-      "status": "candidate",
+      "status": "verified",
       "sources": [
         {
           "url": "https://huggingface.co/deepseek-ai/DeepSeek-R1/blob/56d4cbbb4d29f4355bab4b9a39ccb717a14ad5ad/config.json",
           "retrieved_at": "2026-12-04",
           "excerpt": "kv_lora_rank: 512"
         }
-      ]
+      ],
+      "verified_by": "data-verifier",
+      "verified_at": "2026-12-04"
     },
     "qk_rope_head_dim": {
       "value": 64,
       "method": "file_metadata",
-      "status": "candidate",
+      "status": "verified",
       "sources": [
         {
           "url": "https://huggingface.co/deepseek-ai/DeepSeek-R1/blob/56d4cbbb4d29f4355bab4b9a39ccb717a14ad5ad/config.json",
           "retrieved_at": "2026-12-04",
           "excerpt": "qk_rope_head_dim: 64"
         }
-      ]
+      ],
+      "verified_by": "data-verifier",
+      "verified_at": "2026-12-04"
     },
     "num_key_value_heads": {
       "value": 128,
       "method": "file_metadata",
-      "status": "candidate",
+      "status": "verified",
       "sources": [
         {
           "url": "https://huggingface.co/deepseek-ai/DeepSeek-R1/blob/56d4cbbb4d29f4355bab4b9a39ccb717a14ad5ad/config.json",
           "retrieved_at": "2026-12-04",
           "excerpt": "num_key_value_heads: 128"
         }
-      ]
+      ],
+      "verified_by": "data-verifier",
+      "verified_at": "2026-12-04"
     },
     "max_context": {
       "value": 163840,
       "method": "file_metadata",
-      "status": "candidate",
+      "status": "verified",
       "sources": [
         {
           "url": "https://huggingface.co/deepseek-ai/DeepSeek-R1/blob/56d4cbbb4d29f4355bab4b9a39ccb717a14ad5ad/config.json",
@@ -130,61 +148,75 @@
           "excerpt": "max_position_embeddings: 163840"
         }
       ],
-      "unit": "tokens"
+      "unit": "tokens",
+      "verified_by": "data-verifier",
+      "verified_at": "2026-12-04"
     },
     "num_experts": {
       "value": 256,
       "method": "file_metadata",
-      "status": "candidate",
+      "status": "verified",
       "sources": [
         {
           "url": "https://huggingface.co/deepseek-ai/DeepSeek-R1/blob/56d4cbbb4d29f4355bab4b9a39ccb717a14ad5ad/config.json",
           "retrieved_at": "2026-12-04",
           "excerpt": "n_routed_experts: 256"
         }
-      ]
+      ],
+      "verified_by": "data-verifier",
+      "verified_at": "2026-12-04"
     },
     "num_experts_per_tok": {
       "value": 8,
       "method": "file_metadata",
-      "status": "candidate",
+      "status": "verified",
       "sources": [
         {
           "url": "https://huggingface.co/deepseek-ai/DeepSeek-R1/blob/56d4cbbb4d29f4355bab4b9a39ccb717a14ad5ad/config.json",
           "retrieved_at": "2026-12-04"
         }
-      ]
+      ],
+      "verified_by": "data-verifier",
+      "verified_at": "2026-12-04"
     },
     "params_total": {
       "value": 684531386000,
       "method": "file_metadata",
-      "status": "candidate",
+      "status": "verified",
       "sources": [
         {
           "url": "https://huggingface.co/deepseek-ai/DeepSeek-R1/tree/56d4cbbb4d29f4355bab4b9a39ccb717a14ad5ad",
           "retrieved_at": "2026-12-04"
         }
       ],
-      "note": "Sum of tensor elements by dtype: {'BF16': 3918786560, 'F8_E4M3': 680571043840, 'F32': 41555600}"
+      "note": "Sum of tensor elements by dtype: {'BF16': 3918786560, 'F8_E4M3': 680571043840, 'F32': 41555600}",
+      "verified_by": "data-verifier",
+      "verified_at": "2026-12-04"
     },
-    "head_dim": {
-      "value": null,
-      "method": "file_metadata",
-      "status": "candidate",
-      "note": "MLA: config.json không có head_dim; engine chưa hỗ trợ deepseek_v3 (xem reports/needs).",
+    "params_active": {
+      "value": 40095965840,
+      "method": "derived",
+      "status": "verified",
       "sources": [
         {
-          "url": "https://huggingface.co/deepseek-ai/DeepSeek-R1/blob/56d4cbbb4d29f4355bab4b9a39ccb717a14ad5ad/config.json",
-          "retrieved_at": "2026-12-04",
-          "excerpt": "head_dim: (không có trong config.json)"
+          "url": "https://huggingface.co/deepseek-ai/DeepSeek-R1/tree/56d4cbbb4d29f4355bab4b9a39ccb717a14ad5ad",
+          "retrieved_at": "2026-12-04"
         }
-      ]
+      ],
+      "note": "params_total - routed + routed * k / E with routed-expert elements=665223659520 (tensors named *.experts.*), k=8, E=256. DeepSeek công bố 37B tham số kích hoạt cho model chính. Số ở đây cao hơn (~40,1B) vì tính cả bảng embedding đầu vào và module MTP (num_nextn_predict_layers) có trong checkpoint; ước tính tốc độ vì thế hơi bi quan (~8%).",
+      "derived_from": {
+        "formula": "params_total - routed_expert_params * (1 - num_experts_per_tok / num_experts)",
+        "inputs": [
+          "params_total",
+          "num_experts",
+          "num_experts_per_tok"
+        ]
+      },
+      "verified_by": "data-verifier",
+      "verified_at": "2026-12-04"
     }
   },
   "notes": [
-    "MoE: params_active not derived automatically; engine-engineer must add it.",
-    "Hub API parameter count agrees within 0.006%.",
-    "Non-standard attention (mla) on a model_type without a golden case: needs engine-engineer.",
-    "BLOCKER: engine does not support attention=mla for model_type=deepseek_v3"
+    "Hub API parameter count agrees within 0.006%."
   ]
 }
