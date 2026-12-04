@@ -1,0 +1,28 @@
+{
+  "id": "memory-llamacpp-qwen3-4b-thinking-2507-f16-262k",
+  "kind": "memory",
+  "status": "provisional",
+  "note": "Số đo thật: kích thước KV cache llama.cpp in khi khởi tạo (36864.00 MiB = 38654705664 byte). context_tokens = số ô (cells) trong log. Ollama; general.name = Qwen3 4B Thinking 2507. Bản 2507 có cùng hình KV với Qwen/Qwen3-4B (config: 36 layer, 8 KV head, head_dim 128), nên tham chiếu hồ sơ Qwen3-4B. Chỉ đo KV cache, không đo tổng VRAM. Cần người duyệt để lên verified.",
+  "input": {
+    "model": {
+      "ref": "Qwen/Qwen3-4B"
+    },
+    "runtime": "llama-cpp",
+    "kv_dtype": "f16",
+    "context_tokens": 262144,
+    "sequences": 1
+  },
+  "expected": {
+    "metric": "kv_cache_bytes",
+    "value": 38654705664,
+    "unit": "bytes"
+  },
+  "tolerance_pct": 25,
+  "sources": [
+    {
+      "url": "https://github.com/ollama/ollama/issues/16031",
+      "retrieved_at": "2026-12-04",
+      "excerpt": "llama_kv_cache: size = 36864.00 MiB (262144 cells,  36 layers,  1/1 seqs), K (f16): 18432.00 MiB, V (f16): 18432.00 MiB"
+    }
+  ]
+}
