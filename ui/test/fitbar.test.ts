@@ -37,7 +37,7 @@ test("view 1 snapshot on RTX 5090: tight", () => {
   assert.equal(v.title, TITLE);
   assert.equal(v.verdict, "tight");
   assert.equal(v.verdictText, "Sát ngưỡng — dung lượng nằm trong khoảng sai số");
-  assert.equal(v.unverified, true); // memory_gb and Q8_0 bpw are provisional
+  assert.equal(v.unverified, true); // Q8_0 bpw is still provisional
   assert.deepEqual(v.segments.map((s) => [s.part, s.label, s.text]), [
     ["weights", "Trọng số", "24.3 GiB – 40.5 GiB (điển hình 32.4 GiB)"],
     ["kv", "KV cache", "3.2 GiB – 5.3 GiB (điển hình 4.3 GiB)"],
@@ -49,7 +49,7 @@ test("view 1 snapshot on RTX 5090: tight", () => {
     kv: ["num_hidden_layers=64|verified", "num_key_value_heads=8|verified", "head_dim=128|verified",
       "kv_dtype=q8_0|", "context_tokens=32768|", "sequences=1|", "relErr=±25%|"],
     overhead: [],
-    free: ["memory_gb=32 GB|provisional", "relErr=±25%|"],
+    free: ["memory_gb=32 GB|verified", "relErr=±25%|"],
   });
   assert.ok(v.details.free.inputs[0].sources?.[0].url.startsWith("https://"));
 });
