@@ -1,0 +1,109 @@
+{
+  "record": "data/models/qwen--qwen2.5-0.5b.json",
+  "verifier": "data-verifier",
+  "date": "2026-12-04",
+  "verdict": "agree",
+  "fields": {
+    "revision": {
+      "file_value": "060db6499f32faf8b98477b0a26969ef7d8b9987",
+      "extracted": "060db6499f32faf8b98477b0a26969ef7d8b9987",
+      "match": true,
+      "source_url": "https://huggingface.co/Qwen/Qwen2.5-0.5B",
+      "found_text": "hf_fetch.py profile revision"
+    },
+    "architecture.model_type": {
+      "file_value": "qwen2",
+      "extracted": "qwen2",
+      "match": true,
+      "source_url": "https://huggingface.co/Qwen/Qwen2.5-0.5B/blob/060db6499f32faf8b98477b0a26969ef7d8b9987/config.json",
+      "found_text": "model_type: qwen2"
+    },
+    "architecture.architectures": {
+      "file_value": [
+        "Qwen2ForCausalLM"
+      ],
+      "extracted": [
+        "Qwen2ForCausalLM"
+      ],
+      "match": true,
+      "source_url": "https://huggingface.co/Qwen/Qwen2.5-0.5B/blob/060db6499f32faf8b98477b0a26969ef7d8b9987/config.json",
+      "found_text": "architectures: ['Qwen2ForCausalLM']"
+    },
+    "num_hidden_layers": {
+      "file_value": 24,
+      "extracted": 24,
+      "match": true,
+      "source_url": "https://huggingface.co/Qwen/Qwen2.5-0.5B/blob/060db6499f32faf8b98477b0a26969ef7d8b9987/config.json",
+      "found_text": "num_hidden_layers: 24"
+    },
+    "hidden_size": {
+      "file_value": 896,
+      "extracted": 896,
+      "match": true,
+      "source_url": "https://huggingface.co/Qwen/Qwen2.5-0.5B/blob/060db6499f32faf8b98477b0a26969ef7d8b9987/config.json",
+      "found_text": "hidden_size: 896"
+    },
+    "num_attention_heads": {
+      "file_value": 14,
+      "extracted": 14,
+      "match": true,
+      "source_url": "https://huggingface.co/Qwen/Qwen2.5-0.5B/blob/060db6499f32faf8b98477b0a26969ef7d8b9987/config.json",
+      "found_text": "num_attention_heads: 14"
+    },
+    "vocab_size": {
+      "file_value": 151936,
+      "extracted": 151936,
+      "match": true,
+      "source_url": "https://huggingface.co/Qwen/Qwen2.5-0.5B/blob/060db6499f32faf8b98477b0a26969ef7d8b9987/config.json",
+      "found_text": "vocab_size: 151936"
+    },
+    "torch_dtype": {
+      "file_value": "bfloat16",
+      "extracted": "bfloat16",
+      "match": true,
+      "source_url": "https://huggingface.co/Qwen/Qwen2.5-0.5B/blob/060db6499f32faf8b98477b0a26969ef7d8b9987/config.json",
+      "found_text": "torch_dtype: bfloat16"
+    },
+    "tie_word_embeddings": {
+      "file_value": true,
+      "extracted": true,
+      "match": true,
+      "source_url": "https://huggingface.co/Qwen/Qwen2.5-0.5B/blob/060db6499f32faf8b98477b0a26969ef7d8b9987/config.json",
+      "found_text": "tie_word_embeddings: True"
+    },
+    "num_key_value_heads": {
+      "file_value": 2,
+      "extracted": 2,
+      "match": true,
+      "source_url": "https://huggingface.co/Qwen/Qwen2.5-0.5B/blob/060db6499f32faf8b98477b0a26969ef7d8b9987/config.json",
+      "found_text": "num_key_value_heads: 2"
+    },
+    "head_dim": {
+      "file_value": 64,
+      "extracted": 64,
+      "match": true,
+      "source_url": "https://huggingface.co/Qwen/Qwen2.5-0.5B/tree/060db6499f32faf8b98477b0a26969ef7d8b9987",
+      "found_text": "model.layers.0.self_attn.k_proj.weight shape [128, 896] / num_key_value_heads 2 = 64 (model.safetensors header)"
+    },
+    "max_context": {
+      "file_value": 32768,
+      "extracted": 32768,
+      "match": true,
+      "source_url": "https://huggingface.co/Qwen/Qwen2.5-0.5B/blob/060db6499f32faf8b98477b0a26969ef7d8b9987/config.json",
+      "found_text": "max_position_embeddings: 32768",
+      "unit": "tokens"
+    },
+    "params_total": {
+      "file_value": 494032768,
+      "extracted": 494032768,
+      "match": true,
+      "source_url": "https://huggingface.co/Qwen/Qwen2.5-0.5B/tree/060db6499f32faf8b98477b0a26969ef7d8b9987",
+      "found_text": "hf_fetch profile: Sum of tensor elements by dtype: {'BF16': 494032768}"
+    }
+  },
+  "issues": [
+    "Không có trường nào lệch. Toàn bộ file trùng khớp với kết quả hf_fetch.py profile chạy lại; config.json tải trực tiếp ở cùng revision cũng khớp. Nguồn duy nhất là huggingface.co (không thuộc danh sách cấm); không có số có điều kiện.",
+    "config.json có sliding_window: 32768 nhưng use_sliding_window: false; file không ghi sliding_window là đúng.",
+    "head_dim và params_total có nguồn là trang tree (không có excerpt); giá trị đo lại từ header safetensors khớp."
+  ]
+}

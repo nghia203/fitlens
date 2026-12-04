@@ -1,0 +1,187 @@
+{
+  "id": "Qwen/Qwen3-Coder-30B-A3B-Instruct",
+  "revision": "b2cff646eb4bb1d68355c01b18ae02e7cf42d120",
+  "status": "verified",
+  "engine_supported": true,
+  "architecture": {
+    "model_type": "qwen3_moe",
+    "architectures": [
+      "Qwen3MoeForCausalLM"
+    ],
+    "attention": "gqa"
+  },
+  "fields": {
+    "num_hidden_layers": {
+      "value": 48,
+      "method": "file_metadata",
+      "status": "verified",
+      "sources": [
+        {
+          "url": "https://huggingface.co/Qwen/Qwen3-Coder-30B-A3B-Instruct/blob/b2cff646eb4bb1d68355c01b18ae02e7cf42d120/config.json",
+          "retrieved_at": "2026-12-04",
+          "excerpt": "num_hidden_layers: 48"
+        }
+      ],
+      "verified_by": "data-verifier",
+      "verified_at": "2026-12-04"
+    },
+    "hidden_size": {
+      "value": 2048,
+      "method": "file_metadata",
+      "status": "verified",
+      "sources": [
+        {
+          "url": "https://huggingface.co/Qwen/Qwen3-Coder-30B-A3B-Instruct/blob/b2cff646eb4bb1d68355c01b18ae02e7cf42d120/config.json",
+          "retrieved_at": "2026-12-04",
+          "excerpt": "hidden_size: 2048"
+        }
+      ],
+      "verified_by": "data-verifier",
+      "verified_at": "2026-12-04"
+    },
+    "num_attention_heads": {
+      "value": 32,
+      "method": "file_metadata",
+      "status": "verified",
+      "sources": [
+        {
+          "url": "https://huggingface.co/Qwen/Qwen3-Coder-30B-A3B-Instruct/blob/b2cff646eb4bb1d68355c01b18ae02e7cf42d120/config.json",
+          "retrieved_at": "2026-12-04",
+          "excerpt": "num_attention_heads: 32"
+        }
+      ],
+      "verified_by": "data-verifier",
+      "verified_at": "2026-12-04"
+    },
+    "vocab_size": {
+      "value": 151936,
+      "method": "file_metadata",
+      "status": "verified",
+      "sources": [
+        {
+          "url": "https://huggingface.co/Qwen/Qwen3-Coder-30B-A3B-Instruct/blob/b2cff646eb4bb1d68355c01b18ae02e7cf42d120/config.json",
+          "retrieved_at": "2026-12-04",
+          "excerpt": "vocab_size: 151936"
+        }
+      ],
+      "verified_by": "data-verifier",
+      "verified_at": "2026-12-04"
+    },
+    "torch_dtype": {
+      "value": "bfloat16",
+      "method": "file_metadata",
+      "status": "verified",
+      "sources": [
+        {
+          "url": "https://huggingface.co/Qwen/Qwen3-Coder-30B-A3B-Instruct/blob/b2cff646eb4bb1d68355c01b18ae02e7cf42d120/config.json",
+          "retrieved_at": "2026-12-04",
+          "excerpt": "torch_dtype: bfloat16"
+        }
+      ],
+      "verified_by": "data-verifier",
+      "verified_at": "2026-12-04"
+    },
+    "tie_word_embeddings": {
+      "value": false,
+      "method": "file_metadata",
+      "status": "verified",
+      "sources": [
+        {
+          "url": "https://huggingface.co/Qwen/Qwen3-Coder-30B-A3B-Instruct/blob/b2cff646eb4bb1d68355c01b18ae02e7cf42d120/config.json",
+          "retrieved_at": "2026-12-04",
+          "excerpt": "tie_word_embeddings: False"
+        }
+      ],
+      "verified_by": "data-verifier",
+      "verified_at": "2026-12-04"
+    },
+    "num_key_value_heads": {
+      "value": 4,
+      "method": "file_metadata",
+      "status": "verified",
+      "sources": [
+        {
+          "url": "https://huggingface.co/Qwen/Qwen3-Coder-30B-A3B-Instruct/blob/b2cff646eb4bb1d68355c01b18ae02e7cf42d120/config.json",
+          "retrieved_at": "2026-12-04",
+          "excerpt": "num_key_value_heads: 4"
+        }
+      ],
+      "verified_by": "data-verifier",
+      "verified_at": "2026-12-04"
+    },
+    "head_dim": {
+      "value": 128,
+      "method": "file_metadata",
+      "status": "verified",
+      "sources": [
+        {
+          "url": "https://huggingface.co/Qwen/Qwen3-Coder-30B-A3B-Instruct/blob/b2cff646eb4bb1d68355c01b18ae02e7cf42d120/config.json",
+          "retrieved_at": "2026-12-04",
+          "excerpt": "head_dim: 128"
+        }
+      ],
+      "verified_by": "data-verifier",
+      "verified_at": "2026-12-04"
+    },
+    "max_context": {
+      "value": 262144,
+      "method": "file_metadata",
+      "status": "verified",
+      "sources": [
+        {
+          "url": "https://huggingface.co/Qwen/Qwen3-Coder-30B-A3B-Instruct/blob/b2cff646eb4bb1d68355c01b18ae02e7cf42d120/config.json",
+          "retrieved_at": "2026-12-04",
+          "excerpt": "max_position_embeddings: 262144"
+        }
+      ],
+      "unit": "tokens",
+      "verified_by": "data-verifier",
+      "verified_at": "2026-12-04"
+    },
+    "num_experts": {
+      "value": 128,
+      "method": "file_metadata",
+      "status": "verified",
+      "sources": [
+        {
+          "url": "https://huggingface.co/Qwen/Qwen3-Coder-30B-A3B-Instruct/blob/b2cff646eb4bb1d68355c01b18ae02e7cf42d120/config.json",
+          "retrieved_at": "2026-12-04",
+          "excerpt": "num_experts: 128"
+        }
+      ],
+      "verified_by": "data-verifier",
+      "verified_at": "2026-12-04"
+    },
+    "num_experts_per_tok": {
+      "value": 8,
+      "method": "file_metadata",
+      "status": "verified",
+      "sources": [
+        {
+          "url": "https://huggingface.co/Qwen/Qwen3-Coder-30B-A3B-Instruct/blob/b2cff646eb4bb1d68355c01b18ae02e7cf42d120/config.json",
+          "retrieved_at": "2026-12-04"
+        }
+      ],
+      "verified_by": "data-verifier",
+      "verified_at": "2026-12-04"
+    },
+    "params_total": {
+      "value": 30532122624,
+      "method": "file_metadata",
+      "status": "verified",
+      "sources": [
+        {
+          "url": "https://huggingface.co/Qwen/Qwen3-Coder-30B-A3B-Instruct/tree/b2cff646eb4bb1d68355c01b18ae02e7cf42d120",
+          "retrieved_at": "2026-12-04"
+        }
+      ],
+      "note": "Sum of tensor elements by dtype: {'BF16': 30532122624}",
+      "verified_by": "data-verifier",
+      "verified_at": "2026-12-04"
+    }
+  },
+  "notes": [
+    "MoE: params_active not derived automatically; engine-engineer must add it.",
+    "Hub API parameter count agrees within 0.000%."
+  ]
+}

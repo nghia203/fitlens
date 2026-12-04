@@ -1,0 +1,110 @@
+{
+  "record": "data/models/qwen--qwen3-4b.json",
+  "verifier": "data-verifier",
+  "date": "2026-12-04",
+  "verdict": "agree",
+  "revision_check": {
+    "file_value": "1cfa9a7208912126459214e8b04321603b3df60c",
+    "extracted": "1cfa9a7208912126459214e8b04321603b3df60c",
+    "match": true,
+    "method": "uv run python3 tools/hf_fetch.py profile Qwen/Qwen3-4B (re-run) + raw config.json and safetensors index fetched at pinned commit"
+  },
+  "fields": {
+    "model_type": {
+      "file_value": "qwen3",
+      "extracted": "qwen3",
+      "match": true,
+      "source_url": "https://huggingface.co/Qwen/Qwen3-4B/raw/1cfa9a7208912126459214e8b04321603b3df60c/config.json",
+      "found_text": "\"model_type\": \"qwen3\""
+    },
+    "architectures": {
+      "file_value": [
+        "Qwen3ForCausalLM"
+      ],
+      "extracted": [
+        "Qwen3ForCausalLM"
+      ],
+      "match": true,
+      "source_url": "https://huggingface.co/Qwen/Qwen3-4B/raw/1cfa9a7208912126459214e8b04321603b3df60c/config.json",
+      "found_text": "\"architectures\": [\"Qwen3ForCausalLM\"]"
+    },
+    "num_hidden_layers": {
+      "file_value": 36,
+      "extracted": 36,
+      "match": true,
+      "source_url": "https://huggingface.co/Qwen/Qwen3-4B/raw/1cfa9a7208912126459214e8b04321603b3df60c/config.json",
+      "found_text": "\"num_hidden_layers\": 36"
+    },
+    "hidden_size": {
+      "file_value": 2560,
+      "extracted": 2560,
+      "match": true,
+      "source_url": "https://huggingface.co/Qwen/Qwen3-4B/raw/1cfa9a7208912126459214e8b04321603b3df60c/config.json",
+      "found_text": "\"hidden_size\": 2560"
+    },
+    "num_attention_heads": {
+      "file_value": 32,
+      "extracted": 32,
+      "match": true,
+      "source_url": "https://huggingface.co/Qwen/Qwen3-4B/raw/1cfa9a7208912126459214e8b04321603b3df60c/config.json",
+      "found_text": "\"num_attention_heads\": 32"
+    },
+    "vocab_size": {
+      "file_value": 151936,
+      "extracted": 151936,
+      "match": true,
+      "source_url": "https://huggingface.co/Qwen/Qwen3-4B/raw/1cfa9a7208912126459214e8b04321603b3df60c/config.json",
+      "found_text": "\"vocab_size\": 151936"
+    },
+    "torch_dtype": {
+      "file_value": "bfloat16",
+      "extracted": "bfloat16",
+      "match": true,
+      "source_url": "https://huggingface.co/Qwen/Qwen3-4B/raw/1cfa9a7208912126459214e8b04321603b3df60c/config.json",
+      "found_text": "\"torch_dtype\": \"bfloat16\""
+    },
+    "tie_word_embeddings": {
+      "file_value": true,
+      "extracted": true,
+      "match": true,
+      "source_url": "https://huggingface.co/Qwen/Qwen3-4B/raw/1cfa9a7208912126459214e8b04321603b3df60c/config.json",
+      "found_text": "\"tie_word_embeddings\": true"
+    },
+    "num_key_value_heads": {
+      "file_value": 8,
+      "extracted": 8,
+      "match": true,
+      "source_url": "https://huggingface.co/Qwen/Qwen3-4B/raw/1cfa9a7208912126459214e8b04321603b3df60c/config.json",
+      "found_text": "\"num_key_value_heads\": 8"
+    },
+    "head_dim": {
+      "file_value": 128,
+      "extracted": 128,
+      "match": true,
+      "source_url": "https://huggingface.co/Qwen/Qwen3-4B/raw/1cfa9a7208912126459214e8b04321603b3df60c/config.json",
+      "found_text": "\"head_dim\": 128"
+    },
+    "max_context": {
+      "file_value": 40960,
+      "file_unit": "tokens",
+      "extracted": 40960,
+      "match": true,
+      "source_url": "https://huggingface.co/Qwen/Qwen3-4B/raw/1cfa9a7208912126459214e8b04321603b3df60c/config.json",
+      "found_text": "\"max_position_embeddings\": 40960"
+    },
+    "params_total": {
+      "file_value": 4022468096,
+      "extracted": 4022468096,
+      "match": true,
+      "source_url": "https://huggingface.co/Qwen/Qwen3-4B/resolve/1cfa9a7208912126459214e8b04321603b3df60c/model.safetensors.index.json",
+      "found_text": "Sum of tensor elements by dtype: {'BF16': 4022468096}; index metadata total_size / 2 bytes = 4022468096"
+    }
+  },
+  "issues": [
+    "Raw config.json at pinned commit independently fetched; all values match. head_dim=128 is explicit in config (hidden_size/num_heads would give 80), not derived.",
+    "params_total 4022468096 = index metadata total_size 8044936192 / 2 bytes (all BF16). No lm_head tensor in weight_map, so the tied embedding is counted once here (unlike Qwen3-0.6B / 1.7B).",
+    "max_context 40960 is native max_position_embeddings; rope_scaling is null in config, no conditional/extended number recorded as plain.",
+    "Field attention='gqa' is a derived classification (32 Q heads, 8 KV heads), consistent with config.",
+    "Sources are huggingface.co at the pinned commit; none on blocked list."
+  ]
+}

@@ -1,0 +1,141 @@
+{
+  "id": "microsoft/phi-4",
+  "revision": "2db69c1c3e91a05d2c64a3185acfbaf36f744e25",
+  "status": "candidate",
+  "engine_supported": true,
+  "architecture": {
+    "model_type": "phi3",
+    "architectures": [
+      "Phi3ForCausalLM"
+    ],
+    "attention": "gqa"
+  },
+  "fields": {
+    "num_hidden_layers": {
+      "value": 40,
+      "method": "file_metadata",
+      "status": "candidate",
+      "sources": [
+        {
+          "url": "https://huggingface.co/microsoft/phi-4/blob/2db69c1c3e91a05d2c64a3185acfbaf36f744e25/config.json",
+          "retrieved_at": "2026-12-04",
+          "excerpt": "num_hidden_layers: 40"
+        }
+      ]
+    },
+    "hidden_size": {
+      "value": 5120,
+      "method": "file_metadata",
+      "status": "candidate",
+      "sources": [
+        {
+          "url": "https://huggingface.co/microsoft/phi-4/blob/2db69c1c3e91a05d2c64a3185acfbaf36f744e25/config.json",
+          "retrieved_at": "2026-12-04",
+          "excerpt": "hidden_size: 5120"
+        }
+      ]
+    },
+    "num_attention_heads": {
+      "value": 40,
+      "method": "file_metadata",
+      "status": "candidate",
+      "sources": [
+        {
+          "url": "https://huggingface.co/microsoft/phi-4/blob/2db69c1c3e91a05d2c64a3185acfbaf36f744e25/config.json",
+          "retrieved_at": "2026-12-04",
+          "excerpt": "num_attention_heads: 40"
+        }
+      ]
+    },
+    "vocab_size": {
+      "value": 100352,
+      "method": "file_metadata",
+      "status": "candidate",
+      "sources": [
+        {
+          "url": "https://huggingface.co/microsoft/phi-4/blob/2db69c1c3e91a05d2c64a3185acfbaf36f744e25/config.json",
+          "retrieved_at": "2026-12-04",
+          "excerpt": "vocab_size: 100352"
+        }
+      ]
+    },
+    "torch_dtype": {
+      "value": "bfloat16",
+      "method": "file_metadata",
+      "status": "candidate",
+      "sources": [
+        {
+          "url": "https://huggingface.co/microsoft/phi-4/blob/2db69c1c3e91a05d2c64a3185acfbaf36f744e25/config.json",
+          "retrieved_at": "2026-12-04",
+          "excerpt": "torch_dtype: bfloat16"
+        }
+      ]
+    },
+    "tie_word_embeddings": {
+      "value": false,
+      "method": "file_metadata",
+      "status": "candidate",
+      "sources": [
+        {
+          "url": "https://huggingface.co/microsoft/phi-4/blob/2db69c1c3e91a05d2c64a3185acfbaf36f744e25/config.json",
+          "retrieved_at": "2026-12-04",
+          "excerpt": "tie_word_embeddings: False"
+        }
+      ]
+    },
+    "num_key_value_heads": {
+      "value": 10,
+      "method": "file_metadata",
+      "status": "candidate",
+      "sources": [
+        {
+          "url": "https://huggingface.co/microsoft/phi-4/blob/2db69c1c3e91a05d2c64a3185acfbaf36f744e25/config.json",
+          "retrieved_at": "2026-12-04",
+          "excerpt": "num_key_value_heads: 10"
+        }
+      ]
+    },
+    "max_context": {
+      "value": 16384,
+      "method": "file_metadata",
+      "status": "candidate",
+      "sources": [
+        {
+          "url": "https://huggingface.co/microsoft/phi-4/blob/2db69c1c3e91a05d2c64a3185acfbaf36f744e25/config.json",
+          "retrieved_at": "2026-12-04",
+          "excerpt": "max_position_embeddings: 16384"
+        }
+      ],
+      "unit": "tokens"
+    },
+    "params_total": {
+      "value": 14659507200,
+      "method": "file_metadata",
+      "status": "candidate",
+      "sources": [
+        {
+          "url": "https://huggingface.co/microsoft/phi-4/tree/2db69c1c3e91a05d2c64a3185acfbaf36f744e25",
+          "retrieved_at": "2026-12-04"
+        }
+      ],
+      "note": "Sum of tensor elements by dtype: {'BF16': 14659507200}"
+    },
+    "head_dim": {
+      "value": null,
+      "method": "file_metadata",
+      "status": "candidate",
+      "note": "config.json không có head_dim và không đo được từ shape tensor; cần người duyệt (không suy từ hidden_size/num_heads).",
+      "sources": [
+        {
+          "url": "https://huggingface.co/microsoft/phi-4/blob/2db69c1c3e91a05d2c64a3185acfbaf36f744e25/config.json",
+          "retrieved_at": "2026-12-04",
+          "excerpt": "head_dim: (không có trong config.json)"
+        }
+      ]
+    }
+  },
+  "notes": [
+    "Hub API parameter count agrees within 0.000%.",
+    "BLOCKER: head_dim missing from config and not measurable from tensor shapes"
+  ]
+}

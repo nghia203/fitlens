@@ -1,0 +1,111 @@
+{
+  "record": "data/models/qwen--qwen3-32b.json",
+  "verifier": "data-verifier",
+  "date": "2026-12-04",
+  "verdict": "agree",
+  "revision_check": {
+    "file_value": "9216db5781bf21249d130ec9da846c4624c16137",
+    "extracted": "9216db5781bf21249d130ec9da846c4624c16137",
+    "match": true,
+    "method": "uv run python3 tools/hf_fetch.py profile Qwen/Qwen3-32B (re-run) + raw config.json fetched at pinned commit + safetensors shard headers"
+  },
+  "fields": {
+    "model_type": {
+      "file_value": "qwen3",
+      "extracted": "qwen3",
+      "match": true,
+      "source_url": "https://huggingface.co/Qwen/Qwen3-32B/raw/9216db5781bf21249d130ec9da846c4624c16137/config.json",
+      "found_text": "\"model_type\": \"qwen3\""
+    },
+    "architectures": {
+      "file_value": [
+        "Qwen3ForCausalLM"
+      ],
+      "extracted": [
+        "Qwen3ForCausalLM"
+      ],
+      "match": true,
+      "source_url": "https://huggingface.co/Qwen/Qwen3-32B/raw/9216db5781bf21249d130ec9da846c4624c16137/config.json",
+      "found_text": "\"architectures\": [\"Qwen3ForCausalLM\"]"
+    },
+    "num_hidden_layers": {
+      "file_value": 64,
+      "extracted": 64,
+      "match": true,
+      "source_url": "https://huggingface.co/Qwen/Qwen3-32B/raw/9216db5781bf21249d130ec9da846c4624c16137/config.json",
+      "found_text": "\"num_hidden_layers\": 64"
+    },
+    "hidden_size": {
+      "file_value": 5120,
+      "extracted": 5120,
+      "match": true,
+      "source_url": "https://huggingface.co/Qwen/Qwen3-32B/raw/9216db5781bf21249d130ec9da846c4624c16137/config.json",
+      "found_text": "\"hidden_size\": 5120"
+    },
+    "num_attention_heads": {
+      "file_value": 64,
+      "extracted": 64,
+      "match": true,
+      "source_url": "https://huggingface.co/Qwen/Qwen3-32B/raw/9216db5781bf21249d130ec9da846c4624c16137/config.json",
+      "found_text": "\"num_attention_heads\": 64"
+    },
+    "num_key_value_heads": {
+      "file_value": 8,
+      "extracted": 8,
+      "match": true,
+      "source_url": "https://huggingface.co/Qwen/Qwen3-32B/raw/9216db5781bf21249d130ec9da846c4624c16137/config.json",
+      "found_text": "\"num_key_value_heads\": 8"
+    },
+    "head_dim": {
+      "file_value": 128,
+      "extracted": 128,
+      "match": true,
+      "source_url": "https://huggingface.co/Qwen/Qwen3-32B/raw/9216db5781bf21249d130ec9da846c4624c16137/config.json",
+      "found_text": "\"head_dim\": 128 (explicit in config, not derived; hidden_size/num_attention_heads = 80)"
+    },
+    "vocab_size": {
+      "file_value": 151936,
+      "extracted": 151936,
+      "match": true,
+      "source_url": "https://huggingface.co/Qwen/Qwen3-32B/raw/9216db5781bf21249d130ec9da846c4624c16137/config.json",
+      "found_text": "\"vocab_size\": 151936"
+    },
+    "torch_dtype": {
+      "file_value": "bfloat16",
+      "extracted": "bfloat16",
+      "match": true,
+      "source_url": "https://huggingface.co/Qwen/Qwen3-32B/raw/9216db5781bf21249d130ec9da846c4624c16137/config.json",
+      "found_text": "\"torch_dtype\": \"bfloat16\""
+    },
+    "tie_word_embeddings": {
+      "file_value": false,
+      "extracted": false,
+      "match": true,
+      "source_url": "https://huggingface.co/Qwen/Qwen3-32B/raw/9216db5781bf21249d130ec9da846c4624c16137/config.json",
+      "found_text": "\"tie_word_embeddings\": false"
+    },
+    "max_context": {
+      "file_value": 40960,
+      "file_unit": "tokens",
+      "extracted": 40960,
+      "match": true,
+      "source_url": "https://huggingface.co/Qwen/Qwen3-32B/raw/9216db5781bf21249d130ec9da846c4624c16137/config.json",
+      "found_text": "\"max_position_embeddings\": 40960 (rope_scaling: null)"
+    },
+    "params_total": {
+      "file_value": 32762123264,
+      "extracted": 32762123264,
+      "match": true,
+      "source_url": "https://huggingface.co/Qwen/Qwen3-32B/resolve/9216db5781bf21249d130ec9da846c4624c16137/model.safetensors.index.json",
+      "found_text": "Read safetensors headers (HTTP Range) of all 17 shards listed in model.safetensors.index.json: 707 tensors, all BF16, sum of elements = 32762123264"
+    }
+  },
+  "issues": [
+    "Re-run of `uv run python3 tools/hf_fetch.py profile Qwen/Qwen3-32B` produced JSON identical to the file (all fields, revision, notes).",
+    "Caveat, not a mismatch: max_context=40960 is max_position_embeddings from config.json (matches cited source). Model card at main says 'Context Length: 32,768 natively and 131,072 tokens with YaRN'. The UI/engine should not present 40960 as the vendor-stated native context, and 131,072 is conditional on YaRN rope scaling (not stored in this record).",
+    "tie_word_embeddings=false; safetensors contain separate lm_head.weight and model.embed_tokens.weight, so params_total has no double-counting issue.",
+    "Field architecture.attention='gqa' is a derived classification (64 query heads, 8 KV heads), consistent with config; no source string to match verbatim.",
+    "Minor: params_total source (tree URL) has no excerpt; derivation is described in note. Value independently confirmed from shard headers.",
+    "Sources are huggingface.co at the pinned commit; none are in blocked_sources (techpowerup.com, corsproxy.io). No conditional vendor numbers (sparsity/'up to') involved."
+  ]
+}
