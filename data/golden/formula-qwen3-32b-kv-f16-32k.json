@@ -1,0 +1,24 @@
+{
+  "id": "formula-qwen3-32b-kv-f16-32k",
+  "kind": "formula",
+  "status": "verified",
+  "note": "GQA: 2 x 64 layer x 8 KV head x 128 head_dim x 2 byte x 32768 token = 8 GiB. Kiểm tra cài đặt công thức và việc dùng head_dim thật (không suy từ hidden_size).",
+  "input": {
+    "model": {
+      "attention": "gqa",
+      "num_hidden_layers": 64,
+      "num_attention_heads": 64,
+      "num_key_value_heads": 8,
+      "head_dim": 128,
+      "hidden_size": 5120
+    },
+    "kv_dtype": "f16",
+    "context_tokens": 32768,
+    "sequences": 1
+  },
+  "expected": { "metric": "kv_cache_bytes", "value": 8589934592, "unit": "bytes" },
+  "tolerance_pct": 0.01,
+  "sources": [
+    { "url": "https://huggingface.co/Qwen/Qwen3-32B/raw/main/config.json", "retrieved_at": "2026-12-04" }
+  ]
+}

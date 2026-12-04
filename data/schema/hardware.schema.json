@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://fitlens.local/schema/hardware.schema.json",
+  "title": "Hồ sơ phần cứng",
+  "type": "object",
+  "required": ["id", "vendor", "name", "kind", "status", "fields"],
+  "additionalProperties": false,
+  "properties": {
+    "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$" },
+    "vendor": { "enum": ["nvidia", "amd", "apple", "intel", "other"] },
+    "name": { "type": "string" },
+    "kind": { "enum": ["discrete_gpu", "datacenter_gpu", "apple_silicon", "apu", "cpu"] },
+    "status": { "$ref": "common.schema.json#/$defs/status" },
+    "fields": {
+      "type": "object",
+      "required": ["memory_gb"],
+      "propertyNames": {
+        "enum": [
+          "memory_gb", "memory_type", "memory_bus_bits", "memory_bandwidth_gbs",
+          "fp16_tflops_dense", "fp16_tflops_sparse", "fp8_tflops_dense", "fp8_tflops_sparse",
+          "int8_tops", "ai_tops_vendor",
+          "interconnect_type", "interconnect_bandwidth_gbs", "nvlink_supported",
+          "tdp_w", "gpu_memory_fraction_default", "gpu_cores"
+        ]
+      },
+      "additionalProperties": { "$ref": "common.schema.json#/$defs/sourced" }
+    },
+    "notes": { "type": "array", "items": { "type": "string" } }
+  }
+}

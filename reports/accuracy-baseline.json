@@ -1,0 +1,61 @@
+{
+  "summary": {
+    "memory_cases_verified": 0,
+    "speed_cases_verified": 0,
+    "memory_median_error_pct": null,
+    "speed_median_error_pct": null,
+    "not_gated": [
+      "speed-m2-ultra-llama2-7b-q4-0-tg"
+    ]
+  },
+  "cases": [
+    {
+      "id": "formula-q8-kv-ratio",
+      "kind": "formula",
+      "status": "verified",
+      "expected": 4563402752,
+      "python": 4563402752.0,
+      "error_pct": 0.0,
+      "typescript": 4563402752,
+      "crosscheck_diff_pct": 0.0
+    },
+    {
+      "id": "formula-qwen3-32b-kv-f16-32k",
+      "kind": "formula",
+      "status": "verified",
+      "expected": 8589934592,
+      "python": 8589934592.0,
+      "error_pct": 0.0,
+      "typescript": 8589934592,
+      "crosscheck_diff_pct": 0.0
+    },
+    {
+      "id": "formula-synthetic-hybrid-swa",
+      "kind": "formula",
+      "status": "verified",
+      "expected": 41943040,
+      "python": 41943040.0,
+      "error_pct": 0.0,
+      "typescript": 41943040,
+      "crosscheck_diff_pct": 0.0
+    },
+    {
+      "id": "formula-synthetic-mla",
+      "kind": "formula",
+      "status": "verified",
+      "expected": 283115520,
+      "python": 283115520.0,
+      "error_pct": 0.0,
+      "typescript": 283115520,
+      "crosscheck_diff_pct": 0.0
+    },
+    {
+      "id": "speed-m2-ultra-llama2-7b-q4-0-tg",
+      "kind": "speed",
+      "status": "candidate",
+      "expected": 94.27,
+      "not_evaluable": "no model profile for meta-llama/Llama-2-7b-hf"
+    }
+  ],
+  "failures": []
+}

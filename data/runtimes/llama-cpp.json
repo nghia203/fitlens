@@ -1,0 +1,40 @@
+{
+  "id": "llama-cpp",
+  "name": "llama.cpp",
+  "repo": "ggml-org/llama.cpp",
+  "status": "provisional",
+  "versions": [
+    {
+      "version": "unpinned@2026-12-04",
+      "settings": {
+        "kv_cache_types_common": {
+          "value": ["f16", "q8_0", "q4_0"],
+          "method": "secondary_source",
+          "status": "provisional",
+          "note": "Cần đối chiếu với README của llama-server ở một bản phát hành cụ thể (runtime-curator).",
+          "sources": [{ "url": "https://llmhardware.io/guides/kv-cache-quantization-ollama-llama-cpp", "retrieved_at": "2026-12-04" }]
+        },
+        "v_cache_quant_requires_flash_attn": {
+          "value": true,
+          "method": "secondary_source",
+          "status": "provisional",
+          "note": "Chỉ áp dụng cho V cache; K cache lượng tử hoá không cần.",
+          "sources": [{ "url": "https://llmhardware.io/guides/kv-cache-quantization-ollama-llama-cpp", "retrieved_at": "2026-12-04", "excerpt": "The check is on the V cache only." }]
+        },
+        "kv_q8_0_size_ratio_vs_f16": {
+          "value": 0.531,
+          "method": "secondary_source",
+          "status": "provisional",
+          "note": "Khớp với tính toán khối q8_0: 34 byte / 32 giá trị so với 2 byte.",
+          "sources": [{ "url": "https://llmhardware.io/guides/kv-cache-quantization-ollama-llama-cpp", "retrieved_at": "2026-12-04", "excerpt": "53.1 percent of the f16 size" }]
+        },
+        "kv_q4_0_size_ratio_vs_f16": {
+          "value": 0.281,
+          "method": "secondary_source",
+          "status": "provisional",
+          "sources": [{ "url": "https://llmhardware.io/guides/kv-cache-quantization-ollama-llama-cpp", "retrieved_at": "2026-12-04", "excerpt": "28.1 percent" }]
+        }
+      }
+    }
+  ]
+}

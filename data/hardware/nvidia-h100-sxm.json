@@ -1,0 +1,101 @@
+{
+  "id": "nvidia-h100-sxm",
+  "vendor": "nvidia",
+  "name": "NVIDIA H100 SXM",
+  "kind": "datacenter_gpu",
+  "status": "provisional",
+  "fields": {
+    "memory_gb": {
+      "value": 80,
+      "unit": "GB",
+      "method": "vendor_spec",
+      "status": "provisional",
+      "sources": [
+        {
+          "url": "https://www.nvidia.com/en-us/data-center/h100/",
+          "title": "NVIDIA H100 Tensor Core GPU",
+          "retrieved_at": "2026-12-04",
+          "excerpt": "Specifications table, H100 SXM column: GPU memory 80GB"
+        }
+      ]
+    },
+    "memory_bandwidth_gbs": {
+      "value": 3350,
+      "unit": "GB/s",
+      "method": "vendor_spec",
+      "status": "provisional",
+      "sources": [
+        {
+          "url": "https://www.nvidia.com/en-us/data-center/h100/",
+          "title": "NVIDIA H100 Tensor Core GPU",
+          "retrieved_at": "2026-12-04",
+          "excerpt": "Specifications table, H100 SXM column: GPU memory bandwidth 3.35TB/s"
+        }
+      ]
+    },
+    "fp16_tflops_sparse": {
+      "value": 1979,
+      "unit": "TFLOPS",
+      "method": "vendor_spec",
+      "status": "provisional",
+      "note": "Trang hãng đánh dấu số Tensor Core là 'With sparsity'.",
+      "sources": [
+        {
+          "url": "https://www.nvidia.com/en-us/data-center/h100/",
+          "title": "NVIDIA H100 Tensor Core GPU",
+          "retrieved_at": "2026-12-04",
+          "excerpt": "FP16 Tensor Core 1,979 teraFLOPS (footnote: with sparsity)"
+        }
+      ]
+    },
+    "fp16_tflops_dense": {
+      "value": 989.5,
+      "unit": "TFLOPS",
+      "method": "derived",
+      "status": "provisional",
+      "derived_from": {
+        "formula": "fp16_tflops_sparse / 2",
+        "inputs": ["fp16_tflops_sparse"]
+      },
+      "note": "Giả định sparsity 2:4 gấp đôi đỉnh. Cần datasheet ghi số dense để lên verified (policy: derived_value_used -> người duyệt)."
+    },
+    "fp8_tflops_sparse": {
+      "value": 3958,
+      "unit": "TFLOPS",
+      "method": "vendor_spec",
+      "status": "provisional",
+      "sources": [
+        {
+          "url": "https://www.nvidia.com/en-us/data-center/h100/",
+          "title": "NVIDIA H100 Tensor Core GPU",
+          "retrieved_at": "2026-12-04",
+          "excerpt": "FP8 Tensor Core 3,958 teraFLOPS (footnote: with sparsity)"
+        }
+      ]
+    },
+    "interconnect_type": {
+      "value": "NVLink",
+      "method": "vendor_spec",
+      "status": "provisional",
+      "sources": [
+        {
+          "url": "https://www.nvidia.com/en-us/data-center/h100/",
+          "retrieved_at": "2026-12-04"
+        }
+      ]
+    },
+    "interconnect_bandwidth_gbs": {
+      "value": 900,
+      "unit": "GB/s",
+      "method": "vendor_spec",
+      "status": "provisional",
+      "sources": [
+        {
+          "url": "https://www.nvidia.com/en-us/data-center/h100/",
+          "retrieved_at": "2026-12-04",
+          "excerpt": "Interconnect: NVIDIA NVLink 900GB/s"
+        }
+      ]
+    }
+  }
+}

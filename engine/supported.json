@@ -1,0 +1,7 @@
+{
+  "description": "Kiến trúc engine đã hỗ trợ. tools/hf_fetch.py dùng file này để quyết định model mới được lên provisional hay phải ở candidate chờ engine-engineer.",
+  "attention": ["mha", "gqa", "mqa", "mla", "hybrid"],
+  "standard_attention": ["mha", "gqa", "mqa"],
+  "model_types_with_golden_case": ["qwen3"],
+  "kv_dtypes": ["f32", "f16", "bf16", "fp8", "q8_0", "q4_0"]
+}

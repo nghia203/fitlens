@@ -1,0 +1,233 @@
+#!/usr/bin/env python3
+"""Run the golden accuracy suite and enforce the gates in data/policy/freshness.yaml.
+
+  python3 tools/accuracy.py                       # full run, writes reports/accuracy-latest.json
+  python3 tools/accuracy.py --kind formula -q     # fast check used by hooks
+  python3 tools/accuracy.py --baseline reports/accuracy-baseline.json   # regression gate (CI)
+  python3 tools/accuracy.py --write-baseline      # on main only
+  python3 tools/accuracy.py --release             # also require roadmap gate 1 (>= 30 measured memory cases)
+
+Only golden cases with status=verified are gated. Candidate/provisional cases are reported, never gated.
+Each case is computed twice (tools/refmodel.py and the TypeScript engine) and the two must agree.
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import statistics
+import subprocess
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import refmodel  # noqa: E402
+from common import ROOT, iter_data_files, load_json, load_policy  # noqa: E402
+
+REPORTS = ROOT / "reports"
+TS_METRICS = {"kv_cache_bytes", "weights_bytes"}
+GATE1_MIN_MEMORY_CASES = 30
+
+
+def run_ts(jobs: list[dict]) -> dict:
+    if not jobs:
+        return {}
+    proc = subprocess.run(
+        ["node", str(ROOT / "engine" / "src" / "cli.ts")],
+        input=json.dumps(jobs), capture_output=True, text=True, cwd=ROOT, check=False,
+    )
+    if proc.returncode != 0:
+        return {j["id"]: {"error": f"node failed: {proc.stderr.strip()[:300]}"} for j in jobs}
+    return json.loads(proc.stdout)
+
+
+def _field_values(record: dict) -> dict:
+    return {k: v.get("value") for k, v in (record.get("fields") or {}).items()}
+
+
+def resolve_model(ref: str) -> dict:
+    """Turn 'org/name' (optionally followed by notes) into a model dict from data/models."""
+    from common import DATA, model_slug
+    repo = ref.split()[0]
+    path = DATA / "models" / f"{model_slug(repo)}.json"
+    if not path.exists():
+        raise refmodel.EngineError(f"no model profile for {repo}")
+    rec = load_json(path)
+    if rec["status"] == "candidate":
+        raise refmodel.EngineError(f"model profile {repo} is still candidate")
+    vals = _field_values(rec)
+    vals["attention"] = rec["architecture"]["attention"]
+    if not vals.get("params_total"):
+        raise refmodel.EngineError(f"model profile {repo} has no params_total")
+    return vals
+
+
+def resolve_bandwidth(hardware_id: str) -> float:
+    from common import DATA
+    path = DATA / "hardware" / f"{hardware_id}.json"
+    if not path.exists():
+        raise refmodel.EngineError(f"no hardware profile {hardware_id}")
+    bw = _field_values(load_json(path)).get("memory_bandwidth_gbs")
+    if not bw:
+        raise refmodel.EngineError(f"{hardware_id} has no memory_bandwidth_gbs")
+    return float(bw)
+
+
+def resolve_bpw(quant: str) -> float:
+    for path in iter_data_files("quant"):
+        entry = (load_json(path).get("entries") or {}).get(quant)
+        if entry and entry.get("value"):
+            return float(entry["value"])
+    raise refmodel.EngineError(f"no bpw entry for quant {quant}")
+
+
+def efficiency_leave_one_out(case: dict, policy: dict) -> float | None:
+    """Median (measured / roofline upper bound) from OTHER benchmarks on the same hardware+runtime.
+
+    The case's own measurement is excluded so a speed case can never be fitted to itself.
+    Returns None unless the policy's min_samples and max_spread_pct are met.
+    """
+    rules = policy["datasets"]["benchmarks"]["use_in_efficiency_factor_when"]
+    inp = case["input"]
+    ratios = []
+    for path in iter_data_files("benchmarks"):
+        b = load_json(path)
+        if b["status"] == "candidate" or b["hardware_id"] != inp.get("hardware_id"):
+            continue
+        if b["runtime"]["name"].replace(".", "-").lower() != str(inp.get("runtime", "")).lower():
+            continue
+        measured = b["metrics"].get("decode_tokens_per_s")
+        if measured is None or measured == case["expected"]["value"]:
+            continue  # leave one out
+        try:
+            model = resolve_model(b["model_ref"])
+            w = refmodel.weights_bytes(model.get("params_active") or model["params_total"], resolve_bpw(b["quant"]))
+            upper = refmodel.decode_upper_bound_tps(w, 0.0, resolve_bandwidth(b["hardware_id"]))
+        except refmodel.EngineError:
+            continue
+        ratios.append(measured / upper)
+    if len(ratios) < rules["min_samples"]:
+        return None
+    med = statistics.median(ratios)
+    if (max(ratios) - min(ratios)) / med * 100 > rules["max_spread_pct"]:
+        return None
+    return med
+
+
+def resolve_case_input(case: dict) -> dict:
+    """Fill model shape, bandwidth and bpw from data/ when the case references profiles."""
+    inp = dict(case["input"])
+    if "ref" in inp.get("model", {}):
+        inp["model"] = resolve_model(inp["model"]["ref"])
+    if case["expected"]["metric"].endswith("_per_s"):
+        inp.setdefault("bandwidth_gbs", resolve_bandwidth(inp["hardware_id"]))
+        if "weight_bpw" not in inp:
+            inp["weight_bpw"] = resolve_bpw(inp["quant"])
+    return inp
+
+
+def pct_err(got: float, want: float) -> float:
+    return abs(got - want) / abs(want) * 100 if want else float("inf")
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--kind", choices=["formula", "memory", "speed"])
+    ap.add_argument("--baseline")
+    ap.add_argument("--write-baseline", action="store_true")
+    ap.add_argument("--release", action="store_true")
+    ap.add_argument("-q", "--quiet", action="store_true")
+    args = ap.parse_args()
+
+    policy = load_policy()
+    gates = policy["accuracy_gates"]
+    cases = [load_json(p) for p in iter_data_files("golden")]
+    if args.kind:
+        cases = [c for c in cases if c["kind"] == args.kind]
+
+    ts_jobs = [
+        {"id": c["id"], "metric": c["expected"]["metric"], "input": c["input"]}
+        for c in cases
+        if c["expected"]["metric"] in TS_METRICS and "ref" not in c["input"].get("model", {})
+    ]
+    ts = run_ts(ts_jobs)
+
+    rows, failures = [], []
+    for c in cases:
+        metric, want = c["expected"]["metric"], c["expected"]["value"]
+        row = {"id": c["id"], "kind": c["kind"], "status": c["status"], "expected": want}
+        try:
+            inp = resolve_case_input(c)
+            eff = efficiency_leave_one_out(c, policy) if metric.endswith("_per_s") else None
+            py = refmodel.evaluate(inp, metric, efficiency=eff)
+            row["python"] = py
+            row["error_pct"] = pct_err(py, want)
+        except (refmodel.EngineError, KeyError) as exc:
+            row["not_evaluable"] = str(exc)
+        t = ts.get(c["id"])
+        if isinstance(t, (int, float)):
+            row["typescript"] = t
+            if "python" in row:
+                row["crosscheck_diff_pct"] = pct_err(t, row["python"])
+        elif isinstance(t, dict):
+            row["typescript_error"] = t.get("error")
+        rows.append(row)
+
+        if c["status"] != "verified":
+            continue
+        if "not_evaluable" in row:
+            failures.append(f"{c['id']}: verified case not evaluable ({row['not_evaluable']})")
+            continue
+        if row["error_pct"] > c["tolerance_pct"] and c["kind"] == "formula":
+            failures.append(f"{c['id']}: formula off by {row['error_pct']:.4f}% (tolerance {c['tolerance_pct']}%)")
+        if c["kind"] == "memory" and row["error_pct"] > gates["memory_case_abs_error_pct_max"]:
+            failures.append(f"{c['id']}: memory error {row['error_pct']:.1f}% > {gates['memory_case_abs_error_pct_max']}%")
+        if row.get("crosscheck_diff_pct", 0) > gates["crosscheck_ts_vs_python_max_diff_pct"]:
+            failures.append(f"{c['id']}: TypeScript and Python disagree by {row['crosscheck_diff_pct']:.4f}%")
+        if "typescript_error" in row and c["expected"]["metric"] in TS_METRICS:
+            failures.append(f"{c['id']}: TypeScript engine error: {row['typescript_error']}")
+
+    def median_err(kind: str) -> float | None:
+        errs = [r["error_pct"] for r in rows if r["kind"] == kind and r["status"] == "verified" and "error_pct" in r]
+        return statistics.median(errs) if errs else None
+
+    summary = {
+        "memory_cases_verified": sum(1 for r in rows if r["kind"] == "memory" and r["status"] == "verified"),
+        "speed_cases_verified": sum(1 for r in rows if r["kind"] == "speed" and r["status"] == "verified"),
+        "memory_median_error_pct": median_err("memory"),
+        "speed_median_error_pct": median_err("speed"),
+        "not_gated": [r["id"] for r in rows if r["status"] != "verified"],
+    }
+    mm, sm = summary["memory_median_error_pct"], summary["speed_median_error_pct"]
+    if mm is not None and mm > gates["memory_median_abs_error_pct_max"]:
+        failures.append(f"memory median error {mm:.1f}% > {gates['memory_median_abs_error_pct_max']}%")
+    if sm is not None and sm > gates["speed_median_abs_error_pct_max"]:
+        failures.append(f"speed median error {sm:.1f}% > {gates['speed_median_abs_error_pct_max']}%")
+    if args.baseline and Path(args.baseline).exists() and mm is not None:
+        base = load_json(Path(args.baseline)).get("summary", {}).get("memory_median_error_pct")
+        if base is not None and mm - base > gates["max_regression_pct_points"]:
+            failures.append(f"memory median regressed {base:.2f}% -> {mm:.2f}% (max +{gates['max_regression_pct_points']} pts)")
+    if args.release and summary["memory_cases_verified"] < GATE1_MIN_MEMORY_CASES:
+        failures.append(f"gate 1 needs >= {GATE1_MIN_MEMORY_CASES} verified measured memory cases, have {summary['memory_cases_verified']}")
+
+    report = {"summary": summary, "cases": rows, "failures": failures}
+    if not args.kind:
+        REPORTS.mkdir(exist_ok=True)
+        (REPORTS / "accuracy-latest.json").write_text(json.dumps(report, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+        if args.write_baseline:
+            (REPORTS / "accuracy-baseline.json").write_text(json.dumps(report, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+
+    if not args.quiet:
+        for r in rows:
+            state = "skip " if r["status"] != "verified" else ("ok   " if r["id"] not in " ".join(failures) else "FAIL ")
+            err = f"{r['error_pct']:.4f}%" if "error_pct" in r else r.get("not_evaluable", "")
+            print(f"{state}{r['kind']:<8}{r['id']:<44}{err}")
+        print(json.dumps(summary, ensure_ascii=False))
+        if summary["memory_cases_verified"] < GATE1_MIN_MEMORY_CASES:
+            print(f"note: {summary['memory_cases_verified']}/{GATE1_MIN_MEMORY_CASES} measured memory cases for roadmap gate 1")
+    for f in failures:
+        print(f"GATE FAIL: {f}", file=sys.stderr)
+    return 1 if failures else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

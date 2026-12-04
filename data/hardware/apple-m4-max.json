@@ -1,0 +1,52 @@
+{
+  "id": "apple-m4-max",
+  "vendor": "apple",
+  "name": "Apple M4 Max (cấu hình cao nhất)",
+  "kind": "apple_silicon",
+  "status": "provisional",
+  "fields": {
+    "memory_gb": {
+      "value": 128,
+      "unit": "GB",
+      "method": "vendor_spec",
+      "status": "provisional",
+      "note": "Giá trị tối đa. Các cấu hình thấp hơn cần hồ sơ riêng.",
+      "sources": [
+        {
+          "url": "https://www.apple.com/newsroom/2024/10/apple-introduces-m4-pro-and-m4-max/",
+          "title": "Apple introduces M4 Pro and M4 Max",
+          "retrieved_at": "2026-12-04",
+          "excerpt": "M4 Max supports up to 128GB of fast unified memory"
+        }
+      ]
+    },
+    "memory_bandwidth_gbs": {
+      "value": 546,
+      "unit": "GB/s",
+      "method": "vendor_spec",
+      "status": "provisional",
+      "note": "Apple ghi 'up to'; bản cắt giảm có băng thông thấp hơn.",
+      "sources": [
+        {
+          "url": "https://www.apple.com/newsroom/2024/10/apple-introduces-m4-pro-and-m4-max/",
+          "title": "Apple introduces M4 Pro and M4 Max",
+          "retrieved_at": "2026-12-04",
+          "excerpt": "up to 546GB/s of memory bandwidth"
+        }
+      ]
+    },
+    "gpu_memory_fraction_default": {
+      "value": 0.75,
+      "method": "secondary_source",
+      "status": "provisional",
+      "note": "macOS mặc định cho Metal dùng khoảng 75% bộ nhớ hợp nhất; nâng được bằng iogpu.wired_limit_mb (Apple không công bố).",
+      "sources": [
+        {
+          "url": "https://llmconfigurator.com/en/guides/troubleshooting/increase-metal-vram-limit-apple-silicon",
+          "retrieved_at": "2026-12-04",
+          "excerpt": "commonly around 75% of installed memory"
+        }
+      ]
+    }
+  }
+}

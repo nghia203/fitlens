@@ -1,0 +1,23 @@
+{
+  "id": "formula-q8-kv-ratio",
+  "kind": "formula",
+  "status": "verified",
+  "note": "Cùng model Qwen3-32B, KV q8_0 (34 byte / 32 giá trị) = 8 GiB x 34/64 = 4563402752 byte, tức 53,1% so với f16, khớp con số llmhardware.io công bố.",
+  "input": {
+    "model": {
+      "attention": "gqa",
+      "num_hidden_layers": 64,
+      "num_attention_heads": 64,
+      "num_key_value_heads": 8,
+      "head_dim": 128
+    },
+    "kv_dtype": "q8_0",
+    "context_tokens": 32768,
+    "sequences": 1
+  },
+  "expected": { "metric": "kv_cache_bytes", "value": 4563402752, "unit": "bytes" },
+  "tolerance_pct": 0.01,
+  "sources": [
+    { "url": "https://llmhardware.io/guides/kv-cache-quantization-ollama-llama-cpp", "retrieved_at": "2026-12-04", "excerpt": "53.1 percent of the f16 size" }
+  ]
+}

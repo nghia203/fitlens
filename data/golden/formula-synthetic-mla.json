@@ -1,0 +1,24 @@
+{
+  "id": "formula-synthetic-mla",
+  "kind": "formula",
+  "status": "verified",
+  "note": "Model giả lập kiểu MLA: 60 layer x (512 + 64) phần tử x 2 byte x 4096 token. Không nhân 2 cho K và V. Công thức theo bảng 1 của bài DeepSeek-V2.",
+  "input": {
+    "model": {
+      "attention": "mla",
+      "num_hidden_layers": 60,
+      "num_attention_heads": 128,
+      "num_key_value_heads": 128,
+      "kv_lora_rank": 512,
+      "qk_rope_head_dim": 64
+    },
+    "kv_dtype": "f16",
+    "context_tokens": 4096,
+    "sequences": 1
+  },
+  "expected": { "metric": "kv_cache_bytes", "value": 283115520, "unit": "bytes" },
+  "tolerance_pct": 0.01,
+  "sources": [
+    { "url": "https://arxiv.org/html/2405.04434", "retrieved_at": "2026-12-04" }
+  ]
+}

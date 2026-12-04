@@ -1,0 +1,47 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://fitlens.local/schema/model.schema.json",
+  "title": "Hồ sơ model",
+  "type": "object",
+  "required": ["id", "revision", "status", "architecture", "engine_supported", "fields"],
+  "additionalProperties": false,
+  "properties": {
+    "id": { "type": "string", "pattern": "^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$" },
+    "revision": {
+      "description": "Commit SHA trên Hugging Face mà hồ sơ được đọc từ đó. 'pending' chỉ được phép ở trạng thái candidate.",
+      "type": "string",
+      "pattern": "^([0-9a-f]{40}|pending)$"
+    },
+    "status": { "$ref": "common.schema.json#/$defs/status" },
+    "engine_supported": { "type": "boolean" },
+    "architecture": {
+      "type": "object",
+      "required": ["model_type", "attention"],
+      "properties": {
+        "model_type": { "type": "string" },
+        "architectures": { "type": "array", "items": { "type": "string" } },
+        "attention": { "enum": ["mha", "gqa", "mqa", "mla", "hybrid", "ssm", "unknown"] }
+      }
+    },
+    "fields": {
+      "type": "object",
+      "required": ["num_hidden_layers", "num_attention_heads", "num_key_value_heads", "head_dim", "max_context"],
+      "propertyNames": {
+        "enum": [
+          "params_total", "params_active", "num_hidden_layers", "hidden_size",
+          "num_attention_heads", "num_key_value_heads", "head_dim", "max_context",
+          "sliding_window", "layer_types", "kv_lora_rank", "qk_rope_head_dim",
+          "num_experts", "num_experts_per_tok", "torch_dtype", "vocab_size", "tie_word_embeddings"
+        ]
+      },
+      "additionalProperties": { "$ref": "common.schema.json#/$defs/sourced" }
+    },
+    "notes": { "type": "array", "items": { "type": "string" } }
+  },
+  "allOf": [
+    {
+      "if": { "properties": { "status": { "enum": ["provisional", "verified"] } } },
+      "then": { "properties": { "revision": { "pattern": "^[0-9a-f]{40}$" } } }
+    }
+  ]
+}

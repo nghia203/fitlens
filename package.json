@@ -1,0 +1,11 @@
+{
+  "name": "fitlens",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=22.18" },
+  "scripts": {
+    "test": "node --test engine/test/*.test.ts",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "engine": "node engine/src/cli.ts"
+  }
+}

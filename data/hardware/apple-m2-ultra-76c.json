@@ -1,0 +1,50 @@
+{
+  "id": "apple-m2-ultra-76c",
+  "vendor": "apple",
+  "name": "Apple M2 Ultra (GPU 76 nhân)",
+  "kind": "apple_silicon",
+  "status": "candidate",
+  "notes": [
+    "Hồ sơ này tồn tại để chạy golden test tốc độ từ llama.cpp #4167. Còn thiếu dung lượng bộ nhớ từ nguồn của Apple."
+  ],
+  "fields": {
+    "memory_gb": {
+      "value": null,
+      "unit": "GB",
+      "method": "manual",
+      "status": "candidate",
+      "note": "Chưa có nguồn. hardware-curator lấy từ trang thông số của Apple.",
+      "sources": [
+        {
+          "url": "https://github.com/ggml-org/llama.cpp/discussions/4167",
+          "retrieved_at": "2026-12-04"
+        }
+      ]
+    },
+    "memory_bandwidth_gbs": {
+      "value": 800,
+      "unit": "GB/s",
+      "method": "secondary_source",
+      "status": "provisional",
+      "sources": [
+        {
+          "url": "https://github.com/ggml-org/llama.cpp/discussions/4167",
+          "title": "Performance of llama.cpp on Apple Silicon M-series",
+          "retrieved_at": "2026-12-04",
+          "excerpt": "Summary table row: M2 Ultra, BW 800 GB/s, GPU cores 76"
+        }
+      ]
+    },
+    "gpu_cores": {
+      "value": 76,
+      "method": "secondary_source",
+      "status": "provisional",
+      "sources": [
+        {
+          "url": "https://github.com/ggml-org/llama.cpp/discussions/4167",
+          "retrieved_at": "2026-12-04"
+        }
+      ]
+    }
+  }
+}

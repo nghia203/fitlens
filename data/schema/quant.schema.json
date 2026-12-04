@@ -1,0 +1,18 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://fitlens.local/schema/quant.schema.json",
+  "title": "Bảng bpw tham khảo của một họ quant",
+  "type": "object",
+  "required": ["id", "format", "measured_on", "status", "entries"],
+  "additionalProperties": false,
+  "properties": {
+    "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$" },
+    "format": { "enum": ["gguf", "exl2", "awq", "gptq", "mlx", "fp8", "other"] },
+    "measured_on": { "type": "string" },
+    "status": { "$ref": "common.schema.json#/$defs/status" },
+    "entries": {
+      "type": "object",
+      "additionalProperties": { "$ref": "common.schema.json#/$defs/sourced" }
+    }
+  }
+}

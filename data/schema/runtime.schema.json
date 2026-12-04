@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://fitlens.local/schema/runtime.schema.json",
+  "title": "Hồ sơ runtime (llama.cpp, vLLM, ...)",
+  "type": "object",
+  "required": ["id", "name", "repo", "status", "versions"],
+  "additionalProperties": false,
+  "properties": {
+    "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$" },
+    "name": { "type": "string" },
+    "repo": { "type": "string", "pattern": "^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$" },
+    "status": { "$ref": "common.schema.json#/$defs/status" },
+    "versions": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["version", "settings"],
+        "additionalProperties": false,
+        "properties": {
+          "version": { "type": "string" },
+          "released_at": { "$ref": "common.schema.json#/$defs/date" },
+          "settings": {
+            "type": "object",
+            "additionalProperties": { "$ref": "common.schema.json#/$defs/sourced" }
+          }
+        }
+      }
+    }
+  }
+}

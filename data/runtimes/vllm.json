@@ -1,0 +1,39 @@
+{
+  "id": "vllm",
+  "name": "vLLM",
+  "repo": "vllm-project/vllm",
+  "status": "provisional",
+  "versions": [
+    {
+      "version": "docs-stable@2026-12-04",
+      "settings": {
+        "gpu_memory_utilization_default": {
+          "value": 0.92,
+          "method": "vendor_spec",
+          "status": "provisional",
+          "note": "Khi KHÔNG dùng extensible KV cache. Có extensible KV cache thì mặc định là 1.0.",
+          "sources": [{ "url": "https://docs.vllm.ai/en/stable/configuration/engine_args/", "retrieved_at": "2026-12-04", "excerpt": "1.0 with the extensible KV cache (sized from measured memory) and 0.92 otherwise" }]
+        },
+        "gpu_memory_utilization_default_extensible_kv": {
+          "value": 1.0,
+          "method": "vendor_spec",
+          "status": "provisional",
+          "sources": [{ "url": "https://docs.vllm.ai/en/stable/configuration/engine_args/", "retrieved_at": "2026-12-04" }]
+        },
+        "kv_cache_dtypes": {
+          "value": ["auto", "bfloat16", "float16", "fp8", "fp8_ds_mla", "fp8_e4m3", "fp8_e5m2", "fp8_inc", "fp8_per_token_head", "int4_per_token_head", "int8_per_token_head", "nvfp4", "nvfp4_4over6", "nvfp4_ds_mla", "octave_k3v3", "octave_k3v3_compact", "octave_k3v4", "turboquant_3bit_nc", "turboquant_4bit_nc", "turboquant_k3v4_nc", "turboquant_k8v4", "ultraquant_4bit"],
+          "method": "vendor_spec",
+          "status": "provisional",
+          "note": "Engine hiện chỉ có byte/phần tử cho auto, bfloat16, float16, fp8*. Kiểu khác: engine-engineer bổ sung kèm golden test.",
+          "sources": [{ "url": "https://docs.vllm.ai/en/stable/configuration/engine_args/", "retrieved_at": "2026-12-04" }]
+        },
+        "cuda_graphs_use_extra_memory": {
+          "value": true,
+          "method": "vendor_spec",
+          "status": "provisional",
+          "sources": [{ "url": "https://docs.vllm.ai/en/stable/configuration/conserving_memory/", "retrieved_at": "2026-12-04" }]
+        }
+      }
+    }
+  ]
+}

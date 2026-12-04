@@ -1,0 +1,35 @@
+name: Freshness SLO (weekly)
+
+on:
+  schedule:
+    - cron: "7 1 * * 5"   # thứ Sáu 01:07 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  report:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: "3.12"
+          activate-environment: true
+      - run: uv sync --locked
+      - name: Check SLOs
+        id: slo
+        run: |
+          python3 tools/freshness_report.py > report.md
+          cat report.md >> "$GITHUB_STEP_SUMMARY"
+          if python3 tools/freshness_report.py --fail-on-breach > /dev/null; then echo "breach=false" >> "$GITHUB_OUTPUT"; else echo "breach=true" >> "$GITHUB_OUTPUT"; fi
+      - name: Open or update the SLO issue
+        if: steps.slo.outputs.breach == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          n=$(gh issue list --label data-slo --state open --json number --jq '.[0].number')
+          if [ -n "$n" ]; then gh issue comment "$n" --body-file report.md;
+          else gh issue create --title "Dữ liệu vượt SLO độ tươi" --label data-slo --body-file report.md; fi

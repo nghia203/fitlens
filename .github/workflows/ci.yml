@@ -1,0 +1,83 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    outputs:
+      decision: ${{ steps.guard.outputs.decision }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: "3.12"
+          activate-environment: true
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - run: uv sync --locked
+
+      - name: Validate all data (schema, sources, plausibility)
+        run: python3 tools/validate_data.py
+
+      - name: Tool unit tests
+        run: python3 -m unittest discover tools/tests
+
+      - name: Engine tests
+        run: npm test
+
+      - name: Accuracy gates (vs baseline on main)
+        run: |
+          git show origin/main:reports/accuracy-baseline.json > /tmp/baseline.json 2>/dev/null || echo '{}' > /tmp/baseline.json
+          python3 tools/accuracy.py --baseline /tmp/baseline.json
+
+      - name: Freshness report
+        run: python3 tools/freshness_report.py >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Diff guard
+        id: guard
+        if: github.event_name == 'pull_request'
+        run: |
+          python3 tools/diff_guard.py --base origin/${{ github.base_ref }} --github-output | tee /tmp/guard.json
+          echo '```json' >> "$GITHUB_STEP_SUMMARY"; cat /tmp/guard.json >> "$GITHUB_STEP_SUMMARY"; echo '```' >> "$GITHUB_STEP_SUMMARY"
+
+  label:
+    needs: checks
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      pull-requests: write
+    steps:
+      - name: Label the PR with the guard decision
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+          DECISION: ${{ needs.checks.outputs.decision }}
+        run: |
+          gh pr edit "$PR" --repo "$GITHUB_REPOSITORY" --remove-label auto-merge-ok --remove-label needs-human-review || true
+          gh pr edit "$PR" --repo "$GITHUB_REPOSITORY" --add-label "$DECISION"
+
+  automerge:
+    # Only bot data PRs, only when every change is one policy lets automation make.
+    needs: checks
+    if: >
+      github.event_name == 'pull_request' &&
+      needs.checks.outputs.decision == 'auto-merge-ok' &&
+      startsWith(github.head_ref, 'data/auto-')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh pr merge "${{ github.event.pull_request.number }}" --repo "$GITHUB_REPOSITORY" --auto --squash

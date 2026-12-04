@@ -1,0 +1,36 @@
+{
+  "id": "llama-cpp-gguf",
+  "format": "gguf",
+  "measured_on": "meta-llama/Llama-3.1-8B",
+  "status": "provisional",
+  "entries": {
+    "Q4_K_M": {
+      "value": 4.8944,
+      "unit": "bits/weight",
+      "method": "measured",
+      "status": "provisional",
+      "sources": [{ "url": "https://github.com/ggml-org/llama.cpp/blob/master/tools/quantize/README.md", "retrieved_at": "2026-12-04", "excerpt": "bits/weight 4.8944, size 4.58 GiB" }]
+    },
+    "Q5_K_M": {
+      "value": 5.7036,
+      "unit": "bits/weight",
+      "method": "measured",
+      "status": "provisional",
+      "sources": [{ "url": "https://github.com/ggml-org/llama.cpp/blob/master/tools/quantize/README.md", "retrieved_at": "2026-12-04", "excerpt": "bits/weight 5.7036, size 5.33 GiB" }]
+    },
+    "Q6_K": {
+      "value": 6.5633,
+      "unit": "bits/weight",
+      "method": "measured",
+      "status": "provisional",
+      "sources": [{ "url": "https://github.com/ggml-org/llama.cpp/blob/master/tools/quantize/README.md", "retrieved_at": "2026-12-04", "excerpt": "bits/weight 6.5633, size 6.14 GiB" }]
+    },
+    "Q8_0": {
+      "value": 8.5008,
+      "unit": "bits/weight",
+      "method": "measured",
+      "status": "provisional",
+      "sources": [{ "url": "https://github.com/ggml-org/llama.cpp/blob/master/tools/quantize/README.md", "retrieved_at": "2026-12-04", "excerpt": "bits/weight 8.5008, size 7.95 GiB" }]
+    }
+  }
+}

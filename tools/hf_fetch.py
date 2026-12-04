@@ -1,0 +1,298 @@
+#!/usr/bin/env python3
+"""Discover and profile models from the Hugging Face Hub (stdlib only).
+
+  python3 tools/hf_fetch.py discover                 # new repos + profiles due for a revision re-check (JSON)
+  python3 tools/hf_fetch.py profile Qwen/Qwen3-32B   # print a profile built from the pinned commit
+  python3 tools/hf_fetch.py profile Qwen/Qwen3-32B --write
+
+How accuracy is protected:
+  * Everything is read from files at a pinned commit SHA (config.json + safetensors headers via
+    HTTP range requests, as documented at https://huggingface.co/docs/safetensors/metadata_parsing).
+  * head_dim is taken from config, or measured from the layer-0 k_proj tensor shape. Never from hidden_size / heads.
+  * The parameter count from the headers is cross-checked against the Hub API's own count.
+  * Anything missing, unsupported or inconsistent leaves the record at status=candidate with a note.
+Set HF_TOKEN for gated repos.
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import math
+import os
+import re
+import struct
+import sys
+import urllib.error
+import urllib.parse
+import urllib.request
+from datetime import date, datetime, timezone
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from common import DATA, ROOT, iter_data_files, load_json, load_policy, model_slug, parse_duration  # noqa: E402
+
+HUB = "https://huggingface.co"
+TODAY = date.today().isoformat()
+PACKED_DTYPES = {"I32", "U8", "I8", "U32"}  # packed/quantized storage: header element count != params
+
+
+def _req(url: str, headers: dict | None = None) -> urllib.request.Request:
+    h = {"User-Agent": "fitlens-data-bot/1.0"}
+    token = os.environ.get("HF_TOKEN")
+    if token:
+        h["Authorization"] = f"Bearer {token}"
+    h.update(headers or {})
+    return urllib.request.Request(url, headers=h)
+
+
+def get_json(url: str) -> dict | list:
+    with urllib.request.urlopen(_req(url), timeout=60) as resp:
+        return json.load(resp)
+
+
+def get_bytes(url: str, start: int, end: int) -> bytes:
+    with urllib.request.urlopen(_req(url, {"Range": f"bytes={start}-{end}"}), timeout=60) as resp:
+        return resp.read()
+
+
+def safetensors_header(url: str) -> dict:
+    n = struct.unpack("<Q", get_bytes(url, 0, 7))[0]
+    if n > 100_000_000:
+        raise ValueError(f"header too large ({n} bytes) at {url}")
+    return json.loads(get_bytes(url, 8, 7 + n))
+
+
+# ---------------------------------------------------------------- parsing (pure, unit-tested)
+
+def text_config(cfg: dict) -> dict:
+    """Multimodal repos nest the language model under text_config / llm_config."""
+    for key in ("text_config", "llm_config", "language_config"):
+        if isinstance(cfg.get(key), dict):
+            merged = dict(cfg[key])
+            merged.setdefault("model_type", cfg.get("model_type"))
+            return merged
+    return cfg
+
+
+def detect_attention(tc: dict) -> str:
+    if tc.get("kv_lora_rank") is not None:
+        return "mla"
+    if any("sliding" in str(t) for t in tc.get("layer_types") or []):
+        return "hybrid"
+    heads = tc.get("num_attention_heads")
+    kv = tc.get("num_key_value_heads", heads)
+    if heads is None:
+        return "unknown"
+    if kv == heads:
+        return "mha"
+    if kv == 1:
+        return "mqa"
+    return "gqa"
+
+
+def head_dim_from_tensors(headers: list[dict], n_kv: int | None) -> int | None:
+    """Measure head_dim from the first layer's k_proj weight: shape[0] = n_kv * head_dim."""
+    if not n_kv:
+        return None
+    pat = re.compile(r"(^|\.)layers\.0\.(self_attn|attention)\.(k_proj|wk|key)\.weight$")
+    for header in headers:
+        for name, info in header.items():
+            if name != "__metadata__" and pat.search(name):
+                rows = info["shape"][0]
+                return rows // n_kv if rows % n_kv == 0 else None
+    return None
+
+
+def count_params(headers: list[dict]) -> tuple[int, dict[str, int]]:
+    by_dtype: dict[str, int] = {}
+    for header in headers:
+        for name, info in header.items():
+            if name == "__metadata__":
+                continue
+            n = math.prod(info["shape"]) if info["shape"] else 1
+            by_dtype[info["dtype"]] = by_dtype.get(info["dtype"], 0) + n
+    return sum(by_dtype.values()), by_dtype
+
+
+def build_profile(repo: str, sha: str, cfg: dict, headers: list[dict], api_total: int | None, supported: dict) -> dict:
+    tc = text_config(cfg)
+    attention = detect_attention(tc)
+    cfg_url = f"{HUB}/{repo}/blob/{sha}/config.json"
+    hdr_url = f"{HUB}/{repo}/tree/{sha}"
+    notes: list[str] = []
+    blockers: list[str] = []
+
+    def fld(value, src=cfg_url, method="file_metadata", unit=None, note=None, excerpt=None):
+        f = {"value": value, "method": method, "status": "provisional",
+             "sources": [{"url": src, "retrieved_at": TODAY}]}
+        if excerpt:
+            f["sources"][0]["excerpt"] = excerpt[:300]
+        if unit:
+            f["unit"] = unit
+        if note:
+            f["note"] = note
+        return f
+
+    fields: dict[str, dict] = {}
+    for key, out in (("num_hidden_layers", "num_hidden_layers"), ("hidden_size", "hidden_size"),
+                     ("num_attention_heads", "num_attention_heads"), ("vocab_size", "vocab_size"),
+                     ("torch_dtype", "torch_dtype"), ("tie_word_embeddings", "tie_word_embeddings"),
+                     ("kv_lora_rank", "kv_lora_rank"), ("qk_rope_head_dim", "qk_rope_head_dim")):
+        if tc.get(key) is not None:
+            fields[out] = fld(tc[key], excerpt=f"{key}: {tc[key]}")
+
+    heads = tc.get("num_attention_heads")
+    if tc.get("num_key_value_heads") is not None:
+        fields["num_key_value_heads"] = fld(tc["num_key_value_heads"], excerpt=f"num_key_value_heads: {tc['num_key_value_heads']}")
+    elif heads is not None:
+        fields["num_key_value_heads"] = fld(heads, note="Key absent in config; transformers default = num_attention_heads.")
+
+    n_kv = fields.get("num_key_value_heads", {}).get("value")
+    measured_hd = head_dim_from_tensors(headers, n_kv)
+    if tc.get("head_dim") is not None:
+        fields["head_dim"] = fld(tc["head_dim"], excerpt=f"head_dim: {tc['head_dim']}")
+        if measured_hd is not None and measured_hd != tc["head_dim"]:
+            blockers.append(f"head_dim in config ({tc['head_dim']}) != k_proj tensor shape ({measured_hd})")
+    elif measured_hd is not None:
+        fields["head_dim"] = fld(measured_hd, src=hdr_url, note="Measured from layers.0 k_proj shape / num_key_value_heads in the safetensors header.")
+    elif attention != "mla":
+        blockers.append("head_dim missing from config and not measurable from tensor shapes")
+
+    if tc.get("max_position_embeddings") is not None:
+        fields["max_context"] = fld(tc["max_position_embeddings"], unit="tokens", excerpt=f"max_position_embeddings: {tc['max_position_embeddings']}")
+    else:
+        blockers.append("max_position_embeddings missing")
+
+    if tc.get("layer_types"):
+        fields["layer_types"] = fld(tc["layer_types"])
+    use_sw = tc.get("use_sliding_window", True)
+    if tc.get("sliding_window") and use_sw is not False:
+        fields["sliding_window"] = fld(tc["sliding_window"], unit="tokens")
+
+    for key in ("num_experts", "n_routed_experts", "num_local_experts"):
+        if tc.get(key):
+            fields["num_experts"] = fld(tc[key], excerpt=f"{key}: {tc[key]}")
+            break
+    if tc.get("num_experts_per_tok"):
+        fields["num_experts_per_tok"] = fld(tc["num_experts_per_tok"])
+        notes.append("MoE: params_active not derived automatically; engine-engineer must add it.")
+
+    total, by_dtype = count_params(headers)
+    if total:
+        packed = PACKED_DTYPES.intersection(by_dtype)
+        fields["params_total"] = fld(total, src=hdr_url, note=f"Sum of tensor elements by dtype: {by_dtype}")
+        if packed:
+            blockers.append(f"packed dtypes {sorted(packed)} in headers: element count is not the parameter count")
+        if api_total:
+            diff = abs(total - api_total) / api_total * 100
+            if diff > 1:
+                blockers.append(f"header params {total} vs Hub API {api_total} differ by {diff:.2f}%")
+            else:
+                notes.append(f"Hub API parameter count agrees within {diff:.3f}%.")
+    else:
+        blockers.append("no safetensors headers found")
+
+    engine_ok = attention in supported["attention"]
+    model_type = tc.get("model_type") or cfg.get("model_type") or "unknown"
+    if engine_ok and attention not in supported["standard_attention"] and model_type not in supported["model_types_with_golden_case"]:
+        engine_ok = False
+        notes.append(f"Non-standard attention ({attention}) on a model_type without a golden case: needs engine-engineer.")
+    if not engine_ok:
+        blockers.append(f"engine does not support attention={attention} for model_type={model_type}")
+
+    status = "candidate" if blockers else "provisional"
+    if status == "candidate":
+        for f in fields.values():
+            f["status"] = "candidate"
+    return {
+        "id": repo,
+        "revision": sha,
+        "status": status,
+        "engine_supported": engine_ok,
+        "architecture": {"model_type": model_type, "architectures": cfg.get("architectures", []), "attention": attention},
+        "fields": fields,
+        "notes": notes + [f"BLOCKER: {b}" for b in blockers],
+    }
+
+
+# ---------------------------------------------------------------- network commands
+
+def profile(repo: str) -> dict:
+    info = get_json(f"{HUB}/api/models/{urllib.parse.quote(repo, safe='/')}")
+    sha = info["sha"]
+    cfg = get_json(f"{HUB}/{repo}/resolve/{sha}/config.json")
+    files = [s["rfilename"] for s in info.get("siblings", [])]
+    shards = sorted(f for f in files if f.endswith(".safetensors"))
+    if "model.safetensors.index.json" in files:
+        index = get_json(f"{HUB}/{repo}/resolve/{sha}/model.safetensors.index.json")
+        shards = sorted(set(index["weight_map"].values()))
+    headers = [safetensors_header(f"{HUB}/{repo}/resolve/{sha}/{s}") for s in shards]
+    api_total = (info.get("safetensors") or {}).get("total")
+    supported = load_json(ROOT / "engine" / "supported.json")
+    return build_profile(repo, sha, cfg, headers, api_total, supported)
+
+
+def discover() -> dict:
+    pol = load_policy()["datasets"]["models"]
+    disc = pol["discovery"]
+    tag = disc.get("pipeline_tag", "text-generation")
+    seen: dict[str, str | None] = {}
+    queries = [f"{HUB}/api/models?author={a}&sort=lastModified&direction=-1&limit={disc['per_author_limit']}&filter={tag}"
+               for a in disc["authors"]]
+    queries.append(f"{HUB}/api/models?sort=downloads&direction=-1&limit={disc['top_downloads_limit']}&filter={tag}")
+    errors = []
+    for q in queries:
+        try:
+            for m in get_json(q):
+                rid = m.get("id") or m.get("modelId")
+                if rid and "gguf" not in rid.lower():
+                    seen.setdefault(rid, m.get("lastModified"))
+        except urllib.error.URLError as exc:
+            errors.append(f"{q}: {exc}")
+
+    existing = {}
+    for path in iter_data_files("models"):
+        rec = load_json(path)
+        newest = max((s["retrieved_at"] for f in rec["fields"].values() for s in f.get("sources", [])), default="1970-01-01")
+        existing[rec["id"]] = {"revision": rec["revision"], "newest": newest}
+
+    recheck_after = parse_duration(pol["slo"]["revision_recheck_every"])
+    now = datetime.now(timezone.utc).date()
+    new = sorted(r for r in seen if r not in existing)
+    recheck = sorted(r for r, e in existing.items()
+                     if e["revision"] == "pending" or now - date.fromisoformat(e["newest"]) >= recheck_after)
+    return {"new": new, "recheck": recheck, "errors": errors}
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser()
+    sub = ap.add_subparsers(dest="cmd", required=True)
+    sub.add_parser("discover")
+    p = sub.add_parser("profile")
+    p.add_argument("repo")
+    p.add_argument("--write", action="store_true")
+    args = ap.parse_args()
+
+    if args.cmd == "discover":
+        print(json.dumps(discover(), indent=2, ensure_ascii=False))
+        return 0
+
+    rec = profile(args.repo)
+    out = json.dumps(rec, indent=2, ensure_ascii=False) + "\n"
+    if args.write:
+        path = DATA / "models" / f"{model_slug(args.repo)}.json"
+        if path.exists():
+            old = load_json(path)
+            verified = [k for k, f in old.get("fields", {}).items() if f.get("status") == "verified"]
+            if verified and old.get("revision") != rec["revision"]:
+                print(f"refusing to overwrite verified fields {verified}; open a review PR instead", file=sys.stderr)
+                return 2
+        path.write_text(out, encoding="utf-8")
+        print(f"wrote {path.relative_to(ROOT)} status={rec['status']}")
+    else:
+        print(out)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

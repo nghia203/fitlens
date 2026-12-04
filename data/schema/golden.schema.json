@@ -1,0 +1,48 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://fitlens.local/schema/golden.schema.json",
+  "title": "Ca kiểm thử độ chính xác (golden)",
+  "description": "kind=formula kiểm tra cài đặt công thức (kỳ vọng tính tay, sai số gần 0). kind=memory/speed so với SỐ ĐO THẬT từ log; chỉ những ca này tính vào cổng độ chính xác.",
+  "type": "object",
+  "required": ["id", "kind", "status", "input", "expected", "tolerance_pct", "sources"],
+  "additionalProperties": false,
+  "properties": {
+    "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$" },
+    "kind": { "enum": ["formula", "memory", "speed"] },
+    "status": { "$ref": "common.schema.json#/$defs/status" },
+    "input": {
+      "type": "object",
+      "properties": {
+        "model": {
+          "description": "Tham chiếu tới data/models (model_id) hoặc cấu hình nội tuyến.",
+          "type": "object"
+        },
+        "hardware_id": { "type": "string" },
+        "runtime": { "type": "string" },
+        "quant": { "type": "string" },
+        "weight_bpw": { "type": "number" },
+        "kv_dtype": { "enum": ["f32", "f16", "bf16", "fp8", "q8_0", "q4_0"] },
+        "context_tokens": { "type": "integer", "minimum": 1 },
+        "sequences": { "type": "integer", "minimum": 1 }
+      }
+    },
+    "expected": {
+      "type": "object",
+      "required": ["metric", "value", "unit"],
+      "properties": {
+        "metric": { "enum": ["kv_cache_bytes", "weights_bytes", "total_vram_bytes", "decode_tokens_per_s", "prefill_tokens_per_s"] },
+        "value": { "type": "number" },
+        "unit": { "type": "string" }
+      }
+    },
+    "tolerance_pct": { "type": "number", "minimum": 0 },
+    "sources": { "type": "array", "items": { "$ref": "common.schema.json#/$defs/source" } },
+    "note": { "type": "string" }
+  },
+  "allOf": [
+    {
+      "if": { "properties": { "kind": { "enum": ["memory", "speed"] } } },
+      "then": { "properties": { "sources": { "minItems": 1 } } }
+    }
+  ]
+}

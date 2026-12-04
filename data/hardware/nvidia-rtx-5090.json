@@ -1,0 +1,98 @@
+{
+  "id": "nvidia-rtx-5090",
+  "vendor": "nvidia",
+  "name": "NVIDIA GeForce RTX 5090",
+  "kind": "discrete_gpu",
+  "status": "provisional",
+  "fields": {
+    "memory_gb": {
+      "value": 32,
+      "unit": "GB",
+      "method": "vendor_spec",
+      "status": "provisional",
+      "sources": [
+        {
+          "url": "https://www.nvidia.com/en-us/geforce/graphics-cards/50-series/rtx-5090/",
+          "title": "GeForce RTX 5090",
+          "retrieved_at": "2026-12-04",
+          "excerpt": "Memory Size: 32 GB; Memory Type: GDDR7"
+        }
+      ]
+    },
+    "memory_type": {
+      "value": "GDDR7",
+      "method": "vendor_spec",
+      "status": "provisional",
+      "sources": [
+        {
+          "url": "https://www.nvidia.com/en-us/geforce/graphics-cards/50-series/rtx-5090/",
+          "retrieved_at": "2026-12-04"
+        }
+      ]
+    },
+    "memory_bus_bits": {
+      "value": 512,
+      "unit": "bit",
+      "method": "vendor_spec",
+      "status": "provisional",
+      "sources": [
+        {
+          "url": "https://www.nvidia.com/en-us/geforce/graphics-cards/50-series/rtx-5090/",
+          "retrieved_at": "2026-12-04",
+          "excerpt": "Memory Interface Width: 512-bit"
+        }
+      ]
+    },
+    "memory_bandwidth_gbs": {
+      "value": null,
+      "unit": "GB/s",
+      "method": "manual",
+      "status": "candidate",
+      "note": "Trang sản phẩm của NVIDIA không ghi băng thông. hardware-curator cần nguồn thứ hai (datasheet/whitepaper của hãng) rồi data-verifier đối chiếu.",
+      "sources": [
+        {
+          "url": "https://www.nvidia.com/en-us/geforce/graphics-cards/50-series/rtx-5090/",
+          "retrieved_at": "2026-12-04"
+        }
+      ]
+    },
+    "ai_tops_vendor": {
+      "value": 3352,
+      "unit": "AI TOPS",
+      "method": "vendor_spec",
+      "status": "provisional",
+      "note": "Con số marketing của hãng; không dùng thay FLOPS dense.",
+      "sources": [
+        {
+          "url": "https://www.nvidia.com/en-us/geforce/graphics-cards/50-series/rtx-5090/",
+          "retrieved_at": "2026-12-04"
+        }
+      ]
+    },
+    "nvlink_supported": {
+      "value": false,
+      "method": "vendor_spec",
+      "status": "provisional",
+      "sources": [
+        {
+          "url": "https://www.nvidia.com/en-us/geforce/graphics-cards/50-series/rtx-5090/",
+          "retrieved_at": "2026-12-04",
+          "excerpt": "NVLink (SLI-Ready): No"
+        }
+      ]
+    },
+    "tdp_w": {
+      "value": 575,
+      "unit": "W",
+      "method": "vendor_spec",
+      "status": "provisional",
+      "sources": [
+        {
+          "url": "https://www.nvidia.com/en-us/geforce/graphics-cards/50-series/rtx-5090/",
+          "retrieved_at": "2026-12-04",
+          "excerpt": "Total Graphics Power (W): 575"
+        }
+      ]
+    }
+  }
+}

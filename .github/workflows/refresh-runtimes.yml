@@ -1,0 +1,42 @@
+name: Refresh runtimes (weekly)
+
+on:
+  schedule:
+    - cron: "41 3 * * 3"   # thứ Tư 03:41 UTC
+  workflow_dispatch:
+
+concurrency:
+  group: data-refresh-runtimes
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    permissions:
+      contents: write
+      pull-requests: write
+      id-token: write
+    env:
+      GH_TOKEN: ${{ secrets.DATA_BOT_TOKEN }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+          token: ${{ secrets.DATA_BOT_TOKEN }}
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: "3.12"
+          activate-environment: true
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - run: uv sync --locked
+      - run: |
+          git config user.name "fitlens-data-bot"
+          git config user.email "fitlens-data-bot@users.noreply.github.com"
+      - uses: anthropics/claude-code-action@v1
+        with:
+          anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
+          prompt: "/refresh-runtimes"
+          claude_args: "--model sonnet --max-turns 120"

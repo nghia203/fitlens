@@ -1,0 +1,67 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(uv run python3 tools/*)",
+      "Bash(uv run python3 -m unittest *)",
+      "Bash(npm test)",
+      "Bash(npm run *)",
+      "Bash(node engine/*)",
+      "Bash(git status)",
+      "Bash(git diff *)",
+      "Bash(git log *)",
+      "Bash(git show *)",
+      "WebFetch(domain:huggingface.co)",
+      "WebFetch(domain:github.com)",
+      "WebFetch(domain:raw.githubusercontent.com)",
+      "WebFetch(domain:docs.vllm.ai)",
+      "WebFetch(domain:www.nvidia.com)",
+      "WebFetch(domain:nvidianews.nvidia.com)",
+      "WebFetch(domain:www.amd.com)",
+      "WebFetch(domain:www.apple.com)",
+      "WebFetch(domain:www.intel.com)",
+      "WebFetch(domain:arxiv.org)"
+    ],
+    "deny": [
+      "WebFetch(domain:www.techpowerup.com)",
+      "WebFetch(domain:techpowerup.com)",
+      "WebFetch(domain:corsproxy.io)",
+      "Bash(git push --force *)",
+      "Bash(git push -f *)",
+      "Read(./.env)",
+      "Read(./.env.*)"
+    ]
+  },
+  "hooks": {
+    "SessionStart": [
+      {
+        "matcher": "startup|resume|compact",
+        "hooks": [
+          { "type": "command", "command": "uv run -q --project \"$CLAUDE_PROJECT_DIR\" python3 \"$CLAUDE_PROJECT_DIR\"/.claude/hooks/session_context.py" }
+        ]
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "Edit|Write",
+        "hooks": [
+          { "type": "command", "command": "uv run -q --project \"$CLAUDE_PROJECT_DIR\" python3 \"$CLAUDE_PROJECT_DIR\"/.claude/hooks/guard_verified.py" }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write",
+        "hooks": [
+          { "type": "command", "command": "uv run -q --project \"$CLAUDE_PROJECT_DIR\" python3 \"$CLAUDE_PROJECT_DIR\"/.claude/hooks/validate_on_edit.py" }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          { "type": "command", "command": "uv run -q --project \"$CLAUDE_PROJECT_DIR\" python3 \"$CLAUDE_PROJECT_DIR\"/.claude/hooks/stop_gate.py" }
+        ]
+      }
+    ]
+  }
+}
