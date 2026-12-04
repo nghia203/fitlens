@@ -3,7 +3,7 @@ name: refresh-models
 description: "Đợt cập nhật dữ liệu model: tìm model mới trên Hugging Face, tạo hồ sơ, kiểm chứng độc lập, chạy cổng độ chính xác, rồi mở PR. Chạy hằng ngày từ GitHub Actions hoặc tay khi cần."
 argument-hint: "[org/name ...] (bỏ trống để tự tìm)"
 disable-model-invocation: true
-allowed-tools: Agent Bash(uv run python3 tools/*) Bash(git *) Bash(gh pr *) Bash(date *) Read Write Edit Grep Glob WebFetch
+allowed-tools: Agent Bash(uv run python3 tools/*) Bash(git *) Bash(gh pr create *) Bash(gh pr view *) Bash(gh pr list *) Bash(date *) Read Write Edit Grep Glob WebFetch
 ---
 
 Mục tiêu: model mới phổ biến lên `provisional` trong 24 giờ, không làm golden test xấu đi.

@@ -7,6 +7,7 @@ Reads the hook event JSON on stdin; prints a deny decision as JSON on stdout.
 """
 import json
 import os
+import subprocess
 import sys
 from pathlib import Path
 
@@ -37,6 +38,15 @@ def verified_values(doc: dict) -> dict:
     return out
 
 
+def committed_doc(root: Path, rel: str) -> dict:
+    """The file as of HEAD: what a broken or deleted working copy used to hold."""
+    res = subprocess.run(["git", "show", f"HEAD:{rel}"], cwd=root, capture_output=True, text=True, check=False)
+    try:
+        return json.loads(res.stdout) if res.returncode == 0 else {}
+    except json.JSONDecodeError:
+        return {}
+
+
 def main() -> None:
     event = json.load(sys.stdin)
     if os.environ.get("FITLENS_ALLOW_VERIFIED_EDIT") == "1":
@@ -49,10 +59,10 @@ def main() -> None:
         rel = path.resolve().relative_to(root.resolve()).as_posix()
     except ValueError:
         sys.exit(0)
-    if not rel.startswith(PROTECTED) or not rel.endswith(".json") or not path.exists():
+    if not rel.startswith(PROTECTED) or not rel.endswith(".json"):
         sys.exit(0)
 
-    old_text = path.read_text(encoding="utf-8")
+    old_text = path.read_text(encoding="utf-8") if path.exists() else ""
     if tool == "Write":
         new_text = ti.get("content", "")
     elif tool == "Edit":
@@ -60,10 +70,18 @@ def main() -> None:
         new_text = old_text.replace(old_s, new_s) if ti.get("replace_all") else old_text.replace(old_s, new_s, 1)
     else:
         sys.exit(0)
+    # A broken or missing working copy must not hide verified values: fall back to HEAD.
     try:
-        before, after = verified_values(json.loads(old_text)), verified_values(json.loads(new_text))
+        old_doc = json.loads(old_text)
     except json.JSONDecodeError:
-        sys.exit(0)  # validate_on_edit reports broken JSON after the write
+        old_doc = committed_doc(root, rel)
+    before = verified_values(old_doc)
+    if not before:
+        sys.exit(0)
+    try:
+        after = verified_values(json.loads(new_text))
+    except json.JSONDecodeError:
+        deny(f"{rel}: nội dung mới không phải JSON hợp lệ trong khi file có giá trị verified. Hãy ghi JSON hợp lệ và giữ nguyên các giá trị verified.")
     touched = [k for k, v in before.items() if after.get(k) != v]
     if touched:
         deny(

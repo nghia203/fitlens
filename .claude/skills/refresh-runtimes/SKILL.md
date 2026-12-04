@@ -2,7 +2,7 @@
 name: refresh-runtimes
 description: "Đợt cập nhật runtime hằng tuần: ghi nhận bản phát hành mới của llama.cpp, vLLM, SGLang, Ollama, MLX và các thay đổi mặc định ảnh hưởng tới bộ nhớ."
 disable-model-invocation: true
-allowed-tools: Agent Bash(uv run python3 tools/*) Bash(git *) Bash(gh pr *) Bash(date *) Read Write Edit Grep Glob WebFetch
+allowed-tools: Agent Bash(uv run python3 tools/*) Bash(git *) Bash(gh pr create *) Bash(gh pr view *) Bash(gh pr list *) Bash(date *) Read Write Edit Grep Glob WebFetch
 ---
 
 1. Giao cho subagent `runtime-curator` toàn bộ danh sách `watch` trong `data/policy/freshness.yaml`.

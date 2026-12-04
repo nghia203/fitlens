@@ -17,13 +17,7 @@ from pathlib import Path
 from urllib.parse import urlparse
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from common import ROOT, dataset_of, load_json, load_policy, sourced_fields  # noqa: E402
-
-
-def report_for(rel: str) -> dict | None:
-    stem = rel.replace("data/", "").replace("/", "--").removesuffix(".json")
-    path = ROOT / "reports" / "verification" / f"{stem}.json"
-    return load_json(path) if path.exists() else None
+from common import ROOT, dataset_of, load_json, load_policy, sourced_fields, verification_agrees, verification_report  # noqa: E402
 
 
 def independent_sources(field: dict) -> bool:
@@ -46,9 +40,8 @@ def main() -> int:
     ds = dataset_of(path)
     pol = load_policy()["datasets"]
     record = load_json(path)
-    report = report_for(rel)
-    if not report or report.get("verdict") != "agree":
-        print(f"refused: no agreeing verification report for {rel}", file=sys.stderr)
+    if not verification_agrees(record, verification_report(rel)):
+        print(f"refused: no verification report that agrees with the current values of {rel}", file=sys.stderr)
         return 1
 
     auto_ok = ds == "models" and "human_approval" not in pol["models"]["promote_to_verified_when"]
@@ -67,9 +60,6 @@ def main() -> int:
         if wanted and name not in wanted:
             continue
         if f["status"] in ("candidate", "verified", "deprecated") or f.get("value") is None:
-            continue
-        if not report.get("fields", {}).get(name, {}).get("match", False):
-            skipped.append(f"{name} (verifier did not match it)")
             continue
         if ds != "models" and not independent_sources(f):
             skipped.append(f"{name} (needs a second independent source or a measurement)")
