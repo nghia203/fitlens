@@ -19,7 +19,7 @@ Giao cho subagent `hardware-curator` (tối đa 5 sản phẩm một lần).
 
 ## 3. Kiểm chứng
 
-Giao từng hồ sơ đã đổi cho subagent `data-verifier`. Hồ sơ có verdict khác `agree`: hạ các trường lệch về `candidate` và ghi lý do.
+Giao **tất cả** hồ sơ đã đổi cho **một** subagent `data-verifier` trong một lần gọi (nó ghi một báo cáo cho mỗi hồ sơ); không mở một agent cho mỗi file. Hồ sơ có verdict khác `agree`: hạ các trường lệch về `candidate` và ghi lý do.
 
 Trường `verified` cần xác minh lại: verifier mở lại nguồn. Khớp → cập nhật `retrieved_at` bằng một nguồn mới cùng URL (thêm, không thay). Không khớp → ghi `reports/proposals/<ngày>-<id>.md` cho người duyệt; không sửa giá trị.
 

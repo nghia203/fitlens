@@ -41,7 +41,7 @@ Vì sao phần cứng chặt nhất: trang của hãng viết cho con người, 
 ## Các lớp bảo vệ độ chính xác
 
 1. **Mọi giá trị có nguồn.** Mỗi trường lưu `value`, `unit`, `sources[]` (URL, ngày lấy, trích đoạn ngắn), `method`, `status`. Thiếu nguồn → `tools/validate_data.py` từ chối.
-2. **Hai lần trích xuất độc lập.** Curator trích giá trị; `data-verifier` (model khác, không xem kết quả của curator) trích lại từ cùng nguồn. Lệch là dừng.
+2. **Hai lần trích xuất độc lập.** Curator trích giá trị; người kiểm trích lại từ cùng nguồn mà không xem kết quả của curator. Lệch là dừng. Với hồ sơ model, người kiểm là `tools/verify_hf.py`: mã riêng, không import `hf_fetch.py`, đọc lại config và header safetensors ở commit ghim, nên không cần LLM. Với trang web (phần cứng, runtime), người kiểm là `data-verifier` (model khác curator).
 3. **Kiểm tra hợp lý.** Khoảng giá trị hợp lệ trong `plausibility` của policy, và các ràng buộc chéo (vd. `num_heads × head_dim` khớp kích thước tensor).
 4. **Golden test.** Các cặp (cấu hình, số đo thật từ log). Cổng: sai số bộ nhớ trung vị ≤ 10%, không ca nào > 25%, tốc độ trung vị ≤ 25%. Không thay đổi nào được làm trung vị xấu đi quá 1 điểm phần trăm.
 5. **Hai bản cài đặt công thức.** Engine TypeScript và bản tham chiếu Python (`tools/refmodel.py`) phải cho cùng kết quả (lệch ≤ 0,1%).

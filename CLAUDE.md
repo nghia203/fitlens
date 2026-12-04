@@ -19,6 +19,7 @@ Website trực quan hoá yêu cầu phần cứng khi self-host LLM: chọn mode
 - `uv run python3 tools/freshness_report.py` — độ tươi so với SLO
 - `uv run python3 tools/diff_guard.py --base origin/main` — PR này được auto-merge hay cần người duyệt
 - `uv run python3 tools/hf_fetch.py discover | profile <org/name> [--write]`
+- `uv run python3 tools/verify_hf.py data/models/<slug>.json ...` — kiểm lại hồ sơ model không cần LLM, ghi `reports/verification/`
 - `uv run python3 -m unittest discover tools/tests`
 
 ## Quy tắc dữ liệu (bắt buộc)
@@ -26,7 +27,7 @@ Website trực quan hoá yêu cầu phần cứng khi self-host LLM: chọn mode
 1. Mọi giá trị là một object `{value, unit, method, status, sources[]}`. Thiếu nguồn = không hợp lệ.
 2. Vòng đời: `candidate` (ẩn) → `provisional` (hiện, nhãn "chưa xác minh") → `verified` → `deprecated`. Không xoá bản ghi; dùng `deprecated`.
 3. **Không sửa giá trị `verified`.** Hook `guard_verified.py` sẽ chặn. Ghi đề xuất vào `reports/proposals/` để người duyệt.
-4. Không ai tự đặt `verified` bằng tay. Dùng `tools/promote.py`, sau khi `data-verifier` ghi verdict `agree`.
+4. Không ai tự đặt `verified` bằng tay. Dùng `tools/promote.py`, sau khi người kiểm ghi verdict `agree` (`tools/verify_hf.py` cho hồ sơ model, `data-verifier` cho nguồn web).
 5. Không đoán: thiếu số thì `value: null` + `status: candidate` + `note`. Không suy `head_dim` từ `hidden_size / num_heads`.
 6. Số có điều kiện của hãng ("with sparsity", "up to") ghi đúng trường và ghi chú điều kiện.
 7. Nguồn cấm: xem `blocked_sources` trong policy (TechPowerUp chặn bot; không dùng proxy bên thứ ba).
@@ -43,7 +44,7 @@ Website trực quan hoá yêu cầu phần cứng khi self-host LLM: chọn mode
 | Việc | Dùng |
 | --- | --- |
 | Cập nhật model / phần cứng / runtime | `/refresh-models`, `/refresh-hardware`, `/refresh-runtimes` |
-| Kiểm chứng dữ liệu vừa đổi | `/verify-data` (agent `data-verifier`, chạy model khác curator) |
+| Kiểm chứng dữ liệu vừa đổi | `/verify-data` (hồ sơ model: script `tools/verify_hf.py`; nguồn web: agent `data-verifier`, model khác curator) |
 | Model kẹt vì engine chưa hỗ trợ | `/add-architecture <model_type>` |
 | Tình trạng độ chính xác và độ tươi | `/data-health` |
 | Làm giao diện | `/build-view <1-8>` |

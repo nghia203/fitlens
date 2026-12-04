@@ -7,7 +7,7 @@ Repo này là bộ khung để Claude Code phát triển FitLens (website trực
 | Thành phần | Vị trí | Vai trò |
 | --- | --- | --- |
 | Bộ nhớ dự án | `CLAUDE.md` | Quy tắc dữ liệu, cổng độ chính xác, lệnh, agent nào làm gì |
-| Subagent | `.claude/agents/` | `model-curator`, `hardware-curator`, `runtime-curator` (sonnet) thu thập; `data-verifier` (opus, model khác) kiểm chứng độc lập; `engine-engineer` sửa công thức; `accuracy-auditor` đo; `view-builder` làm giao diện |
+| Subagent | `.claude/agents/` | `model-curator`, `hardware-curator`, `runtime-curator` (sonnet) thu thập; `data-verifier` (opus, model khác) kiểm chứng nguồn web; hồ sơ model được kiểm bằng script `tools/verify_hf.py`; `engine-engineer` sửa công thức; `accuracy-auditor` đo; `view-builder` làm giao diện |
 | Skill / lệnh | `.claude/skills/` | `/refresh-models`, `/refresh-hardware`, `/refresh-runtimes`, `/verify-data`, `/add-architecture`, `/data-health`, `/build-view` |
 | Hook | `.claude/hooks/` + `.claude/settings.json` | Chặn sửa giá trị `verified`; validate ngay sau mỗi lần ghi; không cho dừng khi cổng trượt; nạp tóm tắt độ tươi đầu phiên |
 | Quyền | `.claude/settings.json` | Cho phép tool và domain nguồn chính thức; cấm TechPowerUp, proxy, force push |
@@ -23,7 +23,7 @@ Repo này là bộ khung để Claude Code phát triển FitLens (website trực
  cron (ngày/tuần)
       │
       ▼
- /refresh-models ──► model-curator ──► data-verifier (model khác, tự trích lại)
+ /refresh-models ──► model-curator ──► tools/verify_hf.py (mã độc lập, tự trích lại)
                          │                    │ agree → tools/promote.py (chỉ model)
                          ▼                    ▼
                   validate_data ─► accuracy (TS vs Python, golden) ─► diff_guard
