@@ -1,0 +1,73 @@
+{
+  "record": "data/models/mistralai--mistral-small-3.2-24b-instruct-2506.json",
+  "verifier": "data-verifier",
+  "date": "2026-12-04",
+  "verdict": "agree",
+  "revision": "95a6d26c4bfb886c58daf9d3f7332c857cb27b43",
+  "fields": {
+    "num_hidden_layers": {
+      "file_value": 40,
+      "extracted": 40,
+      "match": true,
+      "source_url": "https://huggingface.co/mistralai/Mistral-Small-3.2-24B-Instruct-2506/blob/95a6d26c4bfb886c58daf9d3f7332c857cb27b43/config.json",
+      "found_text": "text_config.num_hidden_layers: 40"
+    },
+    "hidden_size": {
+      "file_value": 5120,
+      "extracted": 5120,
+      "match": true,
+      "source_url": "https://huggingface.co/mistralai/Mistral-Small-3.2-24B-Instruct-2506/blob/95a6d26c4bfb886c58daf9d3f7332c857cb27b43/config.json",
+      "found_text": "text_config.hidden_size: 5120"
+    },
+    "num_attention_heads": {
+      "file_value": 32,
+      "extracted": 32,
+      "match": true,
+      "source_url": "https://huggingface.co/mistralai/Mistral-Small-3.2-24B-Instruct-2506/blob/95a6d26c4bfb886c58daf9d3f7332c857cb27b43/config.json",
+      "found_text": "text_config.num_attention_heads: 32"
+    },
+    "vocab_size": {
+      "file_value": 131072,
+      "extracted": 131072,
+      "match": true,
+      "source_url": "https://huggingface.co/mistralai/Mistral-Small-3.2-24B-Instruct-2506/blob/95a6d26c4bfb886c58daf9d3f7332c857cb27b43/config.json",
+      "found_text": "text_config.vocab_size: 131072"
+    },
+    "num_key_value_heads": {
+      "file_value": 8,
+      "extracted": 8,
+      "match": true,
+      "source_url": "https://huggingface.co/mistralai/Mistral-Small-3.2-24B-Instruct-2506/blob/95a6d26c4bfb886c58daf9d3f7332c857cb27b43/config.json",
+      "found_text": "text_config.num_key_value_heads: 8"
+    },
+    "head_dim": {
+      "file_value": 128,
+      "extracted": 128,
+      "match": true,
+      "source_url": "https://huggingface.co/mistralai/Mistral-Small-3.2-24B-Instruct-2506/blob/95a6d26c4bfb886c58daf9d3f7332c857cb27b43/config.json",
+      "found_text": "text_config.head_dim: 128 (cross-check: language_model.model.layers.0.self_attn.k_proj.weight shape [1024, 5120] = 8 kv heads x 128)"
+    },
+    "max_context": {
+      "file_value": 131072,
+      "extracted": 131072,
+      "match": true,
+      "source_url": "https://huggingface.co/mistralai/Mistral-Small-3.2-24B-Instruct-2506/blob/95a6d26c4bfb886c58daf9d3f7332c857cb27b43/config.json",
+      "found_text": "text_config.max_position_embeddings: 131072",
+      "unit": "tokens"
+    },
+    "params_total": {
+      "file_value": 24011361280,
+      "extracted": 24011361280,
+      "match": true,
+      "source_url": "https://huggingface.co/mistralai/Mistral-Small-3.2-24B-Instruct-2506/tree/95a6d26c4bfb886c58daf9d3f7332c857cb27b43",
+      "found_text": "Sum of all tensor element counts in model-00001..00010-of-00010.safetensors headers (all BF16) = 24011361280; Hub API safetensors.total at this revision = 24011361280. Includes vision tower + multi_modal_projector = 438958080 params; language model alone = 23572403200."
+    }
+  },
+  "issues": [
+    "Multimodal repo: all architecture fields come from config.text_config (vision_config has different values, e.g. hidden_size 1024, 24 layers, head_dim 64). File values match text_config. Source excerpts omit the 'text_config.' prefix; values are correct but excerpts could be more precise.",
+    "params_total (24011361280) counts every tensor in the HF-format shards, including the Pixtral vision tower and multi_modal_projector (438958080 params, ~1.83%). Text-only weights are 23572403200. The field note does not mention this; engine weight memory therefore includes the vision encoder.",
+    "Repo also contains consolidated.safetensors (Mistral-native format, duplicate weights). It must be excluded from the count: summing all .safetensors files gives 48022722560 (2x). The file value correctly excludes it.",
+    "architecture.model_type in the record is 'mistral' (text_config.model_type); top-level config model_type is 'mistral3'. Not a sourced field, noted only.",
+    "tools/hf_fetch.py profile rerun at this revision reproduces every field value and status; commit SHA matches."
+  ]
+}

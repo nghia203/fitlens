@@ -1,0 +1,28 @@
+{
+  "id": "memory-llamacpp-devstral-small-2505-f16-32000",
+  "kind": "memory",
+  "status": "provisional",
+  "note": "Số đo thật: kích thước KV cache llama.cpp in khi khởi tạo (5000.00 MiB = 5242880000 byte). context_tokens = số ô (cells) trong log. Ollama; general.name = Devstral Small 2505. Chỉ đo KV cache, không đo tổng VRAM. Cần người duyệt để lên verified.",
+  "input": {
+    "model": {
+      "ref": "mistralai/Devstral-Small-2505"
+    },
+    "runtime": "llama-cpp",
+    "kv_dtype": "f16",
+    "context_tokens": 32000,
+    "sequences": 1
+  },
+  "expected": {
+    "metric": "kv_cache_bytes",
+    "value": 5242880000,
+    "unit": "bytes"
+  },
+  "tolerance_pct": 25,
+  "sources": [
+    {
+      "url": "https://github.com/ollama/ollama/issues/13224",
+      "retrieved_at": "2026-12-04",
+      "excerpt": "llama_kv_cache: size = 5000.00 MiB ( 32000 cells, 40 layers, 1/1 seqs), K (f16): 2500.00 MiB, V (f16): 2500.00 MiB"
+    }
+  ]
+}

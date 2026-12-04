@@ -211,12 +211,15 @@ def build_profile(repo: str, sha: str, cfg: dict, headers: list[dict], api_total
             fields["num_experts"] = fld(tc[key], excerpt=f"{key}: {tc[key]}")
             break
     if tc.get("num_experts_per_tok"):
-        fields["num_experts_per_tok"] = fld(tc["num_experts_per_tok"])
+        fields["num_experts_per_tok"] = fld(tc["num_experts_per_tok"], excerpt=f"num_experts_per_tok: {tc['num_experts_per_tok']}")
 
     total, by_dtype = count_params(headers)
     if total:
         packed = {i["dtype"] for h in headers for n, i in h.items() if n != "__metadata__" and is_packed(n, i)}
-        fields["params_total"] = fld(total, src=hdr_url, note=f"Parameters by storage dtype (MXFP4 *_blocks count 2 per byte, *_scales excluded): {by_dtype}")
+        note = f"Parameters by storage dtype (MXFP4 *_blocks count 2 per byte, *_scales excluded): {by_dtype}"
+        if tc is not cfg:
+            note += " Multimodal repo: includes non-language towers (e.g. vision encoder, projector), which are loaded too."
+        fields["params_total"] = fld(total, src=hdr_url, note=note)
         if packed:
             blockers.append(f"packed dtypes {sorted(packed)} in headers: element count is not the parameter count")
         if api_total:

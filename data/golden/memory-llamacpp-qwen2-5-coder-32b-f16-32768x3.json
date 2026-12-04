@@ -1,0 +1,28 @@
+{
+  "id": "memory-llamacpp-qwen2-5-coder-32b-f16-32768x3",
+  "kind": "memory",
+  "status": "provisional",
+  "note": "Số đo thật: kích thước KV cache llama.cpp in khi khởi tạo (24576.00 MiB = 25769803776 byte). context_tokens = số ô (cells) trong log. Ollama; general.name = Qwen2.5 Coder 32B Instruct. '3/3 seqs' = 3 luồng KV riêng (không thống nhất), n_ctx = 98304 = 3 x 32768; vì vậy context_tokens = 32768 mỗi chuỗi và sequences = 3. Chỉ đo KV cache, không đo tổng VRAM. Cần người duyệt để lên verified.",
+  "input": {
+    "model": {
+      "ref": "Qwen/Qwen2.5-Coder-32B-Instruct"
+    },
+    "runtime": "llama-cpp",
+    "kv_dtype": "f16",
+    "context_tokens": 32768,
+    "sequences": 3
+  },
+  "expected": {
+    "metric": "kv_cache_bytes",
+    "value": 25769803776,
+    "unit": "bytes"
+  },
+  "tolerance_pct": 25,
+  "sources": [
+    {
+      "url": "https://github.com/ollama/ollama/issues/12618",
+      "retrieved_at": "2026-12-04",
+      "excerpt": "llama_kv_cache: size = 24576.00 MiB ( 32768 cells, 64 layers, 3/3 seqs), K (f16): 12288.00 MiB, V (f16): 12288.00 MiB"
+    }
+  ]
+}

@@ -1,0 +1,136 @@
+{
+  "record": "data/models/qwen--qwen3-30b-a3b-instruct-2507.json",
+  "verifier": "data-verifier",
+  "date": "2026-12-04",
+  "verdict": "agree",
+  "fields": {
+    "revision": {
+      "file_value": "0d7cf23991f47feeb3a57ecb4c9cee8ea4a17bfe",
+      "extracted": "0d7cf23991f47feeb3a57ecb4c9cee8ea4a17bfe",
+      "match": true,
+      "source_url": "https://huggingface.co/api/models/Qwen/Qwen3-30B-A3B-Instruct-2507",
+      "found_text": "Hub API sha (HEAD, lastModified 2025-09-17) = 0d7cf23991f47feeb3a57ecb4c9cee8ea4a17bfe; hf_fetch.py profile revision identical"
+    },
+    "architecture.model_type": {
+      "file_value": "qwen3_moe",
+      "extracted": "qwen3_moe",
+      "source_url": "https://huggingface.co/Qwen/Qwen3-30B-A3B-Instruct-2507/resolve/0d7cf23991f47feeb3a57ecb4c9cee8ea4a17bfe/config.json",
+      "found_text": "\"model_type\": \"qwen3_moe\"",
+      "match": true
+    },
+    "architecture.architectures": {
+      "file_value": [
+        "Qwen3MoeForCausalLM"
+      ],
+      "extracted": [
+        "Qwen3MoeForCausalLM"
+      ],
+      "source_url": "https://huggingface.co/Qwen/Qwen3-30B-A3B-Instruct-2507/resolve/0d7cf23991f47feeb3a57ecb4c9cee8ea4a17bfe/config.json",
+      "found_text": "\"architectures\": [\"Qwen3MoeForCausalLM\"]",
+      "match": true
+    },
+    "architecture.attention": {
+      "file_value": "gqa",
+      "extracted": "gqa",
+      "source_url": "https://huggingface.co/Qwen/Qwen3-30B-A3B-Instruct-2507/resolve/0d7cf23991f47feeb3a57ecb4c9cee8ea4a17bfe/config.json",
+      "found_text": "num_key_value_heads 4 < num_attention_heads 32 (and > 1) => GQA",
+      "match": true
+    },
+    "num_hidden_layers": {
+      "file_value": 48,
+      "extracted": 48,
+      "match": true,
+      "source_url": "https://huggingface.co/Qwen/Qwen3-30B-A3B-Instruct-2507/resolve/0d7cf23991f47feeb3a57ecb4c9cee8ea4a17bfe/config.json",
+      "found_text": "\"num_hidden_layers\": 48"
+    },
+    "hidden_size": {
+      "file_value": 2048,
+      "extracted": 2048,
+      "match": true,
+      "source_url": "https://huggingface.co/Qwen/Qwen3-30B-A3B-Instruct-2507/resolve/0d7cf23991f47feeb3a57ecb4c9cee8ea4a17bfe/config.json",
+      "found_text": "\"hidden_size\": 2048"
+    },
+    "num_attention_heads": {
+      "file_value": 32,
+      "extracted": 32,
+      "match": true,
+      "source_url": "https://huggingface.co/Qwen/Qwen3-30B-A3B-Instruct-2507/resolve/0d7cf23991f47feeb3a57ecb4c9cee8ea4a17bfe/config.json",
+      "found_text": "\"num_attention_heads\": 32"
+    },
+    "vocab_size": {
+      "file_value": 151936,
+      "extracted": 151936,
+      "match": true,
+      "source_url": "https://huggingface.co/Qwen/Qwen3-30B-A3B-Instruct-2507/resolve/0d7cf23991f47feeb3a57ecb4c9cee8ea4a17bfe/config.json",
+      "found_text": "\"vocab_size\": 151936"
+    },
+    "torch_dtype": {
+      "file_value": "bfloat16",
+      "extracted": "bfloat16",
+      "match": true,
+      "source_url": "https://huggingface.co/Qwen/Qwen3-30B-A3B-Instruct-2507/resolve/0d7cf23991f47feeb3a57ecb4c9cee8ea4a17bfe/config.json",
+      "found_text": "\"torch_dtype\": \"bfloat16\""
+    },
+    "tie_word_embeddings": {
+      "file_value": false,
+      "extracted": false,
+      "match": true,
+      "source_url": "https://huggingface.co/Qwen/Qwen3-30B-A3B-Instruct-2507/resolve/0d7cf23991f47feeb3a57ecb4c9cee8ea4a17bfe/config.json",
+      "found_text": "\"tie_word_embeddings\": false"
+    },
+    "num_key_value_heads": {
+      "file_value": 4,
+      "extracted": 4,
+      "match": true,
+      "source_url": "https://huggingface.co/Qwen/Qwen3-30B-A3B-Instruct-2507/resolve/0d7cf23991f47feeb3a57ecb4c9cee8ea4a17bfe/config.json",
+      "found_text": "\"num_key_value_heads\": 4"
+    },
+    "head_dim": {
+      "file_value": 128,
+      "extracted": 128,
+      "match": true,
+      "source_url": "https://huggingface.co/Qwen/Qwen3-30B-A3B-Instruct-2507/resolve/0d7cf23991f47feeb3a57ecb4c9cee8ea4a17bfe/config.json",
+      "found_text": "\"head_dim\": 128 (config); layer-0 k_proj.weight shape [512, 2048] = 4 KV heads x 128, consistent"
+    },
+    "max_context": {
+      "file_value": 262144,
+      "extracted": 262144,
+      "match": true,
+      "source_url": "https://huggingface.co/Qwen/Qwen3-30B-A3B-Instruct-2507/resolve/0d7cf23991f47feeb3a57ecb4c9cee8ea4a17bfe/config.json",
+      "found_text": "\"max_position_embeddings\": 262144 (unit tokens)"
+    },
+    "num_experts": {
+      "file_value": 128,
+      "extracted": 128,
+      "match": true,
+      "source_url": "https://huggingface.co/Qwen/Qwen3-30B-A3B-Instruct-2507/resolve/0d7cf23991f47feeb3a57ecb4c9cee8ea4a17bfe/config.json",
+      "found_text": "\"num_experts\": 128"
+    },
+    "num_experts_per_tok": {
+      "file_value": 8,
+      "extracted": 8,
+      "match": true,
+      "source_url": "https://huggingface.co/Qwen/Qwen3-30B-A3B-Instruct-2507/resolve/0d7cf23991f47feeb3a57ecb4c9cee8ea4a17bfe/config.json",
+      "found_text": "\"num_experts_per_tok\": 8"
+    },
+    "params_total": {
+      "file_value": 30532122624,
+      "extracted": 30532122624,
+      "match": true,
+      "source_url": "https://huggingface.co/Qwen/Qwen3-30B-A3B-Instruct-2507/tree/0d7cf23991f47feeb3a57ecb4c9cee8ea4a17bfe",
+      "found_text": "Sum of element counts over 18867 tensors in 16 safetensors headers (HTTP Range) = 30532122624, all BF16; Hub API /revision/<sha> safetensors.total = 30532122624"
+    },
+    "params_active": {
+      "file_value": 3353032704,
+      "extracted": 3353032704,
+      "match": true,
+      "source_url": "https://huggingface.co/Qwen/Qwen3-30B-A3B-Instruct-2507/tree/0d7cf23991f47feeb3a57ecb4c9cee8ea4a17bfe",
+      "found_text": "routed (names containing '.experts.') = 28991029248; 30532122624 - 28991029248*(1-8/128) = 3353032704 exactly"
+    }
+  },
+  "issues": [
+    "Minor (not a value mismatch): source of num_experts_per_tok has no 'excerpt' while every other config field has one; suggest adding \"num_experts_per_tok: 8\".",
+    "Rerun of `tools/hf_fetch.py profile Qwen/Qwen3-30B-A3B-Instruct-2507` is identical to the record apart from retrieved_at; pinned SHA is still Hub HEAD.",
+    "No conditional vendor numbers (sparsity / 'up to') apply; units ok (max_context in tokens); no blocked sources (techpowerup.com, corsproxy.io) used."
+  ]
+}
