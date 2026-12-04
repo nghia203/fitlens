@@ -1,0 +1,47 @@
+// The only place colours are defined. Okabe-Ito blue/orange: distinguishable with common colour-vision deficiencies
+// and by lightness in greyscale. Segments also carry text labels, so colour is never the only cue.
+export type Part = "weights" | "kv" | "overhead" | "free";
+
+const light = {
+  bg: "#ffffff",
+  fg: "#1a1a1a",
+  muted: "#5c5c5c",
+  weights: "#0072B2",
+  kv: "#E69F00",
+  onWeights: "#ffffff",
+  onKv: "#000000",
+  overhead: "#9e9e9e",
+  free: "transparent",
+  freeStroke: "#5c5c5c",
+  band: "#1a1a1a",
+  capacity: "#1a1a1a",
+  fits: "#007a4d",
+  tight: "#8a5a00",
+  no_fit: "#b00020",
+};
+
+const dark: typeof light = {
+  bg: "#121212",
+  fg: "#eeeeee",
+  muted: "#b0b0b0",
+  weights: "#56B4E9",
+  kv: "#E69F00",
+  onWeights: "#000000",
+  onKv: "#000000",
+  overhead: "#8a8a8a",
+  free: "transparent",
+  freeStroke: "#b0b0b0",
+  band: "#eeeeee",
+  capacity: "#eeeeee",
+  fits: "#4cc38a",
+  tight: "#f0b429",
+  no_fit: "#ff6b81",
+};
+
+export const themes = { light, dark };
+export type ThemeName = keyof typeof themes;
+
+export function applyTheme(name: ThemeName, root: HTMLElement): void {
+  for (const [k, v] of Object.entries(themes[name])) root.style.setProperty(`--c-${k}`, v);
+  root.dataset.theme = name;
+}
