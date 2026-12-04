@@ -1,0 +1,31 @@
+{
+  "record": "data/models/qwen--qwen3-0.6b.json",
+  "verifier": "data-verifier",
+  "date": "2026-12-04",
+  "verdict": "agree",
+  "revision_check": {
+    "file_value": "c1899de289a04d12100db370d81485cdf75e47ca",
+    "extracted": "c1899de289a04d12100db370d81485cdf75e47ca",
+    "match": true,
+    "method": "uv run python3 tools/hf_fetch.py profile Qwen/Qwen3-0.6B (re-run) + raw config.json fetched at pinned commit"
+  },
+  "fields": {
+    "model_type": { "file_value": "qwen3", "extracted": "qwen3", "match": true, "source_url": "https://huggingface.co/Qwen/Qwen3-0.6B/raw/c1899de289a04d12100db370d81485cdf75e47ca/config.json", "found_text": "\"model_type\": \"qwen3\"" },
+    "architectures": { "file_value": ["Qwen3ForCausalLM"], "extracted": ["Qwen3ForCausalLM"], "match": true, "source_url": "https://huggingface.co/Qwen/Qwen3-0.6B/raw/c1899de289a04d12100db370d81485cdf75e47ca/config.json", "found_text": "\"architectures\": [\"Qwen3ForCausalLM\"]" },
+    "num_hidden_layers": { "file_value": 28, "extracted": 28, "match": true, "source_url": "https://huggingface.co/Qwen/Qwen3-0.6B/raw/c1899de289a04d12100db370d81485cdf75e47ca/config.json", "found_text": "\"num_hidden_layers\": 28" },
+    "hidden_size": { "file_value": 1024, "extracted": 1024, "match": true, "source_url": "https://huggingface.co/Qwen/Qwen3-0.6B/raw/c1899de289a04d12100db370d81485cdf75e47ca/config.json", "found_text": "\"hidden_size\": 1024" },
+    "num_attention_heads": { "file_value": 16, "extracted": 16, "match": true, "source_url": "https://huggingface.co/Qwen/Qwen3-0.6B/raw/c1899de289a04d12100db370d81485cdf75e47ca/config.json", "found_text": "\"num_attention_heads\": 16" },
+    "num_key_value_heads": { "file_value": 8, "extracted": 8, "match": true, "source_url": "https://huggingface.co/Qwen/Qwen3-0.6B/raw/c1899de289a04d12100db370d81485cdf75e47ca/config.json", "found_text": "\"num_key_value_heads\": 8" },
+    "head_dim": { "file_value": 128, "extracted": 128, "match": true, "source_url": "https://huggingface.co/Qwen/Qwen3-0.6B/raw/c1899de289a04d12100db370d81485cdf75e47ca/config.json", "found_text": "\"head_dim\": 128 (explicit in config; not derived — hidden_size/num_heads would give 64)" },
+    "vocab_size": { "file_value": 151936, "extracted": 151936, "match": true, "source_url": "https://huggingface.co/Qwen/Qwen3-0.6B/raw/c1899de289a04d12100db370d81485cdf75e47ca/config.json", "found_text": "\"vocab_size\": 151936" },
+    "torch_dtype": { "file_value": "bfloat16", "extracted": "bfloat16", "match": true, "source_url": "https://huggingface.co/Qwen/Qwen3-0.6B/raw/c1899de289a04d12100db370d81485cdf75e47ca/config.json", "found_text": "\"torch_dtype\": \"bfloat16\"" },
+    "tie_word_embeddings": { "file_value": true, "extracted": true, "match": true, "source_url": "https://huggingface.co/Qwen/Qwen3-0.6B/raw/c1899de289a04d12100db370d81485cdf75e47ca/config.json", "found_text": "\"tie_word_embeddings\": true" },
+    "max_context": { "file_value": 40960, "file_unit": "tokens", "extracted": 40960, "match": true, "source_url": "https://huggingface.co/Qwen/Qwen3-0.6B/raw/c1899de289a04d12100db370d81485cdf75e47ca/config.json", "found_text": "\"max_position_embeddings\": 40960 (rope_scaling: null)" },
+    "params_total": { "file_value": 751632384, "extracted": 751632384, "match": true, "source_url": "https://huggingface.co/Qwen/Qwen3-0.6B/resolve/c1899de289a04d12100db370d81485cdf75e47ca/model.safetensors", "found_text": "Header bytes 8..35559 (header len 35552) of the single shard model.safetensors: 311 tensors, all BF16, sum of elements = 751632384" }
+  },
+  "issues": [
+    "Not a mismatch, caveat for engine: model.safetensors stores both model.embed_tokens.weight and lm_head.weight [151936, 1024] even though tie_word_embeddings=true. params_total=751632384 therefore counts the tied matrix twice (155582464 elements); unique parameters = 596049920. Engine must not add lm_head on top of params_total, and should be aware that loaders that tie weights will hold ~596M unique params in memory.",
+    "Field attention='gqa' is a derived classification (16 query heads, 8 KV heads), consistent with config; no source string to match verbatim.",
+    "Sources are huggingface.co at the pinned commit; none are on a blocked list."
+  ]
+}
