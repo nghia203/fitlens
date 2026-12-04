@@ -1,0 +1,186 @@
+{
+  "record": "data/models/qwen--qwen3.5-4b.json",
+  "verifier": "data-verifier",
+  "date": "2026-12-04",
+  "verdict": "agree",
+  "revision_check": {
+    "file_value": "851bf6e806efd8d0a36b00ddf55e13ccb7b8cd0a",
+    "extracted": "851bf6e806efd8d0a36b00ddf55e13ccb7b8cd0a",
+    "match": true,
+    "method": "uv run python3 tools/hf_fetch.py profile Qwen/Qwen3.5-4B (re-run; revision, architecture and every field value/method/status identical to file) + raw config.json and safetensors headers fetched independently at pinned commit"
+  },
+  "fields": {
+    "architecture.model_type": {
+      "file_value": "qwen3_5_text",
+      "extracted": "qwen3_5_text",
+      "match": true,
+      "source_url": "https://huggingface.co/Qwen/Qwen3.5-4B/raw/851bf6e806efd8d0a36b00ddf55e13ccb7b8cd0a/config.json",
+      "found_text": "text_config.model_type: \"qwen3_5_text\" (top-level model_type: \"qwen3_5\")"
+    },
+    "architecture.architectures": {
+      "file_value": [
+        "Qwen3_5ForConditionalGeneration"
+      ],
+      "extracted": [
+        "Qwen3_5ForConditionalGeneration"
+      ],
+      "match": true,
+      "source_url": "https://huggingface.co/Qwen/Qwen3.5-4B/raw/851bf6e806efd8d0a36b00ddf55e13ccb7b8cd0a/config.json",
+      "found_text": "\"architectures\": [\"Qwen3_5ForConditionalGeneration\"]"
+    },
+    "architecture.attention": {
+      "file_value": "hybrid",
+      "extracted": "hybrid",
+      "match": true,
+      "source_url": "https://huggingface.co/Qwen/Qwen3.5-4B/raw/851bf6e806efd8d0a36b00ddf55e13ccb7b8cd0a/config.json",
+      "found_text": "text_config.layer_types: 24 x linear_attention + 8 x full_attention (full at idx 3,7,...,31; full_attention_interval: 4)"
+    },
+    "num_hidden_layers": {
+      "file_value": 32,
+      "extracted": 32,
+      "match": true,
+      "source_url": "https://huggingface.co/Qwen/Qwen3.5-4B/raw/851bf6e806efd8d0a36b00ddf55e13ccb7b8cd0a/config.json",
+      "found_text": "text_config.num_hidden_layers: 32"
+    },
+    "hidden_size": {
+      "file_value": 2560,
+      "extracted": 2560,
+      "match": true,
+      "source_url": "https://huggingface.co/Qwen/Qwen3.5-4B/raw/851bf6e806efd8d0a36b00ddf55e13ccb7b8cd0a/config.json",
+      "found_text": "text_config.hidden_size: 2560"
+    },
+    "num_attention_heads": {
+      "file_value": 16,
+      "extracted": 16,
+      "match": true,
+      "source_url": "https://huggingface.co/Qwen/Qwen3.5-4B/raw/851bf6e806efd8d0a36b00ddf55e13ccb7b8cd0a/config.json",
+      "found_text": "text_config.num_attention_heads: 16"
+    },
+    "vocab_size": {
+      "file_value": 248320,
+      "extracted": 248320,
+      "match": true,
+      "source_url": "https://huggingface.co/Qwen/Qwen3.5-4B/raw/851bf6e806efd8d0a36b00ddf55e13ccb7b8cd0a/config.json",
+      "found_text": "text_config.vocab_size: 248320"
+    },
+    "tie_word_embeddings": {
+      "file_value": true,
+      "extracted": true,
+      "match": true,
+      "source_url": "https://huggingface.co/Qwen/Qwen3.5-4B/raw/851bf6e806efd8d0a36b00ddf55e13ccb7b8cd0a/config.json",
+      "found_text": "text_config.tie_word_embeddings: true"
+    },
+    "num_key_value_heads": {
+      "file_value": 4,
+      "extracted": 4,
+      "match": true,
+      "source_url": "https://huggingface.co/Qwen/Qwen3.5-4B/raw/851bf6e806efd8d0a36b00ddf55e13ccb7b8cd0a/config.json",
+      "found_text": "text_config.num_key_value_heads: 4"
+    },
+    "head_dim": {
+      "file_value": 256,
+      "extracted": 256,
+      "match": true,
+      "source_url": "https://huggingface.co/Qwen/Qwen3.5-4B/raw/851bf6e806efd8d0a36b00ddf55e13ccb7b8cd0a/config.json",
+      "found_text": "text_config.head_dim: 256"
+    },
+    "max_context": {
+      "file_value": 262144,
+      "extracted": 262144,
+      "match": true,
+      "source_url": "https://huggingface.co/Qwen/Qwen3.5-4B/raw/851bf6e806efd8d0a36b00ddf55e13ccb7b8cd0a/config.json",
+      "found_text": "text_config.max_position_embeddings: 262144",
+      "unit": {
+        "file": "tokens",
+        "expected": "tokens",
+        "match": true
+      }
+    },
+    "layer_types": {
+      "file_value": [
+        "linear_attention",
+        "linear_attention",
+        "linear_attention",
+        "full_attention",
+        "linear_attention",
+        "linear_attention",
+        "linear_attention",
+        "full_attention",
+        "linear_attention",
+        "linear_attention",
+        "linear_attention",
+        "full_attention",
+        "linear_attention",
+        "linear_attention",
+        "linear_attention",
+        "full_attention",
+        "linear_attention",
+        "linear_attention",
+        "linear_attention",
+        "full_attention",
+        "linear_attention",
+        "linear_attention",
+        "linear_attention",
+        "full_attention",
+        "linear_attention",
+        "linear_attention",
+        "linear_attention",
+        "full_attention",
+        "linear_attention",
+        "linear_attention",
+        "linear_attention",
+        "full_attention"
+      ],
+      "extracted": [
+        "linear_attention",
+        "linear_attention",
+        "linear_attention",
+        "full_attention",
+        "linear_attention",
+        "linear_attention",
+        "linear_attention",
+        "full_attention",
+        "linear_attention",
+        "linear_attention",
+        "linear_attention",
+        "full_attention",
+        "linear_attention",
+        "linear_attention",
+        "linear_attention",
+        "full_attention",
+        "linear_attention",
+        "linear_attention",
+        "linear_attention",
+        "full_attention",
+        "linear_attention",
+        "linear_attention",
+        "linear_attention",
+        "full_attention",
+        "linear_attention",
+        "linear_attention",
+        "linear_attention",
+        "full_attention",
+        "linear_attention",
+        "linear_attention",
+        "linear_attention",
+        "full_attention"
+      ],
+      "match": true,
+      "source_url": "https://huggingface.co/Qwen/Qwen3.5-4B/raw/851bf6e806efd8d0a36b00ddf55e13ccb7b8cd0a/config.json",
+      "found_text": "text_config.layer_types (32 entries, identical element-wise)"
+    },
+    "params_total": {
+      "file_value": 4659865088,
+      "extracted": 4659865088,
+      "match": true,
+      "source_url": "https://huggingface.co/Qwen/Qwen3.5-4B/resolve/851bf6e806efd8d0a36b00ddf55e13ccb7b8cd0a/model.safetensors-0000{1,2}-of-00002.safetensors (HTTP Range header read)",
+      "found_text": "Sum of prod(shape) over 738 tensors in both safetensors headers = 4,659,865,088 (BF16 4,659,861,248 + F32 3,840). Breakdown: model.visual.* 333,514,240; mtp.* 120,599,552; model.language_model.* 4,205,751,296. No lm_head tensor (tied). Hub API safetensors.total = 4659865088."
+    }
+  },
+  "issues": [
+    "Not a mismatch: params_total (4,659,865,088) includes vision tower model.visual.* = 333,514,240 and MTP head mtp.* = 120,599,552; language model alone = 4,205,751,296. The note mentions the vision tower but not the MTP weights (which llama.cpp/vLLM may or may not load).",
+    "Not a mismatch: architecture.model_type is text_config.model_type 'qwen3_5_text'; top-level config model_type is 'qwen3_5'.",
+    "Not a mismatch: params_total note text 'MXFP4 *_blocks count 2 per byte' is generic boilerplate; this repo has no MXFP4 tensors.",
+    "No conditional (sparsity / 'up to') numbers; units ok (max_context = tokens); sources are huggingface.co only, none in blocked_sources."
+  ]
+}
