@@ -1,0 +1,69 @@
+{
+  "id": "formula-qwen3-5-linear-hybrid-f16-262k",
+  "kind": "formula",
+  "status": "candidate",
+  "note": "Hình Qwen3.5-9B (model_type qwen3_5_text): 32 layer theo layer_types, 24 layer linear_attention (Gated DeltaNet, giữ trạng thái hồi quy kích thước cố định, KHÔNG có KV theo token) và 8 layer full_attention. KV chỉ ở 8 layer full: 2 x 4 KV head x 256 x 2 byte = 4096 byte/token/layer. f16, 262144 token: 8 x 4096 x 262144 = 8589934592 byte. Trạng thái hồi quy của các layer linear không nằm trong kv_cache_bytes.",
+  "input": {
+    "model": {
+      "attention": "hybrid",
+      "num_hidden_layers": 32,
+      "num_attention_heads": 16,
+      "num_key_value_heads": 4,
+      "head_dim": 256,
+      "layer_types": [
+        "linear_attention",
+        "linear_attention",
+        "linear_attention",
+        "full_attention",
+        "linear_attention",
+        "linear_attention",
+        "linear_attention",
+        "full_attention",
+        "linear_attention",
+        "linear_attention",
+        "linear_attention",
+        "full_attention",
+        "linear_attention",
+        "linear_attention",
+        "linear_attention",
+        "full_attention",
+        "linear_attention",
+        "linear_attention",
+        "linear_attention",
+        "full_attention",
+        "linear_attention",
+        "linear_attention",
+        "linear_attention",
+        "full_attention",
+        "linear_attention",
+        "linear_attention",
+        "linear_attention",
+        "full_attention",
+        "linear_attention",
+        "linear_attention",
+        "linear_attention",
+        "full_attention"
+      ]
+    },
+    "kv_dtype": "f16",
+    "context_tokens": 262144,
+    "sequences": 1
+  },
+  "expected": {
+    "metric": "kv_cache_bytes",
+    "value": 8589934592,
+    "unit": "bytes"
+  },
+  "tolerance_pct": 0.01,
+  "sources": [
+    {
+      "url": "https://huggingface.co/Qwen/Qwen3.5-9B/blob/main/config.json",
+      "retrieved_at": "2026-12-04",
+      "excerpt": "\"layer_types\": [\"linear_attention\", \"linear_attention\", \"linear_attention\", \"full_attention\", ...], \"full_attention_interval\": 4, \"num_key_value_heads\": 4, \"head_dim\": 256"
+    },
+    {
+      "url": "https://arxiv.org/abs/2412.06464",
+      "retrieved_at": "2026-12-04"
+    }
+  ]
+}

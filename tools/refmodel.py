@@ -8,7 +8,7 @@ Formulas follow the proposal ("Mô hình tính toán"):
   weights = P * bpw / 8
   KV (MHA/GQA/MQA) = 2 * L * n_kv * head_dim * bytes * T * S
   KV (MLA)         = L * (kv_lora_rank + qk_rope_head_dim) * bytes * T * S
-  sliding-window layers keep min(T, window) tokens
+  sliding-window layers keep min(T, window) tokens; linear-attention layers keep no per-token KV
   decode upper bound = bandwidth / (active weight bytes + KV bytes read per token)
 """
 from __future__ import annotations
@@ -51,7 +51,18 @@ def _layer_kinds(model: dict) -> list[str]:
     if kinds:
         if len(kinds) != layers:
             raise EngineError("layer_types length must equal num_hidden_layers")
-        return ["sliding" if "sliding" in k else "full" for k in kinds]
+        out = []
+        for k in kinds:
+            # Linear attention (Gated DeltaNet) holds a fixed-size state, not a per-token KV cache.
+            if "linear" in k:
+                out.append("linear")
+            elif "sliding" in k:
+                out.append("sliding")
+            elif "full" in k:
+                out.append("full")
+            else:
+                raise EngineError(f"unknown layer type {k!r}")
+        return out
     if model.get("sliding_window") and model.get("attention") != "hybrid":
         return ["sliding"] * layers
     return ["full"] * layers
@@ -84,6 +95,8 @@ def kv_cache_bytes(model: dict, context_tokens: int, sequences: int = 1, kv_dtyp
     window = model.get("sliding_window")
     total = 0.0
     for kind in _layer_kinds(model):
+        if kind == "linear":
+            continue
         tokens = min(context_tokens, window) if (kind == "sliding" and window) else context_tokens
         total += per * tokens
     return total * sequences

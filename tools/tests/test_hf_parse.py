@@ -92,6 +92,12 @@ class ParseTests(unittest.TestCase):
         self.assertFalse(any(is_packed(n, i) for n, i in h.items()))
         self.assertTrue(is_packed("x.qweight", {"dtype": "I32", "shape": [4]}))  # GPTQ etc. still blocks
 
+    def test_linear_attention_layers_make_it_hybrid(self):
+        # Qwen3.5: Gated DeltaNet layers have no per-token KV, so plain "gqa" would overcount 4x.
+        cfg = {"num_attention_heads": 16, "num_key_value_heads": 4,
+               "layer_types": ["linear_attention"] * 3 + ["full_attention"]}
+        self.assertEqual(detect_attention(cfg), "hybrid")
+
     def test_head_dim_helper(self):
         self.assertEqual(head_dim_from_tensors([header(2, 96, 768)], 2), 96)
 

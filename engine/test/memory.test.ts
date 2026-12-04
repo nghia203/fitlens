@@ -15,7 +15,7 @@ for (const file of readdirSync(goldenDir).filter((f) => f.endsWith(".json"))) {
   test(`golden ${c.id}`, () => {
     const i = c.input;
     const metrics: Record<string, () => number> = {
-      kv_cache_bytes: () => kvCacheBytes(i.model, i.context_tokens, i.sequences ?? 1, i.kv_dtype ?? "f16"),
+      kv_cache_bytes: () => kvCacheBytes(i.model, i.context_tokens, i.sequences ?? 1, i.kv_dtype ?? "f16", i.indexer_dtype),
       weights_bytes: () => weightsBytes(i.model.params_total, i.weight_bpw),
       active_weights_bytes: () => weightsBytes(activeParams(i.model), i.weight_bpw),
     };
@@ -48,4 +48,18 @@ test("MoE: active params, never params_total as a fallback", () => {
   assert.throws(() => activeParams(moe), EngineError);
   assert.equal(activeParams({ ...moe, params_active: 3e9 }), 3e9);
   assert.equal(activeParams({ attention: "gqa", num_hidden_layers: 2, params_total: 8e9 }), 8e9);
+});
+
+test("linear-attention layers hold no KV; unknown layer types are refused", () => {
+  const base = { attention: "hybrid" as const, num_hidden_layers: 4, num_key_value_heads: 2, head_dim: 8 };
+  const lt = ["linear_attention", "linear_attention", "linear_attention", "full_attention"];
+  assert.equal(kvCacheBytes({ ...base, layer_types: lt }, 10), 1 * 2 * 2 * 8 * 2 * 10);
+  assert.throws(() => kvCacheBytes({ ...base, layer_types: [...lt.slice(0, 3), "mamba"] }, 10), EngineError);
+});
+
+test("DSA indexer key: kv dtype by default (llama.cpp), fp8 + fp32 scale per 128 for vLLM", () => {
+  const m = { attention: "mla" as const, num_hidden_layers: 2, kv_lora_rank: 4, qk_rope_head_dim: 2, index_head_dim: 256 };
+  assert.equal(kvCacheBytes(m, 10), 2 * (6 + 256) * 2 * 10);
+  assert.equal(kvCacheBytes(m, 10, 1, "bf16", "fp8_block128"), 2 * (6 * 2 + 256 + 2 * 4) * 10);
+  assert.throws(() => kvCacheBytes({ ...m, index_head_dim: 100 }, 10, 1, "f16", "fp8_block128"), EngineError);
 });

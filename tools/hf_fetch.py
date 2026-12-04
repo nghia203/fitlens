@@ -77,7 +77,7 @@ def text_config(cfg: dict) -> dict:
 def detect_attention(tc: dict) -> str:
     if tc.get("kv_lora_rank") is not None:
         return "mla"
-    if any("sliding" in str(t) for t in tc.get("layer_types") or []):
+    if any(("sliding" in str(t)) or ("linear" in str(t)) for t in tc.get("layer_types") or []):
         return "hybrid"
     heads = tc.get("num_attention_heads")
     kv = tc.get("num_key_value_heads", heads)
