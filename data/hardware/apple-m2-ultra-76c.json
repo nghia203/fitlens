@@ -3,7 +3,7 @@
   "vendor": "apple",
   "name": "Apple M2 Ultra (GPU 76 nhân)",
   "kind": "apple_silicon",
-  "status": "provisional",
+  "status": "verified",
   "notes": [
     "Hồ sơ phục vụ golden test tốc độ từ llama.cpp #4167. Dung lượng, băng thông, số nhân GPU đã có nguồn Apple (newsroom M2 Ultra)."
   ],
@@ -12,7 +12,7 @@
       "value": 192,
       "unit": "GB",
       "method": "vendor_spec",
-      "status": "provisional",
+      "status": "verified",
       "note": "Cấu hình bộ nhớ tối đa theo Apple (192 GB); cấu hình thấp hơn cần hồ sơ riêng. Nguồn độc lập: Macworld (trích lại thông số Apple, độc lập ở mức tổ chức).",
       "sources": [
         {
@@ -27,13 +27,15 @@
           "retrieved_at": "2026-12-04",
           "excerpt": "supports 192GB of memory with 800GB/s of unified memory bandwidth."
         }
-      ]
+      ],
+      "verified_by": "nghia203",
+      "verified_at": "2026-12-04"
     },
     "memory_bandwidth_gbs": {
       "value": 800,
       "unit": "GB/s",
       "method": "vendor_spec",
-      "status": "provisional",
+      "status": "verified",
       "sources": [
         {
           "url": "https://github.com/ggml-org/llama.cpp/discussions/4167",
@@ -54,12 +56,14 @@
           "excerpt": "supports 192GB of memory with 800GB/s of unified memory bandwidth."
         }
       ],
-      "note": "Apple ghi 800GB/s cho M2 Ultra. Nguồn gốc là Apple; llama.cpp #4167 và Macworld là nguồn thứ hai/thứ ba. Wikipedia ghi bảng 819.2 GB/s (giá trị tính từ bus), không dùng."
+      "note": "Apple ghi 800GB/s cho M2 Ultra. Nguồn gốc là Apple; llama.cpp #4167 và Macworld là nguồn thứ hai/thứ ba. Wikipedia ghi bảng 819.2 GB/s (giá trị tính từ bus), không dùng.",
+      "verified_by": "nghia203",
+      "verified_at": "2026-12-04"
     },
     "gpu_cores": {
       "value": 76,
       "method": "vendor_spec",
-      "status": "provisional",
+      "status": "verified",
       "sources": [
         {
           "url": "https://github.com/ggml-org/llama.cpp/discussions/4167",
@@ -78,7 +82,9 @@
           "excerpt": "up to a 76-core GPU"
         }
       ],
-      "note": "Apple: GPU cấu hình 60 hoặc 76 nhân; hồ sơ này là bản 76 nhân."
+      "note": "Apple: GPU cấu hình 60 hoặc 76 nhân; hồ sơ này là bản 76 nhân.",
+      "verified_by": "nghia203",
+      "verified_at": "2026-12-04"
     }
   }
 }

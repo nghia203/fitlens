@@ -3,13 +3,13 @@
   "vendor": "apple",
   "name": "Apple M4 Max (cấu hình cao nhất)",
   "kind": "apple_silicon",
-  "status": "provisional",
+  "status": "verified",
   "fields": {
     "memory_gb": {
       "value": 128,
       "unit": "GB",
       "method": "vendor_spec",
-      "status": "provisional",
+      "status": "verified",
       "note": "Giá trị tối đa. Các cấu hình thấp hơn cần hồ sơ riêng.",
       "sources": [
         {
@@ -30,13 +30,15 @@
           "retrieved_at": "2026-12-04",
           "excerpt": "The M4 Max supports up to 128GB of unified memory with up to 546GB/s of memory bandwidth."
         }
-      ]
+      ],
+      "verified_by": "nghia203",
+      "verified_at": "2026-12-04"
     },
     "memory_bandwidth_gbs": {
       "value": 546,
       "unit": "GB/s",
       "method": "vendor_spec",
-      "status": "provisional",
+      "status": "verified",
       "note": "Apple ghi 'up to 546GB/s' cho bản 16 nhân CPU / 40 nhân GPU; bản 14 nhân CPU / 32 nhân GPU là 410GB/s (support.apple.com/en-us/121553). Biến thể khác cần hồ sơ riêng.",
       "sources": [
         {
@@ -61,12 +63,14 @@
           "url": "https://support.apple.com/en-us/121553",
           "retrieved_at": "2026-12-04"
         }
-      ]
+      ],
+      "verified_by": "nghia203",
+      "verified_at": "2026-12-04"
     },
     "gpu_memory_fraction_default": {
       "value": 0.75,
       "method": "secondary_source",
-      "status": "provisional",
+      "status": "verified",
       "note": "Điều kiện: macOS giữ lại 25% khi RAM > 32 GiB (nên 0.75 cho mọi cấu hình M4 Max) và khoảng 1/3 khi RAM <= 32 GiB. Apple không công bố số này; nâng được bằng sysctl iogpu.wired_limit_mb. Cả hai nguồn đều không chính thức.",
       "sources": [
         {
@@ -78,7 +82,9 @@
           "url": "https://github.com/ggml-org/llama.cpp/discussions/2182",
           "retrieved_at": "2026-12-04"
         }
-      ]
+      ],
+      "verified_by": "nghia203",
+      "verified_at": "2026-12-04"
     }
   }
 }
