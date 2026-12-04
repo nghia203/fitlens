@@ -1,8 +1,8 @@
 {
   "id": "memory-llamacpp-qwen3-coder-30b-a3b-q8-0-131072",
   "kind": "memory",
-  "status": "provisional",
-  "note": "Số đo thật: kích thước KV cache llama.cpp in khi khởi tạo (6528.00 MiB = 6845104128 byte). context_tokens = số ô (cells) trong log. general.name = Qwen3-Coder-30B-A3B-Instruct. Chỉ đo KV cache, không đo tổng VRAM. Cần người duyệt để lên verified.",
+  "status": "deprecated",
+  "note": "Số đo thật: kích thước KV cache llama.cpp in khi khởi tạo (6528.00 MiB = 6845104128 byte). context_tokens = số ô (cells) trong log. general.name = Qwen3-Coder-30B-A3B-Instruct. Chỉ đo KV cache, không đo tổng VRAM. Cần người duyệt để lên verified. Deprecated 2026-12-04 theo yêu cầu của nghia203: chỉ giữ ca đo cho model ra mắt trong vòng 1 năm và phổ biến; model này ra mắt trước 2025-12-04.",
   "input": {
     "model": {
       "ref": "Qwen/Qwen3-Coder-30B-A3B-Instruct"
