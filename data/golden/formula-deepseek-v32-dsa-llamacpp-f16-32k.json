@@ -1,0 +1,53 @@
+{
+  "id": "formula-deepseek-v32-dsa-llamacpp-f16-32k",
+  "kind": "formula",
+  "status": "candidate",
+  "note": "Hình DeepSeek-V3.2 (model_type deepseek_v32), cách cấp phát của llama.cpp. llama.cpp (llama_kv_cache_dsa) tạo hai cache: (1) cache MLA như deepseek_v3, chỉ K, kv_lora_rank + qk_rope_head_dim = 512 + 64 = 576 phần tử mỗi token mỗi layer; (2) cache key của lightning indexer: n_head_kv = 1, độ dài indexer_head_size = index_head_dim = 128, chỉ K (is_mla nên has_v = false), CÙNG kiểu type_k với cache chính (-ctk). Cả 61 layer trunk đều có indexer; layer MTP (num_nextn_predict_layers = 1) bị lọc khỏi cache trunk nên không tính. f16, 32768 token, 1 chuỗi: 61 x (576 + 128) x 2 x 32768 = 61 x 704 x 2 x 32768 = 2814377984 byte. Riêng indexer: 61 x 128 x 2 x 32768 = 511705088 byte (+22,2% so với MLA 2302672896).",
+  "input": {
+    "model": {
+      "attention": "mla",
+      "num_hidden_layers": 61,
+      "num_attention_heads": 128,
+      "num_key_value_heads": 128,
+      "kv_lora_rank": 512,
+      "qk_rope_head_dim": 64,
+      "index_head_dim": 128
+    },
+    "kv_dtype": "f16",
+    "context_tokens": 32768,
+    "sequences": 1
+  },
+  "expected": {
+    "metric": "kv_cache_bytes",
+    "value": 2814377984,
+    "unit": "bytes"
+  },
+  "tolerance_pct": 0.01,
+  "sources": [
+    {
+      "url": "https://huggingface.co/deepseek-ai/DeepSeek-V3.2/blob/a7e62ac04ecb2c0a54d736dc46601c5606cf10a6/config.json",
+      "retrieved_at": "2026-12-04",
+      "excerpt": "\"index_head_dim\": 128, \"index_n_heads\": 64, \"index_topk\": 2048, \"kv_lora_rank\": 512, \"qk_rope_head_dim\": 64, \"num_hidden_layers\": 61, \"num_nextn_predict_layers\": 1"
+    },
+    {
+      "url": "https://github.com/ggml-org/llama.cpp/blob/1579b02545274244eb159d204218d8dfab37baf0/src/llama-kv-cache-dsa.cpp",
+      "retrieved_at": "2026-12-04",
+      "excerpt": "// DSA lightning indexer uses MQA with single key head; std::fill(hparams_lid.n_head_kv_arr..., 1); hparams_lid.n_embd_head_k_full = model.hparams.indexer_head_size; kv_lid = std::make_unique<llama_kv_cache>(model, no_alloc, hparams_lid, type_k, type_v, ...)"
+    },
+    {
+      "url": "https://github.com/ggml-org/llama.cpp/blob/1579b02545274244eb159d204218d8dfab37baf0/src/llama-kv-cache.cpp",
+      "retrieved_at": "2026-12-04",
+      "excerpt": "const bool has_k = true; const bool has_v = !is_mla; ggml_tensor * k = has_k ? ggml_new_tensor_3d(ctx, type_k, n_embd_k_gqa, kv_size, n_stream) : nullptr;"
+    },
+    {
+      "url": "https://github.com/ggml-org/llama.cpp/blob/1579b02545274244eb159d204218d8dfab37baf0/src/llama-model.cpp",
+      "retrieved_at": "2026-12-04",
+      "excerpt": "case LLM_ARCH_DEEPSEEK32: ... filter_mla = [&](uint32_t il) { return il < hparams.n_layer(); }; filter_lid = [&](uint32_t il) { return il < hparams.n_layer() && (arch != LLM_ARCH_GLM_DSA || hparams.is_indexer_full(il)); }; res = new llama_kv_cache_dsa(...)"
+    },
+    {
+      "url": "https://github.com/ggml-org/llama.cpp/blob/1579b02545274244eb159d204218d8dfab37baf0/conversion/deepseek.py",
+      "retrieved_at": "2026-12-04",
+      "excerpt": "class DeepseekV32Model(DeepseekV2Model): ... self.gguf_writer.add_indexer_key_length(self.hparams[\"index_head_dim\"])"
+    }
+  ]
+}
