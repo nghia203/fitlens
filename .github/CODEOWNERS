@@ -1,0 +1,10 @@
+# Code, gates and policy need a human review even when diff_guard says auto-merge-ok:
+# CI runs the PR's own copy of these files, so only a review protects them.
+# Takes effect only with branch protection "Require review from Code Owners" (see README).
+/engine/                       @nghia203
+/tools/                        @nghia203
+/.claude/                      @nghia203
+/.github/                      @nghia203
+/data/schema/                  @nghia203
+/data/policy/                  @nghia203
+/reports/accuracy-baseline.json @nghia203

@@ -89,7 +89,7 @@ plausibility:
   hardware:
     memory_gb: [1, 2048]
     memory_bandwidth_gbs: [20, 30000]
-    fp16_dense_tflops: [0.1, 20000]
+    fp16_tflops_dense: [0.1, 20000]
   models:
     num_hidden_layers: [1, 512]
     head_dim: [16, 1024]

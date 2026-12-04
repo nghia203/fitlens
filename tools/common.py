@@ -80,6 +80,34 @@ def sourced_fields(record: dict):
             yield f"{ver.get('version')}:{name}", field
 
 
+def verification_report(rel: str) -> dict | None:
+    """reports/verification/<dataset>--<id>.json for data/<dataset>/<id>.json, or None."""
+    stem = rel.removeprefix("data/").replace("/", "--").removesuffix(".json")
+    path = ROOT / "reports" / "verification" / f"{stem}.json"
+    try:
+        return load_json(path) if path.exists() else None
+    except json.JSONDecodeError:
+        return None
+
+
+def verification_agrees(record: dict, report: dict | None) -> bool:
+    """True only if the verifier agreed with the values the record holds NOW.
+
+    A report written for an older version of the file must not cover later edits,
+    so every non-candidate value must equal the report's file_value and be matched.
+    """
+    if not report or report.get("verdict") != "agree":
+        return False
+    checked = report.get("fields") or {}
+    for name, f in sourced_fields(record):
+        if f.get("status") in ("candidate", "deprecated") or f.get("value") is None:
+            continue
+        r = checked.get(name) or {}
+        if not r.get("match") or r.get("file_value") != f["value"]:
+            return False
+    return True
+
+
 def git(*args: str) -> str:
     return subprocess.run(["git", *args], cwd=ROOT, capture_output=True, text=True, check=False).stdout
 

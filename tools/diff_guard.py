@@ -18,7 +18,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from common import ROOT, dataset_of, load_policy, sourced_fields  # noqa: E402
+from common import ROOT, dataset_of, load_policy, sourced_fields, verification_agrees, verification_report  # noqa: E402
 
 CODE_PREFIXES = ("engine/", "tools/", ".claude/", ".github/", "data/schema/", "data/policy/")
 
@@ -42,17 +42,6 @@ def changed(base: str) -> list[tuple[str, str]]:
 def old_version(base: str, rel: str) -> dict | None:
     res = git("show", f"{base}:{rel}")
     return json.loads(res.stdout) if res.returncode == 0 else None
-
-
-def has_verification(rel: str) -> bool:
-    stem = rel.replace("data/", "").replace("/", "--").removesuffix(".json")
-    report = ROOT / "reports" / "verification" / f"{stem}.json"
-    if not report.exists():
-        return False
-    try:
-        return json.loads(report.read_text(encoding="utf-8")).get("verdict") == "agree"
-    except json.JSONDecodeError:
-        return False
 
 
 def pct_change(a, b) -> float | None:
@@ -116,7 +105,7 @@ def main() -> int:
                 continue
             if nf.get("status") == "verified":
                 model_auto = ds == "models" and "human_approval" not in pol["datasets"]["models"]["promote_to_verified_when"]
-                if not (model_auto and has_verification(rel)):
+                if not (model_auto and verification_agrees(new, verification_report(rel))):
                     reasons.append(f"{rel}: {name} promoted to verified without allowed automation")
             if ds == "hardware" and nf.get("method") == "derived":
                 reasons.append(f"{rel}: {name} uses a derived value (policy: derived_value_used)")
@@ -127,8 +116,8 @@ def main() -> int:
             reasons.append(f"{rel}: field {name} removed")
         if touched and new.get("status") != "candidate":
             stats["records_needing_verification"] += 1
-            if not has_verification(rel):
-                reasons.append(f"{rel}: no agreeing report in reports/verification/ from data-verifier")
+            if not verification_agrees(new, verification_report(rel)):
+                reasons.append(f"{rel}: no data-verifier report in reports/verification/ that agrees with the current values")
 
     if stats["verified_values_changed"] > guards["max_verified_values_changed_auto"]:
         reasons.append(f"{stats['verified_values_changed']} verified value(s) changed")

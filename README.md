@@ -66,7 +66,8 @@ Người duyệt muốn sửa giá trị `verified` trong phiên của mình: `F
    - `HF_TOKEN` — đọc repo gated trên Hugging Face
    - `DATA_BOT_TOKEN` — fine-grained PAT hoặc token GitHub App có quyền Contents + Pull requests. Cần token này vì PR tạo bằng `GITHUB_TOKEN` mặc định sẽ không kích hoạt CI.
 3. Tạo nhãn: `data-auto`, `auto-merge-ok`, `needs-human-review`, `data-slo`.
-4. Branch protection cho `main`: bắt buộc check `checks`; bật "Allow auto-merge".
+4. Branch protection cho `main`: bắt buộc check `checks`; bật "Allow auto-merge"; bật "Require a pull request before merging" + "Require review from Code Owners" (xem `.github/CODEOWNERS`). Lý do: CI chạy `diff_guard.py` và `ci.yml` lấy từ chính PR, nên PR sửa code/cổng/policy chỉ được chặn bằng review của người.
+   - `DATA_BOT_TOKEN` phải thuộc một GitHub App hoặc tài khoản bot riêng **không có quyền admin**, không phải PAT của owner. Nếu dùng PAT của admin, bot có thể merge hoặc push vượt branch protection. Repo một người: owner (admin) tự merge PR code của mình bằng quyền bypass.
 5. Chạy tay `Refresh models (daily)` một lần bằng workflow_dispatch để kiểm tra.
 
 Lịch mặc định (UTC): model 02:17 hằng ngày; phần cứng thứ Hai 03:23; runtime thứ Tư 03:41; báo cáo SLO thứ Sáu 01:07.
