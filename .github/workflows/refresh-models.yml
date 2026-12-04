@@ -42,7 +42,15 @@ jobs:
           git config user.name "fitlens-data-bot"
           git config user.email "fitlens-data-bot@users.noreply.github.com"
       - uses: anthropics/claude-code-action@v1
+        id: claude
         with:
           claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
           prompt: "/refresh-models ${{ inputs.repos }}"
           claude_args: "--model sonnet --max-turns 150"
+      # Transcript kept out of the public log; artifact needs a GitHub login to download.
+      - uses: actions/upload-artifact@v4
+        if: always() && steps.claude.outputs.execution_file != ''
+        with:
+          name: claude-transcript
+          path: ${{ steps.claude.outputs.execution_file }}
+          retention-days: 3
