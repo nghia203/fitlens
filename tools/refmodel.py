@@ -8,6 +8,8 @@ Formulas follow the proposal ("Mô hình tính toán"):
   weights = P * bpw / 8
   KV (MHA/GQA/MQA) = 2 * L * n_kv * head_dim * bytes * T * S
   KV (MLA)         = L * (kv_lora_rank + qk_rope_head_dim) * bytes * T * S
+  DSA indexer (deepseek_v32) adds index_head_dim keys per token per layer:
+    llama.cpp stores them in the main cache type; vLLM stores fp8 + one fp32 scale per 128 ("fp8_block128")
   sliding-window layers keep min(T, window) tokens; linear-attention layers keep no per-token KV
   decode upper bound = bandwidth / (active weight bytes + KV bytes read per token)
 """
@@ -88,10 +90,27 @@ def kv_elems_per_token_per_layer(model: dict) -> float:
     return 2.0 * n_kv * model["head_dim"]
 
 
-def kv_cache_bytes(model: dict, context_tokens: int, sequences: int = 1, kv_dtype: str = "f16") -> float:
+def indexer_key_bytes(model: dict, indexer_dtype: str) -> float:
+    """Bytes of the lightning-indexer key cache, per token, per layer (0 when the model has no indexer)."""
+    dim = model.get("index_head_dim")
+    if dim is None:
+        return 0.0
+    if indexer_dtype == "fp8_block128":
+        blocks, rest = divmod(dim, 128)
+        if rest:
+            raise EngineError("fp8_block128 needs index_head_dim to be a multiple of 128")
+        return float(dim * 1 + blocks * 4)  # 1-byte fp8 values, 4-byte fp32 scale per block
+    if indexer_dtype not in KV_BYTES:
+        raise EngineError(f"unknown indexer dtype {indexer_dtype!r}")
+    return dim * KV_BYTES[indexer_dtype]
+
+
+def kv_cache_bytes(model: dict, context_tokens: int, sequences: int = 1, kv_dtype: str = "f16",
+                   indexer_dtype: str | None = None) -> float:
     if kv_dtype not in KV_BYTES:
         raise EngineError(f"unknown kv dtype {kv_dtype!r}")
     per = kv_elems_per_token_per_layer(model) * KV_BYTES[kv_dtype]
+    per += indexer_key_bytes(model, indexer_dtype or kv_dtype)
     window = model.get("sliding_window")
     total = 0.0
     for kind in _layer_kinds(model):
@@ -115,15 +134,16 @@ def evaluate(case_input: dict, metric: str, efficiency: float | None = None) -> 
     ctx = case_input.get("context_tokens", 4096)
     seqs = case_input.get("sequences", 1)
     kv_dtype = case_input.get("kv_dtype", "f16")
+    idx_dtype = case_input.get("indexer_dtype")
     if metric == "kv_cache_bytes":
-        return kv_cache_bytes(model, ctx, seqs, kv_dtype)
+        return kv_cache_bytes(model, ctx, seqs, kv_dtype, idx_dtype)
     if metric == "weights_bytes":
         return weights_bytes(model["params_total"], case_input["weight_bpw"])
     if metric == "active_weights_bytes":
         return weights_bytes(active_params(model), case_input["weight_bpw"])
     if metric == "decode_tokens_per_s":
         w = weights_bytes(active_params(model), case_input["weight_bpw"])
-        kv = kv_cache_bytes(model, ctx, seqs, kv_dtype)
+        kv = kv_cache_bytes(model, ctx, seqs, kv_dtype, idx_dtype)
         upper = decode_upper_bound_tps(w, kv, case_input["bandwidth_gbs"])
         if efficiency is None:
             raise EngineError("no efficiency factor available for this hardware/runtime")

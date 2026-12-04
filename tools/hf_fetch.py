@@ -174,7 +174,8 @@ def build_profile(repo: str, sha: str, cfg: dict, headers: list[dict], api_total
     for key, out in (("num_hidden_layers", "num_hidden_layers"), ("hidden_size", "hidden_size"),
                      ("num_attention_heads", "num_attention_heads"), ("vocab_size", "vocab_size"),
                      ("torch_dtype", "torch_dtype"), ("tie_word_embeddings", "tie_word_embeddings"),
-                     ("kv_lora_rank", "kv_lora_rank"), ("qk_rope_head_dim", "qk_rope_head_dim")):
+                     ("kv_lora_rank", "kv_lora_rank"), ("qk_rope_head_dim", "qk_rope_head_dim"),
+                     ("index_head_dim", "index_head_dim")):
         if tc.get(key) is not None:
             fields[out] = fld(tc[key], excerpt=f"{key}: {tc[key]}")
 

@@ -98,6 +98,12 @@ class ParseTests(unittest.TestCase):
                "layer_types": ["linear_attention"] * 3 + ["full_attention"]}
         self.assertEqual(detect_attention(cfg), "hybrid")
 
+    def test_dsa_index_head_dim_is_read(self):
+        cfg = {"model_type": "deepseek_v32", "num_hidden_layers": 2, "hidden_size": 1024, "num_attention_heads": 8,
+               "kv_lora_rank": 512, "qk_rope_head_dim": 64, "index_head_dim": 128, "max_position_embeddings": 4096}
+        rec = build_profile("x/y", SHA, cfg, [header(8, 128, 1024)], None, SUPPORTED)
+        self.assertEqual(rec["fields"]["index_head_dim"]["value"], 128)
+
     def test_head_dim_helper(self):
         self.assertEqual(head_dim_from_tensors([header(2, 96, 768)], 2), 96)
 
