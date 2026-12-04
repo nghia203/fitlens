@@ -3,7 +3,7 @@
   "vendor": "nvidia",
   "name": "NVIDIA H100 SXM",
   "kind": "datacenter_gpu",
-  "status": "provisional",
+  "status": "verified",
   "fields": {
     "memory_gb": {
       "value": 80,
@@ -135,13 +135,20 @@
     "interconnect_type": {
       "value": "NVLink",
       "method": "vendor_spec",
-      "status": "provisional",
+      "status": "verified",
       "sources": [
         {
           "url": "https://www.nvidia.com/en-us/data-center/h100/",
           "retrieved_at": "2026-12-04"
+        },
+        {
+          "url": "https://docs.cloud.google.com/compute/docs/gpus",
+          "retrieved_at": "2026-12-04",
+          "excerpt": "NVLink Full Mesh (900 GBps)"
         }
-      ]
+      ],
+      "verified_by": "nghia203",
+      "verified_at": "2026-12-04"
     },
     "interconnect_bandwidth_gbs": {
       "value": 900,
