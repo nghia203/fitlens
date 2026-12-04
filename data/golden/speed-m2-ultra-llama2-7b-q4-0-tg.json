@@ -5,6 +5,7 @@
   "note": "Ca đo thật. Còn candidate vì: (1) chưa có hồ sơ meta-llama/Llama-2-7b-hf ghim SHA để lấy params_total; (2) cần >= 3 benchmark khác cùng M2 Ultra + llama.cpp để ước lượng hệ số hiệu suất theo kiểu leave-one-out.",
   "input": {
     "model": { "ref": "meta-llama/Llama-2-7b-hf" },
+    "benchmark_id": "m2-ultra-76c-llama2-7b-q4-0",
     "hardware_id": "apple-m2-ultra-76c",
     "runtime": "llama-cpp",
     "quant": "Q4_0",

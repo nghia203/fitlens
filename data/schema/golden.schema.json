@@ -18,6 +18,7 @@
           "type": "object"
         },
         "hardware_id": { "type": "string" },
+        "benchmark_id": { "description": "kind=speed: id trong data/benchmarks của chính số đo này, để loại nó khi ước lượng hệ số hiệu suất (leave-one-out).", "type": "string" },
         "runtime": { "type": "string" },
         "quant": { "type": "string" },
         "weight_bpw": { "type": "number" },
@@ -43,6 +44,10 @@
     {
       "if": { "properties": { "kind": { "enum": ["memory", "speed"] } } },
       "then": { "properties": { "sources": { "minItems": 1 } } }
+    },
+    {
+      "if": { "properties": { "kind": { "const": "speed" } } },
+      "then": { "properties": { "input": { "required": ["benchmark_id"] } } }
     }
   ]
 }

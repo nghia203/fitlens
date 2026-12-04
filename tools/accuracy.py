@@ -95,9 +95,11 @@ def efficiency_leave_one_out(case: dict, policy: dict) -> float | None:
             continue
         if b["runtime"]["name"].replace(".", "-").lower() != str(inp.get("runtime", "")).lower():
             continue
+        if b["id"] == inp["benchmark_id"]:
+            continue  # leave one out: never fit a speed case to its own measurement
         measured = b["metrics"].get("decode_tokens_per_s")
-        if measured is None or measured == case["expected"]["value"]:
-            continue  # leave one out
+        if measured is None:
+            continue
         try:
             model = resolve_model(b["model_ref"])
             w = refmodel.weights_bytes(model.get("params_active") or model["params_total"], resolve_bpw(b["quant"]))
@@ -144,19 +146,27 @@ def main() -> int:
     if args.kind:
         cases = [c for c in cases if c["kind"] == args.kind]
 
-    ts_jobs = [
-        {"id": c["id"], "metric": c["expected"]["metric"], "input": c["input"]}
+    # Resolve every case first so the TypeScript engine also sees cases that reference data/ profiles.
+    resolved: dict[str, dict | Exception] = {}
+    for c in cases:
+        try:
+            resolved[c["id"]] = resolve_case_input(c)
+        except (refmodel.EngineError, KeyError) as exc:
+            resolved[c["id"]] = exc
+    ts = run_ts([
+        {"id": c["id"], "metric": c["expected"]["metric"], "input": resolved[c["id"]]}
         for c in cases
-        if c["expected"]["metric"] in TS_METRICS and "ref" not in c["input"].get("model", {})
-    ]
-    ts = run_ts(ts_jobs)
+        if c["expected"]["metric"] in TS_METRICS and isinstance(resolved[c["id"]], dict)
+    ])
 
     rows, failures = [], []
     for c in cases:
         metric, want = c["expected"]["metric"], c["expected"]["value"]
         row = {"id": c["id"], "kind": c["kind"], "status": c["status"], "expected": want}
         try:
-            inp = resolve_case_input(c)
+            inp = resolved[c["id"]]
+            if isinstance(inp, Exception):
+                raise inp
             eff = efficiency_leave_one_out(c, policy) if metric.endswith("_per_s") else None
             py = refmodel.evaluate(inp, metric, efficiency=eff)
             row["python"] = py
