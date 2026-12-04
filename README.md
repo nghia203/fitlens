@@ -62,7 +62,7 @@ Người duyệt muốn sửa giá trị `verified` trong phiên của mình: `F
 
 1. Cài [Claude GitHub App](https://github.com/apps/claude) cho repo (hoặc chạy `/install-github-app` trong Claude Code).
 2. Secrets:
-   - `ANTHROPIC_API_KEY` (hoặc `CLAUDE_CODE_OAUTH_TOKEN`, khi đó đổi input trong workflow thành `claude_code_oauth_token`)
+   - `CLAUDE_CODE_OAUTH_TOKEN` — tạo bằng `claude setup-token` (dùng gói Pro/Max). Muốn trả theo token thì dùng `ANTHROPIC_API_KEY` và đổi input trong workflow thành `anthropic_api_key`.
    - `HF_TOKEN` — đọc repo gated trên Hugging Face
    - `DATA_BOT_TOKEN` — fine-grained PAT hoặc token GitHub App có quyền Contents + Pull requests. Cần token này vì PR tạo bằng `GITHUB_TOKEN` mặc định sẽ không kích hoạt CI.
 3. Tạo nhãn: `data-auto`, `auto-merge-ok`, `needs-human-review`, `data-slo`.
