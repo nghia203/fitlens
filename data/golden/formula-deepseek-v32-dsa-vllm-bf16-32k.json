@@ -1,0 +1,54 @@
+{
+  "id": "formula-deepseek-v32-dsa-vllm-bf16-32k",
+  "kind": "formula",
+  "status": "candidate",
+  "note": "Hình DeepSeek-V3.2, cách cấp phát của vLLM. Cache MLA chính kv-cache-dtype auto/bfloat16 (FlashMLA sparse hỗ trợ): 576 phần tử x 2 byte = 1152 byte mỗi token mỗi layer. Cache indexer (DeepseekV32IndexerCache) LUÔN là uint8 bất kể kv-cache-dtype: head_dim = index_head_dim + index_head_dim // quant_block_size * 4 = 128 + 128 // 128 x 4 = 132 byte (128 giá trị fp8 + 1 scale fp32 cho mỗi khối 128). Config không có index_topk_freq nên mặc định 1: cả 61 layer đều có indexer. Mã tham chiếu của DeepSeek (inference/model.py) dùng cùng bố cục: k_cache float8_e4m3fn [.., 128] + k_scale_cache float32 [.., 128 // 128]. Layer MTP chỉ có khi bật speculative decoding, không tính. bf16, 32768 token, 1 chuỗi: 61 x (1152 + 132) x 32768 = 61 x 1284 x 32768 = 2566520832 byte. Chú ý: kv-cache-dtype fp8 trong vLLM là fp8_ds_mla = 656 byte/token/layer cho phần MLA, KHÔNG phải 576; engine chưa mô hình hoá dạng đó.",
+  "input": {
+    "model": {
+      "attention": "mla",
+      "num_hidden_layers": 61,
+      "num_attention_heads": 128,
+      "num_key_value_heads": 128,
+      "kv_lora_rank": 512,
+      "qk_rope_head_dim": 64,
+      "index_head_dim": 128
+    },
+    "kv_dtype": "bf16",
+    "indexer_dtype": "fp8_block128",
+    "context_tokens": 32768,
+    "sequences": 1
+  },
+  "expected": {
+    "metric": "kv_cache_bytes",
+    "value": 2566520832,
+    "unit": "bytes"
+  },
+  "tolerance_pct": 0.01,
+  "sources": [
+    {
+      "url": "https://huggingface.co/deepseek-ai/DeepSeek-V3.2/blob/a7e62ac04ecb2c0a54d736dc46601c5606cf10a6/config.json",
+      "retrieved_at": "2026-12-04",
+      "excerpt": "\"index_head_dim\": 128, \"index_n_heads\": 64, \"index_topk\": 2048, \"kv_lora_rank\": 512, \"qk_rope_head_dim\": 64, \"num_hidden_layers\": 61 (no index_topk_freq key)"
+    },
+    {
+      "url": "https://github.com/vllm-project/vllm/blob/e9316b5bd79b270d6fda660a633f4882523effe7/vllm/model_executor/models/deepseek_v2.py",
+      "retrieved_at": "2026-12-04",
+      "excerpt": "self.quant_block_size = 128 ... # we use fp8 naive cache, where we store value in fp8 and scale in fp32 per self.quant_block_size element ... DeepseekV32IndexerCache(head_dim=self.head_dim + self.head_dim // self.quant_block_size * 4, dtype=torch.uint8, ...)"
+    },
+    {
+      "url": "https://github.com/vllm-project/vllm/blob/e9316b5bd79b270d6fda660a633f4882523effe7/vllm/model_executor/models/deepseek_v2.py",
+      "retrieved_at": "2026-12-04",
+      "excerpt": "_index_topk_freq = getattr(config, \"index_topk_freq\", 1) ... _skip_topk = (max(layer_id - _index_skip_topk_offset + 1, 0) % _index_topk_freq != 0)"
+    },
+    {
+      "url": "https://github.com/vllm-project/vllm/blob/e9316b5bd79b270d6fda660a633f4882523effe7/vllm/v1/attention/backends/mla/flashmla_sparse.py",
+      "retrieved_at": "2026-12-04",
+      "excerpt": "supported_kv_cache_dtypes = [\"auto\", \"bfloat16\", \"fp8_ds_mla\", \"fp8\",  # alias for fp8_ds_mla ...]; For DeepSeek V3.2, in the \"FP8 with scale\" format, each token's KV cache is 656 bytes"
+    },
+    {
+      "url": "https://huggingface.co/deepseek-ai/DeepSeek-V3.2/blob/a7e62ac04ecb2c0a54d736dc46601c5606cf10a6/inference/model.py",
+      "retrieved_at": "2026-12-04",
+      "excerpt": "block_size = 128 ... k_cache ... (max_batch_size, max_seq_len, self.head_dim, dtype=torch.float8_e4m3fn) ... k_scale_cache ... (max_batch_size, max_seq_len, self.head_dim // block_size, dtype=torch.float32)"
+    }
+  ]
+}

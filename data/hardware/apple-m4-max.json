@@ -3,13 +3,13 @@
   "vendor": "apple",
   "name": "Apple M4 Max (cấu hình cao nhất)",
   "kind": "apple_silicon",
-  "status": "provisional",
+  "status": "verified",
   "fields": {
     "memory_gb": {
       "value": 128,
       "unit": "GB",
       "method": "vendor_spec",
-      "status": "provisional",
+      "status": "verified",
       "note": "Giá trị tối đa. Các cấu hình thấp hơn cần hồ sơ riêng.",
       "sources": [
         {
@@ -17,36 +17,74 @@
           "title": "Apple introduces M4 Pro and M4 Max",
           "retrieved_at": "2026-12-04",
           "excerpt": "M4 Max supports up to 128GB of fast unified memory"
+        },
+        {
+          "url": "https://www.notebookcheck.net/Apple-M4-Max-official-with-incremental-upgrades-over-the-M3-Max.911098.0.html",
+          "title": "Apple M4 Max official with incremental upgrades over the M3 Max (Notebookcheck)",
+          "retrieved_at": "2026-12-04",
+          "excerpt": "It supports up to 128 GB of 'unified' memory with a total bandwidth of 546 GB/s, twice of what the Apple M4 Pro offers."
+        },
+        {
+          "url": "https://www.macrumors.com/2024/10/30/apple-announces-m4-max-chip/",
+          "title": "Apple Announces M4 Max Chip (MacRumors)",
+          "retrieved_at": "2026-12-04",
+          "excerpt": "The M4 Max supports up to 128GB of unified memory with up to 546GB/s of memory bandwidth."
         }
-      ]
+      ],
+      "verified_by": "nghia203",
+      "verified_at": "2026-12-04"
     },
     "memory_bandwidth_gbs": {
       "value": 546,
       "unit": "GB/s",
       "method": "vendor_spec",
-      "status": "provisional",
-      "note": "Apple ghi 'up to'; bản cắt giảm có băng thông thấp hơn.",
+      "status": "verified",
+      "note": "Apple ghi 'up to 546GB/s' cho bản 16 nhân CPU / 40 nhân GPU; bản 14 nhân CPU / 32 nhân GPU là 410GB/s (support.apple.com/en-us/121553). Biến thể khác cần hồ sơ riêng.",
       "sources": [
         {
           "url": "https://www.apple.com/newsroom/2024/10/apple-introduces-m4-pro-and-m4-max/",
           "title": "Apple introduces M4 Pro and M4 Max",
           "retrieved_at": "2026-12-04",
           "excerpt": "up to 546GB/s of memory bandwidth"
+        },
+        {
+          "url": "https://www.notebookcheck.net/Apple-M4-Max-official-with-incremental-upgrades-over-the-M3-Max.911098.0.html",
+          "title": "Apple M4 Max official with incremental upgrades over the M3 Max (Notebookcheck)",
+          "retrieved_at": "2026-12-04",
+          "excerpt": "It supports up to 128 GB of 'unified' memory with a total bandwidth of 546 GB/s, twice of what the Apple M4 Pro offers."
+        },
+        {
+          "url": "https://www.macrumors.com/2024/10/30/apple-announces-m4-max-chip/",
+          "title": "Apple Announces M4 Max Chip (MacRumors)",
+          "retrieved_at": "2026-12-04",
+          "excerpt": "The M4 Max supports up to 128GB of unified memory with up to 546GB/s of memory bandwidth."
+        },
+        {
+          "url": "https://support.apple.com/en-us/121553",
+          "retrieved_at": "2026-12-04"
         }
-      ]
+      ],
+      "verified_by": "nghia203",
+      "verified_at": "2026-12-04"
     },
     "gpu_memory_fraction_default": {
       "value": 0.75,
       "method": "secondary_source",
-      "status": "provisional",
-      "note": "macOS mặc định cho Metal dùng khoảng 75% bộ nhớ hợp nhất; nâng được bằng iogpu.wired_limit_mb (Apple không công bố).",
+      "status": "verified",
+      "note": "Điều kiện: macOS giữ lại 25% khi RAM > 32 GiB (nên 0.75 cho mọi cấu hình M4 Max) và khoảng 1/3 khi RAM <= 32 GiB. Apple không công bố số này; nâng được bằng sysctl iogpu.wired_limit_mb. Cả hai nguồn đều không chính thức.",
       "sources": [
         {
           "url": "https://llmconfigurator.com/en/guides/troubleshooting/increase-metal-vram-limit-apple-silicon",
           "retrieved_at": "2026-12-04",
           "excerpt": "commonly around 75% of installed memory"
+        },
+        {
+          "url": "https://github.com/ggml-org/llama.cpp/discussions/2182",
+          "retrieved_at": "2026-12-04"
         }
-      ]
+      ],
+      "verified_by": "nghia203",
+      "verified_at": "2026-12-04"
     }
   }
 }

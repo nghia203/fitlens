@@ -1,0 +1,223 @@
+{
+  "id": "Qwen/Qwen3.6-27B",
+  "revision": "1cda14dd71a3f47115850eb790f416f165da1cb5",
+  "status": "verified",
+  "engine_supported": true,
+  "architecture": {
+    "model_type": "qwen3_5_text",
+    "architectures": [
+      "Qwen3_5ForConditionalGeneration"
+    ],
+    "attention": "hybrid"
+  },
+  "fields": {
+    "num_hidden_layers": {
+      "value": 64,
+      "method": "file_metadata",
+      "status": "verified",
+      "sources": [
+        {
+          "url": "https://huggingface.co/Qwen/Qwen3.6-27B/blob/1cda14dd71a3f47115850eb790f416f165da1cb5/config.json",
+          "retrieved_at": "2026-12-04",
+          "excerpt": "num_hidden_layers: 64"
+        }
+      ],
+      "verified_by": "data-verifier",
+      "verified_at": "2026-12-04"
+    },
+    "hidden_size": {
+      "value": 5120,
+      "method": "file_metadata",
+      "status": "verified",
+      "sources": [
+        {
+          "url": "https://huggingface.co/Qwen/Qwen3.6-27B/blob/1cda14dd71a3f47115850eb790f416f165da1cb5/config.json",
+          "retrieved_at": "2026-12-04",
+          "excerpt": "hidden_size: 5120"
+        }
+      ],
+      "verified_by": "data-verifier",
+      "verified_at": "2026-12-04"
+    },
+    "num_attention_heads": {
+      "value": 24,
+      "method": "file_metadata",
+      "status": "verified",
+      "sources": [
+        {
+          "url": "https://huggingface.co/Qwen/Qwen3.6-27B/blob/1cda14dd71a3f47115850eb790f416f165da1cb5/config.json",
+          "retrieved_at": "2026-12-04",
+          "excerpt": "num_attention_heads: 24"
+        }
+      ],
+      "verified_by": "data-verifier",
+      "verified_at": "2026-12-04"
+    },
+    "vocab_size": {
+      "value": 248320,
+      "method": "file_metadata",
+      "status": "verified",
+      "sources": [
+        {
+          "url": "https://huggingface.co/Qwen/Qwen3.6-27B/blob/1cda14dd71a3f47115850eb790f416f165da1cb5/config.json",
+          "retrieved_at": "2026-12-04",
+          "excerpt": "vocab_size: 248320"
+        }
+      ],
+      "verified_by": "data-verifier",
+      "verified_at": "2026-12-04"
+    },
+    "tie_word_embeddings": {
+      "value": false,
+      "method": "file_metadata",
+      "status": "verified",
+      "sources": [
+        {
+          "url": "https://huggingface.co/Qwen/Qwen3.6-27B/blob/1cda14dd71a3f47115850eb790f416f165da1cb5/config.json",
+          "retrieved_at": "2026-12-04",
+          "excerpt": "tie_word_embeddings: False"
+        }
+      ],
+      "verified_by": "data-verifier",
+      "verified_at": "2026-12-04"
+    },
+    "num_key_value_heads": {
+      "value": 4,
+      "method": "file_metadata",
+      "status": "verified",
+      "sources": [
+        {
+          "url": "https://huggingface.co/Qwen/Qwen3.6-27B/blob/1cda14dd71a3f47115850eb790f416f165da1cb5/config.json",
+          "retrieved_at": "2026-12-04",
+          "excerpt": "num_key_value_heads: 4"
+        }
+      ],
+      "verified_by": "data-verifier",
+      "verified_at": "2026-12-04"
+    },
+    "head_dim": {
+      "value": 256,
+      "method": "file_metadata",
+      "status": "verified",
+      "sources": [
+        {
+          "url": "https://huggingface.co/Qwen/Qwen3.6-27B/blob/1cda14dd71a3f47115850eb790f416f165da1cb5/config.json",
+          "retrieved_at": "2026-12-04",
+          "excerpt": "head_dim: 256"
+        }
+      ],
+      "verified_by": "data-verifier",
+      "verified_at": "2026-12-04"
+    },
+    "max_context": {
+      "value": 262144,
+      "method": "file_metadata",
+      "status": "verified",
+      "sources": [
+        {
+          "url": "https://huggingface.co/Qwen/Qwen3.6-27B/blob/1cda14dd71a3f47115850eb790f416f165da1cb5/config.json",
+          "retrieved_at": "2026-12-04",
+          "excerpt": "max_position_embeddings: 262144"
+        }
+      ],
+      "unit": "tokens",
+      "verified_by": "data-verifier",
+      "verified_at": "2026-12-04"
+    },
+    "layer_types": {
+      "value": [
+        "linear_attention",
+        "linear_attention",
+        "linear_attention",
+        "full_attention",
+        "linear_attention",
+        "linear_attention",
+        "linear_attention",
+        "full_attention",
+        "linear_attention",
+        "linear_attention",
+        "linear_attention",
+        "full_attention",
+        "linear_attention",
+        "linear_attention",
+        "linear_attention",
+        "full_attention",
+        "linear_attention",
+        "linear_attention",
+        "linear_attention",
+        "full_attention",
+        "linear_attention",
+        "linear_attention",
+        "linear_attention",
+        "full_attention",
+        "linear_attention",
+        "linear_attention",
+        "linear_attention",
+        "full_attention",
+        "linear_attention",
+        "linear_attention",
+        "linear_attention",
+        "full_attention",
+        "linear_attention",
+        "linear_attention",
+        "linear_attention",
+        "full_attention",
+        "linear_attention",
+        "linear_attention",
+        "linear_attention",
+        "full_attention",
+        "linear_attention",
+        "linear_attention",
+        "linear_attention",
+        "full_attention",
+        "linear_attention",
+        "linear_attention",
+        "linear_attention",
+        "full_attention",
+        "linear_attention",
+        "linear_attention",
+        "linear_attention",
+        "full_attention",
+        "linear_attention",
+        "linear_attention",
+        "linear_attention",
+        "full_attention",
+        "linear_attention",
+        "linear_attention",
+        "linear_attention",
+        "full_attention",
+        "linear_attention",
+        "linear_attention",
+        "linear_attention",
+        "full_attention"
+      ],
+      "method": "file_metadata",
+      "status": "verified",
+      "sources": [
+        {
+          "url": "https://huggingface.co/Qwen/Qwen3.6-27B/blob/1cda14dd71a3f47115850eb790f416f165da1cb5/config.json",
+          "retrieved_at": "2026-12-04"
+        }
+      ],
+      "verified_by": "data-verifier",
+      "verified_at": "2026-12-04"
+    },
+    "params_total": {
+      "value": 27781427952,
+      "method": "file_metadata",
+      "status": "verified",
+      "sources": [
+        {
+          "url": "https://huggingface.co/Qwen/Qwen3.6-27B/tree/1cda14dd71a3f47115850eb790f416f165da1cb5",
+          "retrieved_at": "2026-12-04"
+        }
+      ],
+      "note": "Parameters by storage dtype (MXFP4 *_blocks count 2 per byte, *_scales excluded): {'BF16': 27781427952} Multimodal repo: includes non-language towers (e.g. vision encoder, projector), which are loaded too. Phân rã (data-verifier): phần ngôn ngữ 26895998464, vision tower 460730096, đầu MTP 424699392 (chỉ nạp khi bật speculative decoding).",
+      "verified_by": "data-verifier",
+      "verified_at": "2026-12-04"
+    }
+  },
+  "notes": [
+    "Hub API parameter count agrees within 0.000%."
+  ]
+}

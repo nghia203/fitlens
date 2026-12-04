@@ -1,0 +1,114 @@
+{
+  "record": "data/models/microsoft--phi-4.json",
+  "verifier": "data-verifier",
+  "date": "2026-12-04",
+  "verdict": "agree",
+  "revision_check": {
+    "file_value": "2db69c1c3e91a05d2c64a3185acfbaf36f744e25",
+    "extracted": "2db69c1c3e91a05d2c64a3185acfbaf36f744e25",
+    "match": true,
+    "method": "uv run python3 tools/hf_fetch.py profile microsoft/phi-4 (re-run, output identical to file) + Hub API /revision sha + raw config.json at pinned commit + all 6 safetensors shard headers via HTTP Range"
+  },
+  "fields": {
+    "model_type": {
+      "file_value": "phi3",
+      "extracted": "phi3",
+      "match": true,
+      "source_url": "https://huggingface.co/microsoft/phi-4/blob/2db69c1c3e91a05d2c64a3185acfbaf36f744e25/config.json",
+      "found_text": "\"model_type\": \"phi3\""
+    },
+    "architectures": {
+      "file_value": [
+        "Phi3ForCausalLM"
+      ],
+      "extracted": [
+        "Phi3ForCausalLM"
+      ],
+      "match": true,
+      "source_url": "https://huggingface.co/microsoft/phi-4/blob/2db69c1c3e91a05d2c64a3185acfbaf36f744e25/config.json",
+      "found_text": "\"architectures\": [\"Phi3ForCausalLM\"]"
+    },
+    "attention": {
+      "file_value": "gqa",
+      "extracted": "gqa",
+      "match": true,
+      "source_url": "https://huggingface.co/microsoft/phi-4/blob/2db69c1c3e91a05d2c64a3185acfbaf36f744e25/config.json",
+      "found_text": "\"num_attention_heads\": 40, \"num_key_value_heads\": 10 (10 < 40, sliding_window: null) -> gqa"
+    },
+    "num_hidden_layers": {
+      "file_value": 40,
+      "extracted": 40,
+      "match": true,
+      "source_url": "https://huggingface.co/microsoft/phi-4/blob/2db69c1c3e91a05d2c64a3185acfbaf36f744e25/config.json",
+      "found_text": "\"num_hidden_layers\": 40"
+    },
+    "hidden_size": {
+      "file_value": 5120,
+      "extracted": 5120,
+      "match": true,
+      "source_url": "https://huggingface.co/microsoft/phi-4/blob/2db69c1c3e91a05d2c64a3185acfbaf36f744e25/config.json",
+      "found_text": "\"hidden_size\": 5120"
+    },
+    "num_attention_heads": {
+      "file_value": 40,
+      "extracted": 40,
+      "match": true,
+      "source_url": "https://huggingface.co/microsoft/phi-4/blob/2db69c1c3e91a05d2c64a3185acfbaf36f744e25/config.json",
+      "found_text": "\"num_attention_heads\": 40"
+    },
+    "vocab_size": {
+      "file_value": 100352,
+      "extracted": 100352,
+      "match": true,
+      "source_url": "https://huggingface.co/microsoft/phi-4/blob/2db69c1c3e91a05d2c64a3185acfbaf36f744e25/config.json",
+      "found_text": "\"vocab_size\": 100352"
+    },
+    "torch_dtype": {
+      "file_value": "bfloat16",
+      "extracted": "bfloat16",
+      "match": true,
+      "source_url": "https://huggingface.co/microsoft/phi-4/blob/2db69c1c3e91a05d2c64a3185acfbaf36f744e25/config.json",
+      "found_text": "\"torch_dtype\": \"bfloat16\""
+    },
+    "tie_word_embeddings": {
+      "file_value": false,
+      "extracted": false,
+      "match": true,
+      "source_url": "https://huggingface.co/microsoft/phi-4/blob/2db69c1c3e91a05d2c64a3185acfbaf36f744e25/config.json",
+      "found_text": "\"tie_word_embeddings\": false (header also has separate lm_head.weight [100352, 5120])"
+    },
+    "num_key_value_heads": {
+      "file_value": 10,
+      "extracted": 10,
+      "match": true,
+      "source_url": "https://huggingface.co/microsoft/phi-4/blob/2db69c1c3e91a05d2c64a3185acfbaf36f744e25/config.json",
+      "found_text": "\"num_key_value_heads\": 10"
+    },
+    "head_dim": {
+      "file_value": 128,
+      "extracted": 128,
+      "match": true,
+      "source_url": "https://huggingface.co/microsoft/phi-4/resolve/2db69c1c3e91a05d2c64a3185acfbaf36f744e25/model-00001-of-00006.safetensors",
+      "found_text": "config.json has no head_dim key. Safetensors header (HTTP Range) of model-00001-of-00006: model.layers.0.self_attn.qkv_proj.weight shape [7680, 5120] BF16; 7680 / (40 + 2*10) = 128. Cross-check: o_proj.weight [5120, 5120] -> 40*128 = 5120."
+    },
+    "max_context": {
+      "file_value": 16384,
+      "extracted": 16384,
+      "match": true,
+      "source_url": "https://huggingface.co/microsoft/phi-4/blob/2db69c1c3e91a05d2c64a3185acfbaf36f744e25/config.json",
+      "found_text": "\"max_position_embeddings\": 16384 (original_max_position_embeddings: 16384, rope_scaling: null)",
+      "unit": "tokens"
+    },
+    "params_total": {
+      "file_value": 14659507200,
+      "extracted": 14659507200,
+      "match": true,
+      "source_url": "https://huggingface.co/microsoft/phi-4/tree/2db69c1c3e91a05d2c64a3185acfbaf36f744e25",
+      "found_text": "Sum of prod(shape) over all tensors in 6 safetensors headers = 14659507200, all BF16; Hub API safetensors.total = 14659507200; index total_size 29319014400 bytes = 2 * 14659507200"
+    }
+  },
+  "issues": [
+    "head_dim source url points to repo tree, not to the specific shard; value confirmed from model-00001-of-00006.safetensors header. Not a value mismatch.",
+    "No conditional vendor numbers; units OK (max_context in tokens); sources are huggingface.co, not in blocked_sources."
+  ]
+}

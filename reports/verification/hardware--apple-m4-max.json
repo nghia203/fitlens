@@ -1,0 +1,67 @@
+{
+  "record": "data/hardware/apple-m4-max.json",
+  "verifier": "data-verifier",
+  "date": "2026-12-04",
+  "verdict": "agree",
+  "fields": {
+    "memory_gb": {
+      "file_value": 128,
+      "file_unit": "GB",
+      "extracted": 128,
+      "match": true,
+      "source_url": "https://www.apple.com/newsroom/2024/10/apple-introduces-m4-pro-and-m4-max/",
+      "found_text": "M4 Max supports up to 128GB of fast unified memory and up to 546GB/s of memory bandwidth",
+      "cross_check": {
+        "url": "https://support.apple.com/en-us/121553",
+        "found_text": "128GB unified memory (M4 Max with 16-core CPU)",
+        "note": "Đây là trang thông số của Apple, không nằm trong sources[]. Bản 14 nhân CPU chỉ có 36GB."
+      },
+      "condition_check": "'up to 128GB' là cấu hình tối đa. File ghi trong note ('Giá trị tối đa') và tên hồ sơ ('cấu hình cao nhất'), nên đúng.",
+      "independent_of_apple": [],
+      "independence_note": "Notebookcheck và MacRumors đều chép lại thông báo của Apple. MacRumors dẫn link newsroom của Apple; Notebookcheck có mục Source trỏ về Apple, nhưng link lại là bài M3 năm 2023. Không có nguồn nào đo độc lập."
+    },
+    "memory_bandwidth_gbs": {
+      "file_value": 546,
+      "file_unit": "GB/s",
+      "extracted": 546,
+      "match": true,
+      "source_url": "https://www.apple.com/newsroom/2024/10/apple-introduces-m4-pro-and-m4-max/",
+      "found_text": "up to 546GB/s of memory bandwidth",
+      "cross_check": {
+        "url": "https://support.apple.com/en-us/121553",
+        "found_text": "M4 Max 14-core CPU/32-core GPU: 410GB/s memory bandwidth; M4 Max 16-core CPU/40-core GPU: 546GB/s memory bandwidth",
+        "note": "546 GB/s là số của bản 16 nhân CPU/40 nhân GPU, khớp với 128GB của memory_gb, nên hồ sơ nhất quán."
+      },
+      "condition_check": "Note có ghi 'up to' và rằng bản cắt giảm chậm hơn, nên điều kiện đã được ghi. Thiếu sót: số 410GB/s trong note lại dẫn Tom's Hardware, mà nguồn này không có trong sources[] nên không kiểm được. Trang newsroom của Apple không nhắc 410. Excerpt của Notebookcheck ('total bandwidth of 546 GB/s') bỏ mất chữ 'up to'.",
+      "independent_of_apple": [],
+      "independence_note": "Tương tự memory_gb: hai nguồn báo chí chỉ chép lại số của Apple, không có số đo độc lập."
+    },
+    "gpu_memory_fraction_default": {
+      "file_value": 0.75,
+      "file_unit": null,
+      "extracted": 0.75,
+      "match": true,
+      "source_url": "https://llmconfigurator.com/en/guides/troubleshooting/increase-metal-vram-limit-apple-silicon",
+      "found_text": "macOS sets it conservatively, commonly around 75% of installed memory, reserving the rest for the system.",
+      "cross_check": {
+        "url": "https://github.com/ggml-org/llama.cpp/discussions/2182",
+        "found_text": "calcMaxGPUPhysicalMemoryBytes: reservePercent = 33.333f; reservePercent = 25.0f when memory > 0x800000000 (32 GiB). User report: '3/4 x 128 = 96 GiB in my case'",
+        "note": "Nguồn này độc lập với llmconfigurator và với Apple. Theo đó, máy có hơn 32 GiB dùng được 0.75, máy có từ 32 GiB trở xuống chỉ dùng được khoảng 2/3. Mọi cấu hình M4 Max (36/48/64/128GB) đều trên 32 GiB, nên 0.75 đúng cho hồ sơ này."
+      },
+      "condition_check": "Nguồn trong file chỉ ghi xấp xỉ ('commonly around'), không dẫn nguồn gốc, tự nhận đây không phải số Apple công bố, và ở mục FAQ còn đưa ra con số ~70%. Note của file không nêu rằng tỷ lệ này phụ thuộc dung lượng RAM (ngưỡng 32 GiB).",
+      "independent_of_apple": [
+        "https://llmconfigurator.com/en/guides/troubleshooting/increase-metal-vram-limit-apple-silicon",
+        "https://github.com/ggml-org/llama.cpp/discussions/2182 (verifier tìm thêm, không có trong file)"
+      ],
+      "independence_note": "Apple không công bố số này, nên mọi nguồn đều là bên thứ ba. Cả hai nguồn đều không chính thức: một là trang hướng dẫn, một là đoạn code dịch ngược kèm báo cáo của người dùng."
+    }
+  },
+  "issues": [
+    "memory_bandwidth_gbs.note dẫn 'Tom's Hardware ghi bản 14 nhân CPU là 410GB/s' nhưng Tom's Hardware không có trong sources[], nên không kiểm được. Nên thay bằng https://support.apple.com/en-us/121553 (Apple tech specs có ghi 410GB/s và 546GB/s theo từng cấu hình).",
+    "Excerpt của Notebookcheck cho memory_bandwidth_gbs ('total bandwidth of 546 GB/s') bỏ mất điều kiện 'up to'. Bản thân giá trị vẫn đúng, vì 546 là của bản đầy đủ.",
+    "memory_gb và memory_bandwidth_gbs không có nguồn nào thật sự độc lập với Apple: Notebookcheck và MacRumors chỉ chép thông cáo. Vì vậy chưa đạt điều kiện second_independent_source_or_benchmark để promote lên verified.",
+    "gpu_memory_fraction_default chỉ có một nguồn bên thứ ba, ghi xấp xỉ và không dẫn nguồn gốc. Nên thêm llama.cpp discussion #2182 và ghi rõ điều kiện trong note: 0.75 khi RAM > 32 GiB (~2/3 khi ≤ 32 GiB), Apple không công bố.",
+    "Không nguồn nào thuộc blocked_sources (techpowerup.com, corsproxy.io).",
+    "validate_data.py: 40 file, 0 lỗi."
+  ]
+}

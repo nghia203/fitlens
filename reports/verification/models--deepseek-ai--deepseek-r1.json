@@ -1,0 +1,161 @@
+{
+  "record": "data/models/deepseek-ai--deepseek-r1.json",
+  "verifier": "data-verifier",
+  "date": "2026-12-04",
+  "verdict": "agree",
+  "revision_check": {
+    "file_value": "56d4cbbb4d29f4355bab4b9a39ccb717a14ad5ad",
+    "extracted": "56d4cbbb4d29f4355bab4b9a39ccb717a14ad5ad",
+    "match": true,
+    "method": "Hub API /api/models/deepseek-ai/DeepSeek-R1/revision/<sha> returns sha 56d4cbbb... (lastModified 2025-03-27); config.json and all 163 shard headers read at this commit; tools/hf_fetch.py profile re-run: revision, architecture and all 15 field values identical to file"
+  },
+  "fields": {
+    "model_type": {
+      "file_value": "deepseek_v3",
+      "extracted": "deepseek_v3",
+      "match": true,
+      "source_url": "https://huggingface.co/deepseek-ai/DeepSeek-R1/blob/56d4cbbb4d29f4355bab4b9a39ccb717a14ad5ad/config.json",
+      "found_text": "\"model_type\": \"deepseek_v3\""
+    },
+    "architectures": {
+      "file_value": [
+        "DeepseekV3ForCausalLM"
+      ],
+      "extracted": [
+        "DeepseekV3ForCausalLM"
+      ],
+      "match": true,
+      "source_url": "https://huggingface.co/deepseek-ai/DeepSeek-R1/blob/56d4cbbb4d29f4355bab4b9a39ccb717a14ad5ad/config.json",
+      "found_text": "\"architectures\": [\"DeepseekV3ForCausalLM\"]"
+    },
+    "attention": {
+      "file_value": "mla",
+      "extracted": "mla",
+      "match": true,
+      "source_url": "https://huggingface.co/deepseek-ai/DeepSeek-R1/blob/56d4cbbb4d29f4355bab4b9a39ccb717a14ad5ad/config.json",
+      "found_text": "\"kv_lora_rank\": 512, \"qk_rope_head_dim\": 64, \"q_lora_rank\": 1536 -> MLA (DeepseekV3); config has no head_dim, which is correct"
+    },
+    "num_hidden_layers": {
+      "file_value": 61,
+      "extracted": 61,
+      "match": true,
+      "source_url": "https://huggingface.co/deepseek-ai/DeepSeek-R1/blob/56d4cbbb4d29f4355bab4b9a39ccb717a14ad5ad/config.json",
+      "found_text": "\"num_hidden_layers\": 61"
+    },
+    "hidden_size": {
+      "file_value": 7168,
+      "extracted": 7168,
+      "match": true,
+      "source_url": "https://huggingface.co/deepseek-ai/DeepSeek-R1/blob/56d4cbbb4d29f4355bab4b9a39ccb717a14ad5ad/config.json",
+      "found_text": "\"hidden_size\": 7168"
+    },
+    "num_attention_heads": {
+      "file_value": 128,
+      "extracted": 128,
+      "match": true,
+      "source_url": "https://huggingface.co/deepseek-ai/DeepSeek-R1/blob/56d4cbbb4d29f4355bab4b9a39ccb717a14ad5ad/config.json",
+      "found_text": "\"num_attention_heads\": 128"
+    },
+    "vocab_size": {
+      "file_value": 129280,
+      "extracted": 129280,
+      "match": true,
+      "source_url": "https://huggingface.co/deepseek-ai/DeepSeek-R1/blob/56d4cbbb4d29f4355bab4b9a39ccb717a14ad5ad/config.json",
+      "found_text": "\"vocab_size\": 129280"
+    },
+    "torch_dtype": {
+      "file_value": "bfloat16",
+      "extracted": "bfloat16",
+      "match": true,
+      "source_url": "https://huggingface.co/deepseek-ai/DeepSeek-R1/blob/56d4cbbb4d29f4355bab4b9a39ccb717a14ad5ad/config.json",
+      "found_text": "\"torch_dtype\": \"bfloat16\""
+    },
+    "tie_word_embeddings": {
+      "file_value": false,
+      "extracted": false,
+      "match": true,
+      "source_url": "https://huggingface.co/deepseek-ai/DeepSeek-R1/blob/56d4cbbb4d29f4355bab4b9a39ccb717a14ad5ad/config.json",
+      "found_text": "\"tie_word_embeddings\": false"
+    },
+    "kv_lora_rank": {
+      "file_value": 512,
+      "extracted": 512,
+      "match": true,
+      "source_url": "https://huggingface.co/deepseek-ai/DeepSeek-R1/blob/56d4cbbb4d29f4355bab4b9a39ccb717a14ad5ad/config.json",
+      "found_text": "\"kv_lora_rank\": 512"
+    },
+    "qk_rope_head_dim": {
+      "file_value": 64,
+      "extracted": 64,
+      "match": true,
+      "source_url": "https://huggingface.co/deepseek-ai/DeepSeek-R1/blob/56d4cbbb4d29f4355bab4b9a39ccb717a14ad5ad/config.json",
+      "found_text": "\"qk_rope_head_dim\": 64"
+    },
+    "num_key_value_heads": {
+      "file_value": 128,
+      "extracted": 128,
+      "match": true,
+      "source_url": "https://huggingface.co/deepseek-ai/DeepSeek-R1/blob/56d4cbbb4d29f4355bab4b9a39ccb717a14ad5ad/config.json",
+      "found_text": "\"num_key_value_heads\": 128"
+    },
+    "max_context": {
+      "file_value": 163840,
+      "extracted": 163840,
+      "match": true,
+      "source_url": "https://huggingface.co/deepseek-ai/DeepSeek-R1/blob/56d4cbbb4d29f4355bab4b9a39ccb717a14ad5ad/config.json",
+      "found_text": "\"max_position_embeddings\": 163840",
+      "unit": "tokens"
+    },
+    "num_experts": {
+      "file_value": 256,
+      "extracted": 256,
+      "match": true,
+      "source_url": "https://huggingface.co/deepseek-ai/DeepSeek-R1/blob/56d4cbbb4d29f4355bab4b9a39ccb717a14ad5ad/config.json",
+      "found_text": "\"n_routed_experts\": 256"
+    },
+    "num_experts_per_tok": {
+      "file_value": 8,
+      "extracted": 8,
+      "match": true,
+      "source_url": "https://huggingface.co/deepseek-ai/DeepSeek-R1/blob/56d4cbbb4d29f4355bab4b9a39ccb717a14ad5ad/config.json",
+      "found_text": "\"num_experts_per_tok\": 8"
+    },
+    "params_total": {
+      "file_value": 684531386000,
+      "extracted": 684531386000,
+      "match": true,
+      "source_url": "https://huggingface.co/deepseek-ai/DeepSeek-R1/tree/56d4cbbb4d29f4355bab4b9a39ccb717a14ad5ad",
+      "found_text": "Sum of shape products over all tensors in 163 shard headers (HTTP Range 0-7 + header JSON): BF16 3918786560 + F8_E4M3 680571043840 + F32 41555600 = 684531386000. Hub API safetensors.total=684489845504; difference 41540496 = exactly the F32 *.weight_scale_inv elements (Hub API excludes them), 0.0061%."
+    },
+    "params_active": {
+      "file_value": 40095965840,
+      "extracted": 40095965840,
+      "match": true,
+      "source_url": "https://huggingface.co/deepseek-ai/DeepSeek-R1/tree/56d4cbbb4d29f4355bab4b9a39ccb717a14ad5ad",
+      "found_text": "Own recount: routed (*.experts.*, incl. their weight_scale_inv, excl. shared_experts and gate) = 665223659520; 684531386000 - 665223659520*(1-8/256) = 40095965840."
+    }
+  },
+  "params_active_vs_published": {
+    "published": "37B activated parameters (DeepSeek-V3/R1 model card, main model, 671B total)",
+    "file_value": 40095965840,
+    "deviation_pct_vs_37e9": 8.37,
+    "breakdown": {
+      "mtp_module_model.layers.61_total": 13464128568,
+      "mtp_module_routed_experts": 11274977280,
+      "mtp_contribution_to_active": 2541494328,
+      "active_excluding_mtp": 37554471512,
+      "main_model_total_excluding_mtp": 671067257432,
+      "embed_tokens_per_copy": 926679040,
+      "lm_head": 926679040,
+      "embed_tokens_copies": 2,
+      "weight_scale_inv_total": 41540496
+    },
+    "explanation": "Main cause is the MTP module (model.layers.61, num_nextn_predict_layers=1): it adds ~2.54B to active (its own embed_tokens copy 0.93B + shared_head 0.93B + attention/shared expert + 8/256 of its routed experts). Excluding MTP gives 37.55B active (+1.5% vs 37B) and 671.07B total, matching the published 671B. The remaining ~0.55B is consistent with the input embedding table (0.93B, a lookup, not compute) and FP8 scale tensors being counted; DeepSeek does not state exactly which tensors its 37B includes, so this residual is not attributed definitively. The file note's explanation (embedding + MTP, ~8%) is correct in direction; the MTP is the dominant term (~6.9 of the 8.4 points)."
+  },
+  "issues": [
+    "Minor: num_experts_per_tok source has no excerpt (value 8 confirmed in config.json: \"num_experts_per_tok\": 8).",
+    "params_total counts F32 weight_scale_inv (41.5M) as parameters; Hub API excludes them. 0.006% - negligible, note in file already states this.",
+    "params_active is method derived; per policy human_review_when includes derived_value_used.",
+    "No sources from blocked_sources (techpowerup.com, corsproxy.io); all sources huggingface.co pinned to the commit."
+  ]
+}

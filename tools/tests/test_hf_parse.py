@@ -4,7 +4,7 @@ import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from hf_fetch import build_profile, detect_attention, head_dim_from_tensors  # noqa: E402
+from hf_fetch import build_profile, count_params, detect_attention, head_dim_from_tensors, is_packed  # noqa: E402
 
 SUPPORTED = {
     "attention": ["mha", "gqa", "mqa", "mla", "hybrid"],
@@ -60,8 +60,58 @@ class ParseTests(unittest.TestCase):
         self.assertEqual(rec["status"], "candidate")
         self.assertFalse(rec["engine_supported"])
 
+    def test_moe_params_active_from_routed_experts(self):
+        # 4 routed experts x 100 elements, 1 shared expert x 50, attention + router 2*... from header().
+        h = header(2, 16, 64, layers=1)
+        for e in range(4):
+            h[f"model.layers.0.mlp.experts.{e}.up_proj.weight"] = {"dtype": "BF16", "shape": [10, 10], "data_offsets": [0, 0]}
+        h["model.layers.0.mlp.shared_experts.up_proj.weight"] = {"dtype": "BF16", "shape": [5, 10], "data_offsets": [0, 0]}
+        cfg = {"model_type": "qwen3_moe", "num_hidden_layers": 1, "hidden_size": 64, "num_attention_heads": 4,
+               "num_key_value_heads": 2, "head_dim": 16, "max_position_embeddings": 2048,
+               "num_experts": 4, "num_experts_per_tok": 1}
+        rec = build_profile("x/y", SHA, cfg, [h], None, SUPPORTED)
+        total = rec["fields"]["params_total"]["value"]
+        self.assertEqual(rec["fields"]["params_active"]["value"], total - 400 + 100)
+        self.assertEqual(rec["status"], "provisional")
+
+    def test_moe_without_expert_tensors_blocks(self):
+        cfg = {"model_type": "qwen3_moe", "num_hidden_layers": 2, "hidden_size": 64, "num_attention_heads": 4,
+               "num_key_value_heads": 2, "head_dim": 16, "max_position_embeddings": 2048,
+               "num_experts": 4, "num_experts_per_tok": 1}
+        rec = build_profile("x/y", SHA, cfg, [header(2, 16, 64)], None, SUPPORTED)
+        self.assertNotIn("params_active", rec["fields"])
+        self.assertEqual(rec["status"], "candidate")
+
+    def test_mxfp4_counts_two_values_per_byte_and_skips_scales(self):
+        # Same layout as gpt-oss: U8 blocks [E, rows, n_blocks, 16] + U8 scales [E, rows, n_blocks].
+        h = {"m.layers.0.mlp.experts.down_proj_blocks": {"dtype": "U8", "shape": [2, 4, 3, 16]},
+             "m.layers.0.mlp.experts.down_proj_scales": {"dtype": "U8", "shape": [2, 4, 3]},
+             "m.layers.0.mlp.router.weight": {"dtype": "BF16", "shape": [2, 8]}}
+        total, _ = count_params([h])
+        self.assertEqual(total, 2 * (2 * 4 * 3 * 16) + 16)
+        self.assertFalse(any(is_packed(n, i) for n, i in h.items()))
+        self.assertTrue(is_packed("x.qweight", {"dtype": "I32", "shape": [4]}))  # GPTQ etc. still blocks
+
+    def test_linear_attention_layers_make_it_hybrid(self):
+        # Qwen3.5: Gated DeltaNet layers have no per-token KV, so plain "gqa" would overcount 4x.
+        cfg = {"num_attention_heads": 16, "num_key_value_heads": 4,
+               "layer_types": ["linear_attention"] * 3 + ["full_attention"]}
+        self.assertEqual(detect_attention(cfg), "hybrid")
+
+    def test_dsa_index_head_dim_is_read(self):
+        cfg = {"model_type": "deepseek_v32", "num_hidden_layers": 2, "hidden_size": 1024, "num_attention_heads": 8,
+               "kv_lora_rank": 512, "qk_rope_head_dim": 64, "index_head_dim": 128, "max_position_embeddings": 4096}
+        rec = build_profile("x/y", SHA, cfg, [header(8, 128, 1024)], None, SUPPORTED)
+        self.assertEqual(rec["fields"]["index_head_dim"]["value"], 128)
+
     def test_head_dim_helper(self):
         self.assertEqual(head_dim_from_tensors([header(2, 96, 768)], 2), 96)
+
+    def test_head_dim_from_fused_qkv(self):
+        # Phi-4 layout: 40 q heads + 2 x 10 kv heads, head_dim 128 -> 7680 rows.
+        h = {"model.layers.0.self_attn.qkv_proj.weight": {"dtype": "BF16", "shape": [7680, 5120]}}
+        self.assertEqual(head_dim_from_tensors([h], 10, 40), 128)
+        self.assertIsNone(head_dim_from_tensors([h], 10))  # without n_heads we cannot split it
 
 
 if __name__ == "__main__":

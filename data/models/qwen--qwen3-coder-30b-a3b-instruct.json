@@ -178,10 +178,31 @@
       "note": "Sum of tensor elements by dtype: {'BF16': 30532122624}",
       "verified_by": "data-verifier",
       "verified_at": "2026-12-04"
+    },
+    "params_active": {
+      "value": 3353032704,
+      "method": "derived",
+      "status": "verified",
+      "sources": [
+        {
+          "url": "https://huggingface.co/Qwen/Qwen3-Coder-30B-A3B-Instruct/tree/b2cff646eb4bb1d68355c01b18ae02e7cf42d120",
+          "retrieved_at": "2026-12-04"
+        }
+      ],
+      "note": "params_total - routed + routed * k / E with routed-expert elements=28991029248 (tensors named *.experts.*), k=8, E=128. Model card ghi '3.3B activated' (số làm tròn của hãng); giá trị đếm được là 3,353B, lệch ~1,6%.",
+      "derived_from": {
+        "formula": "params_total - routed_expert_params * (1 - num_experts_per_tok / num_experts)",
+        "inputs": [
+          "params_total",
+          "num_experts",
+          "num_experts_per_tok"
+        ]
+      },
+      "verified_by": "data-verifier",
+      "verified_at": "2026-12-04"
     }
   },
   "notes": [
-    "MoE: params_active not derived automatically; engine-engineer must add it.",
     "Hub API parameter count agrees within 0.000%."
   ]
 }

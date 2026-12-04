@@ -1,0 +1,28 @@
+{
+  "id": "memory-llamacpp-qwen3-6-27b-f16-163840",
+  "kind": "memory",
+  "status": "provisional",
+  "note": "Số đo thật: KV cache llama.cpp in khi khởi tạo (10240.00 MiB = 10737418240 byte). general.name = Qwen3.6-27B. Chỉ layer full_attention có KV; trạng thái hồi quy của layer linear_attention được llama.cpp in riêng và không nằm trong số này. Chỉ đo KV cache, không đo tổng VRAM. Cần người duyệt để lên verified.",
+  "input": {
+    "model": {
+      "ref": "Qwen/Qwen3.6-27B"
+    },
+    "runtime": "llama-cpp",
+    "kv_dtype": "f16",
+    "context_tokens": 163840,
+    "sequences": 1
+  },
+  "expected": {
+    "metric": "kv_cache_bytes",
+    "value": 10737418240,
+    "unit": "bytes"
+  },
+  "tolerance_pct": 25,
+  "sources": [
+    {
+      "url": "https://github.com/ggml-org/llama.cpp/issues/22673",
+      "retrieved_at": "2026-12-04",
+      "excerpt": "llama_kv_cache: size = 10240.00 MiB (163840 cells, 16 layers, 1/1 seqs), K (f16): 5120.00 MiB, V (f16): 5120.00 MiB"
+    }
+  ]
+}

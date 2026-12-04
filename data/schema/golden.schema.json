@@ -23,6 +23,7 @@
         "quant": { "type": "string" },
         "weight_bpw": { "type": "number" },
         "kv_dtype": { "enum": ["f32", "f16", "bf16", "fp8", "q8_0", "q4_0"] },
+        "indexer_dtype": { "description": "Kiểu dữ liệu cache key của DSA lightning indexer; bỏ trống = kv_dtype (llama.cpp). fp8_block128 = fp8 + scale fp32 mỗi 128 phần tử (vLLM).", "enum": ["f32", "f16", "bf16", "fp8", "q8_0", "q4_0", "fp8_block128"] },
         "context_tokens": { "type": "integer", "minimum": 1 },
         "sequences": { "type": "integer", "minimum": 1 }
       }
@@ -31,7 +32,7 @@
       "type": "object",
       "required": ["metric", "value", "unit"],
       "properties": {
-        "metric": { "enum": ["kv_cache_bytes", "weights_bytes", "total_vram_bytes", "decode_tokens_per_s", "prefill_tokens_per_s"] },
+        "metric": { "enum": ["kv_cache_bytes", "weights_bytes", "active_weights_bytes", "total_vram_bytes", "decode_tokens_per_s", "prefill_tokens_per_s"] },
         "value": { "type": "number" },
         "unit": { "type": "string" }
       }

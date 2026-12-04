@@ -1,0 +1,36 @@
+{
+  "id": "formula-deepseek-v3-mla-f16-32k",
+  "kind": "formula",
+  "status": "verified",
+  "note": "Hình DeepSeek-V3/R1 (model_type deepseek_v3): 61 layer, MLA lưu kv_lora_rank + qk_rope_head_dim = 512 + 64 = 576 phần tử mỗi token mỗi layer (không nhân 2 cho K và V). f16, 32768 token: 61 x 576 x 2 x 32768 = 2302672896 byte. Lớp dense đầu và MoE không ảnh hưởng KV. Người duyệt nâng lên verified: nghia203, 2026-12-04.",
+  "input": {
+    "model": {
+      "attention": "mla",
+      "num_hidden_layers": 61,
+      "num_attention_heads": 128,
+      "num_key_value_heads": 128,
+      "kv_lora_rank": 512,
+      "qk_rope_head_dim": 64
+    },
+    "kv_dtype": "f16",
+    "context_tokens": 32768,
+    "sequences": 1
+  },
+  "expected": {
+    "metric": "kv_cache_bytes",
+    "value": 2302672896,
+    "unit": "bytes"
+  },
+  "tolerance_pct": 0.01,
+  "sources": [
+    {
+      "url": "https://huggingface.co/deepseek-ai/DeepSeek-R1/blob/56d4cbbb4d29f4355bab4b9a39ccb717a14ad5ad/config.json",
+      "retrieved_at": "2026-12-04",
+      "excerpt": "\"kv_lora_rank\": 512, \"qk_rope_head_dim\": 64, \"num_hidden_layers\": 61"
+    },
+    {
+      "url": "https://arxiv.org/html/2405.04434",
+      "retrieved_at": "2026-12-04"
+    }
+  ]
+}

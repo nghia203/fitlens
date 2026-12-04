@@ -1,0 +1,28 @@
+{
+  "id": "memory-llamacpp-mistral-small-3-2-24b-q8-0-32768",
+  "kind": "memory",
+  "status": "provisional",
+  "note": "Số đo thật: kích thước KV cache llama.cpp in khi khởi tạo (2720.00 MiB = 2852126720 byte). context_tokens = số ô (cells) trong log. general.name = Mistral Small 3.2 24B Instruct 2506. Chỉ đo KV cache, không đo tổng VRAM. Cần người duyệt để lên verified.",
+  "input": {
+    "model": {
+      "ref": "mistralai/Mistral-Small-3.2-24B-Instruct-2506"
+    },
+    "runtime": "llama-cpp",
+    "kv_dtype": "q8_0",
+    "context_tokens": 32768,
+    "sequences": 1
+  },
+  "expected": {
+    "metric": "kv_cache_bytes",
+    "value": 2852126720,
+    "unit": "bytes"
+  },
+  "tolerance_pct": 25,
+  "sources": [
+    {
+      "url": "https://github.com/ggml-org/llama.cpp/issues/15930",
+      "retrieved_at": "2026-12-04",
+      "excerpt": "llama_kv_cache: size = 2720.00 MiB ( 32768 cells, 40 layers, 1/1 seqs), K (q8_0): 1360.00 MiB, V (q8_0): 1360.00 MiB"
+    }
+  ]
+}

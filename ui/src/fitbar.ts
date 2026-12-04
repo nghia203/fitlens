@@ -1,0 +1,148 @@
+// View 1 "Có vừa không?": pure view-model. Takes engine output + data records, returns what the SVG shows.
+// No arithmetic on memory here beyond unit formatting; every byte count comes from engine/src/fit.ts.
+import type { FitInput, FitResult, Verdict } from "../../engine/src/fit.ts";
+import type { KvDtype, ModelShape, Range } from "../../engine/src/memory.ts";
+import type { Part } from "./theme.ts";
+
+export interface Source { url: string; title?: string; retrieved_at: string; excerpt?: string }
+export interface Sourced { value: unknown; unit?: string; method: string; status: string; sources?: Source[]; note?: string }
+export interface ModelRec { id: string; status: string; revision?: string; attention: ModelShape["attention"]; fields: Record<string, Sourced> }
+export interface HardwareRec { id: string; name: string; status: string; fields: Record<string, Sourced> }
+export interface QuantRec { id: string; format?: string; measured_on?: string; entry: Sourced }
+export interface RelErr { value: number; label: string; source: string }
+export interface UiData { relErr: RelErr; models: ModelRec[]; hardware: HardwareRec[]; quants: QuantRec[] }
+
+export interface Config { model: string; hw: string; quant: string; kv: KvDtype; ctx: number; seq: number }
+export type Unit = "GB" | "GiB";
+
+export interface Input { name: string; value: string; status?: string; sources?: Source[]; note?: string }
+export interface Detail { title: string; formula: string; inputs: Input[]; note?: string }
+export interface Segment { part: Part; label: string; from: number; to: number; text: string }
+export interface View {
+  title: string;
+  verdict: Verdict;
+  verdictText: string;
+  scaleMax: number;
+  capacity: number;
+  band: Range; // total used, drawn as a faded band
+  segments: Segment[];
+  details: Record<Part, Detail>;
+  unverified: boolean;
+}
+
+export const TITLE = "Có vừa không?";
+export const UNVERIFIED = "chưa xác minh";
+
+const VERDICT_TEXT: Record<Verdict, string> = {
+  fits: "Vừa — cả cận trên vẫn dưới dung lượng (chưa tính overhead)",
+  tight: "Sát ngưỡng — dung lượng nằm trong khoảng sai số",
+  no_fit: "Không vừa — cả cận dưới đã vượt dung lượng",
+};
+
+export function shapeOf(m: ModelRec): ModelShape {
+  const v = Object.fromEntries(Object.entries(m.fields).map(([k, f]) => [k, f.value]));
+  return { ...v, attention: m.attention } as ModelShape;
+}
+
+export function fitInput(d: UiData, c: Config): FitInput {
+  const m = d.models.find((x) => x.id === c.model);
+  const h = d.hardware.find((x) => x.id === c.hw);
+  const q = d.quants.find((x) => x.id === c.quant);
+  if (!m || !h || !q) throw new Error("cấu hình không có trong dữ liệu");
+  return {
+    model: shapeOf(m),
+    weightBpw: q.entry.value as number,
+    kvDtype: c.kv,
+    contextTokens: c.ctx,
+    sequences: c.seq,
+    memoryGb: h.fields.memory_gb.value as number,
+    gpuMemoryFraction: h.fields.gpu_memory_fraction_default?.value as number | undefined,
+    relErr: d.relErr.value,
+  };
+}
+
+export function fmt(bytes: number, unit: Unit): string {
+  const div = unit === "GB" ? 1e9 : 2 ** 30;
+  return `${(bytes / div).toFixed(1)} ${unit}`;
+}
+
+export function fmtRange(r: Range, unit: Unit): string {
+  return `${fmt(r.low, unit)} – ${fmt(r.high, unit)} (điển hình ${fmt(r.typical, unit)})`;
+}
+
+function field(rec: { fields: Record<string, Sourced> }, name: string): Input | null {
+  const f = rec.fields[name];
+  if (!f) return null;
+  const value = Array.isArray(f.value) ? `[${f.value.length} mục]` : `${f.value}${f.unit ? " " + f.unit : ""}`;
+  return { name, value, status: f.status, sources: f.sources, note: f.note };
+}
+
+// Model fields each KV formula branch in engine/src/memory.ts reads.
+const KV_FIELDS: Record<string, string[]> = {
+  mla: ["num_hidden_layers", "kv_lora_rank", "qk_rope_head_dim"],
+  mha: ["num_hidden_layers", "num_attention_heads", "head_dim", "sliding_window", "layer_types"],
+  other: ["num_hidden_layers", "num_key_value_heads", "head_dim", "sliding_window", "layer_types"],
+};
+
+export function buildView(d: UiData, c: Config, r: FitResult, unit: Unit): View {
+  const m = d.models.find((x) => x.id === c.model)!;
+  const h = d.hardware.find((x) => x.id === c.hw)!;
+  const q = d.quants.find((x) => x.id === c.quant)!;
+  const errInput: Input = { name: "relErr", value: `±${d.relErr.value * 100}%`, note: `${d.relErr.label} (${d.relErr.source})` };
+  const kvFields = KV_FIELDS[m.attention] ?? KV_FIELDS.other;
+
+  const segments: Segment[] = [
+    { part: "weights", label: "Trọng số", from: 0, to: r.weights.typical, text: fmtRange(r.weights, unit) },
+    { part: "kv", label: "KV cache", from: r.weights.typical, to: r.used.typical, text: fmtRange(r.kv, unit) },
+  ];
+  if (r.free.typical > 0) {
+    segments.push({ part: "free", label: "Còn trống", from: r.used.typical, to: r.capacityBytes, text: fmtRange(r.free, unit) });
+  }
+  const capInputs = [field(h, "memory_gb"), field(h, "gpu_memory_fraction_default")].filter((x): x is Input => !!x);
+  const all = [m.status, h.status, q.entry.status, ...Object.values(m.fields).map((f) => f.status),
+    ...capInputs.map((i) => i.status)];
+
+  return {
+    title: TITLE,
+    verdict: r.verdict,
+    verdictText: VERDICT_TEXT[r.verdict],
+    scaleMax: Math.max(r.capacityBytes, r.used.high),
+    capacity: r.capacityBytes,
+    band: r.used,
+    segments,
+    unverified: all.includes("provisional"),
+    details: {
+      weights: {
+        title: "Trọng số",
+        formula: "weightsBytes = params_total × bpw / 8",
+        inputs: [field(m, "params_total"), { name: `bpw (${q.id}, đo trên ${q.measured_on})`, value: `${q.entry.value} ${q.entry.unit ?? ""}`,
+          status: q.entry.status, sources: q.entry.sources, note: q.entry.note }, errInput].filter((x): x is Input => !!x),
+        note: m.fields.num_experts ? "MoE: mọi expert đều nằm trong bộ nhớ, nên dùng params_total." : undefined,
+      },
+      kv: {
+        title: "KV cache",
+        formula: m.attention === "mla"
+          ? "kvCacheBytes = Σ_layer (kv_lora_rank + qk_rope_head_dim) × bytes(kv_dtype) × tokens × sequences"
+          : "kvCacheBytes = Σ_layer 2 × n_kv_heads × head_dim × bytes(kv_dtype) × tokens_layer × sequences; tokens_layer = min(context, sliding_window) với layer sliding",
+        inputs: [
+          ...kvFields.map((k) => field(m, k)).filter((x): x is Input => !!x),
+          { name: "kv_dtype", value: c.kv, note: "byte/phần tử theo engine KV_BYTES (định dạng khối llama.cpp)" },
+          { name: "context_tokens", value: String(c.ctx) },
+          { name: "sequences", value: String(c.seq) },
+          errInput,
+        ],
+      },
+      overhead: {
+        title: "Overhead / activation",
+        formula: "chưa mô hình hoá",
+        inputs: [],
+        note: "Engine chưa có công thức cho overhead của runtime, buffer tính toán và activation. Phần này KHÔNG có trong thanh; dung lượng thực còn lại sẽ ít hơn.",
+      },
+      free: {
+        title: "Còn trống",
+        formula: "capacity = memory_gb × 1e9 × gpu_memory_fraction_default (nếu có); trống = capacity − (trọng số + KV)",
+        inputs: [...capInputs, errInput],
+      },
+    },
+  };
+}

@@ -24,7 +24,7 @@ import refmodel  # noqa: E402
 from common import ROOT, iter_data_files, load_json, load_policy  # noqa: E402
 
 REPORTS = ROOT / "reports"
-TS_METRICS = {"kv_cache_bytes", "weights_bytes"}
+TS_METRICS = {"kv_cache_bytes", "weights_bytes", "active_weights_bytes"}
 GATE1_MIN_MEMORY_CASES = 30
 
 
@@ -102,7 +102,7 @@ def efficiency_leave_one_out(case: dict, policy: dict) -> float | None:
             continue
         try:
             model = resolve_model(b["model_ref"])
-            w = refmodel.weights_bytes(model.get("params_active") or model["params_total"], resolve_bpw(b["quant"]))
+            w = refmodel.weights_bytes(refmodel.active_params(model), resolve_bpw(b["quant"]))
             upper = refmodel.decode_upper_bound_tps(w, 0.0, resolve_bandwidth(b["hardware_id"]))
         except refmodel.EngineError:
             continue

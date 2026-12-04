@@ -1,8 +1,8 @@
 {
   "id": "openai/gpt-oss-120b",
   "revision": "b5c939de8f754692c1647ca79fbf85e8c1e70f8a",
-  "status": "candidate",
-  "engine_supported": false,
+  "status": "verified",
+  "engine_supported": true,
   "architecture": {
     "model_type": "gpt_oss",
     "architectures": [
@@ -14,91 +14,105 @@
     "num_hidden_layers": {
       "value": 36,
       "method": "file_metadata",
-      "status": "candidate",
+      "status": "verified",
       "sources": [
         {
           "url": "https://huggingface.co/openai/gpt-oss-120b/blob/b5c939de8f754692c1647ca79fbf85e8c1e70f8a/config.json",
           "retrieved_at": "2026-12-04",
           "excerpt": "num_hidden_layers: 36"
         }
-      ]
+      ],
+      "verified_by": "data-verifier",
+      "verified_at": "2026-12-04"
     },
     "hidden_size": {
       "value": 2880,
       "method": "file_metadata",
-      "status": "candidate",
+      "status": "verified",
       "sources": [
         {
           "url": "https://huggingface.co/openai/gpt-oss-120b/blob/b5c939de8f754692c1647ca79fbf85e8c1e70f8a/config.json",
           "retrieved_at": "2026-12-04",
           "excerpt": "hidden_size: 2880"
         }
-      ]
+      ],
+      "verified_by": "data-verifier",
+      "verified_at": "2026-12-04"
     },
     "num_attention_heads": {
       "value": 64,
       "method": "file_metadata",
-      "status": "candidate",
+      "status": "verified",
       "sources": [
         {
           "url": "https://huggingface.co/openai/gpt-oss-120b/blob/b5c939de8f754692c1647ca79fbf85e8c1e70f8a/config.json",
           "retrieved_at": "2026-12-04",
           "excerpt": "num_attention_heads: 64"
         }
-      ]
+      ],
+      "verified_by": "data-verifier",
+      "verified_at": "2026-12-04"
     },
     "vocab_size": {
       "value": 201088,
       "method": "file_metadata",
-      "status": "candidate",
+      "status": "verified",
       "sources": [
         {
           "url": "https://huggingface.co/openai/gpt-oss-120b/blob/b5c939de8f754692c1647ca79fbf85e8c1e70f8a/config.json",
           "retrieved_at": "2026-12-04",
           "excerpt": "vocab_size: 201088"
         }
-      ]
+      ],
+      "verified_by": "data-verifier",
+      "verified_at": "2026-12-04"
     },
     "tie_word_embeddings": {
       "value": false,
       "method": "file_metadata",
-      "status": "candidate",
+      "status": "verified",
       "sources": [
         {
           "url": "https://huggingface.co/openai/gpt-oss-120b/blob/b5c939de8f754692c1647ca79fbf85e8c1e70f8a/config.json",
           "retrieved_at": "2026-12-04",
           "excerpt": "tie_word_embeddings: False"
         }
-      ]
+      ],
+      "verified_by": "data-verifier",
+      "verified_at": "2026-12-04"
     },
     "num_key_value_heads": {
       "value": 8,
       "method": "file_metadata",
-      "status": "candidate",
+      "status": "verified",
       "sources": [
         {
           "url": "https://huggingface.co/openai/gpt-oss-120b/blob/b5c939de8f754692c1647ca79fbf85e8c1e70f8a/config.json",
           "retrieved_at": "2026-12-04",
           "excerpt": "num_key_value_heads: 8"
         }
-      ]
+      ],
+      "verified_by": "data-verifier",
+      "verified_at": "2026-12-04"
     },
     "head_dim": {
       "value": 64,
       "method": "file_metadata",
-      "status": "candidate",
+      "status": "verified",
       "sources": [
         {
           "url": "https://huggingface.co/openai/gpt-oss-120b/blob/b5c939de8f754692c1647ca79fbf85e8c1e70f8a/config.json",
           "retrieved_at": "2026-12-04",
           "excerpt": "head_dim: 64"
         }
-      ]
+      ],
+      "verified_by": "data-verifier",
+      "verified_at": "2026-12-04"
     },
     "max_context": {
       "value": 131072,
       "method": "file_metadata",
-      "status": "candidate",
+      "status": "verified",
       "sources": [
         {
           "url": "https://huggingface.co/openai/gpt-oss-120b/blob/b5c939de8f754692c1647ca79fbf85e8c1e70f8a/config.json",
@@ -106,7 +120,9 @@
           "excerpt": "max_position_embeddings: 131072"
         }
       ],
-      "unit": "tokens"
+      "unit": "tokens",
+      "verified_by": "data-verifier",
+      "verified_at": "2026-12-04"
     },
     "layer_types": {
       "value": [
@@ -148,67 +164,95 @@
         "full_attention"
       ],
       "method": "file_metadata",
-      "status": "candidate",
-      "sources": [
-        {
-          "url": "https://huggingface.co/openai/gpt-oss-120b/blob/b5c939de8f754692c1647ca79fbf85e8c1e70f8a/config.json",
-          "retrieved_at": "2026-12-04"
-        }
-      ]
-    },
-    "sliding_window": {
-      "value": 128,
-      "method": "file_metadata",
-      "status": "candidate",
+      "status": "verified",
       "sources": [
         {
           "url": "https://huggingface.co/openai/gpt-oss-120b/blob/b5c939de8f754692c1647ca79fbf85e8c1e70f8a/config.json",
           "retrieved_at": "2026-12-04"
         }
       ],
-      "unit": "tokens"
+      "verified_by": "data-verifier",
+      "verified_at": "2026-12-04"
+    },
+    "sliding_window": {
+      "value": 128,
+      "method": "file_metadata",
+      "status": "verified",
+      "sources": [
+        {
+          "url": "https://huggingface.co/openai/gpt-oss-120b/blob/b5c939de8f754692c1647ca79fbf85e8c1e70f8a/config.json",
+          "retrieved_at": "2026-12-04"
+        }
+      ],
+      "unit": "tokens",
+      "verified_by": "data-verifier",
+      "verified_at": "2026-12-04"
     },
     "num_experts": {
       "value": 128,
       "method": "file_metadata",
-      "status": "candidate",
+      "status": "verified",
       "sources": [
         {
           "url": "https://huggingface.co/openai/gpt-oss-120b/blob/b5c939de8f754692c1647ca79fbf85e8c1e70f8a/config.json",
           "retrieved_at": "2026-12-04",
           "excerpt": "num_local_experts: 128"
         }
-      ]
+      ],
+      "verified_by": "data-verifier",
+      "verified_at": "2026-12-04"
     },
     "num_experts_per_tok": {
       "value": 4,
       "method": "file_metadata",
-      "status": "candidate",
+      "status": "verified",
       "sources": [
         {
           "url": "https://huggingface.co/openai/gpt-oss-120b/blob/b5c939de8f754692c1647ca79fbf85e8c1e70f8a/config.json",
           "retrieved_at": "2026-12-04"
         }
-      ]
+      ],
+      "verified_by": "data-verifier",
+      "verified_at": "2026-12-04"
     },
     "params_total": {
-      "value": 63081444672,
+      "value": 116829156672,
       "method": "file_metadata",
-      "status": "candidate",
+      "status": "verified",
       "sources": [
         {
           "url": "https://huggingface.co/openai/gpt-oss-120b/tree/b5c939de8f754692c1647ca79fbf85e8c1e70f8a",
           "retrieved_at": "2026-12-04"
         }
       ],
-      "note": "Sum of tensor elements by dtype: {'BF16': 2167371072, 'U8': 60914073600}"
+      "note": "Parameters by storage dtype (MXFP4 *_blocks count 2 per byte, *_scales excluded): {'BF16': 2167371072, 'U8': 114661785600}",
+      "verified_by": "data-verifier",
+      "verified_at": "2026-12-04"
+    },
+    "params_active": {
+      "value": 5711982912,
+      "method": "derived",
+      "status": "verified",
+      "sources": [
+        {
+          "url": "https://huggingface.co/openai/gpt-oss-120b/tree/b5c939de8f754692c1647ca79fbf85e8c1e70f8a",
+          "retrieved_at": "2026-12-04"
+        }
+      ],
+      "note": "params_total - routed + routed * k / E with routed-expert elements=114701598720 (tensors named *.experts.*), k=4, E=128. OpenAI công bố 5,13B tham số kích hoạt; số ở đây cao hơn ~0,58B, đúng bằng bảng embedding đầu vào (201088 x 2880), vốn chỉ đọc 1 hàng mỗi token.",
+      "derived_from": {
+        "formula": "params_total - routed_expert_params * (1 - num_experts_per_tok / num_experts)",
+        "inputs": [
+          "params_total",
+          "num_experts",
+          "num_experts_per_tok"
+        ]
+      },
+      "verified_by": "data-verifier",
+      "verified_at": "2026-12-04"
     }
   },
   "notes": [
-    "MoE: params_active not derived automatically; engine-engineer must add it.",
-    "Non-standard attention (hybrid) on a model_type without a golden case: needs engine-engineer.",
-    "BLOCKER: packed dtypes ['U8'] in headers: element count is not the parameter count",
-    "BLOCKER: header params 63081444672 vs Hub API 116829156672 differ by 46.01%",
-    "BLOCKER: engine does not support attention=hybrid for model_type=gpt_oss"
+    "Hub API parameter count agrees within 0.000%."
   ]
 }

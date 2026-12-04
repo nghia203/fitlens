@@ -1,0 +1,74 @@
+{
+  "record": "data/models/mistralai--magistral-small-2509.json",
+  "verifier": "data-verifier",
+  "date": "2026-12-04",
+  "verdict": "agree",
+  "revision": "a31cc96ab10cf19bc42c628fedf1e359e0853c49",
+  "fields": {
+    "num_hidden_layers": {
+      "file_value": 40,
+      "extracted": 40,
+      "match": true,
+      "source_url": "https://huggingface.co/mistralai/Magistral-Small-2509/blob/a31cc96ab10cf19bc42c628fedf1e359e0853c49/config.json",
+      "found_text": "text_config.num_hidden_layers: 40"
+    },
+    "hidden_size": {
+      "file_value": 5120,
+      "extracted": 5120,
+      "match": true,
+      "source_url": "https://huggingface.co/mistralai/Magistral-Small-2509/blob/a31cc96ab10cf19bc42c628fedf1e359e0853c49/config.json",
+      "found_text": "text_config.hidden_size: 5120"
+    },
+    "num_attention_heads": {
+      "file_value": 32,
+      "extracted": 32,
+      "match": true,
+      "source_url": "https://huggingface.co/mistralai/Magistral-Small-2509/blob/a31cc96ab10cf19bc42c628fedf1e359e0853c49/config.json",
+      "found_text": "text_config.num_attention_heads: 32"
+    },
+    "vocab_size": {
+      "file_value": 131072,
+      "extracted": 131072,
+      "match": true,
+      "source_url": "https://huggingface.co/mistralai/Magistral-Small-2509/blob/a31cc96ab10cf19bc42c628fedf1e359e0853c49/config.json",
+      "found_text": "text_config.vocab_size: 131072"
+    },
+    "num_key_value_heads": {
+      "file_value": 8,
+      "extracted": 8,
+      "match": true,
+      "source_url": "https://huggingface.co/mistralai/Magistral-Small-2509/blob/a31cc96ab10cf19bc42c628fedf1e359e0853c49/config.json",
+      "found_text": "text_config.num_key_value_heads: 8"
+    },
+    "head_dim": {
+      "file_value": 128,
+      "extracted": 128,
+      "match": true,
+      "source_url": "https://huggingface.co/mistralai/Magistral-Small-2509/blob/a31cc96ab10cf19bc42c628fedf1e359e0853c49/config.json",
+      "found_text": "text_config.head_dim: 128 (cross-check: language_model.model.layers.0.self_attn.k_proj.weight shape [1024, 5120] = 8 kv heads x 128)"
+    },
+    "max_context": {
+      "file_value": 131072,
+      "extracted": 131072,
+      "match": true,
+      "source_url": "https://huggingface.co/mistralai/Magistral-Small-2509/blob/a31cc96ab10cf19bc42c628fedf1e359e0853c49/config.json",
+      "found_text": "text_config.max_position_embeddings: 131072",
+      "unit": "tokens"
+    },
+    "params_total": {
+      "file_value": 24011361280,
+      "extracted": 24011361280,
+      "match": true,
+      "source_url": "https://huggingface.co/mistralai/Magistral-Small-2509/tree/a31cc96ab10cf19bc42c628fedf1e359e0853c49",
+      "found_text": "Sum of all tensor element counts in model-00001..00010-of-00010.safetensors headers (all BF16, read via HTTP Range) = 24011361280; Hub API safetensors.total at this revision = 24011361280. Includes vision tower + multi_modal_projector = 438958080 params; language model alone = 23572403200."
+    }
+  },
+  "issues": [
+    "Multimodal repo (model_type mistral3): all architecture fields come from config.text_config (vision_config differs: hidden_size 1024, 24 layers, 16 heads, head_dim 64). File values match text_config. Source excerpts omit the 'text_config.' prefix; values correct, excerpts could be more precise.",
+    "params_total (24011361280) includes the Pixtral vision tower and multi_modal_projector (438958080 params, ~1.83%). Text-only weights are 23572403200. The field note does not mention this; engine weight memory therefore includes the vision encoder.",
+    "Repo also contains consolidated.safetensors (Mistral-native duplicate, 24011361280 params in its header, 48022792280 bytes). It must be excluded: counting it would double the total to 48022722560. The file value correctly excludes it.",
+    "architecture.model_type in the record is 'mistral' (text_config.model_type); top-level config model_type is 'mistral3'. Not a sourced field, noted only.",
+    "tools/hf_fetch.py profile rerun reproduces revision, architecture, notes, and every field value/status/unit/note/source URL; commit SHA matches a31cc96ab10cf19bc42c628fedf1e359e0853c49.",
+    "Values are identical to Mistral-Small-3.2-24B-Instruct-2506 (same base architecture), consistent with Magistral Small 1.2 being built on Mistral Small 3.2."
+  ]
+}

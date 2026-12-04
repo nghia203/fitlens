@@ -8,15 +8,15 @@
       "file_value": "b2cff646eb4bb1d68355c01b18ae02e7cf42d120",
       "extracted": "b2cff646eb4bb1d68355c01b18ae02e7cf42d120",
       "match": true,
-      "source_url": "https://huggingface.co/Qwen/Qwen3-Coder-30B-A3B-Instruct",
-      "found_text": "hf_fetch.py profile revision"
+      "source_url": "https://huggingface.co/api/models/Qwen/Qwen3-Coder-30B-A3B-Instruct/revision/b2cff646eb4bb1d68355c01b18ae02e7cf42d120",
+      "found_text": "Hub API sha = b2cff646eb4bb1d68355c01b18ae02e7cf42d120; hf_fetch.py profile revision identical"
     },
     "architecture.model_type": {
       "file_value": "qwen3_moe",
       "extracted": "qwen3_moe",
       "match": true,
-      "source_url": "https://huggingface.co/Qwen/Qwen3-Coder-30B-A3B-Instruct/blob/b2cff646eb4bb1d68355c01b18ae02e7cf42d120/config.json",
-      "found_text": "model_type: qwen3_moe"
+      "source_url": "https://huggingface.co/Qwen/Qwen3-Coder-30B-A3B-Instruct/resolve/b2cff646eb4bb1d68355c01b18ae02e7cf42d120/config.json",
+      "found_text": "\"model_type\": \"qwen3_moe\""
     },
     "architecture.architectures": {
       "file_value": [
@@ -26,98 +26,127 @@
         "Qwen3MoeForCausalLM"
       ],
       "match": true,
-      "source_url": "https://huggingface.co/Qwen/Qwen3-Coder-30B-A3B-Instruct/blob/b2cff646eb4bb1d68355c01b18ae02e7cf42d120/config.json",
-      "found_text": "architectures: ['Qwen3MoeForCausalLM']"
+      "source_url": "https://huggingface.co/Qwen/Qwen3-Coder-30B-A3B-Instruct/resolve/b2cff646eb4bb1d68355c01b18ae02e7cf42d120/config.json",
+      "found_text": "\"architectures\": [\"Qwen3MoeForCausalLM\"]"
+    },
+    "architecture.attention": {
+      "file_value": "gqa",
+      "extracted": "gqa",
+      "match": true,
+      "source_url": "https://huggingface.co/Qwen/Qwen3-Coder-30B-A3B-Instruct/resolve/b2cff646eb4bb1d68355c01b18ae02e7cf42d120/config.json",
+      "found_text": "num_key_value_heads 4 < num_attention_heads 32; model card: \"Number of Attention Heads (GQA): 32 for Q and 4 for KV\""
     },
     "num_hidden_layers": {
       "file_value": 48,
       "extracted": 48,
       "match": true,
-      "source_url": "https://huggingface.co/Qwen/Qwen3-Coder-30B-A3B-Instruct/blob/b2cff646eb4bb1d68355c01b18ae02e7cf42d120/config.json",
-      "found_text": "num_hidden_layers: 48"
+      "source_url": "https://huggingface.co/Qwen/Qwen3-Coder-30B-A3B-Instruct/resolve/b2cff646eb4bb1d68355c01b18ae02e7cf42d120/config.json",
+      "found_text": "\"num_hidden_layers\": 48",
+      "file_status": "verified"
     },
     "hidden_size": {
       "file_value": 2048,
       "extracted": 2048,
       "match": true,
-      "source_url": "https://huggingface.co/Qwen/Qwen3-Coder-30B-A3B-Instruct/blob/b2cff646eb4bb1d68355c01b18ae02e7cf42d120/config.json",
-      "found_text": "hidden_size: 2048"
+      "source_url": "https://huggingface.co/Qwen/Qwen3-Coder-30B-A3B-Instruct/resolve/b2cff646eb4bb1d68355c01b18ae02e7cf42d120/config.json",
+      "found_text": "\"hidden_size\": 2048",
+      "file_status": "verified"
     },
     "num_attention_heads": {
       "file_value": 32,
       "extracted": 32,
       "match": true,
-      "source_url": "https://huggingface.co/Qwen/Qwen3-Coder-30B-A3B-Instruct/blob/b2cff646eb4bb1d68355c01b18ae02e7cf42d120/config.json",
-      "found_text": "num_attention_heads: 32"
+      "source_url": "https://huggingface.co/Qwen/Qwen3-Coder-30B-A3B-Instruct/resolve/b2cff646eb4bb1d68355c01b18ae02e7cf42d120/config.json",
+      "found_text": "\"num_attention_heads\": 32",
+      "file_status": "verified"
     },
     "vocab_size": {
       "file_value": 151936,
       "extracted": 151936,
       "match": true,
-      "source_url": "https://huggingface.co/Qwen/Qwen3-Coder-30B-A3B-Instruct/blob/b2cff646eb4bb1d68355c01b18ae02e7cf42d120/config.json",
-      "found_text": "vocab_size: 151936"
+      "source_url": "https://huggingface.co/Qwen/Qwen3-Coder-30B-A3B-Instruct/resolve/b2cff646eb4bb1d68355c01b18ae02e7cf42d120/config.json",
+      "found_text": "\"vocab_size\": 151936",
+      "file_status": "verified"
     },
     "torch_dtype": {
       "file_value": "bfloat16",
       "extracted": "bfloat16",
       "match": true,
-      "source_url": "https://huggingface.co/Qwen/Qwen3-Coder-30B-A3B-Instruct/blob/b2cff646eb4bb1d68355c01b18ae02e7cf42d120/config.json",
-      "found_text": "torch_dtype: bfloat16"
+      "source_url": "https://huggingface.co/Qwen/Qwen3-Coder-30B-A3B-Instruct/resolve/b2cff646eb4bb1d68355c01b18ae02e7cf42d120/config.json",
+      "found_text": "\"torch_dtype\": \"bfloat16\"",
+      "file_status": "verified"
     },
     "tie_word_embeddings": {
       "file_value": false,
       "extracted": false,
       "match": true,
-      "source_url": "https://huggingface.co/Qwen/Qwen3-Coder-30B-A3B-Instruct/blob/b2cff646eb4bb1d68355c01b18ae02e7cf42d120/config.json",
-      "found_text": "tie_word_embeddings: False"
+      "source_url": "https://huggingface.co/Qwen/Qwen3-Coder-30B-A3B-Instruct/resolve/b2cff646eb4bb1d68355c01b18ae02e7cf42d120/config.json",
+      "found_text": "\"tie_word_embeddings\": false",
+      "file_status": "verified"
     },
     "num_key_value_heads": {
       "file_value": 4,
       "extracted": 4,
       "match": true,
-      "source_url": "https://huggingface.co/Qwen/Qwen3-Coder-30B-A3B-Instruct/blob/b2cff646eb4bb1d68355c01b18ae02e7cf42d120/config.json",
-      "found_text": "num_key_value_heads: 4"
+      "source_url": "https://huggingface.co/Qwen/Qwen3-Coder-30B-A3B-Instruct/resolve/b2cff646eb4bb1d68355c01b18ae02e7cf42d120/config.json",
+      "found_text": "\"num_key_value_heads\": 4",
+      "file_status": "verified"
     },
     "head_dim": {
       "file_value": 128,
       "extracted": 128,
       "match": true,
-      "source_url": "https://huggingface.co/Qwen/Qwen3-Coder-30B-A3B-Instruct/blob/b2cff646eb4bb1d68355c01b18ae02e7cf42d120/config.json",
-      "found_text": "head_dim: 128"
+      "source_url": "https://huggingface.co/Qwen/Qwen3-Coder-30B-A3B-Instruct/resolve/b2cff646eb4bb1d68355c01b18ae02e7cf42d120/config.json",
+      "found_text": "\"head_dim\": 128 (explicit in config, not derived)",
+      "file_status": "verified"
     },
     "max_context": {
       "file_value": 262144,
       "extracted": 262144,
       "match": true,
-      "source_url": "https://huggingface.co/Qwen/Qwen3-Coder-30B-A3B-Instruct/blob/b2cff646eb4bb1d68355c01b18ae02e7cf42d120/config.json",
-      "found_text": "max_position_embeddings: 262144",
-      "unit": "tokens"
+      "source_url": "https://huggingface.co/Qwen/Qwen3-Coder-30B-A3B-Instruct/resolve/b2cff646eb4bb1d68355c01b18ae02e7cf42d120/config.json",
+      "found_text": "\"max_position_embeddings\": 262144; model card: \"Context Length: 262,144 natively\"",
+      "file_status": "verified",
+      "file_unit": "tokens"
     },
     "num_experts": {
       "file_value": 128,
       "extracted": 128,
       "match": true,
-      "source_url": "https://huggingface.co/Qwen/Qwen3-Coder-30B-A3B-Instruct/blob/b2cff646eb4bb1d68355c01b18ae02e7cf42d120/config.json",
-      "found_text": "num_experts: 128"
+      "source_url": "https://huggingface.co/Qwen/Qwen3-Coder-30B-A3B-Instruct/resolve/b2cff646eb4bb1d68355c01b18ae02e7cf42d120/config.json",
+      "found_text": "\"num_experts\": 128",
+      "file_status": "verified"
     },
     "num_experts_per_tok": {
       "file_value": 8,
       "extracted": 8,
       "match": true,
-      "source_url": "https://huggingface.co/Qwen/Qwen3-Coder-30B-A3B-Instruct/blob/b2cff646eb4bb1d68355c01b18ae02e7cf42d120/config.json",
-      "found_text": "num_experts_per_tok: 8"
+      "source_url": "https://huggingface.co/Qwen/Qwen3-Coder-30B-A3B-Instruct/resolve/b2cff646eb4bb1d68355c01b18ae02e7cf42d120/config.json",
+      "found_text": "\"num_experts_per_tok\": 8",
+      "file_status": "verified"
     },
     "params_total": {
       "file_value": 30532122624,
       "extracted": 30532122624,
       "match": true,
-      "source_url": "https://huggingface.co/Qwen/Qwen3-Coder-30B-A3B-Instruct/tree/b2cff646eb4bb1d68355c01b18ae02e7cf42d120",
-      "found_text": "hf_fetch profile: Sum of tensor elements by dtype: {'BF16': 30532122624}"
+      "source_url": "https://huggingface.co/Qwen/Qwen3-Coder-30B-A3B-Instruct/resolve/b2cff646eb4bb1d68355c01b18ae02e7cf42d120/model.safetensors.index.json",
+      "found_text": "Independent sum of shape products over 18867 tensors in 16 safetensors headers (HTTP Range, 8-byte length + JSON) = 30532122624, all BF16; Hub API /revision/<sha> safetensors.total = 30532122624; index total_size 61064245248 bytes = 2 x 30532122624",
+      "file_status": "verified"
+    },
+    "params_active": {
+      "file_value": 3353032704,
+      "extracted": 3353032704,
+      "match": true,
+      "source_url": "https://huggingface.co/Qwen/Qwen3-Coder-30B-A3B-Instruct/resolve/b2cff646eb4bb1d68355c01b18ae02e7cf42d120/model.safetensors.index.json",
+      "found_text": "Independent recount: tensors with \".experts.\" in name = 28991029248 (= 48 layers x 128 experts x 3 x 2048 x 768); shared_expert tensors = 0 (model has none); router mlp.gate.weight = 12582912 (counted as always active). 30532122624 - 28991029248 x (1 - 8/128) = 3353032704 exactly. Model card README.md line 28: \"Number of Parameters: 30.5B in total and 3.3B activated\"",
+      "file_status": "provisional"
     }
   },
   "issues": [
-    "Không có trường nào lệch. Toàn bộ file trùng khớp với kết quả hf_fetch.py profile chạy lại; config.json tải trực tiếp ở cùng revision cũng khớp. Nguồn duy nhất là huggingface.co (không thuộc danh sách cấm); không có số có điều kiện.",
-    "num_experts_per_tok thiếu excerpt trong nguồn (giá trị khớp config: 8).",
-    "Model MoE: chưa có params_active (file đã ghi chú). Không phải lỗi giá trị nhưng engine cần trường này để tính tốc độ."
+    "params_active: so voi model card 'Qwen cong bo 3.3B activated', gia tri derived 3.353B lam tron toi 0,1B se ra 3.4B, khong phai 3.3B; lech 1,6% so voi 3.3B. Kha nang Qwen cat bot (truncate) hoac dung quy uoc dem khac (vi du bo router). Khong phai loi cong thuc: tu dem lai header cho dung 3353032704. Ghi chu trong file nen noi ro 'card 3.3B la so lam tron/cat bot', khong ngu y khop tuyet doi.",
+    "params_active.sources[0].url tro toi trang /tree/ (danh sach file), khong co excerpt; nen tro toi model.safetensors.index.json o revision co dinh. Khong phai nguon cam.",
+    "num_experts_per_tok.sources[0] thieu excerpt (cac truong config khac deu co). Gia tri van dung (8).",
+    "Ghi chu cap ho so 'MoE: params_active not derived automatically; engine-engineer must add it.' da loi thoi vi params_active nay da co (hf_fetch.py profile hien tai khong con sinh ghi chu nay). De curator xoa.",
+    "Khong co so co dieu kien ('up to', sparsity) bi ghi nhu so thuong; max_context 262144 la native, khong phai 1M YaRN. Khong co nguon nam trong blocked_sources."
   ]
 }

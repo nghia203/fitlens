@@ -1,0 +1,87 @@
+{
+  "record": "data/models/mistralai--magistral-small-2506.json",
+  "verifier": "data-verifier",
+  "date": "2026-12-04",
+  "verdict": "agree",
+  "revision": "ad2fce5b4113139e1877dcadfd826c9262ad8e8c",
+  "fields": {
+    "num_hidden_layers": {
+      "file_value": 40,
+      "extracted": 40,
+      "match": true,
+      "source_url": "https://huggingface.co/mistralai/Magistral-Small-2506/blob/ad2fce5b4113139e1877dcadfd826c9262ad8e8c/config.json",
+      "found_text": "num_hidden_layers: 40"
+    },
+    "hidden_size": {
+      "file_value": 5120,
+      "extracted": 5120,
+      "match": true,
+      "source_url": "https://huggingface.co/mistralai/Magistral-Small-2506/blob/ad2fce5b4113139e1877dcadfd826c9262ad8e8c/config.json",
+      "found_text": "hidden_size: 5120"
+    },
+    "num_attention_heads": {
+      "file_value": 32,
+      "extracted": 32,
+      "match": true,
+      "source_url": "https://huggingface.co/mistralai/Magistral-Small-2506/blob/ad2fce5b4113139e1877dcadfd826c9262ad8e8c/config.json",
+      "found_text": "num_attention_heads: 32"
+    },
+    "vocab_size": {
+      "file_value": 131072,
+      "extracted": 131072,
+      "match": true,
+      "source_url": "https://huggingface.co/mistralai/Magistral-Small-2506/blob/ad2fce5b4113139e1877dcadfd826c9262ad8e8c/config.json",
+      "found_text": "vocab_size: 131072"
+    },
+    "torch_dtype": {
+      "file_value": "bfloat16",
+      "extracted": "bfloat16",
+      "match": true,
+      "source_url": "https://huggingface.co/mistralai/Magistral-Small-2506/blob/ad2fce5b4113139e1877dcadfd826c9262ad8e8c/config.json",
+      "found_text": "torch_dtype: \"bfloat16\""
+    },
+    "tie_word_embeddings": {
+      "file_value": false,
+      "extracted": false,
+      "match": true,
+      "source_url": "https://huggingface.co/mistralai/Magistral-Small-2506/blob/ad2fce5b4113139e1877dcadfd826c9262ad8e8c/config.json",
+      "found_text": "tie_word_embeddings: false (cross-check: lm_head.weight present in shards)"
+    },
+    "num_key_value_heads": {
+      "file_value": 8,
+      "extracted": 8,
+      "match": true,
+      "source_url": "https://huggingface.co/mistralai/Magistral-Small-2506/blob/ad2fce5b4113139e1877dcadfd826c9262ad8e8c/config.json",
+      "found_text": "num_key_value_heads: 8"
+    },
+    "head_dim": {
+      "file_value": 128,
+      "extracted": 128,
+      "match": true,
+      "source_url": "https://huggingface.co/mistralai/Magistral-Small-2506/blob/ad2fce5b4113139e1877dcadfd826c9262ad8e8c/config.json",
+      "found_text": "head_dim: 128 (cross-check: model.layers.0.self_attn.k_proj.weight shape [1024, 5120] = 8 kv heads x 128)"
+    },
+    "max_context": {
+      "file_value": 40960,
+      "extracted": 40960,
+      "match": true,
+      "source_url": "https://huggingface.co/mistralai/Magistral-Small-2506/blob/ad2fce5b4113139e1877dcadfd826c9262ad8e8c/config.json",
+      "found_text": "max_position_embeddings: 40960",
+      "unit": "tokens"
+    },
+    "params_total": {
+      "file_value": 23572403200,
+      "extracted": 23572403200,
+      "match": true,
+      "source_url": "https://huggingface.co/mistralai/Magistral-Small-2506/tree/ad2fce5b4113139e1877dcadfd826c9262ad8e8c",
+      "found_text": "Sum of tensor shapes from safetensors headers (HTTP Range) of model-00001..00010-of-00010.safetensors: BF16 23572403200, 363 tensors. consolidated.safetensors is a duplicate copy (also 363 tensors, BF16 23572403200) and is NOT added. Hub API safetensors.total at this revision: 23572403200."
+    }
+  },
+  "issues": [],
+  "notes": [
+    "Hub API /revision/ad2fce5b... returns sha ad2fce5b4113139e1877dcadfd826c9262ad8e8c, matching the record.",
+    "architecture matches config: model_type 'mistral', architectures ['MistralForCausalLM']; 32 heads vs 8 kv heads -> gqa.",
+    "Re-ran `tools/hf_fetch.py profile mistralai/Magistral-Small-2506` (no --write): output identical to the record.",
+    "No conditional vendor numbers; all sources are huggingface.co at the pinned revision (not blocked)."
+  ]
+}

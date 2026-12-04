@@ -1,0 +1,115 @@
+{
+  "record": "data/models/qwen--qwen2.5-coder-32b-instruct.json",
+  "verifier": "data-verifier",
+  "date": "2026-12-04",
+  "verdict": "agree",
+  "fields": {
+    "revision": {
+      "file_value": "381fc969f78efac66bc87ff7ddeadb7e73c218a7",
+      "extracted": "381fc969f78efac66bc87ff7ddeadb7e73c218a7",
+      "match": true,
+      "source_url": "https://huggingface.co/api/models/Qwen/Qwen2.5-Coder-32B-Instruct",
+      "found_text": "Hub API sha (HEAD, lastModified 2025-01-12) = 381fc969f78efac66bc87ff7ddeadb7e73c218a7; hf_fetch.py profile revision identical"
+    },
+    "architecture.model_type": {
+      "file_value": "qwen2",
+      "extracted": "qwen2",
+      "match": true,
+      "source_url": "https://huggingface.co/Qwen/Qwen2.5-Coder-32B-Instruct/resolve/381fc969f78efac66bc87ff7ddeadb7e73c218a7/config.json",
+      "found_text": "\"model_type\": \"qwen2\""
+    },
+    "architecture.architectures": {
+      "file_value": [
+        "Qwen2ForCausalLM"
+      ],
+      "extracted": [
+        "Qwen2ForCausalLM"
+      ],
+      "match": true,
+      "source_url": "https://huggingface.co/Qwen/Qwen2.5-Coder-32B-Instruct/resolve/381fc969f78efac66bc87ff7ddeadb7e73c218a7/config.json",
+      "found_text": "\"architectures\": [\"Qwen2ForCausalLM\"]"
+    },
+    "architecture.attention": {
+      "file_value": "gqa",
+      "extracted": "gqa",
+      "match": true,
+      "source_url": "https://huggingface.co/Qwen/Qwen2.5-Coder-32B-Instruct/resolve/381fc969f78efac66bc87ff7ddeadb7e73c218a7/config.json",
+      "found_text": "num_key_value_heads 8 < num_attention_heads 40 (and > 1) => GQA"
+    },
+    "num_hidden_layers": {
+      "file_value": 64,
+      "extracted": 64,
+      "match": true,
+      "source_url": "https://huggingface.co/Qwen/Qwen2.5-Coder-32B-Instruct/resolve/381fc969f78efac66bc87ff7ddeadb7e73c218a7/config.json",
+      "found_text": "\"num_hidden_layers\": 64"
+    },
+    "hidden_size": {
+      "file_value": 5120,
+      "extracted": 5120,
+      "match": true,
+      "source_url": "https://huggingface.co/Qwen/Qwen2.5-Coder-32B-Instruct/resolve/381fc969f78efac66bc87ff7ddeadb7e73c218a7/config.json",
+      "found_text": "\"hidden_size\": 5120"
+    },
+    "num_attention_heads": {
+      "file_value": 40,
+      "extracted": 40,
+      "match": true,
+      "source_url": "https://huggingface.co/Qwen/Qwen2.5-Coder-32B-Instruct/resolve/381fc969f78efac66bc87ff7ddeadb7e73c218a7/config.json",
+      "found_text": "\"num_attention_heads\": 40"
+    },
+    "vocab_size": {
+      "file_value": 152064,
+      "extracted": 152064,
+      "match": true,
+      "source_url": "https://huggingface.co/Qwen/Qwen2.5-Coder-32B-Instruct/resolve/381fc969f78efac66bc87ff7ddeadb7e73c218a7/config.json",
+      "found_text": "\"vocab_size\": 152064"
+    },
+    "torch_dtype": {
+      "file_value": "bfloat16",
+      "extracted": "bfloat16",
+      "match": true,
+      "source_url": "https://huggingface.co/Qwen/Qwen2.5-Coder-32B-Instruct/resolve/381fc969f78efac66bc87ff7ddeadb7e73c218a7/config.json",
+      "found_text": "\"torch_dtype\": \"bfloat16\""
+    },
+    "tie_word_embeddings": {
+      "file_value": false,
+      "extracted": false,
+      "match": true,
+      "source_url": "https://huggingface.co/Qwen/Qwen2.5-Coder-32B-Instruct/resolve/381fc969f78efac66bc87ff7ddeadb7e73c218a7/config.json",
+      "found_text": "\"tie_word_embeddings\": false"
+    },
+    "num_key_value_heads": {
+      "file_value": 8,
+      "extracted": 8,
+      "match": true,
+      "source_url": "https://huggingface.co/Qwen/Qwen2.5-Coder-32B-Instruct/resolve/381fc969f78efac66bc87ff7ddeadb7e73c218a7/config.json",
+      "found_text": "\"num_key_value_heads\": 8"
+    },
+    "max_context": {
+      "file_value": 32768,
+      "extracted": 32768,
+      "match": true,
+      "source_url": "https://huggingface.co/Qwen/Qwen2.5-Coder-32B-Instruct/resolve/381fc969f78efac66bc87ff7ddeadb7e73c218a7/config.json",
+      "found_text": "\"max_position_embeddings\": 32768 (unit tokens)"
+    },
+    "head_dim": {
+      "file_value": 128,
+      "extracted": 128,
+      "match": true,
+      "source_url": "https://huggingface.co/Qwen/Qwen2.5-Coder-32B-Instruct/resolve/381fc969f78efac66bc87ff7ddeadb7e73c218a7/model-00001-of-00014.safetensors",
+      "found_text": "config.json has no head_dim key. Safetensors header (HTTP Range): model.layers.0.self_attn.k_proj.weight shape [1024, 5120] BF16; 1024 / num_key_value_heads 8 = 128 (q_proj [5120,5120] / 40 heads = 128 consistent)"
+    },
+    "params_total": {
+      "file_value": 32763876352,
+      "extracted": 32763876352,
+      "match": true,
+      "source_url": "https://huggingface.co/Qwen/Qwen2.5-Coder-32B-Instruct/tree/381fc969f78efac66bc87ff7ddeadb7e73c218a7",
+      "found_text": "Sum of prod(shape) over all 771 tensors in the 14 safetensors headers (all BF16) = 32763876352; cross-check: index metadata total_size 65527752704 = 2 bytes x 32763876352; Hub API safetensors.total 32763876352"
+    }
+  },
+  "issues": [
+    "Not an error: head_dim field has no sources[].excerpt; measurement is described in note only. Measured value confirmed independently.",
+    "Not an error: max_context 32768 is the native config value (max_position_embeddings); the model card's 131072 requires YaRN rope_scaling which is not in this config.json. Record correctly uses the config value.",
+    "Sources are huggingface.co at a pinned revision; none in blocked_sources."
+  ]
+}

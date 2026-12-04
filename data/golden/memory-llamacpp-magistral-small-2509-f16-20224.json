@@ -1,0 +1,28 @@
+{
+  "id": "memory-llamacpp-magistral-small-2509-f16-20224",
+  "kind": "memory",
+  "status": "provisional",
+  "note": "Số đo thật: kích thước KV cache llama.cpp in khi khởi tạo (3160.00 MiB = 3313500160 byte). context_tokens = số ô (cells) trong log. Ollama; general.name = Magistral-Small-2509. Người dùng đặt n_ctx = 20000, llama.cpp làm tròn lên 20224 ô (bội số 256): engine tính theo số ô thật. Chỉ đo KV cache, không đo tổng VRAM. Cần người duyệt để lên verified.",
+  "input": {
+    "model": {
+      "ref": "mistralai/Magistral-Small-2509"
+    },
+    "runtime": "llama-cpp",
+    "kv_dtype": "f16",
+    "context_tokens": 20224,
+    "sequences": 1
+  },
+  "expected": {
+    "metric": "kv_cache_bytes",
+    "value": 3313500160,
+    "unit": "bytes"
+  },
+  "tolerance_pct": 25,
+  "sources": [
+    {
+      "url": "https://github.com/ollama/ollama/issues/12403",
+      "retrieved_at": "2026-12-04",
+      "excerpt": "llama_kv_cache_unified: size = 3160.00 MiB ( 20224 cells, 40 layers, 1/1 seqs), K (f16): 1580.00 MiB, V (f16): 1580.00 MiB"
+    }
+  ]
+}

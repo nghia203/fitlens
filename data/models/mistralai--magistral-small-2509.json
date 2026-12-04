@@ -1,0 +1,131 @@
+{
+  "id": "mistralai/Magistral-Small-2509",
+  "revision": "a31cc96ab10cf19bc42c628fedf1e359e0853c49",
+  "status": "verified",
+  "engine_supported": true,
+  "architecture": {
+    "model_type": "mistral",
+    "architectures": [
+      "Mistral3ForConditionalGeneration"
+    ],
+    "attention": "gqa"
+  },
+  "fields": {
+    "num_hidden_layers": {
+      "value": 40,
+      "method": "file_metadata",
+      "status": "verified",
+      "sources": [
+        {
+          "url": "https://huggingface.co/mistralai/Magistral-Small-2509/blob/a31cc96ab10cf19bc42c628fedf1e359e0853c49/config.json",
+          "retrieved_at": "2026-12-04",
+          "excerpt": "num_hidden_layers: 40"
+        }
+      ],
+      "verified_by": "data-verifier",
+      "verified_at": "2026-12-04"
+    },
+    "hidden_size": {
+      "value": 5120,
+      "method": "file_metadata",
+      "status": "verified",
+      "sources": [
+        {
+          "url": "https://huggingface.co/mistralai/Magistral-Small-2509/blob/a31cc96ab10cf19bc42c628fedf1e359e0853c49/config.json",
+          "retrieved_at": "2026-12-04",
+          "excerpt": "hidden_size: 5120"
+        }
+      ],
+      "verified_by": "data-verifier",
+      "verified_at": "2026-12-04"
+    },
+    "num_attention_heads": {
+      "value": 32,
+      "method": "file_metadata",
+      "status": "verified",
+      "sources": [
+        {
+          "url": "https://huggingface.co/mistralai/Magistral-Small-2509/blob/a31cc96ab10cf19bc42c628fedf1e359e0853c49/config.json",
+          "retrieved_at": "2026-12-04",
+          "excerpt": "num_attention_heads: 32"
+        }
+      ],
+      "verified_by": "data-verifier",
+      "verified_at": "2026-12-04"
+    },
+    "vocab_size": {
+      "value": 131072,
+      "method": "file_metadata",
+      "status": "verified",
+      "sources": [
+        {
+          "url": "https://huggingface.co/mistralai/Magistral-Small-2509/blob/a31cc96ab10cf19bc42c628fedf1e359e0853c49/config.json",
+          "retrieved_at": "2026-12-04",
+          "excerpt": "vocab_size: 131072"
+        }
+      ],
+      "verified_by": "data-verifier",
+      "verified_at": "2026-12-04"
+    },
+    "num_key_value_heads": {
+      "value": 8,
+      "method": "file_metadata",
+      "status": "verified",
+      "sources": [
+        {
+          "url": "https://huggingface.co/mistralai/Magistral-Small-2509/blob/a31cc96ab10cf19bc42c628fedf1e359e0853c49/config.json",
+          "retrieved_at": "2026-12-04",
+          "excerpt": "num_key_value_heads: 8"
+        }
+      ],
+      "verified_by": "data-verifier",
+      "verified_at": "2026-12-04"
+    },
+    "head_dim": {
+      "value": 128,
+      "method": "file_metadata",
+      "status": "verified",
+      "sources": [
+        {
+          "url": "https://huggingface.co/mistralai/Magistral-Small-2509/blob/a31cc96ab10cf19bc42c628fedf1e359e0853c49/config.json",
+          "retrieved_at": "2026-12-04",
+          "excerpt": "head_dim: 128"
+        }
+      ],
+      "verified_by": "data-verifier",
+      "verified_at": "2026-12-04"
+    },
+    "max_context": {
+      "value": 131072,
+      "method": "file_metadata",
+      "status": "verified",
+      "sources": [
+        {
+          "url": "https://huggingface.co/mistralai/Magistral-Small-2509/blob/a31cc96ab10cf19bc42c628fedf1e359e0853c49/config.json",
+          "retrieved_at": "2026-12-04",
+          "excerpt": "max_position_embeddings: 131072"
+        }
+      ],
+      "unit": "tokens",
+      "verified_by": "data-verifier",
+      "verified_at": "2026-12-04"
+    },
+    "params_total": {
+      "value": 24011361280,
+      "method": "file_metadata",
+      "status": "verified",
+      "sources": [
+        {
+          "url": "https://huggingface.co/mistralai/Magistral-Small-2509/tree/a31cc96ab10cf19bc42c628fedf1e359e0853c49",
+          "retrieved_at": "2026-12-04"
+        }
+      ],
+      "note": "Parameters by storage dtype (MXFP4 *_blocks count 2 per byte, *_scales excluded): {'BF16': 24011361280} Gồm cả vision tower Pixtral và multi_modal_projector (438958080 tham số, ~1,83%); riêng phần ngôn ngữ là 23572403200. Bản trùng consolidated.safetensors không được đếm.",
+      "verified_by": "data-verifier",
+      "verified_at": "2026-12-04"
+    }
+  },
+  "notes": [
+    "Hub API parameter count agrees within 0.000%."
+  ]
+}
