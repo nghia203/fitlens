@@ -1,7 +1,7 @@
 {
   "id": "Qwen/Qwen3-30B-A3B-Instruct-2507",
   "revision": "0d7cf23991f47feeb3a57ecb4c9cee8ea4a17bfe",
-  "status": "verified",
+  "status": "deprecated",
   "engine_supported": true,
   "architecture": {
     "model_type": "qwen3_moe",
@@ -204,6 +204,7 @@
     }
   },
   "notes": [
-    "Hub API parameter count agrees within 0.000%."
+    "Hub API parameter count agrees within 0.000%.",
+    "Deprecated 2026-12-05 theo yêu cầu của nghia203: danh mục chỉ giữ model ra mắt trong vòng 1 năm (sau 2025-12-05) và phổ biến. Giá trị giữ nguyên để tra lịch sử và cho các ca đo cũ."
   ]
 }

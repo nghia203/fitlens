@@ -1,6 +1,6 @@
 // The only place colours are defined. Okabe-Ito blue/orange: distinguishable with common colour-vision deficiencies
-// and by lightness in greyscale. Segments also carry text labels, so colour is never the only cue.
-export type Part = "weights" | "kv" | "overhead" | "free";
+// and by lightness in greyscale; Okabe-Ito bluish green for the recurrent state sits between them in lightness. Segments also carry text labels, so colour is never the only cue.
+export type Part = "weights" | "kv" | "recurrent" | "overhead" | "free";
 
 const light = {
   bg: "#ffffff",
@@ -10,6 +10,8 @@ const light = {
   kv: "#E69F00",
   onWeights: "#ffffff",
   onKv: "#000000",
+  recurrent: "#009E73",
+  onRecurrent: "#000000",
   overhead: "#9e9e9e",
   free: "transparent",
   freeStroke: "#5c5c5c",
@@ -28,6 +30,8 @@ const dark: typeof light = {
   kv: "#E69F00",
   onWeights: "#000000",
   onKv: "#000000",
+  recurrent: "#009E73",
+  onRecurrent: "#000000",
   overhead: "#8a8a8a",
   free: "transparent",
   freeStroke: "#b0b0b0",

@@ -1,0 +1,31 @@
+{
+  "id": "memory-llamacpp-qwen3-5-27b-recurrent-1seq-22105",
+  "kind": "memory",
+  "status": "provisional",
+  "note": "Số đo thật: trạng thái hồi quy (Gated DeltaNet, các layer linear_attention) llama.cpp in khi khởi tạo: 149.62 MiB (làm tròn 0,01 MiB) = 156887941 byte, 1 sequence (n_seq_max = 1; mỗi sequence một ô), bản build chưa có n_rs_seq. R (conv) và S (delta) đều f32. Không phụ thuộc context. Cần người duyệt để lên verified.",
+  "input": {
+    "model": {
+      "ref": "Qwen/Qwen3.5-27B"
+    },
+    "runtime": "llama-cpp",
+    "sequences": 1
+  },
+  "expected": {
+    "metric": "recurrent_state_bytes",
+    "value": 156887941,
+    "unit": "bytes"
+  },
+  "tolerance_pct": 25,
+  "sources": [
+    {
+      "url": "https://github.com/ggml-org/llama.cpp/issues/22105",
+      "retrieved_at": "2026-12-05",
+      "excerpt": "llama_memory_recurrent: size =  149.62 MiB (     1 cells,  64 layers,  1 seqs), R (f32):    5.62 MiB, S (f32):  144.00 MiB"
+    },
+    {
+      "url": "https://github.com/ggml-org/llama.cpp/issues/22105",
+      "retrieved_at": "2026-12-05",
+      "excerpt": "llama_context: n_seq_max     = 1"
+    }
+  ]
+}

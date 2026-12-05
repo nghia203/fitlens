@@ -1,0 +1,31 @@
+{
+  "id": "memory-llamacpp-qwen3-5-4b-recurrent-4seq-75",
+  "kind": "memory",
+  "status": "provisional",
+  "note": "Số đo thật: trạng thái hồi quy (Gated DeltaNet, các layer linear_attention) llama.cpp in khi khởi tạo: 201.00 MiB (làm tròn 0,01 MiB) = 210763776 byte, 4 sequence (n_seq_max = 4; mỗi sequence một ô), bản build chưa có n_rs_seq. R (conv) và S (delta) đều f32. Không phụ thuộc context. Cần người duyệt để lên verified.",
+  "input": {
+    "model": {
+      "ref": "Qwen/Qwen3.5-4B"
+    },
+    "runtime": "llama-cpp",
+    "sequences": 4
+  },
+  "expected": {
+    "metric": "recurrent_state_bytes",
+    "value": 210763776,
+    "unit": "bytes"
+  },
+  "tolerance_pct": 25,
+  "sources": [
+    {
+      "url": "https://github.com/lemonade-sdk/llamacpp-rocm/issues/75",
+      "retrieved_at": "2026-12-05",
+      "excerpt": "llama_memory_recurrent: size =  201.00 MiB (     4 cells,  32 layers,  4 seqs), R (f32):    9.00 MiB, S (f32):  192.00 MiB"
+    },
+    {
+      "url": "https://github.com/lemonade-sdk/llamacpp-rocm/issues/75",
+      "retrieved_at": "2026-12-05",
+      "excerpt": "llama_context: n_seq_max     = 4"
+    }
+  ]
+}

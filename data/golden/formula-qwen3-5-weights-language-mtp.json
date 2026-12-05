@@ -1,0 +1,33 @@
+{
+  "id": "formula-qwen3-5-weights-language-mtp",
+  "kind": "formula",
+  "status": "candidate",
+  "note": "Trọng số GGUF dùng params_language (bỏ vision tower, bỏ đầu MTP) thay cho params_total, cộng params_mtp khi GGUF có đầu MTP. Số của Qwen3.6-27B: params_language 26895998464 + params_mtp 424699392 = 27320697856 (llama.cpp in 'model params = 27.32 B' cho GGUF có MTP, 26.90 B cho GGUF không có). BF16 16 bit: 27320697856 * 16 / 8 = 54641395712 byte. params_total 27781427952 (gồm vision 460730096) không được dùng.",
+  "input": {
+    "model": {
+      "params_total": 27781427952,
+      "params_language": 26895998464,
+      "params_mtp": 424699392
+    },
+    "weight_bpw": 16,
+    "include_mtp": true
+  },
+  "expected": {
+    "metric": "weights_bytes",
+    "value": 54641395712,
+    "unit": "bytes"
+  },
+  "tolerance_pct": 0.01,
+  "sources": [
+    {
+      "url": "https://github.com/ggml-org/llama.cpp/blob/230c2d5d65d04fcd95dcc2f8b389a2cdd60b137d/conversion/qwen.py",
+      "retrieved_at": "2026-12-05",
+      "excerpt": "if name.startswith(\"mtp.\"):\n            if cls.no_mtp:\n                return None"
+    },
+    {
+      "url": "https://github.com/ggml-org/llama.cpp/issues/23577",
+      "retrieved_at": "2026-12-05",
+      "excerpt": "print_info: model params          = 27.32 B"
+    }
+  ]
+}

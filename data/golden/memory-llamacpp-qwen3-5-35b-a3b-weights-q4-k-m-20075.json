@@ -1,0 +1,31 @@
+{
+  "id": "memory-llamacpp-qwen3-5-35b-a3b-weights-q4-k-m-20075",
+  "kind": "memory",
+  "status": "provisional",
+  "note": "Số đo thật: kích thước file GGUF llama.cpp in khi nạp (20.49 GiB, làm tròn 0,01 GiB ~ ±5 MiB) = 22000969974 byte; file '/models/unsloth_Qwen3.5-35B-A3B-GGUF_Qwen3.5-35B-A3B-Q4_K_M.gguf'. llama.cpp in 'model params = 34.66 B' (chỉ phần ngôn ngữ, không vision, không MTP). Quant Q4_K_M (bpw lấy từ data/quant, đo trên Llama-3.1-8B). Đo trọng số, không đo tổng VRAM; buffer model trên thiết bị xấp xỉ kích thước file. Cần người duyệt để lên verified.",
+  "input": {
+    "model": {
+      "ref": "Qwen/Qwen3.5-35B-A3B"
+    },
+    "runtime": "llama-cpp",
+    "quant": "Q4_K_M"
+  },
+  "expected": {
+    "metric": "weights_bytes",
+    "value": 22000969974,
+    "unit": "bytes"
+  },
+  "tolerance_pct": 25,
+  "sources": [
+    {
+      "url": "https://github.com/ggml-org/llama.cpp/issues/20075",
+      "retrieved_at": "2026-12-05",
+      "excerpt": "print_info: file type   = Q4_K - Medium\nprint_info: file size   = 20.49 GiB (5.08 BPW)\nprint_info: model params          = 34.66 B"
+    },
+    {
+      "url": "https://github.com/ggml-org/llama.cpp/issues/20075",
+      "retrieved_at": "2026-12-05",
+      "excerpt": "loaded meta data with 52 key-value pairs and 733 tensors from /models/unsloth_Qwen3.5-35B-A3B-GGUF_Qwen3.5-35B-A3B-Q4_K_M.gguf (version GGUF V3 (latest))"
+    }
+  ]
+}

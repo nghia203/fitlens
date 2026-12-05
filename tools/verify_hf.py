@@ -50,10 +50,21 @@ def tensor_param_count(name: str, dtype: str, shape: list[int]) -> int | None:
     return n
 
 
-def count_parameters(headers: list[dict]) -> tuple[int, int, list[str]]:
-    """(total, routed-expert, tensors with unknown packing). Routed experts = names with '.experts.'."""
+def tensor_group(name: str) -> str:
+    """'vision' (not in a language GGUF), 'mtp' (multi-token-prediction head) or 'language'."""
+    parts = name.split(".")
+    if parts[0] == "mtp" or parts[:2] == ["model", "mtp"]:
+        return "mtp"
+    if any(p in ("visual", "vision_tower", "vision_model", "multi_modal_projector") for p in parts):
+        return "vision"
+    return "language"
+
+
+def count_parameters(headers: list[dict]) -> tuple[int, int, list[str], dict[str, int]]:
+    """(total, routed-expert, tensors with unknown packing, per-group counts). Routed experts = names with '.experts.'."""
     total = routed = 0
     unknown: list[str] = []
+    groups = {"language": 0, "vision": 0, "mtp": 0}
     for header in headers:
         for name, info in header.items():
             if name == "__metadata__":
@@ -63,9 +74,10 @@ def count_parameters(headers: list[dict]) -> tuple[int, int, list[str]]:
                 unknown.append(name)
                 continue
             total += n
+            groups[tensor_group(name)] += n
             if ".experts." in name:
                 routed += n
-    return total, routed, unknown
+    return total, routed, unknown, groups
 
 
 def measured_head_dim(headers: list[dict], heads: int | None, kv: int | None) -> int | None:
@@ -102,7 +114,8 @@ def extract(cfg: dict, headers: list[dict]) -> tuple[dict, dict, list[str]]:
     v: dict = {}
     for key in ("num_hidden_layers", "hidden_size", "num_attention_heads", "vocab_size", "torch_dtype",
                 "tie_word_embeddings", "kv_lora_rank", "qk_rope_head_dim", "layer_types", "num_experts_per_tok",
-                "index_head_dim"):
+                "index_head_dim", "linear_conv_kernel_dim", "linear_num_key_heads", "linear_key_head_dim",
+                "linear_num_value_heads", "linear_value_head_dim"):
         if tc.get(key) is not None:
             v[key] = tc[key]
     heads = tc.get("num_attention_heads")
@@ -123,11 +136,15 @@ def extract(cfg: dict, headers: list[dict]) -> tuple[dict, dict, list[str]]:
     elif measured is not None:
         v["head_dim"] = measured
 
-    total, routed, unknown = count_parameters(headers)
+    total, routed, unknown, groups = count_parameters(headers)
     if unknown:
         issues.append(f"{len(unknown)} tensors with unknown packing (e.g. {unknown[0]}); params not checked")
     elif total:
         v["params_total"] = total
+        if groups["vision"] or groups["mtp"]:
+            v["params_language"] = groups["language"]
+        if groups["mtp"]:
+            v["params_mtp"] = groups["mtp"]
         k = v.get("num_experts_per_tok")
         if experts and experts > 1 and k and routed:
             v["params_active"] = round(total - routed * (1 - k / experts))

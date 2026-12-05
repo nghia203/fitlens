@@ -1,7 +1,7 @@
 {
   "id": "openai/gpt-oss-20b",
   "revision": "6cee5e81ee83917806bbde320786a8fb61efebee",
-  "status": "verified",
+  "status": "deprecated",
   "engine_supported": true,
   "architecture": {
     "model_type": "gpt_oss",
@@ -241,6 +241,7 @@
     }
   },
   "notes": [
-    "Hub API parameter count agrees within 0.000%."
+    "Hub API parameter count agrees within 0.000%.",
+    "Deprecated 2026-12-05 theo yêu cầu của nghia203: danh mục chỉ giữ model ra mắt trong vòng 1 năm (sau 2025-12-05) và phổ biến. Giá trị giữ nguyên để tra lịch sử và cho các ca đo cũ."
   ]
 }

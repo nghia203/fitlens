@@ -1,7 +1,7 @@
 {
   "id": "mistralai/Magistral-Small-2509",
   "revision": "a31cc96ab10cf19bc42c628fedf1e359e0853c49",
-  "status": "verified",
+  "status": "deprecated",
   "engine_supported": true,
   "architecture": {
     "model_type": "mistral",
@@ -126,6 +126,7 @@
     }
   },
   "notes": [
-    "Hub API parameter count agrees within 0.000%."
+    "Hub API parameter count agrees within 0.000%.",
+    "Deprecated 2026-12-05 theo yêu cầu của nghia203: danh mục chỉ giữ model ra mắt trong vòng 1 năm (sau 2025-12-05) và phổ biến. Giá trị giữ nguyên để tra lịch sử và cho các ca đo cũ."
   ]
 }

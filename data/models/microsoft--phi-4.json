@@ -1,7 +1,7 @@
 {
   "id": "microsoft/phi-4",
   "revision": "2db69c1c3e91a05d2c64a3185acfbaf36f744e25",
-  "status": "verified",
+  "status": "deprecated",
   "engine_supported": true,
   "architecture": {
     "model_type": "phi3",
@@ -154,6 +154,7 @@
     }
   },
   "notes": [
-    "Hub API parameter count agrees within 0.000%."
+    "Hub API parameter count agrees within 0.000%.",
+    "Deprecated 2026-12-05 theo yêu cầu của nghia203: danh mục chỉ giữ model ra mắt trong vòng 1 năm (sau 2025-12-05) và phổ biến. Giá trị giữ nguyên để tra lịch sử và cho các ca đo cũ."
   ]
 }

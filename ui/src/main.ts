@@ -128,7 +128,8 @@ function render(v: View) {
 
   const legend = $("legend");
   const items: { part: Part; label: string; text: string }[] = [...v.segments];
-  items.splice(2, 0, { part: "overhead", label: "Overhead / activation", text: "chưa mô hình hoá" });
+  const used = items.filter((it) => it.part !== "free").length;
+  items.splice(used, 0, { part: "overhead", label: "Overhead / activation", text: "chưa mô hình hoá" });
   legend.replaceChildren(...items.map((it) => el("li", {},
     el("button", { className: "legend", onclick: () => show(it.part) },
       el("span", { className: `sw sw-${it.part}` }), `${it.label}: ${it.text}`))));

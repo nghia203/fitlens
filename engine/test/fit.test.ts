@@ -36,3 +36,15 @@ test("fitMemory rejects bad input", () => {
   assert.throws(() => fitMemory({ ...base, relErr: 1 }), EngineError);
   assert.throws(() => fitMemory({ ...base, model: { ...base.model, params_total: undefined } }), EngineError);
 });
+
+test("fitMemory adds the recurrent state of linear-attention layers; null when sizes are unknown", () => {
+  const hybrid = { ...base.model, attention: "hybrid" as const, layer_types: ["linear_attention", "full_attention"] };
+  const noSizes = fitMemory({ ...base, model: hybrid });
+  assert.equal(noSizes.recurrent, null);
+  assert.equal(noSizes.used.typical, 1e9 + 256000); // one full-attention layer of KV
+  const sized = { ...hybrid, linear_conv_kernel_dim: 4, linear_num_key_heads: 1, linear_key_head_dim: 2, linear_num_value_heads: 2, linear_value_head_dim: 2 };
+  const r = fitMemory({ ...base, model: sized, sequences: 2 });
+  assert.equal(r.recurrent?.typical, 32 * 4 * 2);
+  assert.equal(r.used.typical, 1e9 + 256000 * 2 + 256);
+  assert.equal(fitMemory(base).recurrent?.typical, 0);
+});

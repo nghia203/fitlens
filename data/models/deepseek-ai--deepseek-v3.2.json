@@ -1,7 +1,7 @@
 {
   "id": "deepseek-ai/DeepSeek-V3.2",
   "revision": "a7e62ac04ecb2c0a54d736dc46601c5606cf10a6",
-  "status": "candidate",
+  "status": "deprecated",
   "engine_supported": false,
   "architecture": {
     "model_type": "deepseek_v32",
@@ -192,6 +192,7 @@
   "notes": [
     "Hub API parameter count agrees within 0.006%.",
     "Non-standard attention (mla) on a model_type without a golden case: needs engine-engineer.",
-    "BLOCKER: engine does not support attention=mla for model_type=deepseek_v32"
+    "BLOCKER: engine does not support attention=mla for model_type=deepseek_v32",
+    "Deprecated 2026-12-05 theo yêu cầu của nghia203: danh mục chỉ giữ model ra mắt trong vòng 1 năm (sau 2025-12-05) và phổ biến. Giá trị giữ nguyên để tra lịch sử và cho các ca đo cũ."
   ]
 }

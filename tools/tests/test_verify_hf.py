@@ -41,9 +41,22 @@ class Extract(unittest.TestCase):
         self.assertEqual(values["params_active"], total - 400 + 100)
 
     def test_mxfp4_counts_like_the_hub(self):
-        total, _, unknown = count_parameters([{"a.experts.down_proj_blocks": t("U8", 2, 3, 16),
+        total, _, unknown, _ = count_parameters([{"a.experts.down_proj_blocks": t("U8", 2, 3, 16),
                                                 "a.experts.down_proj_scales": t("U8", 2, 3)}])
         self.assertEqual((total, unknown), (2 * 96, []))
+
+    def test_language_params_exclude_vision_and_mtp(self):
+        cfg = {"text_config": dict(CFG, linear_num_value_heads=4)}
+        h = [{"model.language_model.layers.0.self_attn.k_proj.weight": t("BF16", 32, 64),
+              "model.visual.blocks.0.attn.qkv.weight": t("BF16", 10, 10),
+              "mtp.fc.weight": t("BF16", 5, 10)}]
+        values, _, _ = extract(cfg, h)
+        self.assertEqual((values["params_total"], values["params_language"], values["params_mtp"]), (2048 + 150, 2048, 50))
+        self.assertEqual(values["linear_num_value_heads"], 4)
+
+    def test_text_only_has_no_params_language(self):
+        values, _, _ = extract(CFG, [{"model.layers.0.self_attn.k_proj.weight": t("BF16", 32, 64)}])
+        self.assertNotIn("params_language", values)
 
     def test_unknown_packing_is_not_guessed(self):
         values, _, issues = extract(CFG, [{"model.layers.0.q.qweight": t("I32", 4, 4)}])
