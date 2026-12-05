@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
-import { activeParams, kvCacheBytes, recurrentStateBytes, weightParams, weightsBytes, decodeUpperBoundTps, EngineError, type ModelShape } from "../src/memory.ts";
+import { activeParams, kvCacheBytes, layerMemory, recurrentStateBytes, weightParams, weightsBytes, decodeUpperBoundTps, EngineError, type ModelShape } from "../src/memory.ts";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const goldenDir = join(here, "..", "..", "data", "golden");
@@ -81,4 +81,25 @@ test("GGUF weights: params_language over params_total, MTP only when asked and k
   assert.equal(weightParams(mm), 7);
   assert.throws(() => weightParams(mm, true), EngineError);
   assert.equal(weightParams({ ...mm, params_mtp: 2 }, true), 9);
+});
+
+test("layerMemory: per-layer sums equal kvCacheBytes and recurrentStateBytes", () => {
+  const goldenCase = JSON.parse(readFileSync(join(goldenDir, "formula-layer-kv-sliding-indexer.json"), "utf8"));
+  const m: ModelShape = goldenCase.input.model;
+  for (const [dtype, idx] of [["f16", undefined], ["q8_0", "fp8_block128"]] as const) {
+    const layers = layerMemory(m, 2048, 2, dtype, idx);
+    assert.deepEqual(layers.map((l) => [l.kind, l.tokens_cached]), [["linear", 0], ["sliding", 512], ["full", 2048], ["linear", 0]]);
+    assert.equal(layers.reduce((s, l) => s + l.kv_cache_bytes, 0), kvCacheBytes(m, 2048, 2, dtype, idx));
+    assert.equal(layers.reduce((s, l) => s + (l.recurrent_state_bytes ?? NaN), 0), recurrentStateBytes(m, 2));
+  }
+  // Golden values (candidate cases, hand-computed in their notes).
+  const layers = layerMemory(m, 2048, 2);
+  assert.equal(layers[1].kv_cache_bytes, 786432);
+  assert.equal(layers[0].recurrent_state_bytes, 11264);
+  // Missing Gated DeltaNet sizes: null on linear layers, attention layers still sized.
+  const { linear_conv_kernel_dim: _k, ...noSizes } = m;
+  const partial = layerMemory(noSizes, 2048, 2);
+  assert.equal(partial[0].recurrent_state_bytes, null);
+  assert.equal(partial[2].recurrent_state_bytes, 0);
+  assert.equal(partial[2].kv_cache_bytes, 3145728);
 });

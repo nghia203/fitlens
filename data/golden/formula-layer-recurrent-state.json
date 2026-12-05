@@ -1,0 +1,55 @@
+{
+  "id": "formula-layer-recurrent-state",
+  "kind": "formula",
+  "status": "candidate",
+  "note": "Trạng thái hồi quy của MỘT layer linear_attention (layer_index 0) trong cùng cấu hình tổng hợp: K=4, Hk=2, Dk=16, Hv=4, Dv=16. conv = (K-1) x (Hv*Dv + 2*Hk*Dk) = 3 x (64 + 64) = 384 phần tử; delta = Dk x Hv*Dv = 16 x 64 = 1024; tổng 1408 phần tử x 4 byte (f32) = 5632 byte mỗi sequence; 2 sequence = 11264 byte. Hai layer linear: tổng recurrent_state_bytes = 22528.",
+  "input": {
+    "model": {
+      "attention": "hybrid",
+      "num_hidden_layers": 4,
+      "num_attention_heads": 8,
+      "num_key_value_heads": 2,
+      "head_dim": 64,
+      "sliding_window": 512,
+      "index_head_dim": 128,
+      "layer_types": [
+        "linear_attention",
+        "sliding_attention",
+        "full_attention",
+        "linear_attention"
+      ],
+      "linear_conv_kernel_dim": 4,
+      "linear_num_key_heads": 2,
+      "linear_key_head_dim": 16,
+      "linear_num_value_heads": 4,
+      "linear_value_head_dim": 16
+    },
+    "layer_index": 0,
+    "kv_dtype": "f16",
+    "context_tokens": 2048,
+    "sequences": 2
+  },
+  "expected": {
+    "metric": "layer_recurrent_state_bytes",
+    "value": 11264,
+    "unit": "bytes"
+  },
+  "tolerance_pct": 0.01,
+  "sources": [
+    {
+      "url": "https://github.com/ggml-org/llama.cpp/blob/230c2d5d65d04fcd95dcc2f8b389a2cdd60b137d/src/llama-hparams.cpp",
+      "retrieved_at": "2026-12-05",
+      "excerpt": "return (ssm_d_conv > 0 ? ssm_d_conv - 1 : 0) * (ssm_d_inner + 2*ssm_n_group*ssm_d_state); ... // corresponds to Mamba's ssm_states size\n    return ssm_d_state * ssm_d_inner;"
+    },
+    {
+      "url": "https://github.com/ggml-org/llama.cpp/blob/230c2d5d65d04fcd95dcc2f8b389a2cdd60b137d/src/llama-memory-recurrent.cpp",
+      "retrieved_at": "2026-12-05",
+      "excerpt": "const uint32_t n_rows = mem_size * (this->rs_replay ? 1 : 1 + n_rs_seq);\n        ggml_tensor * r = ggml_new_tensor_2d(ctx, type_r, n_embd_r, n_rows);\n        ggml_tensor * s = ggml_new_tensor_2d(ctx, type_s, hparams.n_embd_s(), n_rows);"
+    },
+    {
+      "url": "https://github.com/ggml-org/llama.cpp/blob/230c2d5d65d04fcd95dcc2f8b389a2cdd60b137d/src/llama-model.cpp",
+      "retrieved_at": "2026-12-05",
+      "excerpt": "/* recurrent_type_r  */ GGML_TYPE_F32,\n/* recurrent_type_s  */ GGML_TYPE_F32,\n/* recurrent_rs_size */ std::max((uint32_t) 1, cparams.n_seq_max),"
+    }
+  ]
+}

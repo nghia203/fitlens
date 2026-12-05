@@ -1,5 +1,5 @@
 import type { KvDtype } from "../../engine/src/memory.ts";
-import { buildView, fitInput, fmt, UNVERIFIED, type Config, type Detail, type UiData, type Unit, type View } from "./fitbar.ts";
+import { clampContext, buildView, fitInput, fmt, UNVERIFIED, type Config, type Detail, type UiData, type Unit, type View } from "./fitbar.ts";
 import { TITLE, type CurveResult } from "./curve.ts";
 import { applyTheme, type Part, type ThemeName } from "./theme.ts";
 
@@ -43,11 +43,12 @@ const cfg: Config = {
   model: pick("model", data.models.map((m) => m.id)),
   hw: pick("hw", data.hardware.map((h) => h.id)),
   quant: pick("quant", data.quants.map((x) => x.id)),
-  kv: pick("kv", kvDtypes) as KvDtype,
+  kv: pick("kv", ["f16", ...kvDtypes]) as KvDtype,
   ctx: Number(q.get("ctx")) > 0 ? Math.floor(Number(q.get("ctx"))) : 8192,
   seq: Number(q.get("seq")) > 0 ? Math.floor(Number(q.get("seq"))) : 1,
 };
 let unit: Unit = q.get("unit") === "GiB" ? "GiB" : "GB";
+let ctxNote = "";
 let theme: ThemeName = q.get("theme") === "dark" || (!q.get("theme") && matchMedia("(prefers-color-scheme: dark)").matches) ? "dark" : "light";
 let selected: Part | null = (q.get("part") as Part) || null;
 let last: { view: View } | null = null;
@@ -83,6 +84,8 @@ async function update() {
   applyTheme(theme, document.documentElement);
   $("unit").textContent = `Đơn vị: ${unit}`;
   $("theme").textContent = theme === "dark" ? "Giao diện sáng" : "Giao diện tối";
+  ctxNote = clampContext(data, cfg);
+  ($("ctx") as HTMLInputElement).value = String(cfg.ctx);
   syncUrl();
   try {
     const m = data.models.find((x) => x.id === cfg.model)!;
@@ -105,9 +108,9 @@ function render(c: CurveResult, v: View) {
   $("verdict").textContent = (max.low == null ? "Không vừa ngay cả với 1 token context"
     : max.capped ? `Vừa đủ cho toàn bộ context của model (${tok(max.modelMax)} token) — bộ nhớ không phải giới hạn`
     : `Context tối đa: khoảng ${tok(max.typical!)} token (${max.high == null ? "cận trên của dải sai số đã không vừa" : `từ ${tok(max.high)}`} đến ${tok(max.low)} token theo dải sai số)`)
-    + (v.unverified ? ` — dùng dữ liệu ${UNVERIFIED}` : "");
+    + (v.unverified ? ` — dùng dữ liệu ${UNVERIFIED}` : "") + ctxNote;
 
-  const W = 800, H = 380, L = 64, R = 16, T = 16, B = 40;
+  const W = 800, H = 380, L = 84, R = 16, T = 16, B = 40;
   const yMax = Math.max(v.capacity, points[points.length - 1].used.high) * 1.05;
   const x = (c: number) => L + (c / xMax) * (W - L - R);
   const y = (b: number) => H - B - (b / yMax) * (H - T - B);

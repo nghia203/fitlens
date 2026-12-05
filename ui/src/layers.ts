@@ -1,0 +1,144 @@
+// View 4 "Bộ nhớ nằm ở đâu trong model?": pure view-model. Every byte comes from engine/src/memory.ts;
+// buildLayers runs in the worker, the rest only formats.
+import {
+  asRange, EngineError, kvCacheBytes, layerMemory, recurrentStateBytes, weightParams, weightsBytes,
+  type KvDtype, type LayerMemory, type ModelShape, type Range,
+} from "../../engine/src/memory.ts";
+import { field, memoryDetails, relErrInput, shapeOf, UNVERIFIED, type Config, type Detail, type Input, type UiData, type Unit } from "./fitbar.ts";
+
+export const TITLE = "Bộ nhớ nằm ở đâu trong model?";
+export const NO_LAYER_WEIGHTS = "Chưa có kích thước trọng số của từng layer: hồ sơ model chỉ có tổng, nên không chia đều và không ước đoán.";
+export const NO_RECURRENT = "chưa có (hồ sơ model thiếu kích thước linear_*)";
+
+export type LayerKind = LayerMemory["kind"];
+export const KIND_LABEL: Record<LayerKind, string> = { full: "full (toàn cục)", sliding: "sliding (cửa sổ trượt)", linear: "linear" };
+export const KIND_LETTER: Record<LayerKind, string> = { full: "F", sliding: "S", linear: "L" };
+
+export type LayerConfig = Omit<Config, "hw">;
+export interface LayersInput { model: ModelShape; weightBpw: number; kvDtype: KvDtype; contextTokens: number; sequences: number; relErr: number }
+export interface Layer { index: number; kind: LayerKind; tokens: number; kv: Range; recurrent: Range | null }
+export interface LayersResult { layers: Layer[]; weights: Range; kv: Range; recurrent: Range | null; max: number }
+
+// Indexer dtype is left at the engine default (= kv dtype), as in engine/src/fit.ts used by the other views.
+export function buildLayers(i: LayersInput): LayersResult {
+  const range = (v: number) => asRange(v, i.relErr);
+  const layers = layerMemory(i.model, i.contextTokens, i.sequences, i.kvDtype).map((l) => ({
+    index: l.index, kind: l.kind, tokens: l.tokens_cached, kv: range(l.kv_cache_bytes),
+    recurrent: l.recurrent_state_bytes == null ? null : range(l.recurrent_state_bytes),
+  }));
+  let rec: Range | null = null;
+  try {
+    rec = range(recurrentStateBytes(i.model, i.sequences));
+  } catch (e) {
+    if (!(e instanceof EngineError)) throw e; // linear_* sizes missing from the profile
+  }
+  return {
+    layers,
+    weights: range(weightsBytes(weightParams(i.model), i.weightBpw)),
+    kv: range(kvCacheBytes(i.model, i.contextTokens, i.sequences, i.kvDtype)),
+    recurrent: rec,
+    max: Math.max(...layers.map((l) => Math.max(l.kv.high, l.recurrent?.high ?? 0))), // bar scale
+  };
+}
+
+export function layersInput(d: UiData, c: LayerConfig): LayersInput {
+  const m = d.models.find((x) => x.id === c.model);
+  const q = d.quants.find((x) => x.id === c.quant);
+  if (!m || !q) throw new Error("cấu hình không có trong dữ liệu");
+  return { model: shapeOf(m), weightBpw: q.entry.value as number, kvDtype: c.kv, contextTokens: c.ctx, sequences: c.seq, relErr: d.relErr.value };
+}
+
+// One layer is orders of magnitude below the model total, so the prefix follows the size.
+export function fmtBytes(bytes: number, unit: Unit): string {
+  if (bytes === 0) return `0 ${unit}`;
+  const base = unit === "GB" ? 1000 : 1024;
+  const names = unit === "GB" ? ["kB", "MB", "GB"] : ["KiB", "MiB", "GiB"];
+  let k = 2;
+  while (k > 0 && bytes < base ** (k + 1)) k--;
+  return `${(bytes / base ** (k + 1)).toFixed(1)} ${names[k]}`;
+}
+export const fmtSpan = (r: Range, unit: Unit): string =>
+  r.high === 0 ? `0 ${unit}` : `${fmtBytes(r.low, unit)} – ${fmtBytes(r.high, unit)} (điển hình ${fmtBytes(r.typical, unit)})`;
+
+export function rowText(l: Layer, unit: Unit): string {
+  if (l.kind !== "linear") return `KV ${fmtSpan(l.kv, unit)}`;
+  return `hồi quy ${l.recurrent ? fmtSpan(l.recurrent, unit) : "chưa có"}`;
+}
+
+export function layerDetails(d: UiData, c: LayerConfig, r: LayersResult, index: number, unit: Unit): Detail[] {
+  const m = d.models.find((x) => x.id === c.model)!;
+  const l = r.layers[index];
+  const total = memoryDetails(d, c, r.recurrent != null);
+  const kinds = m.fields.layer_types?.value as string[] | undefined;
+  const fields = (...names: string[]) => names.map((n) => field(m, n)).filter((x): x is Input => !!x);
+  const type = fields("layer_types").map((x) => ({ ...x, name: `layer_types[${index}]`, value: kinds![index] }));
+  const run: Input[] = [{ name: "sequences", value: String(c.seq) }, relErrInput(d)];
+  const heads = m.attention === "mla" ? ["kv_lora_rank", "qk_rope_head_dim"]
+    : [m.attention === "mha" ? "num_attention_heads" : "num_key_value_heads", "head_dim"];
+  const perToken = m.attention === "mla" ? "(kv_lora_rank + qk_rope_head_dim)"
+    : m.attention === "mqa" ? "2 × 1 × head_dim" : `2 × ${heads[0]} × head_dim`;
+
+  const kv: Detail = l.kind === "linear"
+    ? { title: `KV cache của layer ${index}: ${fmtSpan(l.kv, unit)}`, formula: "layer linear_attention không giữ K/V theo token: KV = 0",
+        inputs: type }
+    : { title: `KV cache của layer ${index}: ${fmtSpan(l.kv, unit)}`,
+        formula: `kv = ${perToken} × bytes(kv_dtype) × tokens × sequences; tokens = ${l.kind === "sliding" ? "min(context, sliding_window)" : "context"} = ${l.tokens}`,
+        inputs: [...type, ...fields(...heads, ...(l.kind === "sliding" ? ["sliding_window"] : []), "index_head_dim"),
+          { name: "kv_dtype", value: c.kv, note: "byte/phần tử theo engine KV_BYTES (định dạng khối llama.cpp)" },
+          { name: "context_tokens", value: String(c.ctx) }, ...run],
+        note: m.fields.index_head_dim ? "Cache key của DSA indexer dùng cùng kiểu với kv_dtype (mặc định của engine)." : undefined };
+
+  const rec: Detail[] = l.kind !== "linear" ? [] : [{
+    title: `Trạng thái hồi quy của layer ${index}: ${l.recurrent ? fmtSpan(l.recurrent, unit) : NO_RECURRENT}`,
+    formula: "state = 4 × [(K − 1) × (Hv × Dv + 2 × Hk × Dk) + Dk × Hv × Dv] × sequences (f32, không phụ thuộc context)",
+    inputs: [...type, ...fields("linear_conv_kernel_dim", "linear_num_key_heads", "linear_key_head_dim", "linear_num_value_heads", "linear_value_head_dim"), ...run],
+  }];
+
+  const weights: Detail = {
+    ...total.weights,
+    title: `Trọng số: chưa có số theo layer. Tổng cả model: ${fmtSpan(r.weights, unit)}`,
+    note: [NO_LAYER_WEIGHTS, total.weights.note].filter(Boolean).join(" "),
+  };
+  return [kv, ...rec, weights];
+}
+
+export function totalDetails(d: UiData, c: LayerConfig, r: LayersResult, unit: Unit) {
+  const t = memoryDetails(d, c, r.recurrent != null);
+  const name = (title: string, v: Range | null) => `${title}, tổng cả model: ${v ? fmtSpan(v, unit) : NO_RECURRENT}`;
+  return {
+    weights: { ...t.weights, title: name("Trọng số", r.weights) },
+    kv: { ...t.kv, title: name("KV cache", r.kv) },
+    recurrent: { ...t.recurrent, title: name("Trạng thái hồi quy", r.recurrent) },
+  };
+}
+
+export interface Experts { total: number; perToken: number | null; detail: Detail }
+// Only from fields the profile actually has (candidates are already dropped from UI data).
+export function experts(d: UiData, c: LayerConfig): Experts | null {
+  const m = d.models.find((x) => x.id === c.model)!;
+  const total = m.fields.num_experts?.value as number | undefined;
+  if (!total || total < 2) return null;
+  const perToken = (m.fields.num_experts_per_tok?.value as number | undefined) ?? null;
+  return {
+    total, perToken,
+    detail: {
+      title: `Expert: ${total} expert${perToken ? `, mỗi token dùng ${perToken}` : ", chưa có số expert mỗi token"}`,
+      formula: "lưới = num_experts ô; số ô tô đặc = num_experts_per_tok",
+      inputs: ["num_experts", "num_experts_per_tok"].map((n) => field(m, n)).filter((x): x is Input => !!x),
+      note: "Mọi expert đều nằm trong bộ nhớ. Vị trí ô tô đặc chỉ minh hoạ số lượng: expert nào được chọn thay đổi theo từng token. Chưa có kích thước của từng expert.",
+    },
+  };
+}
+
+export function isUnverified(d: UiData, c: LayerConfig): boolean {
+  const m = d.models.find((x) => x.id === c.model)!;
+  const q = d.quants.find((x) => x.id === c.quant)!;
+  return [m.status, q.entry.status, ...Object.values(m.fields).map((f) => f.status)].includes("provisional");
+}
+
+export function summary(r: LayersResult, unit: Unit, unverified: boolean): string {
+  const count = (["full", "sliding", "linear"] as const)
+    .map((k) => [k, r.layers.filter((l) => l.kind === k).length] as const).filter(([, n]) => n > 0)
+    .map(([k, n]) => `${n} ${KIND_LABEL[k]}`).join(", ");
+  return `${r.layers.length} layer: ${count}${unverified ? ` — dùng dữ liệu ${UNVERIFIED}` : ""}`;
+}

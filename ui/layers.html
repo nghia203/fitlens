@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>FitLens — Bộ nhớ nằm ở đâu trong model?</title>
+  <style>
+    /* Colours come from ui/src/theme.ts as --c-* variables; none are written here. */
+    body { font: 15px/1.5 system-ui, sans-serif; margin: 0 auto; max-width: 880px; padding: 1rem; background: var(--c-bg); color: var(--c-fg); }
+    form { display: flex; flex-wrap: wrap; gap: .75rem; align-items: end; }
+    label { display: flex; flex-direction: column; font-size: .85rem; color: var(--c-muted); }
+    select, input, button { font: inherit; color: var(--c-fg); background: var(--c-bg); border: 1px solid var(--c-muted); border-radius: 4px; padding: .25rem .4rem; }
+    input[type=number] { width: 7rem; }
+    #summary { font-size: 1.2rem; font-weight: 600; }
+    #scroll { max-height: 60vh; overflow: auto; padding: 3px; }
+    #layers, #experts { display: block; width: 100%; cursor: pointer; }
+    #layers:focus-visible, #experts:focus-visible { outline: 2px solid var(--c-fg); outline-offset: 2px; }
+    #legend canvas { vertical-align: -.15em; }
+    ul#legend, ul#totals { list-style: none; padding: 0; }
+    button.legend { color: var(--c-fg); border: none; background: none; text-align: left; cursor: pointer; padding: .15rem 0; }
+    .sw { display: inline-block; width: 1em; height: 1em; margin-right: .5em; vertical-align: -.15em; border-radius: 2px; }
+    .sw-weights { background: var(--c-weights); } .sw-kv { background: var(--c-kv); }
+    .sw-recurrent { background: var(--c-recurrent); }
+    .sw-overhead { background: var(--c-overhead); } .sw-free { border: 1px dashed var(--c-freeStroke); }
+    table { border-collapse: collapse; width: 100%; font-size: .9rem; }
+    th, td { text-align: left; vertical-align: top; border-bottom: 1px solid var(--c-muted); padding: .3rem; }
+    a { color: var(--c-weights); }
+    .unv { font-weight: 600; color: var(--c-tight); }
+  </style>
+</head>
+<body>
+  <h1 id="title"></h1>
+  <form onsubmit="return false">
+    <label>Model <select id="model"></select></label>
+    <label>Quant trọng số <select id="quant"></select></label>
+    <label>KV dtype <select id="kv"></select></label>
+    <label>Context (token) <input id="ctx" type="number" min="1" step="1"></label>
+    <label>Số sequence <input id="seq" type="number" min="1" step="1"></label>
+    <button id="unit" type="button"></button>
+    <button id="theme" type="button"></button>
+  </form>
+  <p id="summary" role="status"></p>
+  <div id="view" hidden>
+    <ul id="totals"></ul>
+    <ul id="legend"></ul>
+    <p><small>Bấm vào một layer, lưới expert hoặc một mục để xem công thức, đầu vào và nguồn. Bàn phím: Tab tới biểu đồ, phím mũi tên / Home / End để chọn layer.</small></p>
+    <section id="moe">
+      <p id="moetext"></p>
+      <canvas id="experts" tabindex="0" role="button" aria-labelledby="moetext"></canvas>
+      <p><small>Ô đặc: số expert dùng cho mỗi token (vị trí chỉ minh hoạ). Ô rỗng: expert còn lại, vẫn nằm trong bộ nhớ.</small></p>
+    </section>
+    <div id="scroll"><canvas id="layers" tabindex="0" role="slider" aria-label="Các layer của model, từ trên xuống" aria-orientation="vertical" aria-valuemin="0"></canvas></div>
+  </div>
+  <section id="details" aria-live="polite"></section>
+  <script type="module" src="dist/layers-main.js"></script>
+</body>
+</html>

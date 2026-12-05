@@ -26,6 +26,7 @@
         "indexer_dtype": { "description": "Kiểu dữ liệu cache key của DSA lightning indexer; bỏ trống = kv_dtype (llama.cpp). fp8_block128 = fp8 + scale fp32 mỗi 128 phần tử (vLLM).", "enum": ["f32", "f16", "bf16", "fp8", "q8_0", "q4_0", "fp8_block128"] },
         "context_tokens": { "type": "integer", "minimum": 1 },
         "sequences": { "type": "integer", "minimum": 1 },
+        "layer_index": { "description": "layer_kv_cache_bytes / layer_recurrent_state_bytes: chỉ số layer (0 = đầu tiên).", "type": "integer", "minimum": 0 },
         "include_mtp": { "description": "weights_bytes: GGUF có chứa đầu MTP (mtp.*) hay không; true thì cộng params_mtp vào params_language.", "type": "boolean" }
       }
     },
@@ -33,7 +34,7 @@
       "type": "object",
       "required": ["metric", "value", "unit"],
       "properties": {
-        "metric": { "enum": ["kv_cache_bytes", "recurrent_state_bytes", "weights_bytes", "active_weights_bytes", "total_vram_bytes", "decode_tokens_per_s", "prefill_tokens_per_s"] },
+        "metric": { "enum": ["kv_cache_bytes", "recurrent_state_bytes", "layer_kv_cache_bytes", "layer_recurrent_state_bytes", "weights_bytes", "active_weights_bytes", "total_vram_bytes", "decode_tokens_per_s", "prefill_tokens_per_s"] },
         "value": { "type": "number" },
         "unit": { "type": "string" }
       }
