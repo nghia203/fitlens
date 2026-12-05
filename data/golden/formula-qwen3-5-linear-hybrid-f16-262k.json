@@ -57,7 +57,7 @@
   "tolerance_pct": 0.01,
   "sources": [
     {
-      "url": "https://huggingface.co/Qwen/Qwen3.5-9B/blob/main/config.json",
+      "url": "https://huggingface.co/Qwen/Qwen3.5-9B/blob/c202236235762e1c871ad0ccb60c8ee5ba337b9a/config.json",
       "retrieved_at": "2026-12-04",
       "excerpt": "\"layer_types\": [\"linear_attention\", \"linear_attention\", \"linear_attention\", \"full_attention\", ...], \"full_attention_interval\": 4, \"num_key_value_heads\": 4, \"head_dim\": 256"
     },
