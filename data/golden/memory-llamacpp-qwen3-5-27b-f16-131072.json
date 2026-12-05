@@ -1,8 +1,8 @@
 {
   "id": "memory-llamacpp-qwen3-5-27b-f16-131072",
   "kind": "memory",
-  "status": "provisional",
-  "note": "Số đo thật: KV cache llama.cpp in khi khởi tạo (8192.00 MiB = 8589934592 byte). general.name = Qwen3.5-27B. Chỉ layer full_attention có KV; trạng thái hồi quy của layer linear_attention không nằm trong số này. '4/1 seqs' = KV thống nhất, tổng 131072 ô, sequences = 1. Chỉ đo KV cache, không đo tổng VRAM. Cần người duyệt để lên verified.",
+  "status": "verified",
+  "note": "Số đo thật: KV cache llama.cpp in khi khởi tạo (8192.00 MiB = 8589934592 byte). general.name = Qwen3.5-27B. Chỉ layer full_attention có KV; trạng thái hồi quy của layer linear_attention không nằm trong số này. '4/1 seqs' = KV thống nhất, tổng 131072 ô, sequences = 1. Chỉ đo KV cache, không đo tổng VRAM. Người duyệt nâng lên verified: nghia203, 2026-12-05.",
   "input": {
     "model": {
       "ref": "Qwen/Qwen3.5-27B"
