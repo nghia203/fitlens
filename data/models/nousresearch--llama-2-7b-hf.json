@@ -1,0 +1,139 @@
+{
+  "id": "NousResearch/Llama-2-7b-hf",
+  "revision": "8efe6c9b93655b934e27bd9981e3ec13e55aee9d",
+  "status": "provisional",
+  "engine_supported": true,
+  "architecture": {
+    "model_type": "llama",
+    "architectures": [
+      "LlamaForCausalLM"
+    ],
+    "attention": "mha"
+  },
+  "fields": {
+    "num_hidden_layers": {
+      "value": 32,
+      "method": "file_metadata",
+      "status": "provisional",
+      "sources": [
+        {
+          "url": "https://huggingface.co/NousResearch/Llama-2-7b-hf/blob/8efe6c9b93655b934e27bd9981e3ec13e55aee9d/config.json",
+          "retrieved_at": "2026-12-05",
+          "excerpt": "num_hidden_layers: 32"
+        }
+      ]
+    },
+    "hidden_size": {
+      "value": 4096,
+      "method": "file_metadata",
+      "status": "provisional",
+      "sources": [
+        {
+          "url": "https://huggingface.co/NousResearch/Llama-2-7b-hf/blob/8efe6c9b93655b934e27bd9981e3ec13e55aee9d/config.json",
+          "retrieved_at": "2026-12-05",
+          "excerpt": "hidden_size: 4096"
+        }
+      ]
+    },
+    "num_attention_heads": {
+      "value": 32,
+      "method": "file_metadata",
+      "status": "provisional",
+      "sources": [
+        {
+          "url": "https://huggingface.co/NousResearch/Llama-2-7b-hf/blob/8efe6c9b93655b934e27bd9981e3ec13e55aee9d/config.json",
+          "retrieved_at": "2026-12-05",
+          "excerpt": "num_attention_heads: 32"
+        }
+      ]
+    },
+    "vocab_size": {
+      "value": 32000,
+      "method": "file_metadata",
+      "status": "provisional",
+      "sources": [
+        {
+          "url": "https://huggingface.co/NousResearch/Llama-2-7b-hf/blob/8efe6c9b93655b934e27bd9981e3ec13e55aee9d/config.json",
+          "retrieved_at": "2026-12-05",
+          "excerpt": "vocab_size: 32000"
+        }
+      ]
+    },
+    "torch_dtype": {
+      "value": "float16",
+      "method": "file_metadata",
+      "status": "provisional",
+      "sources": [
+        {
+          "url": "https://huggingface.co/NousResearch/Llama-2-7b-hf/blob/8efe6c9b93655b934e27bd9981e3ec13e55aee9d/config.json",
+          "retrieved_at": "2026-12-05",
+          "excerpt": "torch_dtype: float16"
+        }
+      ]
+    },
+    "tie_word_embeddings": {
+      "value": false,
+      "method": "file_metadata",
+      "status": "provisional",
+      "sources": [
+        {
+          "url": "https://huggingface.co/NousResearch/Llama-2-7b-hf/blob/8efe6c9b93655b934e27bd9981e3ec13e55aee9d/config.json",
+          "retrieved_at": "2026-12-05",
+          "excerpt": "tie_word_embeddings: False"
+        }
+      ]
+    },
+    "num_key_value_heads": {
+      "value": 32,
+      "method": "file_metadata",
+      "status": "provisional",
+      "sources": [
+        {
+          "url": "https://huggingface.co/NousResearch/Llama-2-7b-hf/blob/8efe6c9b93655b934e27bd9981e3ec13e55aee9d/config.json",
+          "retrieved_at": "2026-12-05",
+          "excerpt": "num_key_value_heads: 32"
+        }
+      ]
+    },
+    "head_dim": {
+      "value": 128,
+      "method": "file_metadata",
+      "status": "provisional",
+      "sources": [
+        {
+          "url": "https://huggingface.co/NousResearch/Llama-2-7b-hf/tree/8efe6c9b93655b934e27bd9981e3ec13e55aee9d",
+          "retrieved_at": "2026-12-05"
+        }
+      ],
+      "note": "Measured from layers.0 k_proj (rows / n_kv) or fused qkv_proj (rows / (n_heads + 2 n_kv)) shape in the safetensors header."
+    },
+    "max_context": {
+      "value": 4096,
+      "method": "file_metadata",
+      "status": "provisional",
+      "sources": [
+        {
+          "url": "https://huggingface.co/NousResearch/Llama-2-7b-hf/blob/8efe6c9b93655b934e27bd9981e3ec13e55aee9d/config.json",
+          "retrieved_at": "2026-12-05",
+          "excerpt": "max_position_embeddings: 4096"
+        }
+      ],
+      "unit": "tokens"
+    },
+    "params_total": {
+      "value": 6738417664,
+      "method": "file_metadata",
+      "status": "provisional",
+      "sources": [
+        {
+          "url": "https://huggingface.co/NousResearch/Llama-2-7b-hf/tree/8efe6c9b93655b934e27bd9981e3ec13e55aee9d",
+          "retrieved_at": "2026-12-05"
+        }
+      ],
+      "note": "Parameters by storage dtype (MXFP4 *_blocks count 2 per byte, *_scales excluded): {'F32': 2048, 'F16': 6738415616}"
+    }
+  },
+  "notes": [
+    "Hub API parameter count agrees within 0.000%."
+  ]
+}
