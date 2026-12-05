@@ -19,9 +19,9 @@ def write(folder: Path, rec: dict) -> Path:
     return p
 
 
-def bench(bid: str, tps: float) -> dict:
+def bench(bid: str, tps: float, quant: str = "Q4_0") -> dict:
     return {"id": bid, "status": "provisional", "hardware_id": "hw", "model_ref": "org/m",
-            "quant": "Q4_0", "runtime": {"name": "llama.cpp"}, "metrics": {"decode_tokens_per_s": tps}}
+            "quant": quant, "runtime": {"name": "llama.cpp"}, "metrics": {"decode_tokens_per_s": tps}}
 
 
 class TypeScriptSeesReferencedModels(unittest.TestCase):
@@ -42,11 +42,12 @@ class TypeScriptSeesReferencedModels(unittest.TestCase):
 
 
 class LeaveOneOut(unittest.TestCase):
-    def efficiency(self, others: list[float], own: float) -> float | None:
-        case = {"input": {"benchmark_id": "own", "hardware_id": "hw", "runtime": "llama-cpp"},
+    def efficiency(self, others: list[float], own: float, other_quant: list[float] = ()) -> float | None:
+        case = {"input": {"benchmark_id": "own", "hardware_id": "hw", "runtime": "llama-cpp", "quant": "Q4_0"},
                 "expected": {"value": own}}
         with tempfile.TemporaryDirectory() as d:
             paths = [write(Path(d), bench(f"b{i}", t)) for i, t in enumerate(others)] + [write(Path(d), bench("own", own))]
+            paths += [write(Path(d), bench(f"q{i}", t, "F16")) for i, t in enumerate(other_quant)]
             with mock.patch.object(accuracy, "iter_data_files", lambda ds=None: paths), \
                  mock.patch.object(accuracy, "resolve_model", lambda ref: dict(MODEL)), \
                  mock.patch.object(accuracy, "resolve_bpw", lambda q: 8.0), \
@@ -60,6 +61,11 @@ class LeaveOneOut(unittest.TestCase):
     def test_other_benchmark_with_same_value_is_kept(self):
         self.assertAlmostEqual(self.efficiency([0.90, 0.92, 0.92], own=0.92), 0.92)
         self.assertIsNone(self.efficiency([0.92, 0.90], own=0.92))  # only 2 others -> not enough
+
+    def test_other_quant_excluded(self):
+        # F16 ratios would both add samples and blow the spread; they must be ignored.
+        self.assertAlmostEqual(self.efficiency([0.45, 0.46, 0.47], own=0.45, other_quant=[0.69, 0.70]), 0.46)
+        self.assertIsNone(self.efficiency([0.45, 0.46], own=0.45, other_quant=[0.69, 0.70, 0.71]))
 
 
 if __name__ == "__main__":
