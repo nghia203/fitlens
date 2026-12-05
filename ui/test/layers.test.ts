@@ -1,0 +1,75 @@
+// View 4 on configurations from data/golden: memory-llamacpp-qwen3-5-35b-a3b-q8-0-262144 (linear + full, MoE)
+// and formula-gpt-oss-20b-swa-f16-32k (sliding + full).
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { join, dirname } from "node:path";
+import { fileURLToPath } from "node:url";
+import type { UiData } from "../src/fitbar.ts";
+import { buildLayers, experts, layerDetails, layersInput, NO_LAYER_WEIGHTS, rowText, summary, TITLE, totalDetails, type LayerConfig } from "../src/layers.ts";
+
+const root = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
+const read = (p: string) => JSON.parse(readFileSync(join(root, p), "utf8"));
+const golden = read("data/golden/memory-llamacpp-qwen3-5-35b-a3b-q8-0-262144.json");
+const model = read("data/models/qwen--qwen3.5-35b-a3b.json");
+const quant = read("data/quant/llama-cpp-gguf.json");
+const data: UiData = {
+  relErr: { value: 0.1, label: "test", source: "test" },
+  models: [{ id: model.id, status: model.status, attention: model.architecture.attention, fields: model.fields }],
+  hardware: [],
+  quants: [{ id: "Q8_0", measured_on: quant.measured_on, entry: quant.entries.Q8_0 }],
+};
+const cfg: LayerConfig = { model: golden.input.model.ref, quant: "Q8_0", kv: golden.input.kv_dtype, ctx: golden.input.context_tokens, seq: golden.input.sequences };
+const r = buildLayers(layersInput(data, cfg));
+
+test("view 4 title is the question", () => assert.equal(TITLE, "Bộ nhớ nằm ở đâu trong model?"));
+
+test("view 4 snapshot: Qwen3.5-35B-A3B golden", () => {
+  assert.equal(r.layers.map((l) => l.kind[0]).join(""), "lllf".repeat(10));
+  assert.equal(r.kv.typical, golden.expected.value);
+  assert.equal(r.layers.reduce((s, l) => s + l.kv.typical, 0), golden.expected.value);
+  assert.equal(summary(r, "GB", false), "40 layer: 10 full (toàn cục), 30 linear");
+  assert.equal(rowText(r.layers[3], "GB"), "KV 256.7 MB – 313.7 MB (điển hình 285.2 MB)");
+  assert.equal(rowText(r.layers[3], "GiB"), "KV 244.8 MiB – 299.2 MiB (điển hình 272.0 MiB)");
+  assert.match(rowText(r.layers[0], "GB"), /^hồi quy .*MB/);
+  for (const l of r.layers) assert.ok(l.kv.low <= l.kv.typical && l.kv.typical <= l.kv.high);
+});
+
+test("view 4 layer detail: KV with sources; weights not divided per layer, only the labelled total", () => {
+  const [kv, weights] = layerDetails(data, cfg, r, 3, "GB");
+  assert.match(kv.title, /KV cache của layer 3/);
+  assert.equal(kv.inputs.find((i) => i.name === "layer_types[3]")?.value, "full_attention");
+  assert.ok(kv.inputs.find((i) => i.name === "head_dim")?.sources?.[0].url);
+  assert.match(weights.title, /chưa có số theo layer\. Tổng cả model:/);
+  assert.ok(weights.note?.startsWith(NO_LAYER_WEIGHTS));
+  const linear = layerDetails(data, cfg, r, 0, "GB");
+  assert.equal(linear.length, 3);
+  assert.ok(linear[1].inputs.find((i) => i.name === "linear_key_head_dim")?.sources?.length);
+  assert.ok(totalDetails(data, cfg, r, "GB").weights.inputs.some((i) => i.name === "params_language"));
+});
+
+test("view 4 expert grid only from profile fields", () => {
+  const e = experts(data, cfg)!;
+  assert.deepEqual([e.total, e.perToken], [256, 8]);
+  const { num_experts: _n, ...fields } = model.fields;
+  assert.equal(experts({ ...data, models: [{ ...data.models[0], fields }] }, cfg), null);
+  const { num_experts_per_tok: _k, ...noK } = model.fields;
+  assert.equal(experts({ ...data, models: [{ ...data.models[0], fields: noK }] }, cfg)!.perToken, null);
+});
+
+test("view 4 missing linear_* sizes: recurrent is reported missing, not zero", () => {
+  const { linear_key_head_dim: _k, ...fields } = model.fields;
+  const d = { ...data, models: [{ ...data.models[0], fields }] };
+  const p = buildLayers(layersInput(d, cfg));
+  assert.equal(p.recurrent, null);
+  assert.equal(rowText(p.layers[0], "GB"), "hồi quy chưa có");
+});
+
+test("view 4 sliding layers (gpt-oss golden shape): window caps tokens", () => {
+  const g = read("data/golden/formula-gpt-oss-20b-swa-f16-32k.json");
+  const model = { ...g.input.model, params_total: 1 }; // placeholder: this KV golden has no weights, none asserted
+  const s = buildLayers({ model, weightBpw: 16, kvDtype: g.input.kv_dtype, contextTokens: g.input.context_tokens, sequences: 1, relErr: 0.1 });
+  assert.equal(s.layers.map((l) => l.kind[0]).join(""), "sf".repeat(12));
+  assert.deepEqual([s.layers[0].tokens, s.layers[1].tokens], [128, 32768]);
+  assert.equal(s.kv.typical, g.expected.value);
+});

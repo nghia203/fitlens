@@ -1,6 +1,6 @@
 import type { FitResult } from "../../engine/src/fit.ts";
 import type { KvDtype } from "../../engine/src/memory.ts";
-import { buildView, fitInput, fmt, TITLE, UNVERIFIED, type Config, type Detail, type UiData, type Unit, type View } from "./fitbar.ts";
+import { clampContext, buildView, fitInput, fmt, TITLE, UNVERIFIED, type Config, type Detail, type UiData, type Unit, type View } from "./fitbar.ts";
 import { applyTheme, type Part, type ThemeName } from "./theme.ts";
 
 const SVG = "http://www.w3.org/2000/svg";
@@ -43,11 +43,12 @@ const cfg: Config = {
   model: pick("model", data.models.map((m) => m.id)),
   hw: pick("hw", data.hardware.map((h) => h.id)),
   quant: pick("quant", data.quants.map((x) => x.id)),
-  kv: pick("kv", kvDtypes) as KvDtype,
+  kv: pick("kv", ["f16", ...kvDtypes]) as KvDtype,
   ctx: Number(q.get("ctx")) > 0 ? Math.floor(Number(q.get("ctx"))) : 8192,
   seq: Number(q.get("seq")) > 0 ? Math.floor(Number(q.get("seq"))) : 1,
 };
 let unit: Unit = q.get("unit") === "GiB" ? "GiB" : "GB";
+let ctxNote = "";
 let theme: ThemeName = q.get("theme") === "dark" || (!q.get("theme") && matchMedia("(prefers-color-scheme: dark)").matches) ? "dark" : "light";
 let selected: Part | null = (q.get("part") as Part) || null;
 let last: { view: View } | null = null;
@@ -85,6 +86,8 @@ async function update() {
   $("theme").textContent = theme === "dark" ? "Giao diện sáng" : "Giao diện tối";
   const m = data.models.find((x) => x.id === cfg.model)!;
   ($("ctx") as HTMLInputElement).max = String(m.fields.max_context?.value ?? "");
+  ctxNote = clampContext(data, cfg);
+  ($("ctx") as HTMLInputElement).value = String(cfg.ctx);
   syncUrl();
   try {
     const { result } = await ask<{ result: FitResult }>(fitInput(data, cfg));
@@ -98,7 +101,7 @@ async function update() {
 }
 
 function render(v: View) {
-  $("verdict").textContent = v.verdictText + (v.unverified ? ` — dùng dữ liệu ${UNVERIFIED}` : "");
+  $("verdict").textContent = v.verdictText + (v.unverified ? ` — dùng dữ liệu ${UNVERIFIED}` : "") + ctxNote;
   $("verdict").dataset.verdict = v.verdict;
   const W = 800, H = 70, top = 22, x = (b: number) => (b / v.scaleMax) * W;
   const s = $("bar");
