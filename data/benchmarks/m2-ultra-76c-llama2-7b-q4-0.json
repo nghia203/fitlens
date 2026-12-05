@@ -3,10 +3,19 @@
   "status": "provisional",
   "origin": "community_thread",
   "hardware_id": "apple-m2-ultra-76c",
-  "model_ref": "meta-llama/Llama-2-7b-hf (GGUF Q4_0)",
+  "model_ref": "NousResearch/Llama-2-7b-hf (GGUF Q4_0, cùng kiến trúc với ggml-org/Llama-2-7B-GGUF)",
   "quant": "Q4_0",
-  "runtime": { "name": "llama.cpp", "version": "commit 8e672ef", "flags": "llama-bench -p 512 -n 128 -ngl 99" },
-  "settings": { "prompt_tokens": 512, "gen_tokens": 128, "batch": 1, "gpu_layers": 99 },
+  "runtime": {
+    "name": "llama.cpp",
+    "version": "commit 8e672ef",
+    "flags": "llama-bench -p 512 -n 128 -ngl 99"
+  },
+  "settings": {
+    "prompt_tokens": 512,
+    "gen_tokens": 128,
+    "batch": 1,
+    "gpu_layers": 99
+  },
   "metrics": {
     "prefill_tokens_per_s": 1238.48,
     "decode_tokens_per_s": 94.27

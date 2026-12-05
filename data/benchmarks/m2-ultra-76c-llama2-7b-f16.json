@@ -1,0 +1,31 @@
+{
+  "id": "m2-ultra-76c-llama2-7b-f16",
+  "status": "provisional",
+  "origin": "community_thread",
+  "hardware_id": "apple-m2-ultra-76c",
+  "quant": "F16",
+  "runtime": {
+    "name": "llama.cpp",
+    "version": "commit 8e672ef",
+    "flags": "llama-bench -p 512 -n 128 -ngl 99"
+  },
+  "settings": {
+    "prompt_tokens": 512,
+    "gen_tokens": 128,
+    "batch": 1,
+    "gpu_layers": 99
+  },
+  "metrics": {
+    "prefill_tokens_per_s": 1401.85,
+    "decode_tokens_per_s": 41.02
+  },
+  "sources": [
+    {
+      "url": "https://github.com/ggml-org/llama.cpp/discussions/4167",
+      "title": "Performance of llama.cpp on Apple Silicon M-series",
+      "retrieved_at": "2026-12-05",
+      "excerpt": "M2 Ultra 76-core 800 GB/s: F16 PP 1401.85 t/s, TG 41.02 t/s"
+    }
+  ],
+  "model_ref": "NousResearch/Llama-2-7b-hf (GGUF F16, cùng kiến trúc với ggml-org/Llama-2-7B-GGUF)"
+}

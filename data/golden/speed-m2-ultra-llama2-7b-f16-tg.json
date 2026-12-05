@@ -1,0 +1,31 @@
+{
+  "id": "speed-m2-ultra-llama2-7b-f16-tg",
+  "kind": "speed",
+  "status": "candidate",
+  "note": "Ca đo thật. Còn candidate vì chưa ước lượng được hệ số hiệu suất theo leave-one-out: chỉ có 3 benchmark M2 Ultra 76 lõi (cần >= 3 benchmark khác, tức >= 4 tổng) và hệ số tỷ lệ đo/trần roofline lệch nhau theo quant (F16 ~0,69, Q8_0 ~0,60, Q4_0 ~0,45; độ lệch ~41% so với ngưỡng 15% của policy). Hồ sơ model dùng bản sao không gated NousResearch/Llama-2-7b-hf vì meta-llama/Llama-2-7b-hf bị gated (403).",
+  "input": {
+    "model": {
+      "ref": "NousResearch/Llama-2-7b-hf"
+    },
+    "benchmark_id": "m2-ultra-76c-llama2-7b-f16",
+    "hardware_id": "apple-m2-ultra-76c",
+    "runtime": "llama-cpp",
+    "quant": "F16",
+    "kv_dtype": "f16",
+    "context_tokens": 640,
+    "sequences": 1
+  },
+  "expected": {
+    "metric": "decode_tokens_per_s",
+    "value": 41.02,
+    "unit": "tokens/s"
+  },
+  "tolerance_pct": 25,
+  "sources": [
+    {
+      "url": "https://github.com/ggml-org/llama.cpp/discussions/4167",
+      "retrieved_at": "2026-12-05",
+      "excerpt": "M2 Ultra 76-core: F16 TG 41.02 t/s"
+    }
+  ]
+}
