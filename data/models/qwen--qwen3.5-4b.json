@@ -183,6 +183,104 @@
       "note": "Parameters by storage dtype (MXFP4 *_blocks count 2 per byte, *_scales excluded): {'BF16': 4659861248, 'F32': 3840} Multimodal repo: includes non-language towers (e.g. vision encoder, projector), which are loaded too. Phân rã (data-verifier): vision tower 333514240, đầu MTP 120599552, phần ngôn ngữ 4205751296; embedding dùng chung (tied).",
       "verified_by": "data-verifier",
       "verified_at": "2026-12-04"
+    },
+    "linear_conv_kernel_dim": {
+      "value": 4,
+      "method": "file_metadata",
+      "status": "verified",
+      "sources": [
+        {
+          "url": "https://huggingface.co/Qwen/Qwen3.5-4B/blob/851bf6e806efd8d0a36b00ddf55e13ccb7b8cd0a/config.json",
+          "retrieved_at": "2026-12-05",
+          "excerpt": "linear_conv_kernel_dim: 4"
+        }
+      ],
+      "verified_by": "verify_hf",
+      "verified_at": "2026-12-05"
+    },
+    "linear_num_key_heads": {
+      "value": 16,
+      "method": "file_metadata",
+      "status": "verified",
+      "sources": [
+        {
+          "url": "https://huggingface.co/Qwen/Qwen3.5-4B/blob/851bf6e806efd8d0a36b00ddf55e13ccb7b8cd0a/config.json",
+          "retrieved_at": "2026-12-05",
+          "excerpt": "linear_num_key_heads: 16"
+        }
+      ],
+      "verified_by": "verify_hf",
+      "verified_at": "2026-12-05"
+    },
+    "linear_key_head_dim": {
+      "value": 128,
+      "method": "file_metadata",
+      "status": "verified",
+      "sources": [
+        {
+          "url": "https://huggingface.co/Qwen/Qwen3.5-4B/blob/851bf6e806efd8d0a36b00ddf55e13ccb7b8cd0a/config.json",
+          "retrieved_at": "2026-12-05",
+          "excerpt": "linear_key_head_dim: 128"
+        }
+      ],
+      "verified_by": "verify_hf",
+      "verified_at": "2026-12-05"
+    },
+    "linear_num_value_heads": {
+      "value": 32,
+      "method": "file_metadata",
+      "status": "verified",
+      "sources": [
+        {
+          "url": "https://huggingface.co/Qwen/Qwen3.5-4B/blob/851bf6e806efd8d0a36b00ddf55e13ccb7b8cd0a/config.json",
+          "retrieved_at": "2026-12-05",
+          "excerpt": "linear_num_value_heads: 32"
+        }
+      ],
+      "verified_by": "verify_hf",
+      "verified_at": "2026-12-05"
+    },
+    "linear_value_head_dim": {
+      "value": 128,
+      "method": "file_metadata",
+      "status": "verified",
+      "sources": [
+        {
+          "url": "https://huggingface.co/Qwen/Qwen3.5-4B/blob/851bf6e806efd8d0a36b00ddf55e13ccb7b8cd0a/config.json",
+          "retrieved_at": "2026-12-05",
+          "excerpt": "linear_value_head_dim: 128"
+        }
+      ],
+      "verified_by": "verify_hf",
+      "verified_at": "2026-12-05"
+    },
+    "params_language": {
+      "value": 4205751296,
+      "method": "file_metadata",
+      "status": "verified",
+      "sources": [
+        {
+          "url": "https://huggingface.co/Qwen/Qwen3.5-4B/tree/851bf6e806efd8d0a36b00ddf55e13ccb7b8cd0a",
+          "retrieved_at": "2026-12-05"
+        }
+      ],
+      "note": "params_total minus vision-tower tensors (333514240) and MTP-head tensors mtp.* (120599552): what a llama.cpp GGUF of the language model holds.",
+      "verified_by": "verify_hf",
+      "verified_at": "2026-12-05"
+    },
+    "params_mtp": {
+      "value": 120599552,
+      "method": "file_metadata",
+      "status": "verified",
+      "sources": [
+        {
+          "url": "https://huggingface.co/Qwen/Qwen3.5-4B/tree/851bf6e806efd8d0a36b00ddf55e13ccb7b8cd0a",
+          "retrieved_at": "2026-12-05"
+        }
+      ],
+      "note": "MTP head tensors (mtp.*); recent GGUF conversions include them.",
+      "verified_by": "verify_hf",
+      "verified_at": "2026-12-05"
     }
   },
   "notes": [

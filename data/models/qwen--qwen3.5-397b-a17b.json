@@ -247,6 +247,104 @@
       },
       "verified_by": "verify_hf",
       "verified_at": "2026-12-05"
+    },
+    "linear_conv_kernel_dim": {
+      "value": 4,
+      "method": "file_metadata",
+      "status": "verified",
+      "sources": [
+        {
+          "url": "https://huggingface.co/Qwen/Qwen3.5-397B-A17B/blob/8472618112abcbd45acbcdc58436aff4233c23f7/config.json",
+          "retrieved_at": "2026-12-05",
+          "excerpt": "linear_conv_kernel_dim: 4"
+        }
+      ],
+      "verified_by": "verify_hf",
+      "verified_at": "2026-12-05"
+    },
+    "linear_num_key_heads": {
+      "value": 16,
+      "method": "file_metadata",
+      "status": "verified",
+      "sources": [
+        {
+          "url": "https://huggingface.co/Qwen/Qwen3.5-397B-A17B/blob/8472618112abcbd45acbcdc58436aff4233c23f7/config.json",
+          "retrieved_at": "2026-12-05",
+          "excerpt": "linear_num_key_heads: 16"
+        }
+      ],
+      "verified_by": "verify_hf",
+      "verified_at": "2026-12-05"
+    },
+    "linear_key_head_dim": {
+      "value": 128,
+      "method": "file_metadata",
+      "status": "verified",
+      "sources": [
+        {
+          "url": "https://huggingface.co/Qwen/Qwen3.5-397B-A17B/blob/8472618112abcbd45acbcdc58436aff4233c23f7/config.json",
+          "retrieved_at": "2026-12-05",
+          "excerpt": "linear_key_head_dim: 128"
+        }
+      ],
+      "verified_by": "verify_hf",
+      "verified_at": "2026-12-05"
+    },
+    "linear_num_value_heads": {
+      "value": 64,
+      "method": "file_metadata",
+      "status": "verified",
+      "sources": [
+        {
+          "url": "https://huggingface.co/Qwen/Qwen3.5-397B-A17B/blob/8472618112abcbd45acbcdc58436aff4233c23f7/config.json",
+          "retrieved_at": "2026-12-05",
+          "excerpt": "linear_num_value_heads: 64"
+        }
+      ],
+      "verified_by": "verify_hf",
+      "verified_at": "2026-12-05"
+    },
+    "linear_value_head_dim": {
+      "value": 128,
+      "method": "file_metadata",
+      "status": "verified",
+      "sources": [
+        {
+          "url": "https://huggingface.co/Qwen/Qwen3.5-397B-A17B/blob/8472618112abcbd45acbcdc58436aff4233c23f7/config.json",
+          "retrieved_at": "2026-12-05",
+          "excerpt": "linear_value_head_dim: 128"
+        }
+      ],
+      "verified_by": "verify_hf",
+      "verified_at": "2026-12-05"
+    },
+    "params_language": {
+      "value": 396346350336,
+      "method": "file_metadata",
+      "status": "verified",
+      "sources": [
+        {
+          "url": "https://huggingface.co/Qwen/Qwen3.5-397B-A17B/tree/8472618112abcbd45acbcdc58436aff4233c23f7",
+          "retrieved_at": "2026-12-05"
+        }
+      ],
+      "note": "params_total minus vision-tower tensors (456010480) and MTP-head tensors mtp.* (6595568128): what a llama.cpp GGUF of the language model holds.",
+      "verified_by": "verify_hf",
+      "verified_at": "2026-12-05"
+    },
+    "params_mtp": {
+      "value": 6595568128,
+      "method": "file_metadata",
+      "status": "verified",
+      "sources": [
+        {
+          "url": "https://huggingface.co/Qwen/Qwen3.5-397B-A17B/tree/8472618112abcbd45acbcdc58436aff4233c23f7",
+          "retrieved_at": "2026-12-05"
+        }
+      ],
+      "note": "MTP head tensors (mtp.*); recent GGUF conversions include them.",
+      "verified_by": "verify_hf",
+      "verified_at": "2026-12-05"
     }
   },
   "notes": [

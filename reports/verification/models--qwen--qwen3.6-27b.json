@@ -1,99 +1,56 @@
 {
   "record": "data/models/qwen--qwen3.6-27b.json",
-  "verifier": "data-verifier",
-  "date": "2026-12-04",
+  "verifier": "tools/verify_hf.py",
+  "date": "2026-12-05",
   "verdict": "agree",
-  "revision_check": {
-    "file_value": "1cda14dd71a3f47115850eb790f416f165da1cb5",
-    "extracted": "1cda14dd71a3f47115850eb790f416f165da1cb5",
-    "match": true,
-    "method": "uv run python3 tools/hf_fetch.py profile Qwen/Qwen3.6-27B (re-run: revision, architecture and all 10 fields equal to file) + raw config.json at pinned commit + safetensors headers via HTTP Range + Hub API /api/models/Qwen/Qwen3.6-27B/revision/<sha> (sha matches)"
-  },
   "fields": {
-    "model_type": {
-      "file_value": "qwen3_5_text",
-      "extracted": "qwen3_5_text",
-      "match": true,
-      "source_url": "https://huggingface.co/Qwen/Qwen3.6-27B/raw/1cda14dd71a3f47115850eb790f416f165da1cb5/config.json",
-      "found_text": "text_config.model_type: \"qwen3_5_text\" (top-level model_type: \"qwen3_5\")"
-    },
-    "architectures": {
-      "file_value": [
-        "Qwen3_5ForConditionalGeneration"
-      ],
-      "extracted": [
-        "Qwen3_5ForConditionalGeneration"
-      ],
-      "match": true,
-      "source_url": "https://huggingface.co/Qwen/Qwen3.6-27B/raw/1cda14dd71a3f47115850eb790f416f165da1cb5/config.json",
-      "found_text": "\"architectures\": [\"Qwen3_5ForConditionalGeneration\"]"
-    },
-    "attention": {
-      "file_value": "hybrid",
-      "extracted": "hybrid",
-      "match": true,
-      "source_url": "https://huggingface.co/Qwen/Qwen3.6-27B/raw/1cda14dd71a3f47115850eb790f416f165da1cb5/config.json",
-      "found_text": "text_config.layer_types: 48 linear_attention + 16 full_attention (full every 4th, full_attention_interval: 4)"
-    },
     "num_hidden_layers": {
       "file_value": 64,
       "extracted": 64,
       "match": true,
-      "source_url": "https://huggingface.co/Qwen/Qwen3.6-27B/raw/1cda14dd71a3f47115850eb790f416f165da1cb5/config.json",
-      "found_text": "text_config.num_hidden_layers: 64"
+      "source_url": "https://huggingface.co/Qwen/Qwen3.6-27B/tree/1cda14dd71a3f47115850eb790f416f165da1cb5"
     },
     "hidden_size": {
       "file_value": 5120,
       "extracted": 5120,
       "match": true,
-      "source_url": "https://huggingface.co/Qwen/Qwen3.6-27B/raw/1cda14dd71a3f47115850eb790f416f165da1cb5/config.json",
-      "found_text": "text_config.hidden_size: 5120"
+      "source_url": "https://huggingface.co/Qwen/Qwen3.6-27B/tree/1cda14dd71a3f47115850eb790f416f165da1cb5"
     },
     "num_attention_heads": {
       "file_value": 24,
       "extracted": 24,
       "match": true,
-      "source_url": "https://huggingface.co/Qwen/Qwen3.6-27B/raw/1cda14dd71a3f47115850eb790f416f165da1cb5/config.json",
-      "found_text": "text_config.num_attention_heads: 24"
+      "source_url": "https://huggingface.co/Qwen/Qwen3.6-27B/tree/1cda14dd71a3f47115850eb790f416f165da1cb5"
     },
     "vocab_size": {
       "file_value": 248320,
       "extracted": 248320,
       "match": true,
-      "source_url": "https://huggingface.co/Qwen/Qwen3.6-27B/raw/1cda14dd71a3f47115850eb790f416f165da1cb5/config.json",
-      "found_text": "text_config.vocab_size: 248320"
-    },
-    "num_key_value_heads": {
-      "file_value": 4,
-      "extracted": 4,
-      "match": true,
-      "source_url": "https://huggingface.co/Qwen/Qwen3.6-27B/raw/1cda14dd71a3f47115850eb790f416f165da1cb5/config.json",
-      "found_text": "text_config.num_key_value_heads: 4"
-    },
-    "head_dim": {
-      "file_value": 256,
-      "extracted": 256,
-      "match": true,
-      "source_url": "https://huggingface.co/Qwen/Qwen3.6-27B/raw/1cda14dd71a3f47115850eb790f416f165da1cb5/config.json",
-      "found_text": "text_config.head_dim: 256 (explicit head_dim key, not derived)"
-    },
-    "max_context": {
-      "file_value": 262144,
-      "extracted": 262144,
-      "match": true,
-      "source_url": "https://huggingface.co/Qwen/Qwen3.6-27B/raw/1cda14dd71a3f47115850eb790f416f165da1cb5/config.json",
-      "found_text": "text_config.max_position_embeddings: 262144",
-      "unit": {
-        "file": "tokens",
-        "extracted": "tokens"
-      }
+      "source_url": "https://huggingface.co/Qwen/Qwen3.6-27B/tree/1cda14dd71a3f47115850eb790f416f165da1cb5"
     },
     "tie_word_embeddings": {
       "file_value": false,
       "extracted": false,
       "match": true,
-      "source_url": "https://huggingface.co/Qwen/Qwen3.6-27B/raw/1cda14dd71a3f47115850eb790f416f165da1cb5/config.json",
-      "found_text": "tie_word_embeddings: false (top-level and text_config both false; safetensors has separate lm_head.weight)"
+      "source_url": "https://huggingface.co/Qwen/Qwen3.6-27B/tree/1cda14dd71a3f47115850eb790f416f165da1cb5"
+    },
+    "num_key_value_heads": {
+      "file_value": 4,
+      "extracted": 4,
+      "match": true,
+      "source_url": "https://huggingface.co/Qwen/Qwen3.6-27B/tree/1cda14dd71a3f47115850eb790f416f165da1cb5"
+    },
+    "head_dim": {
+      "file_value": 256,
+      "extracted": 256,
+      "match": true,
+      "source_url": "https://huggingface.co/Qwen/Qwen3.6-27B/tree/1cda14dd71a3f47115850eb790f416f165da1cb5"
+    },
+    "max_context": {
+      "file_value": 262144,
+      "extracted": 262144,
+      "match": true,
+      "source_url": "https://huggingface.co/Qwen/Qwen3.6-27B/tree/1cda14dd71a3f47115850eb790f416f165da1cb5"
     },
     "layer_types": {
       "file_value": [
@@ -229,24 +186,56 @@
         "full_attention"
       ],
       "match": true,
-      "source_url": "https://huggingface.co/Qwen/Qwen3.6-27B/raw/1cda14dd71a3f47115850eb790f416f165da1cb5/config.json",
-      "found_text": "text_config.layer_types: 64 entries, pattern [linear_attention x3, full_attention] x16; identical element-by-element"
+      "source_url": "https://huggingface.co/Qwen/Qwen3.6-27B/tree/1cda14dd71a3f47115850eb790f416f165da1cb5"
     },
     "params_total": {
       "file_value": 27781427952,
       "extracted": 27781427952,
       "match": true,
-      "source_url": "https://huggingface.co/Qwen/Qwen3.6-27B/tree/1cda14dd71a3f47115850eb790f416f165da1cb5",
-      "found_text": "Sum of prod(shape) over 1199 tensors in all model-*.safetensors headers (HTTP Range read at pinned commit): all BF16 = 27,781,427,952. Breakdown: language model 26,895,998,464; vision tower (model.visual.*) 460,730,096; MTP head (mtp.*) 424,699,392. Hub API /revision/<sha> safetensors.total = 27,781,427,952.",
-      "breakdown": {
-        "language_model": 26895998464,
-        "vision_tower": 460730096,
-        "mtp": 424699392
-      }
+      "source_url": "https://huggingface.co/Qwen/Qwen3.6-27B/tree/1cda14dd71a3f47115850eb790f416f165da1cb5"
+    },
+    "linear_conv_kernel_dim": {
+      "file_value": 4,
+      "extracted": 4,
+      "match": true,
+      "source_url": "https://huggingface.co/Qwen/Qwen3.6-27B/tree/1cda14dd71a3f47115850eb790f416f165da1cb5"
+    },
+    "linear_num_key_heads": {
+      "file_value": 16,
+      "extracted": 16,
+      "match": true,
+      "source_url": "https://huggingface.co/Qwen/Qwen3.6-27B/tree/1cda14dd71a3f47115850eb790f416f165da1cb5"
+    },
+    "linear_key_head_dim": {
+      "file_value": 128,
+      "extracted": 128,
+      "match": true,
+      "source_url": "https://huggingface.co/Qwen/Qwen3.6-27B/tree/1cda14dd71a3f47115850eb790f416f165da1cb5"
+    },
+    "linear_num_value_heads": {
+      "file_value": 48,
+      "extracted": 48,
+      "match": true,
+      "source_url": "https://huggingface.co/Qwen/Qwen3.6-27B/tree/1cda14dd71a3f47115850eb790f416f165da1cb5"
+    },
+    "linear_value_head_dim": {
+      "file_value": 128,
+      "extracted": 128,
+      "match": true,
+      "source_url": "https://huggingface.co/Qwen/Qwen3.6-27B/tree/1cda14dd71a3f47115850eb790f416f165da1cb5"
+    },
+    "params_language": {
+      "file_value": 26895998464,
+      "extracted": 26895998464,
+      "match": true,
+      "source_url": "https://huggingface.co/Qwen/Qwen3.6-27B/tree/1cda14dd71a3f47115850eb790f416f165da1cb5"
+    },
+    "params_mtp": {
+      "file_value": 424699392,
+      "extracted": 424699392,
+      "match": true,
+      "source_url": "https://huggingface.co/Qwen/Qwen3.6-27B/tree/1cda14dd71a3f47115850eb790f416f165da1cb5"
     }
   },
-  "issues": [
-    "Informational: params_total (27,781,427,952) includes the vision tower (460,730,096) and also the MTP speculative-decoding head (424,699,392); the note mentions only non-language towers, not MTP. Value itself is correct for 'all weights in repo'.",
-    "Informational: top-level config model_type is 'qwen3_5'; file records text_config.model_type 'qwen3_5_text' per the multimodal convention."
-  ]
+  "issues": []
 }

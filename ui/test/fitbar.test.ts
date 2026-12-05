@@ -60,11 +60,11 @@ test("view 1 snapshot on RTX 5090: tight", () => {
   assert.equal(v.details.overhead.formula, "chưa mô hình hoá");
   assert.deepEqual(v.details.overhead.inputs, []);
   assert.deepEqual(inputs("nvidia-rtx-5090"), {
-    weights: ["params_language=26895998464|provisional", "bpw (Q8_0, đo trên meta-llama/Llama-3.1-8B)=8.5008 bits/weight|provisional", "relErr=±25%|"],
+    weights: ["params_language=26895998464|verified", "bpw (Q8_0, đo trên meta-llama/Llama-3.1-8B)=8.5008 bits/weight|provisional", "relErr=±25%|"],
     kv: ["num_hidden_layers=64|verified", "num_key_value_heads=4|verified", "head_dim=256|verified", "layer_types=[64 mục]|verified",
       "kv_dtype=q8_0|", "context_tokens=131072|", "sequences=2|", "relErr=±25%|"],
-    recurrent: ["layer_types=[64 mục]|verified", "linear_conv_kernel_dim=4|provisional", "linear_num_key_heads=16|provisional",
-      "linear_key_head_dim=128|provisional", "linear_num_value_heads=48|provisional", "linear_value_head_dim=128|provisional",
+    recurrent: ["layer_types=[64 mục]|verified", "linear_conv_kernel_dim=4|verified", "linear_num_key_heads=16|verified",
+      "linear_key_head_dim=128|verified", "linear_num_value_heads=48|verified", "linear_value_head_dim=128|verified",
       "sequences=2|", "relErr=±25%|"],
     overhead: [],
     free: ["memory_gb=32 GB|verified", "relErr=±25%|"],
