@@ -1,7 +1,7 @@
 {
   "id": "deepseek-ai/DeepSeek-R1",
   "revision": "56d4cbbb4d29f4355bab4b9a39ccb717a14ad5ad",
-  "status": "verified",
+  "status": "deprecated",
   "engine_supported": true,
   "architecture": {
     "model_type": "deepseek_v3",
@@ -217,6 +217,7 @@
     }
   },
   "notes": [
-    "Hub API parameter count agrees within 0.006%."
+    "Hub API parameter count agrees within 0.006%.",
+    "Deprecated 2026-12-05 theo yêu cầu của nghia203: danh mục chỉ giữ model ra mắt trong vòng 1 năm (sau 2025-12-05) và phổ biến. Giá trị giữ nguyên để tra lịch sử và cho các ca đo cũ."
   ]
 }
