@@ -1,0 +1,77 @@
+{
+  "record": "data/benchmarks/m2-ultra-76c-llama2-7b-q4-0.json",
+  "verifier": "data-verifier",
+  "date": "2026-12-05",
+  "verdict": "agree",
+  "confidence": "medium (community_thread, tác giả là maintainer, build cũ)",
+  "fields": {
+    "prefill_tokens_per_s": {
+      "file_value": 1238.48,
+      "file_unit": "tokens/s",
+      "extracted": 1238.48,
+      "match": true,
+      "source_url": "https://github.com/ggml-org/llama.cpp/discussions/4167",
+      "found_text": "Mục '## M2 Ultra, 16+8 CPU, 76 GPU (@ggerganov) ✅': llama 7B mostly Q4_0 | 3.56 GiB | 6.74 B | Metal | 99 | pp 512 | 1238.48 ± 0.76 ; Summary: ✅ M2 Ultra [^2] | 800 | 76 | 1401.85 | 41.02 | 1248.59 | 66.64 | 1238.48 | 94.27 | 8e672ef"
+    },
+    "decode_tokens_per_s": {
+      "file_value": 94.27,
+      "file_unit": "tokens/s",
+      "extracted": 94.27,
+      "match": true,
+      "source_url": "https://github.com/ggml-org/llama.cpp/discussions/4167",
+      "found_text": "llama 7B mostly Q4_0 | 3.56 GiB | 6.74 B | Metal | 99 | tg 128 | 94.27 ± 0.05"
+    },
+    "runtime.version": {
+      "file_value": "commit 8e672ef",
+      "extracted": "8e672efe (build 1550)",
+      "match": true,
+      "source_url": "https://github.com/ggml-org/llama.cpp/discussions/4167",
+      "found_text": "build: 8e672efe (1550); bài viết: 'same build 8e672ef (2023 Nov 21)'"
+    },
+    "runtime.flags": {
+      "file_value": "llama-bench -p 512 -n 128 -ngl 99",
+      "extracted": "llama-bench -p 512 -n 128 -ngl 99",
+      "match": true,
+      "source_url": "https://github.com/ggml-org/llama.cpp/discussions/4167",
+      "found_text": "Lệnh gốc (bản sửa bài 2023-11-23/24, lấy từ userContentEdits): make clean && make -j llama-bench && ./llama-bench -m ./models/llama-7b-v2/ggml-model-f16.gguf -m ...q8_0.gguf -m ...q4_0.gguf -p 512 -n 128 -ngl 99 2> /dev/null; bảng kết quả ghi ngl 99, pp 512, tg 128"
+    },
+    "settings": {
+      "file_value": {
+        "prompt_tokens": 512,
+        "gen_tokens": 128,
+        "batch": 1,
+        "gpu_layers": 99
+      },
+      "extracted": {
+        "prompt_tokens": 512,
+        "gen_tokens": 128,
+        "gpu_layers": 99
+      },
+      "match": true,
+      "source_url": "https://github.com/ggml-org/llama.cpp/discussions/4167",
+      "found_text": "'PP means \"prompt processing\" (bs = 512), TG means \"text-generation\" (bs = 1)'; batch=1 hiểu là 1 chuỗi đồng thời, đúng cho TG."
+    },
+    "quant": {
+      "file_value": "Q4_0",
+      "extracted": "Q4_0",
+      "match": true,
+      "source_url": "https://github.com/ggml-org/llama.cpp/discussions/4167",
+      "found_text": "llama 7B mostly Q4_0"
+    },
+    "hardware_id": {
+      "file_value": "apple-m2-ultra-76c",
+      "extracted": "M2 Ultra 76 GPU cores, 800 GB/s, 16+8 CPU",
+      "match": true,
+      "source_url": "https://github.com/ggml-org/llama.cpp/discussions/4167",
+      "found_text": "## M2 Ultra, 16+8 CPU, 76 GPU (@ggerganov)"
+    }
+  },
+  "issues": [
+    "Độ tin cậy: provisional là phù hợp. Nguồn là bài đầu (OP) của GitHub Discussion do ggerganov (người duy trì chính llama.cpp) tự chạy và đăng; bảng tóm tắt và khối llama-bench thô khớp nhau; có ± độ lệch chuẩn. Tuy vậy đây là thread cộng đồng, có thể sửa (72 lần sửa, lần cuối 2026-11-24), không có lặp lại độc lập ngoài tác giả.",
+    "Số đo ở build cũ 8e672ef (2023-11-21), không có Flash Attention. Cùng bài cho thấy M2 Ultra ở c1d0e7a00 + FA (2026-08-25) nhanh hơn: F16 1627.82/49.55, Q8_0 1486.51/82.83, Q4_0 1488.81/125.21. Không dùng cho dự đoán tốc độ llama.cpp hiện tại mà không ghi chú.",
+    "model_ref: lần chạy 2023 dùng GGUF tự chuyển đổi tại ./models/llama-7b-v2/, KHÔNG phải repo ggml-org/Llama-2-7B-GGUF (repo này chỉ được dùng trong lệnh -hf mới). Ghi 'cùng kiến trúc' là đúng, nhưng file cụ thể có thể khác.",
+    "Không có trong nguồn: hệ điều hành/phiên bản macOS, RAM (192 GB?) của máy.",
+    "Kích thước model do llama-bench báo cho Q4_0 là 3.56 GiB (~3.82e9 byte), lớn hơn file Q4_0 của ggml-org @89336df (3792015904 byte = 3.53 GiB). Có thể bản 2023 dùng kiểu khác cho output/token_embd. Nghĩa là bpw 4.502 trong data/quant không hoàn toàn đúng file đã chạy benchmark này (lệch ~0.8%). F16 (12.55 GiB) và Q8_0 (6.67 GiB) khớp repo ggml-org.",
+    "sources[0].retrieved_at là 2026-12-04, trong khi hai file kia là 2026-12-05; chỉ là ghi chú, không phải lỗi."
+  ]
+}

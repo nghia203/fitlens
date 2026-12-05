@@ -1,0 +1,39 @@
+{
+  "record": "data/quant/llama-cpp-gguf.json",
+  "verifier": "data-verifier",
+  "date": "2026-12-05",
+  "verdict": "agree",
+  "scope": "Chỉ hai mục mới F16 và Q4_0; các mục Q4_K_M/Q5_K_M/Q6_K/Q8_0 chỉ đổi định dạng JSON, không kiểm lại.",
+  "fields": {
+    "F16": {
+      "file_value": 16.0015,
+      "file_unit": "bits/weight",
+      "extracted": 16.00150813328985,
+      "match": true,
+      "source_url": "https://huggingface.co/ggml-org/Llama-2-7B-GGUF/tree/89336df15f5c87d43a345a4830e4b6a97a0001b4",
+      "found_text": "HF tree API @89336df: Llama-2-7B-F16.gguf size 13478105632; HEAD resolve: x-repo-commit 89336df15f5c87d43a345a4830e4b6a97a0001b4, x-linked-size 13478105632",
+      "computation": "13478105632*8/6738417664 = 16.001508 -> 16.0015 (4 chữ số thập phân, khớp)"
+    },
+    "Q4_0": {
+      "file_value": 4.502,
+      "file_unit": "bits/weight",
+      "extracted": 4.501966002207132,
+      "match": true,
+      "source_url": "https://huggingface.co/ggml-org/Llama-2-7B-GGUF/tree/89336df15f5c87d43a345a4830e4b6a97a0001b4",
+      "found_text": "HF tree API @89336df: Llama-2-7B-Q4_0.gguf size 3792015904; HEAD resolve: x-linked-size 3792015904",
+      "computation": "3792015904*8/6738417664 = 4.501966 -> 4.502 (3 chữ số; ở 4 chữ số là 4.5020, khớp)"
+    },
+    "params_total (đầu vào, data/models/nousresearch--llama-2-7b-hf.json)": {
+      "file_value": 6738417664,
+      "extracted": 6738417664,
+      "match": true,
+      "source_url": "https://huggingface.co/NousResearch/Llama-2-7b-hf/tree/8efe6c9b93655b934e27bd9981e3ec13e55aee9d",
+      "found_text": "Đọc header safetensors của model-00001/00002-of-00002 @8efe6c9b: F16 6738415616 + F32 2048 = 6738417664; index total_size 13476839424 = 6738415616*2 + 2048*4. Kiểm chéo từ config (vocab 32000, hidden 4096, inter 11008, 32 layers, untied): 6738415616 tham số trọng số."
+    }
+  },
+  "issues": [
+    "params_total 6738417664 gồm 2048 tham số F32 là buffer model.layers.*.self_attn.rotary_emb.inv_freq (32 x 64), không phải trọng số. Nếu chỉ tính trọng số (6738415616) thì bpw là 16.001513 và 4.501967 -> vẫn làm tròn ra 16.0015 và 4.502; không ảnh hưởng.",
+    "bpw tính từ kích thước file GGUF nên gồm cả header/metadata/tokenizer (cỡ vài trăm KB đến ~1 MB); đó là chủ ý (method measured, ghi chú trong note), không phải lỗi.",
+    "Nguồn đã ghim commit; không thuộc nguồn cấm."
+  ]
+}
