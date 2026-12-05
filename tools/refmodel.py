@@ -12,6 +12,9 @@ Formulas follow the proposal ("Mô hình tính toán"):
     llama.cpp stores them in the main cache type; vLLM stores fp8 + one fp32 scale per 128 ("fp8_block128")
   sliding-window layers keep min(T, window) tokens; linear-attention layers keep no per-token KV
   decode upper bound = bandwidth / (active weight bytes + KV bytes read per token)
+  GGUF weights use params_language (no vision tower, no MTP head) when known, + params_mtp if the GGUF kept MTP
+  Gated DeltaNet recurrent state (llama.cpp, f32, one slot per sequence, any context length):
+    per linear layer = 4 bytes * [ (conv_kernel - 1) * (v_heads*v_dim + 2*k_heads*k_dim) + k_dim * v_heads*v_dim ]
 """
 from __future__ import annotations
 
@@ -121,6 +124,35 @@ def kv_cache_bytes(model: dict, context_tokens: int, sequences: int = 1, kv_dtyp
     return total * sequences
 
 
+def gguf_params(model: dict, include_mtp: bool = False) -> float:
+    """Parameters inside a llama.cpp GGUF of the language model."""
+    lang = model.get("params_language")
+    if lang is None:
+        lang = model["params_total"]
+    if not include_mtp:
+        return float(lang)
+    if model.get("params_mtp") is None:
+        raise EngineError("include_mtp requires params_mtp")
+    return float(lang + model["params_mtp"])
+
+
+def recurrent_state_bytes(model: dict, sequences: int = 1) -> float:
+    """Fixed-size Gated DeltaNet state of all linear_attention layers, as llama.cpp allocates it (f32)."""
+    linear_layers = _layer_kinds(model).count("linear")
+    if not linear_layers:
+        return 0.0
+    names = ("linear_conv_kernel_dim", "linear_num_key_heads", "linear_key_head_dim",
+             "linear_num_value_heads", "linear_value_head_dim")
+    missing = [n for n in names if model.get(n) is None]
+    if missing:
+        raise EngineError(f"linear_attention layers need {', '.join(missing)}")
+    kernel, k_heads, k_dim, v_heads, v_dim = (model[n] for n in names)
+    value_width = v_heads * v_dim
+    conv = (kernel - 1) * (value_width + 2 * k_heads * k_dim)  # last kernel-1 inputs of q, k, v channels
+    delta = k_dim * value_width                                # one k_dim x v_dim matrix per value head
+    return float(linear_layers * (conv + delta) * 4 * max(1, sequences))
+
+
 def decode_upper_bound_tps(active_weight_bytes: float, kv_bytes_read: float, bandwidth_gbs: float) -> float:
     """Memory-bandwidth roofline for batch-1 decode (tokens/s)."""
     if bandwidth_gbs <= 0:
@@ -138,7 +170,9 @@ def evaluate(case_input: dict, metric: str, efficiency: float | None = None) -> 
     if metric == "kv_cache_bytes":
         return kv_cache_bytes(model, ctx, seqs, kv_dtype, idx_dtype)
     if metric == "weights_bytes":
-        return weights_bytes(model["params_total"], case_input["weight_bpw"])
+        return weights_bytes(gguf_params(model, case_input.get("include_mtp", False)), case_input["weight_bpw"])
+    if metric == "recurrent_state_bytes":
+        return recurrent_state_bytes(model, seqs)
     if metric == "active_weights_bytes":
         return weights_bytes(active_params(model), case_input["weight_bpw"])
     if metric == "decode_tokens_per_s":

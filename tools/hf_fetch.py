@@ -139,6 +139,29 @@ def count_params(headers: list[dict]) -> tuple[int, dict[str, int]]:
     return sum(by_dtype.values()), by_dtype
 
 
+# Tensors a llama.cpp GGUF of the language model leaves out (vision tower ships as a separate mmproj file)
+# and the multi-token-prediction head (kept by default by recent convert_hf_to_gguf.py, absent from older GGUFs).
+VISION_TENSOR = re.compile(r"(^|\.)(visual|vision_tower|vision_model|multi_modal_projector)\.")
+MTP_TENSOR = re.compile(r"^(model\.)?mtp\.")
+
+
+def split_params(headers: list[dict]) -> tuple[int, int, int]:
+    """(language, vision, mtp) parameter counts; language = everything that is neither."""
+    lang = vis = mtp = 0
+    for header in headers:
+        for name, info in header.items():
+            if name == "__metadata__":
+                continue
+            n = tensor_params(name, info)
+            if VISION_TENSOR.search(name):
+                vis += n
+            elif MTP_TENSOR.search(name):
+                mtp += n
+            else:
+                lang += n
+    return lang, vis, mtp
+
+
 ROUTED_EXPERT = re.compile(r"\.experts\.")  # matches mlp.experts.N.* and fused mlp.experts.*, not shared_experts
 
 
@@ -175,7 +198,11 @@ def build_profile(repo: str, sha: str, cfg: dict, headers: list[dict], api_total
                      ("num_attention_heads", "num_attention_heads"), ("vocab_size", "vocab_size"),
                      ("torch_dtype", "torch_dtype"), ("tie_word_embeddings", "tie_word_embeddings"),
                      ("kv_lora_rank", "kv_lora_rank"), ("qk_rope_head_dim", "qk_rope_head_dim"),
-                     ("index_head_dim", "index_head_dim")):
+                     ("index_head_dim", "index_head_dim"),
+                     # Gated DeltaNet (linear_attention layers): sizes of the fixed per-sequence recurrent state.
+                     ("linear_conv_kernel_dim", "linear_conv_kernel_dim"), ("linear_num_key_heads", "linear_num_key_heads"),
+                     ("linear_key_head_dim", "linear_key_head_dim"), ("linear_num_value_heads", "linear_num_value_heads"),
+                     ("linear_value_head_dim", "linear_value_head_dim")):
         if tc.get(key) is not None:
             fields[out] = fld(tc[key], excerpt=f"{key}: {tc[key]}")
 
@@ -221,6 +248,13 @@ def build_profile(repo: str, sha: str, cfg: dict, headers: list[dict], api_total
         if tc is not cfg:
             note += " Multimodal repo: includes non-language towers (e.g. vision encoder, projector), which are loaded too."
         fields["params_total"] = fld(total, src=hdr_url, note=note)
+        lang, vis, mtp = split_params(headers)
+        if vis or mtp:
+            fields["params_language"] = fld(lang, src=hdr_url, note=(
+                f"params_total minus vision-tower tensors ({vis}) and MTP-head tensors mtp.* ({mtp}): "
+                "what a llama.cpp GGUF of the language model holds."))
+        if mtp:
+            fields["params_mtp"] = fld(mtp, src=hdr_url, note="MTP head tensors (mtp.*); recent GGUF conversions include them.")
         if packed:
             blockers.append(f"packed dtypes {sorted(packed)} in headers: element count is not the parameter count")
         if api_total:
@@ -320,6 +354,18 @@ def discover() -> dict:
     return {"new": new, "recheck": recheck, "errors": errors}
 
 
+def merge_new_fields(old: dict, new: dict) -> dict:
+    """Same revision, reviewed record: keep every existing field (and its verified status and notes) untouched,
+    add only fields the record lacks. New fields are provisional, so the record drops to provisional until promoted."""
+    added = {k: f for k, f in new["fields"].items() if k not in old["fields"]}
+    if not added:
+        return old
+    merged = {**old, "fields": {**old["fields"], **added}}
+    if merged["status"] == "verified":
+        merged["status"] = "provisional"
+    return merged
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -343,6 +389,9 @@ def main() -> int:
             if verified and old.get("revision") != rec["revision"]:
                 print(f"refusing to overwrite verified fields {verified}; open a review PR instead", file=sys.stderr)
                 return 2
+            if verified:
+                rec = merge_new_fields(old, rec)
+                out = json.dumps(rec, indent=2, ensure_ascii=False) + "\n"
         path.write_text(out, encoding="utf-8")
         print(f"wrote {path.relative_to(ROOT)} status={rec['status']}")
     else:

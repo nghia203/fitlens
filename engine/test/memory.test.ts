@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
-import { activeParams, kvCacheBytes, weightsBytes, decodeUpperBoundTps, EngineError, type ModelShape } from "../src/memory.ts";
+import { activeParams, kvCacheBytes, recurrentStateBytes, weightParams, weightsBytes, decodeUpperBoundTps, EngineError, type ModelShape } from "../src/memory.ts";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const goldenDir = join(here, "..", "..", "data", "golden");
@@ -16,7 +16,8 @@ for (const file of readdirSync(goldenDir).filter((f) => f.endsWith(".json"))) {
     const i = c.input;
     const metrics: Record<string, () => number> = {
       kv_cache_bytes: () => kvCacheBytes(i.model, i.context_tokens, i.sequences ?? 1, i.kv_dtype ?? "f16", i.indexer_dtype),
-      weights_bytes: () => weightsBytes(i.model.params_total, i.weight_bpw),
+      weights_bytes: () => weightsBytes(weightParams(i.model, i.include_mtp ?? false), i.weight_bpw),
+      recurrent_state_bytes: () => recurrentStateBytes(i.model, i.sequences ?? 1),
       active_weights_bytes: () => weightsBytes(activeParams(i.model), i.weight_bpw),
     };
     const compute = metrics[c.expected.metric];
@@ -62,4 +63,22 @@ test("DSA indexer key: kv dtype by default (llama.cpp), fp8 + fp32 scale per 128
   assert.equal(kvCacheBytes(m, 10), 2 * (6 + 256) * 2 * 10);
   assert.equal(kvCacheBytes(m, 10, 1, "bf16", "fp8_block128"), 2 * (6 * 2 + 256 + 2 * 4) * 10);
   assert.throws(() => kvCacheBytes({ ...m, index_head_dim: 100 }, 10, 1, "f16", "fp8_block128"), EngineError);
+});
+
+test("recurrent state: zero without linear layers, refuses missing Gated DeltaNet sizes", () => {
+  const dense: ModelShape = { attention: "gqa", num_hidden_layers: 2, num_key_value_heads: 1, head_dim: 64 };
+  assert.equal(recurrentStateBytes(dense, 4), 0);
+  const hybrid: ModelShape = { ...dense, attention: "hybrid", layer_types: ["linear_attention", "full_attention"] };
+  assert.throws(() => recurrentStateBytes(hybrid), EngineError);
+  const sized = { ...hybrid, linear_conv_kernel_dim: 4, linear_num_key_heads: 1, linear_key_head_dim: 2, linear_num_value_heads: 2, linear_value_head_dim: 2 };
+  // conv 3*(4+4)=24, delta 2*4=8 -> 32 f32 values per sequence
+  assert.equal(recurrentStateBytes(sized, 2), 32 * 4 * 2);
+});
+
+test("GGUF weights: params_language over params_total, MTP only when asked and known", () => {
+  assert.equal(weightParams({ attention: "gqa", num_hidden_layers: 1, params_total: 10 }), 10);
+  const mm: ModelShape = { attention: "gqa", num_hidden_layers: 1, params_total: 10, params_language: 7 };
+  assert.equal(weightParams(mm), 7);
+  assert.throws(() => weightParams(mm, true), EngineError);
+  assert.equal(weightParams({ ...mm, params_mtp: 2 }, true), 9);
 });

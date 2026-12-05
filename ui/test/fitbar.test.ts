@@ -1,4 +1,4 @@
-// Snapshot of view 1 for a configuration taken from data/golden (memory-llamacpp-qwen3-32b-q8-0-32k).
+// Snapshot of view 1 for a configuration taken from data/golden (memory-llamacpp-qwen3-6-27b-q8-0-131072x2).
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
@@ -9,9 +9,20 @@ import { buildView, fitInput, TITLE, type Config, type UiData } from "../src/fit
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
 const read = (p: string) => JSON.parse(readFileSync(join(root, p), "utf8"));
-const golden = read("data/golden/memory-llamacpp-qwen3-32b-q8-0-32k.json");
-const model = read("data/models/qwen--qwen3-32b.json");
+const golden = read("data/golden/memory-llamacpp-qwen3-6-27b-q8-0-131072x2.json");
+const goldenRec = read("data/golden/memory-llamacpp-qwen3-6-27b-recurrent-2seq-22817.json");
+const profile = read("data/models/qwen--qwen3.6-27b.json");
 const quant = read("data/quant/llama-cpp-gguf.json");
+
+// Fields tools/hf_fetch.py now emits (values from Qwen/Qwen3.6-27B config.json + safetensors headers at the pinned
+// revision). Until the profile is re-fetched they come from here; afterwards the profile's own fields win.
+const src = [{ url: `https://huggingface.co/Qwen/Qwen3.6-27B/tree/${profile.revision}`, retrieved_at: "2026-12-05" }];
+const pending = (value: number) => ({ value, method: "file_metadata", status: "provisional", sources: src });
+const model = { ...profile, fields: {
+  params_language: pending(26895998464), linear_conv_kernel_dim: pending(4), linear_num_key_heads: pending(16),
+  linear_key_head_dim: pending(128), linear_num_value_heads: pending(48), linear_value_head_dim: pending(128),
+  ...profile.fields,
+} };
 
 // Same shape tools/build_ui_data.py emits. relErr fixed here so the snapshot does not move with accuracy reports.
 const data: UiData = {
@@ -24,9 +35,12 @@ const cfg = (hw: string): Config => ({ model: golden.input.model.ref, hw, quant:
   ctx: golden.input.context_tokens, seq: golden.input.sequences });
 const view = (hw: string) => buildView(data, cfg(hw), fitMemory(fitInput(data, cfg(hw))), "GiB");
 
-test("view 1 KV segment matches the golden measurement within tolerance", () => {
-  const kv = fitMemory(fitInput(data, cfg("nvidia-rtx-5090"))).kv.typical;
-  assert.ok(Math.abs(kv - golden.expected.value) / golden.expected.value * 100 <= golden.tolerance_pct);
+test("view 1 KV and recurrent segments match the golden measurements within tolerance", () => {
+  const r = fitMemory(fitInput(data, cfg("nvidia-rtx-5090")));
+  assert.ok(Math.abs(r.kv.typical - golden.expected.value) / golden.expected.value * 100 <= golden.tolerance_pct);
+  assert.equal(goldenRec.input.sequences, golden.input.sequences);
+  const rec = r.recurrent!.typical;
+  assert.ok(Math.abs(rec - goldenRec.expected.value) / goldenRec.expected.value * 100 <= goldenRec.tolerance_pct);
 });
 
 const inputs = (hw: string) => Object.fromEntries(Object.entries(view(hw).details)
@@ -39,15 +53,19 @@ test("view 1 snapshot on RTX 5090: tight", () => {
   assert.equal(v.verdictText, "Sát ngưỡng — dung lượng nằm trong khoảng sai số");
   assert.equal(v.unverified, true); // Q8_0 bpw is still provisional
   assert.deepEqual(v.segments.map((s) => [s.part, s.label, s.text]), [
-    ["weights", "Trọng số", "24.3 GiB – 40.5 GiB (điển hình 32.4 GiB)"],
-    ["kv", "KV cache", "3.2 GiB – 5.3 GiB (điển hình 4.3 GiB)"],
+    ["weights", "Trọng số", "20.0 GiB – 33.3 GiB (điển hình 26.6 GiB)"],
+    ["kv", "KV cache", "6.4 GiB – 10.6 GiB (điển hình 8.5 GiB)"],
+    ["recurrent", "Trạng thái hồi quy", "0.2 GiB – 0.4 GiB (điển hình 0.3 GiB)"],
   ]); // used.typical > capacity, so no free segment
   assert.equal(v.details.overhead.formula, "chưa mô hình hoá");
   assert.deepEqual(v.details.overhead.inputs, []);
   assert.deepEqual(inputs("nvidia-rtx-5090"), {
-    weights: ["params_total=32762123264|verified", "bpw (Q8_0, đo trên meta-llama/Llama-3.1-8B)=8.5008 bits/weight|provisional", "relErr=±25%|"],
-    kv: ["num_hidden_layers=64|verified", "num_key_value_heads=8|verified", "head_dim=128|verified",
-      "kv_dtype=q8_0|", "context_tokens=32768|", "sequences=1|", "relErr=±25%|"],
+    weights: ["params_language=26895998464|provisional", "bpw (Q8_0, đo trên meta-llama/Llama-3.1-8B)=8.5008 bits/weight|provisional", "relErr=±25%|"],
+    kv: ["num_hidden_layers=64|verified", "num_key_value_heads=4|verified", "head_dim=256|verified", "layer_types=[64 mục]|verified",
+      "kv_dtype=q8_0|", "context_tokens=131072|", "sequences=2|", "relErr=±25%|"],
+    recurrent: ["layer_types=[64 mục]|verified", "linear_conv_kernel_dim=4|provisional", "linear_num_key_heads=16|provisional",
+      "linear_key_head_dim=128|provisional", "linear_num_value_heads=48|provisional", "linear_value_head_dim=128|provisional",
+      "sequences=2|", "relErr=±25%|"],
     overhead: [],
     free: ["memory_gb=32 GB|verified", "relErr=±25%|"],
   });
@@ -58,9 +76,11 @@ test("view 1 snapshot on H100: fits", () => {
   const v = view("nvidia-h100-sxm");
   assert.equal(v.verdict, "fits");
   assert.deepEqual(v.segments.map((s) => [s.part, s.text]), [
-    ["weights", "24.3 GiB – 40.5 GiB (điển hình 32.4 GiB)"],
-    ["kv", "3.2 GiB – 5.3 GiB (điển hình 4.3 GiB)"],
-    ["free", "28.7 GiB – 47.0 GiB (điển hình 37.8 GiB)"],
+    ["weights", "20.0 GiB – 33.3 GiB (điển hình 26.6 GiB)"],
+    ["kv", "6.4 GiB – 10.6 GiB (điển hình 8.5 GiB)"],
+    ["recurrent", "0.2 GiB – 0.4 GiB (điển hình 0.3 GiB)"],
+    ["free", "30.2 GiB – 47.9 GiB (điển hình 39.1 GiB)"],
   ]);
-  assert.equal(v.segments[2].to, v.capacity);
+  assert.equal(v.segments[3].to, v.capacity);
+  assert.equal(v.segments[2].to, v.segments[3].from);
 });

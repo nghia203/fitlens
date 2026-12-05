@@ -91,10 +91,15 @@ export function buildView(d: UiData, c: Config, r: FitResult, unit: Unit): View 
   const errInput: Input = { name: "relErr", value: `±${d.relErr.value * 100}%`, note: `${d.relErr.label} (${d.relErr.source})` };
   const kvFields = KV_FIELDS[m.attention] ?? KV_FIELDS.other;
 
+  const kvEnd = r.weights.typical + r.kv.typical;
   const segments: Segment[] = [
     { part: "weights", label: "Trọng số", from: 0, to: r.weights.typical, text: fmtRange(r.weights, unit) },
-    { part: "kv", label: "KV cache", from: r.weights.typical, to: r.used.typical, text: fmtRange(r.kv, unit) },
+    { part: "kv", label: "KV cache", from: r.weights.typical, to: kvEnd, text: fmtRange(r.kv, unit) },
   ];
+  if (r.recurrent && r.recurrent.typical > 0) {
+    segments.push({ part: "recurrent", label: "Trạng thái hồi quy", from: kvEnd, to: r.used.typical, text: fmtRange(r.recurrent, unit) });
+  }
+  const linear = (m.fields.layer_types?.value as string[] | undefined)?.some((t) => t.includes("linear")) ?? false;
   if (r.free.typical > 0) {
     segments.push({ part: "free", label: "Còn trống", from: r.used.typical, to: r.capacityBytes, text: fmtRange(r.free, unit) });
   }
@@ -114,8 +119,10 @@ export function buildView(d: UiData, c: Config, r: FitResult, unit: Unit): View 
     details: {
       weights: {
         title: "Trọng số",
-        formula: "weightsBytes = params_total × bpw / 8",
-        inputs: [field(m, "params_total"), { name: `bpw (${q.id}, đo trên ${q.measured_on})`, value: `${q.entry.value} ${q.entry.unit ?? ""}`,
+        formula: m.fields.params_language
+          ? "weightsBytes = params_language × bpw / 8 (GGUF chỉ chứa phần ngôn ngữ: không vision tower, không đầu MTP)"
+          : "weightsBytes = params_total × bpw / 8",
+        inputs: [field(m, "params_language") ?? field(m, "params_total"), { name: `bpw (${q.id}, đo trên ${q.measured_on})`, value: `${q.entry.value} ${q.entry.unit ?? ""}`,
           status: q.entry.status, sources: q.entry.sources, note: q.entry.note }, errInput].filter((x): x is Input => !!x),
         note: m.fields.num_experts ? "MoE: mọi expert đều nằm trong bộ nhớ, nên dùng params_total." : undefined,
       },
@@ -132,15 +139,28 @@ export function buildView(d: UiData, c: Config, r: FitResult, unit: Unit): View 
           errInput,
         ],
       },
+      recurrent: {
+        title: "Trạng thái hồi quy (Gated DeltaNet)",
+        formula: "recurrentStateBytes = n_layer_linear × 4 × [(K − 1) × (Hv × Dv + 2 × Hk × Dk) + Dk × Hv × Dv] × sequences (f32, không phụ thuộc context)",
+        inputs: [
+          ...["layer_types", "linear_conv_kernel_dim", "linear_num_key_heads", "linear_key_head_dim", "linear_num_value_heads", "linear_value_head_dim"]
+            .map((k) => field(m, k)).filter((x): x is Input => !!x),
+          { name: "sequences", value: String(c.seq) },
+          errInput,
+        ],
+        note: !linear ? "Model không có layer linear_attention: không có trạng thái hồi quy."
+          : r.recurrent ? "Mỗi sequence một bản trạng thái; llama.cpp nhân thêm khi bật speculative decoding có rollback (n_rs_seq > 0), chưa tính ở đây."
+          : "Hồ sơ model chưa có kích thước Gated DeltaNet (linear_*): phần này CHƯA có trong thanh.",
+      },
       overhead: {
         title: "Overhead / activation",
         formula: "chưa mô hình hoá",
         inputs: [],
-        note: "Engine chưa có công thức cho overhead của runtime, buffer tính toán và activation. Phần này KHÔNG có trong thanh; dung lượng thực còn lại sẽ ít hơn.",
+        note: "Engine chưa có công thức cho buffer tính toán (compute buffer) và activation của runtime. Phần này KHÔNG có trong thanh; dung lượng thực còn lại sẽ ít hơn. Log llama.cpp công khai cho Qwen3.5/3.6 ghi compute buffer trên GPU từ khoảng 0,15 đến hơn 4 GiB tuỳ n_ubatch, context, backend và cách chia thiết bị.",
       },
       free: {
         title: "Còn trống",
-        formula: "capacity = memory_gb × 1e9 × gpu_memory_fraction_default (nếu có); trống = capacity − (trọng số + KV)",
+        formula: "capacity = memory_gb × 1e9 × gpu_memory_fraction_default (nếu có); trống = capacity − (trọng số + KV + trạng thái hồi quy)",
         inputs: [...capInputs, errInput],
       },
     },

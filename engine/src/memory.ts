@@ -18,7 +18,16 @@ export interface ModelShape {
   sliding_window?: number | null;
   layer_types?: string[];
   params_total?: number;
+  // Language-model part of params_total (no vision tower, no MTP head): what a llama.cpp GGUF holds.
+  params_language?: number;
+  params_mtp?: number;
   params_active?: number;
+  // Gated DeltaNet (linear_attention layers): sizes of the fixed per-sequence recurrent state.
+  linear_conv_kernel_dim?: number;
+  linear_num_key_heads?: number;
+  linear_key_head_dim?: number;
+  linear_num_value_heads?: number;
+  linear_value_head_dim?: number;
   num_experts?: number;
   num_experts_per_tok?: number;
 }
@@ -54,6 +63,16 @@ export class EngineError extends Error {}
 export function weightsBytes(params: number, bpw: number): number {
   if (!(params > 0) || !(bpw > 0)) throw new EngineError("params and bpw must be positive");
   return (params * bpw) / 8;
+}
+
+// Parameters stored in a llama.cpp GGUF. Multimodal repos ship the vision tower as a separate mmproj
+// file; the MTP head is in the GGUF only when the converter kept it (default in recent convert_hf_to_gguf.py).
+export function weightParams(m: ModelShape, includeMtp = false): number {
+  const base = m.params_language ?? m.params_total;
+  if (base == null) throw new EngineError("params_total is required");
+  if (!includeMtp) return base;
+  if (m.params_mtp == null) throw new EngineError("include_mtp needs params_mtp");
+  return base + m.params_mtp;
 }
 
 // Parameters whose weights are read for every decoded token. MoE models read only the routed
@@ -124,6 +143,23 @@ export function kvCacheBytes(
     total += per * tokens;
   }
   return total * sequences;
+}
+
+// llama.cpp keeps the recurrent state of every linear_attention layer in f32 (type_r = type_s = GGML_TYPE_F32),
+// one slot per sequence, independent of context length (llama-memory-recurrent.cpp, llama-hparams.cpp @230c2d5):
+//   conv state  (K - 1) * (Hv * Dv + 2 * Hk * Dk)   n_embd_r
+//   delta state Dk * Hv * Dv                          n_embd_s
+// shortcut: assumes n_rs_seq = 0 (no speculative-decoding rollback snapshots, which multiply the state).
+export function recurrentStateBytes(m: ModelShape, sequences = 1): number {
+  const nLinear = layerKinds(m).filter((k) => k === "linear").length;
+  if (nLinear === 0) return 0;
+  const { linear_conv_kernel_dim: k, linear_num_key_heads: hk, linear_key_head_dim: dk } = m;
+  const { linear_num_value_heads: hv, linear_value_head_dim: dv } = m;
+  if (k == null || hk == null || dk == null || hv == null || dv == null) {
+    throw new EngineError("linear_attention layers need linear_conv_kernel_dim, linear_num_key_heads, linear_key_head_dim, linear_num_value_heads, linear_value_head_dim");
+  }
+  const perLayer = (k - 1) * (hv * dv + 2 * hk * dk) + dk * hv * dv;
+  return nLinear * perLayer * 4 * Math.max(1, sequences);
 }
 
 export function decodeUpperBoundTps(activeWeightBytes: number, kvBytesRead: number, bandwidthGBs: number): number {

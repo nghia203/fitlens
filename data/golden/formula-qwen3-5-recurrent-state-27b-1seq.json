@@ -1,0 +1,120 @@
+{
+  "id": "formula-qwen3-5-recurrent-state-27b-1seq",
+  "kind": "formula",
+  "status": "candidate",
+  "note": "Như formula-qwen3-5-recurrent-state-9b-4seq nhưng số head value khác số head key (hình Qwen3.5-27B: 64 layer, 48 layer linear_attention; Hk=16, Dk=128, Hv=48, Dv=128, K=4). R = 3*(48*128 + 2*16*128) = 3*(6144+4096) = 30720; S = 128*6144 = 786432; (30720+786432)*4 = 3268608 byte/layer; 48 layer * 3268608 = 156893184 byte (149.625 MiB), 1 sequence.",
+  "input": {
+    "model": {
+      "attention": "hybrid",
+      "num_hidden_layers": 64,
+      "num_attention_heads": 24,
+      "num_key_value_heads": 4,
+      "head_dim": 256,
+      "layer_types": [
+        "linear_attention",
+        "linear_attention",
+        "linear_attention",
+        "full_attention",
+        "linear_attention",
+        "linear_attention",
+        "linear_attention",
+        "full_attention",
+        "linear_attention",
+        "linear_attention",
+        "linear_attention",
+        "full_attention",
+        "linear_attention",
+        "linear_attention",
+        "linear_attention",
+        "full_attention",
+        "linear_attention",
+        "linear_attention",
+        "linear_attention",
+        "full_attention",
+        "linear_attention",
+        "linear_attention",
+        "linear_attention",
+        "full_attention",
+        "linear_attention",
+        "linear_attention",
+        "linear_attention",
+        "full_attention",
+        "linear_attention",
+        "linear_attention",
+        "linear_attention",
+        "full_attention",
+        "linear_attention",
+        "linear_attention",
+        "linear_attention",
+        "full_attention",
+        "linear_attention",
+        "linear_attention",
+        "linear_attention",
+        "full_attention",
+        "linear_attention",
+        "linear_attention",
+        "linear_attention",
+        "full_attention",
+        "linear_attention",
+        "linear_attention",
+        "linear_attention",
+        "full_attention",
+        "linear_attention",
+        "linear_attention",
+        "linear_attention",
+        "full_attention",
+        "linear_attention",
+        "linear_attention",
+        "linear_attention",
+        "full_attention",
+        "linear_attention",
+        "linear_attention",
+        "linear_attention",
+        "full_attention",
+        "linear_attention",
+        "linear_attention",
+        "linear_attention",
+        "full_attention"
+      ],
+      "linear_conv_kernel_dim": 4,
+      "linear_num_key_heads": 16,
+      "linear_key_head_dim": 128,
+      "linear_num_value_heads": 48,
+      "linear_value_head_dim": 128
+    },
+    "sequences": 1
+  },
+  "expected": {
+    "metric": "recurrent_state_bytes",
+    "value": 156893184,
+    "unit": "bytes"
+  },
+  "tolerance_pct": 0.01,
+  "sources": [
+    {
+      "url": "https://github.com/ggml-org/llama.cpp/blob/230c2d5d65d04fcd95dcc2f8b389a2cdd60b137d/src/llama-hparams.cpp",
+      "retrieved_at": "2026-12-05",
+      "excerpt": "return (ssm_d_conv > 0 ? ssm_d_conv - 1 : 0) * (ssm_d_inner + 2*ssm_n_group*ssm_d_state); ... // corresponds to Mamba's ssm_states size\n    return ssm_d_state * ssm_d_inner;"
+    },
+    {
+      "url": "https://github.com/ggml-org/llama.cpp/blob/230c2d5d65d04fcd95dcc2f8b389a2cdd60b137d/src/llama-memory-recurrent.cpp",
+      "retrieved_at": "2026-12-05",
+      "excerpt": "const uint32_t n_rows = mem_size * (this->rs_replay ? 1 : 1 + n_rs_seq);\n        ggml_tensor * r = ggml_new_tensor_2d(ctx, type_r, n_embd_r, n_rows);\n        ggml_tensor * s = ggml_new_tensor_2d(ctx, type_s, hparams.n_embd_s(), n_rows);"
+    },
+    {
+      "url": "https://github.com/ggml-org/llama.cpp/blob/230c2d5d65d04fcd95dcc2f8b389a2cdd60b137d/src/llama-model.cpp",
+      "retrieved_at": "2026-12-05",
+      "excerpt": "/* recurrent_type_r  */ GGML_TYPE_F32,\n/* recurrent_type_s  */ GGML_TYPE_F32,\n/* recurrent_rs_size */ std::max((uint32_t) 1, cparams.n_seq_max),"
+    },
+    {
+      "url": "https://github.com/ggml-org/llama.cpp/blob/230c2d5d65d04fcd95dcc2f8b389a2cdd60b137d/conversion/qwen.py",
+      "retrieved_at": "2026-12-05",
+      "excerpt": "self.gguf_writer.add_ssm_conv_kernel(self.hparams[\"linear_conv_kernel_dim\"])\n        self.gguf_writer.add_ssm_state_size(self.hparams[\"linear_key_head_dim\"])\n        self.gguf_writer.add_ssm_group_count(self.hparams[\"linear_num_key_heads\"])"
+    },
+    {
+      "url": "https://github.com/ggml-org/llama.cpp/blob/230c2d5d65d04fcd95dcc2f8b389a2cdd60b137d/conversion/qwen.py",
+      "retrieved_at": "2026-12-05",
+      "excerpt": "        self.gguf_writer.add_ssm_time_step_rank(self.hparams[\"linear_num_value_heads\"])\n        self.gguf_writer.add_ssm_inner_size(self.hparams[\"linear_value_head_dim\"] * self.hparams[\"linear_num_value_heads\"])"
+    }
+  ]
+}

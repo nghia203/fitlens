@@ -1,0 +1,88 @@
+{
+  "id": "formula-qwen3-5-recurrent-state-9b-4seq",
+  "kind": "formula",
+  "status": "candidate",
+  "note": "Trạng thái hồi quy Gated DeltaNet trong llama.cpp, hình Qwen3.5-9B (config text_config: linear_conv_kernel_dim 4, linear_num_key_heads 16, linear_key_head_dim 128, linear_num_value_heads 32, linear_value_head_dim 128; 24 layer linear_attention theo layer_types). Ánh xạ GGUF: ssm_d_conv=K=4, ssm_d_state=Dk=128, ssm_n_group=Hk=16, ssm_d_inner=Hv*Dv=4096. Mỗi layer, mỗi sequence: conv R = (K-1)*(Hv*Dv + 2*Hk*Dk) = 3*(4096+4096) = 24576 phần tử; delta S = Dk*Hv*Dv = 128*4096 = 524288 phần tử; tổng 548864 phần tử * 4 byte (f32) = 2195456 byte. 24 layer * 2195456 = 52690944 byte (50.25 MiB) mỗi sequence; 4 sequence (n_seq_max=4, n_rs_seq=0): 210763776 byte. Không phụ thuộc context.",
+  "input": {
+    "model": {
+      "attention": "hybrid",
+      "num_hidden_layers": 32,
+      "num_attention_heads": 16,
+      "num_key_value_heads": 4,
+      "head_dim": 256,
+      "layer_types": [
+        "linear_attention",
+        "linear_attention",
+        "linear_attention",
+        "full_attention",
+        "linear_attention",
+        "linear_attention",
+        "linear_attention",
+        "full_attention",
+        "linear_attention",
+        "linear_attention",
+        "linear_attention",
+        "full_attention",
+        "linear_attention",
+        "linear_attention",
+        "linear_attention",
+        "full_attention",
+        "linear_attention",
+        "linear_attention",
+        "linear_attention",
+        "full_attention",
+        "linear_attention",
+        "linear_attention",
+        "linear_attention",
+        "full_attention",
+        "linear_attention",
+        "linear_attention",
+        "linear_attention",
+        "full_attention",
+        "linear_attention",
+        "linear_attention",
+        "linear_attention",
+        "full_attention"
+      ],
+      "linear_conv_kernel_dim": 4,
+      "linear_num_key_heads": 16,
+      "linear_key_head_dim": 128,
+      "linear_num_value_heads": 32,
+      "linear_value_head_dim": 128
+    },
+    "sequences": 4
+  },
+  "expected": {
+    "metric": "recurrent_state_bytes",
+    "value": 210763776,
+    "unit": "bytes"
+  },
+  "tolerance_pct": 0.01,
+  "sources": [
+    {
+      "url": "https://github.com/ggml-org/llama.cpp/blob/230c2d5d65d04fcd95dcc2f8b389a2cdd60b137d/src/llama-hparams.cpp",
+      "retrieved_at": "2026-12-05",
+      "excerpt": "return (ssm_d_conv > 0 ? ssm_d_conv - 1 : 0) * (ssm_d_inner + 2*ssm_n_group*ssm_d_state); ... // corresponds to Mamba's ssm_states size\n    return ssm_d_state * ssm_d_inner;"
+    },
+    {
+      "url": "https://github.com/ggml-org/llama.cpp/blob/230c2d5d65d04fcd95dcc2f8b389a2cdd60b137d/src/llama-memory-recurrent.cpp",
+      "retrieved_at": "2026-12-05",
+      "excerpt": "const uint32_t n_rows = mem_size * (this->rs_replay ? 1 : 1 + n_rs_seq);\n        ggml_tensor * r = ggml_new_tensor_2d(ctx, type_r, n_embd_r, n_rows);\n        ggml_tensor * s = ggml_new_tensor_2d(ctx, type_s, hparams.n_embd_s(), n_rows);"
+    },
+    {
+      "url": "https://github.com/ggml-org/llama.cpp/blob/230c2d5d65d04fcd95dcc2f8b389a2cdd60b137d/src/llama-model.cpp",
+      "retrieved_at": "2026-12-05",
+      "excerpt": "/* recurrent_type_r  */ GGML_TYPE_F32,\n/* recurrent_type_s  */ GGML_TYPE_F32,\n/* recurrent_rs_size */ std::max((uint32_t) 1, cparams.n_seq_max),"
+    },
+    {
+      "url": "https://github.com/ggml-org/llama.cpp/blob/230c2d5d65d04fcd95dcc2f8b389a2cdd60b137d/conversion/qwen.py",
+      "retrieved_at": "2026-12-05",
+      "excerpt": "self.gguf_writer.add_ssm_conv_kernel(self.hparams[\"linear_conv_kernel_dim\"])\n        self.gguf_writer.add_ssm_state_size(self.hparams[\"linear_key_head_dim\"])\n        self.gguf_writer.add_ssm_group_count(self.hparams[\"linear_num_key_heads\"])"
+    },
+    {
+      "url": "https://github.com/ggml-org/llama.cpp/blob/230c2d5d65d04fcd95dcc2f8b389a2cdd60b137d/conversion/qwen.py",
+      "retrieved_at": "2026-12-05",
+      "excerpt": "        self.gguf_writer.add_ssm_time_step_rank(self.hparams[\"linear_num_value_heads\"])\n        self.gguf_writer.add_ssm_inner_size(self.hparams[\"linear_value_head_dim\"] * self.hparams[\"linear_num_value_heads\"])"
+    }
+  ]
+}

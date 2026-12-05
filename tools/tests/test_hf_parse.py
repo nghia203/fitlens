@@ -4,7 +4,7 @@ import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from hf_fetch import build_profile, count_params, detect_attention, head_dim_from_tensors, is_packed  # noqa: E402
+from hf_fetch import build_profile, count_params, merge_new_fields, detect_attention, head_dim_from_tensors, is_packed  # noqa: E402
 
 SUPPORTED = {
     "attention": ["mha", "gqa", "mqa", "mla", "hybrid"],
@@ -103,6 +103,37 @@ class ParseTests(unittest.TestCase):
                "kv_lora_rank": 512, "qk_rope_head_dim": 64, "index_head_dim": 128, "max_position_embeddings": 4096}
         rec = build_profile("x/y", SHA, cfg, [header(8, 128, 1024)], None, SUPPORTED)
         self.assertEqual(rec["fields"]["index_head_dim"]["value"], 128)
+
+    def test_multimodal_mtp_repo_splits_language_params(self):
+        # Qwen3.5 layout: GGUF holds model.language_model.* + lm_head; vision ships as mmproj, MTP is optional.
+        cfg = {"model_type": "qwen3_5", "text_config": {
+            "model_type": "qwen3_5_text", "num_hidden_layers": 2, "hidden_size": 64, "num_attention_heads": 4,
+            "num_key_value_heads": 2, "head_dim": 16, "max_position_embeddings": 4096,
+            "layer_types": ["linear_attention", "full_attention"], "linear_conv_kernel_dim": 4,
+            "linear_num_key_heads": 2, "linear_key_head_dim": 8, "linear_num_value_heads": 4, "linear_value_head_dim": 8}}
+        h = {"model.language_model.layers.1.self_attn.k_proj.weight": {"dtype": "BF16", "shape": [32, 64]},
+             "model.visual.blocks.0.attn.qkv.weight": {"dtype": "BF16", "shape": [10, 10]},
+             "mtp.layers.0.mlp.up_proj.weight": {"dtype": "BF16", "shape": [5, 10]}}
+        f = build_profile("x/y", SHA, cfg, [h], None, SUPPORTED)["fields"]
+        self.assertEqual((f["params_total"]["value"], f["params_language"]["value"], f["params_mtp"]["value"]),
+                         (2048 + 100 + 50, 2048, 50))
+        self.assertEqual(f["linear_num_value_heads"]["value"], 4)
+        self.assertEqual(f["linear_conv_kernel_dim"]["value"], 4)
+
+    def test_text_only_repo_has_no_params_language(self):
+        rec = build_profile("x/y", SHA, {"num_hidden_layers": 2, "hidden_size": 64, "num_attention_heads": 4,
+                                         "head_dim": 16, "max_position_embeddings": 4096}, [header(4, 16, 64)], None, SUPPORTED)
+        self.assertNotIn("params_language", rec["fields"])
+
+    def test_refetch_same_revision_keeps_verified_fields(self):
+        old = {"status": "verified", "fields": {"head_dim": {"value": 128, "status": "verified", "note": "checked"}}}
+        new = {"status": "provisional", "fields": {"head_dim": {"value": 128, "status": "provisional"},
+                                                   "params_language": {"value": 7, "status": "provisional"}}}
+        merged = merge_new_fields(old, new)
+        self.assertEqual(merged["fields"]["head_dim"], old["fields"]["head_dim"])
+        self.assertEqual(merged["fields"]["params_language"]["value"], 7)
+        self.assertEqual(merged["status"], "provisional")
+        self.assertIs(merge_new_fields(old, {"fields": {"head_dim": {}}}), old)
 
     def test_head_dim_helper(self):
         self.assertEqual(head_dim_from_tensors([header(2, 96, 768)], 2), 96)

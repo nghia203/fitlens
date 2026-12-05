@@ -24,7 +24,7 @@ import refmodel  # noqa: E402
 from common import ROOT, iter_data_files, load_json, load_policy  # noqa: E402
 
 REPORTS = ROOT / "reports"
-TS_METRICS = {"kv_cache_bytes", "weights_bytes", "active_weights_bytes"}
+TS_METRICS = {"kv_cache_bytes", "recurrent_state_bytes", "weights_bytes", "active_weights_bytes"}
 GATE1_MIN_MEMORY_CASES = 30
 
 
@@ -122,8 +122,8 @@ def resolve_case_input(case: dict) -> dict:
         inp["model"] = resolve_model(inp["model"]["ref"])
     if case["expected"]["metric"].endswith("_per_s"):
         inp.setdefault("bandwidth_gbs", resolve_bandwidth(inp["hardware_id"]))
-        if "weight_bpw" not in inp:
-            inp["weight_bpw"] = resolve_bpw(inp["quant"])
+    if "weight_bpw" not in inp and (case["expected"]["metric"].endswith("_per_s") or "weights" in case["expected"]["metric"]):
+        inp["weight_bpw"] = resolve_bpw(inp["quant"])
     return inp
 
 
