@@ -3,37 +3,67 @@
   "verifier": "data-verifier",
   "date": "2026-12-05",
   "verdict": "agree",
-  "scope": "Chỉ hai mục mới F16 và Q4_0; các mục Q4_K_M/Q5_K_M/Q6_K/Q8_0 chỉ đổi định dạng JSON, không kiểm lại.",
+  "scope": "Toàn bộ 6 mục: Q4_K_M, Q5_K_M, Q6_K, Q8_0 (README llama.cpp) và F16, Q4_0 (GGUF Llama-2-7B trên HF). Kiểm độc lập: đọc nguồn trước, so với file sau.",
   "fields": {
+    "Q4_K_M": {
+      "file_value": 4.8944,
+      "file_unit": "bits/weight",
+      "extracted": 4.8944,
+      "match": true,
+      "source_url": "https://github.com/ggml-org/llama.cpp/blob/master/tools/quantize/README.md",
+      "found_text": "|   Q4_K_M   |      4.8944 |       4.58 |               821.81 ±21.44 |               71.93 ±1.52 |",
+      "size_check": "4.58 GiB * 2^33 / 4.8944 = 8.038e9 tham số, nhất quán với Llama-3.1-8B (~8.03e9); excerpt 'size 4.58 GiB' khớp"
+    },
+    "Q5_K_M": {
+      "file_value": 5.7036,
+      "file_unit": "bits/weight",
+      "extracted": 5.7036,
+      "match": true,
+      "source_url": "https://github.com/ggml-org/llama.cpp/blob/master/tools/quantize/README.md",
+      "found_text": "|   Q5_K_M   |      5.7036 |       5.33 |                758.69 ±7.43 |               67.23 ±1.08 |",
+      "size_check": "5.33 GiB * 2^33 / 5.7036 = 8.027e9 tham số; excerpt 'size 5.33 GiB' khớp"
+    },
+    "Q6_K": {
+      "file_value": 6.5633,
+      "file_unit": "bits/weight",
+      "extracted": 6.5633,
+      "match": true,
+      "source_url": "https://github.com/ggml-org/llama.cpp/blob/master/tools/quantize/README.md",
+      "found_text": "|    Q6_K    |      6.5633 |       6.14 |               812.01 ±10.82 |               58.67 ±3.13 |",
+      "size_check": "6.14 GiB * 2^33 / 6.5633 = 8.036e9 tham số; excerpt 'size 6.14 GiB' khớp"
+    },
+    "Q8_0": {
+      "file_value": 8.5008,
+      "file_unit": "bits/weight",
+      "extracted": 8.5008,
+      "match": true,
+      "source_url": "https://github.com/ggml-org/llama.cpp/blob/master/tools/quantize/README.md",
+      "found_text": "|    Q8_0    |      8.5008 |       7.95 |                865.09 ±8.30 |               50.93 ±0.08 |",
+      "size_check": "7.95 GiB * 2^33 / 8.5008 = 8.033e9 tham số; excerpt 'size 7.95 GiB' khớp"
+    },
     "F16": {
       "file_value": 16.0015,
       "file_unit": "bits/weight",
-      "extracted": 16.00150813328985,
+      "extracted": 16.001513,
       "match": true,
       "source_url": "https://huggingface.co/ggml-org/Llama-2-7B-GGUF/tree/89336df15f5c87d43a345a4830e4b6a97a0001b4",
-      "found_text": "HF tree API @89336df: Llama-2-7B-F16.gguf size 13478105632; HEAD resolve: x-repo-commit 89336df15f5c87d43a345a4830e4b6a97a0001b4, x-linked-size 13478105632",
-      "computation": "13478105632*8/6738417664 = 16.001508 -> 16.0015 (4 chữ số thập phân, khớp)"
+      "found_text": "HF tree API @89336df: Llama-2-7B-F16.gguf size 13478105632 (lfs size 13478105632)",
+      "computation": "Tự đọc header GGUF (range request, resolve @89336df): 291 tensor, 6738415616 phần tử (226 F16 + 65 F32), general.file_type=1. 13478105632*8/6738415616 = 16.001513 -> 16.0015. Với mẫu số của file (6738417664, gồm 2048 inv_freq) = 16.001508 -> 16.0015. Khớp cả hai."
     },
     "Q4_0": {
       "file_value": 4.502,
       "file_unit": "bits/weight",
-      "extracted": 4.501966002207132,
+      "extracted": 4.501967,
       "match": true,
       "source_url": "https://huggingface.co/ggml-org/Llama-2-7B-GGUF/tree/89336df15f5c87d43a345a4830e4b6a97a0001b4",
-      "found_text": "HF tree API @89336df: Llama-2-7B-Q4_0.gguf size 3792015904; HEAD resolve: x-linked-size 3792015904",
-      "computation": "3792015904*8/6738417664 = 4.501966 -> 4.502 (3 chữ số; ở 4 chữ số là 4.5020, khớp)"
-    },
-    "params_total (đầu vào, data/models/nousresearch--llama-2-7b-hf.json)": {
-      "file_value": 6738417664,
-      "extracted": 6738417664,
-      "match": true,
-      "source_url": "https://huggingface.co/NousResearch/Llama-2-7b-hf/tree/8efe6c9b93655b934e27bd9981e3ec13e55aee9d",
-      "found_text": "Đọc header safetensors của model-00001/00002-of-00002 @8efe6c9b: F16 6738415616 + F32 2048 = 6738417664; index total_size 13476839424 = 6738415616*2 + 2048*4. Kiểm chéo từ config (vocab 32000, hidden 4096, inter 11008, 32 layers, untied): 6738415616 tham số trọng số."
+      "found_text": "HF tree API @89336df: Llama-2-7B-Q4_0.gguf size 3792015904 (lfs size 3792015904)",
+      "computation": "Header GGUF @89336df: 291 tensor, 6738415616 phần tử (226 Q4_0 + 65 F32), general.file_type=2. 3792015904*8/6738415616 = 4.501967 -> 4.502 (4 chữ số: 4.5020). Khớp."
     }
   },
   "issues": [
-    "params_total 6738417664 gồm 2048 tham số F32 là buffer model.layers.*.self_attn.rotary_emb.inv_freq (32 x 64), không phải trọng số. Nếu chỉ tính trọng số (6738415616) thì bpw là 16.001513 và 4.501967 -> vẫn làm tròn ra 16.0015 và 4.502; không ảnh hưởng.",
-    "bpw tính từ kích thước file GGUF nên gồm cả header/metadata/tokenizer (cỡ vài trăm KB đến ~1 MB); đó là chủ ý (method measured, ghi chú trong note), không phải lỗi.",
-    "Nguồn đã ghim commit; không thuộc nguồn cấm."
+    "Nguồn README dùng nhánh master (blob/master), không ghim commit; bảng có thể đổi. Lúc kiểm (2026-12-05), commit cuối chạm tools/quantize/README.md là 30ec35ae2e27f1eca486af02b9d3d53fa7a26950 (2026-11-23); master = 230c2d5d65d04fcd95dcc2f8b389a2cdd60b137d. Nên ghim URL sang commit này.",
+    "measured_on cấp bản ghi là 'meta-llama/Llama-3.1-8B', nhưng F16 và Q4_0 đo trên Llama-2-7B (đã ghi trong note từng mục). README cũng có F16 cho Llama-3.1-8B là 16.0005 (14.96 GiB), khác 16.0015 của file vì khác model và cách đo (README nhiều khả năng không tính header). Không phải lỗi trích, nhưng bảng trộn hai model.",
+    "F16/Q4_0 tính từ kích thước cả file GGUF nên gồm header/metadata/tokenizer (header 741920 byte); bpw chỉ phần dữ liệu tensor là 16.000632 và 4.501087. Đúng với method measured và note.",
+    "Không có số có điều kiện ('up to', sparsity). Đơn vị bits/weight đúng. Không nguồn nào thuộc danh sách cấm (github.com, huggingface.co)."
   ]
 }

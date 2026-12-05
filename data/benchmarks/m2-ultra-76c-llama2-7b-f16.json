@@ -1,6 +1,6 @@
 {
   "id": "m2-ultra-76c-llama2-7b-f16",
-  "status": "provisional",
+  "status": "candidate",
   "origin": "community_thread",
   "hardware_id": "apple-m2-ultra-76c",
   "quant": "F16",
