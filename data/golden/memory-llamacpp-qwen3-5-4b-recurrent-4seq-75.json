@@ -1,8 +1,8 @@
 {
   "id": "memory-llamacpp-qwen3-5-4b-recurrent-4seq-75",
   "kind": "memory",
-  "status": "provisional",
-  "note": "Số đo thật: trạng thái hồi quy (Gated DeltaNet, các layer linear_attention) llama.cpp in khi khởi tạo: 201.00 MiB (làm tròn 0,01 MiB) = 210763776 byte, 4 sequence (n_seq_max = 4; mỗi sequence một ô), bản build chưa có n_rs_seq. R (conv) và S (delta) đều f32. Không phụ thuộc context. Cần người duyệt để lên verified.",
+  "status": "verified",
+  "note": "Số đo thật: trạng thái hồi quy (Gated DeltaNet, các layer linear_attention) llama.cpp in khi khởi tạo: 201.00 MiB (làm tròn 0,01 MiB) = 210763776 byte, 4 sequence (n_seq_max = 4; mỗi sequence một ô), bản build chưa có n_rs_seq. R (conv) và S (delta) đều f32. Không phụ thuộc context. Người duyệt nâng lên verified: nghia203, 2026-12-05.",
   "input": {
     "model": {
       "ref": "Qwen/Qwen3.5-4B"

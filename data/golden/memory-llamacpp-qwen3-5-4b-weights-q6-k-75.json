@@ -1,8 +1,8 @@
 {
   "id": "memory-llamacpp-qwen3-5-4b-weights-q6-k-75",
   "kind": "memory",
-  "status": "provisional",
-  "note": "Số đo thật: kích thước file GGUF llama.cpp in khi nạp (3.27 GiB, làm tròn 0,01 GiB ~ ±5 MiB) = 3511135764 byte; file 'C:\\Users\\youpingjiu\\Downloads\\Qwen3.5\\Qwen3.5-4B-Q6_K.gguf'. llama.cpp in 'model params = 4.21 B' (chỉ phần ngôn ngữ, không vision, không MTP). Quant Q6_K (bpw lấy từ data/quant, đo trên Llama-3.1-8B). Đo trọng số, không đo tổng VRAM; buffer model trên thiết bị xấp xỉ kích thước file. Cần người duyệt để lên verified.",
+  "status": "verified",
+  "note": "Số đo thật: kích thước file GGUF llama.cpp in khi nạp (3.27 GiB, làm tròn 0,01 GiB ~ ±5 MiB) = 3511135764 byte; file 'C:\\Users\\youpingjiu\\Downloads\\Qwen3.5\\Qwen3.5-4B-Q6_K.gguf'. llama.cpp in 'model params = 4.21 B' (chỉ phần ngôn ngữ, không vision, không MTP). Quant Q6_K (bpw lấy từ data/quant, đo trên Llama-3.1-8B). Đo trọng số, không đo tổng VRAM; buffer model trên thiết bị xấp xỉ kích thước file. Người duyệt nâng lên verified: nghia203, 2026-12-05.",
   "input": {
     "model": {
       "ref": "Qwen/Qwen3.5-4B"
