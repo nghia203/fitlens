@@ -2,7 +2,7 @@
   "id": "speed-m2-ultra-llama2-7b-q4-0-tg",
   "kind": "speed",
   "status": "candidate",
-  "note": "Ca đo thật. Còn candidate vì chưa ước lượng được hệ số hiệu suất theo leave-one-out: chỉ có 3 benchmark M2 Ultra 76 lõi (cần >= 3 benchmark khác, tức >= 4 tổng) và hệ số tỷ lệ đo/trần roofline lệch nhau theo quant (F16 ~0,69, Q8_0 ~0,60, Q4_0 ~0,45; độ lệch ~41% so với ngưỡng 15% của policy). Hồ sơ model dùng bản sao không gated NousResearch/Llama-2-7b-hf vì meta-llama/Llama-2-7b-hf bị gated (403).",
+  "note": "Ca đo thật. Còn candidate: hệ số hiệu suất gom theo (hardware, runtime, quant) và leave-one-out, mà M2 Ultra 76 lõi + llama.cpp build 8e672ef chỉ có 1 benchmark cho quant này (cần >= 4 tổng, tức >= 3 benchmark khác cùng quant). Bài thứ hai cho M2 Ultra 76 lõi trong thread (discussioncomment-7750625) không ghi build nên chưa dùng. Hồ sơ model dùng bản sao không gated NousResearch/Llama-2-7b-hf vì meta-llama/Llama-2-7b-hf bị gated (403).",
   "input": {
     "model": {
       "ref": "NousResearch/Llama-2-7b-hf"

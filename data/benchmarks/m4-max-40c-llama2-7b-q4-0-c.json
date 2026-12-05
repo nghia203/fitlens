@@ -1,0 +1,31 @@
+{
+  "id": "m4-max-40c-llama2-7b-q4-0-c",
+  "status": "provisional",
+  "origin": "community_thread",
+  "hardware_id": "apple-m4-max",
+  "model_ref": "NousResearch/Llama-2-7b-hf (llama-2-7b-chat GGUF, cùng kiến trúc Llama-2-7B)",
+  "quant": "Q4_0",
+  "runtime": {
+    "name": "llama.cpp",
+    "version": "commit 8e672ef",
+    "flags": "llama-bench -p 512 -n 128 -ngl 99"
+  },
+  "settings": {
+    "prompt_tokens": 512,
+    "gen_tokens": 128,
+    "batch": 1,
+    "gpu_layers": 99
+  },
+  "metrics": {
+    "prefill_tokens_per_s": 884.59,
+    "decode_tokens_per_s": 82.36
+  },
+  "sources": [
+    {
+      "url": "https://github.com/ggml-org/llama.cpp/discussions/4167#discussioncomment-12244870",
+      "title": "Performance of llama.cpp on Apple Silicon M-series (comment)",
+      "retrieved_at": "2026-12-05",
+      "excerpt": "M4 Max (Macbook Pro 16\" 2024), 16 CPU, 40 GPU, 128 GB Memory | llama 7B mostly Q4_0 | 3.56 GiB | 6.74 B | Metal | 99 | tg 128 | 82.36 | HEAD is now at 8e672efe stablelm : simplify + speedup generation (#4153)"
+    }
+  ]
+}

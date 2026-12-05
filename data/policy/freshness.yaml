@@ -62,6 +62,9 @@ datasets:
   benchmarks:
     path: data/benchmarks
     check_every: 7d                      # import định kỳ; bài gửi của người dùng đi vào liên tục
+    # Hệ số hiệu suất gom theo (hardware, runtime, quant): tỷ lệ đo/trần roofline lệch theo quant
+    # (llama.cpp Metal, M2 Ultra 76 lõi: F16 ~0,69, Q8_0 ~0,60, Q4_0 ~0,45). min_samples tính trong
+    # cùng nhóm, không kể chính ca đang test (leave-one-out) → cần >= min_samples + 1 benchmark mỗi quant.
     use_in_efficiency_factor_when:
       min_samples: 3
       max_spread_pct: 15

@@ -180,6 +180,6 @@ def evaluate(case_input: dict, metric: str, efficiency: float | None = None) -> 
         kv = kv_cache_bytes(model, ctx, seqs, kv_dtype, idx_dtype)
         upper = decode_upper_bound_tps(w, kv, case_input["bandwidth_gbs"])
         if efficiency is None:
-            raise EngineError("no efficiency factor available for this hardware/runtime")
+            raise EngineError("no efficiency factor available for this hardware/runtime/quant")
         return upper * efficiency
     raise EngineError(f"metric {metric!r} not implemented in reference model")

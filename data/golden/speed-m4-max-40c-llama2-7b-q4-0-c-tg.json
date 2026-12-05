@@ -1,0 +1,32 @@
+{
+  "id": "speed-m4-max-40c-llama2-7b-q4-0-c-tg",
+  "kind": "speed",
+  "status": "candidate",
+  "note": "Ca đo thật (M4 Max 40 lõi GPU, 546 GB/s = hồ sơ apple-m4-max). Còn candidate: hệ số hiệu suất gom theo (hardware, runtime, quant) và leave-one-out; hiện có 3 benchmark M4 Max cùng build 8e672ef cho mỗi quant, nên mỗi ca chỉ còn 2 benchmark khác (< min_samples 3). Cần thêm ít nhất 1 benchmark cùng quant, cùng build.",
+  "input": {
+    "model": {
+      "ref": "NousResearch/Llama-2-7b-hf"
+    },
+    "benchmark_id": "m4-max-40c-llama2-7b-q4-0-c",
+    "hardware_id": "apple-m4-max",
+    "runtime": "llama-cpp",
+    "quant": "Q4_0",
+    "kv_dtype": "f16",
+    "context_tokens": 640,
+    "sequences": 1
+  },
+  "expected": {
+    "metric": "decode_tokens_per_s",
+    "value": 82.36,
+    "unit": "tokens/s"
+  },
+  "tolerance_pct": 25,
+  "sources": [
+    {
+      "url": "https://github.com/ggml-org/llama.cpp/discussions/4167#discussioncomment-12244870",
+      "title": "Performance of llama.cpp on Apple Silicon M-series (comment)",
+      "retrieved_at": "2026-12-05",
+      "excerpt": "M4 Max (Macbook Pro 16\" 2024), 16 CPU, 40 GPU, 128 GB Memory | llama 7B mostly Q4_0 | 3.56 GiB | 6.74 B | Metal | 99 | tg 128 | 82.36 | HEAD is now at 8e672efe stablelm : simplify + speedup generation (#4153)"
+    }
+  ]
+}

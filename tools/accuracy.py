@@ -81,7 +81,10 @@ def resolve_bpw(quant: str) -> float:
 
 
 def efficiency_leave_one_out(case: dict, policy: dict) -> float | None:
-    """Median (measured / roofline upper bound) from OTHER benchmarks on the same hardware+runtime.
+    """Median (measured / roofline upper bound) from OTHER benchmarks on the same hardware+runtime+quant.
+
+    Grouped by quant because the ratio differs per quant family (llama.cpp Metal, M2 Ultra 76c:
+    F16 ~0.69, Q8_0 ~0.60, Q4_0 ~0.45), so pooling quants would breach max_spread_pct anyway.
 
     The case's own measurement is excluded so a speed case can never be fitted to itself.
     Returns None unless the policy's min_samples and max_spread_pct are met.
@@ -94,6 +97,8 @@ def efficiency_leave_one_out(case: dict, policy: dict) -> float | None:
         if b["status"] == "candidate" or b["hardware_id"] != inp.get("hardware_id"):
             continue
         if b["runtime"]["name"].replace(".", "-").lower() != str(inp.get("runtime", "")).lower():
+            continue
+        if b["quant"] != inp.get("quant"):
             continue
         if b["id"] == inp["benchmark_id"]:
             continue  # leave one out: never fit a speed case to its own measurement
