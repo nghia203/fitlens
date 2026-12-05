@@ -1,6 +1,6 @@
 {
   "id": "m4-max-40c-llama2-7b-q4-0-b",
-  "status": "provisional",
+  "status": "candidate",
   "origin": "community_thread",
   "hardware_id": "apple-m4-max",
   "model_ref": "NousResearch/Llama-2-7b-hf (GGUF Llama-2-7B, file không ghi)",

@@ -1,6 +1,6 @@
 {
   "id": "m4-max-40c-llama2-7b-q4-0-c",
-  "status": "provisional",
+  "status": "candidate",
   "origin": "community_thread",
   "hardware_id": "apple-m4-max",
   "model_ref": "NousResearch/Llama-2-7b-hf (llama-2-7b-chat GGUF, cùng kiến trúc Llama-2-7B)",

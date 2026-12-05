@@ -1,0 +1,104 @@
+{
+  "record": "data/benchmarks/m4-max-40c-llama2-7b-q4-0-a.json",
+  "verifier": "data-verifier",
+  "date": "2026-12-05",
+  "verdict": "agree",
+  "status_at_check": "candidate",
+  "fields": {
+    "source_comment_id": {
+      "file_value": "11233679",
+      "extracted": "11233679",
+      "match": true,
+      "source_url": "https://github.com/ggml-org/llama.cpp/discussions/4167#discussioncomment-11233679",
+      "found_text": "comment 11233679 của sekstini (2024-11-13): M4 Max (Macbook Pro 16\" 2024), 12+4 CPU, 40GPU, 128 GB Memory ✅",
+      "note": "Mapping a -> 11233679 xác nhận từ chính file (id hậu tố -a và sources[0].url)."
+    },
+    "metrics.prefill_tokens_per_s": {
+      "file_value": 885.68,
+      "extracted": 885.68,
+      "match": true,
+      "source_url": "https://github.com/ggml-org/llama.cpp/discussions/4167#discussioncomment-11233679",
+      "found_text": "| llama 7B mostly Q4_0 | 3.56 GiB | 6.74 B | Metal | 99 | pp 512 | 885.68 ± 1.11 |"
+    },
+    "metrics.decode_tokens_per_s": {
+      "file_value": 83.06,
+      "extracted": 83.06,
+      "match": true,
+      "source_url": "https://github.com/ggml-org/llama.cpp/discussions/4167#discussioncomment-11233679",
+      "found_text": "| llama 7B mostly Q4_0 | 3.56 GiB | 6.74 B | Metal | 99 | tg 128 | 83.06 ± 0.22 |"
+    },
+    "quant": {
+      "file_value": "Q4_0",
+      "extracted": "Q4_0",
+      "match": true,
+      "source_url": "https://github.com/ggml-org/llama.cpp/discussions/4167#discussioncomment-11233679",
+      "found_text": "| llama 7B mostly Q4_0 | 3.56 GiB | 6.74 B | Metal | 99 | pp 512 | 885.68 ± 1.11 |"
+    },
+    "runtime.version": {
+      "file_value": "commit 8e672ef",
+      "extracted": "commit 8e672ef",
+      "match": true,
+      "source_url": "https://github.com/ggml-org/llama.cpp/discussions/4167#discussioncomment-11233679",
+      "found_text": "build: 8e672efe (1550)",
+      "note": "8e672efe rút gọn 7 ký tự = 8e672ef; trùng commit chuẩn của thread ('same build 8e672ef (2023 Nov 21)')."
+    },
+    "runtime.flags": {
+      "file_value": "llama-bench -p 512 -n 128 -ngl 99",
+      "extracted": "llama-bench -p 512 -n 128 -ngl 99",
+      "match": true,
+      "source_url": "https://github.com/ggml-org/llama.cpp/discussions/4167#discussioncomment-11233679",
+      "found_text": "ngl 99 | pp 512 | tg 128 (cột bảng)",
+      "note": "Comment không đăng lệnh. -p 512 / -n 128 / -ngl 99 suy từ bảng (cột ngl=99, test 'pp 512', 'tg 128'), khớp lệnh chuẩn của thread. Phần flags khớp nội dung nhìn thấy nhưng là suy luận từ bảng, không phải trích lệnh."
+    },
+    "settings.prompt_tokens": {
+      "file_value": 512,
+      "extracted": 512,
+      "match": true,
+      "source_url": "https://github.com/ggml-org/llama.cpp/discussions/4167#discussioncomment-11233679",
+      "found_text": "pp 512"
+    },
+    "settings.gen_tokens": {
+      "file_value": 128,
+      "extracted": 128,
+      "match": true,
+      "source_url": "https://github.com/ggml-org/llama.cpp/discussions/4167#discussioncomment-11233679",
+      "found_text": "tg 128"
+    },
+    "settings.gpu_layers": {
+      "file_value": 99,
+      "extracted": 99,
+      "match": true,
+      "source_url": "https://github.com/ggml-org/llama.cpp/discussions/4167#discussioncomment-11233679",
+      "found_text": "ngl 99"
+    },
+    "settings.batch": {
+      "file_value": 1,
+      "extracted": null,
+      "match": null,
+      "source_url": "https://github.com/ggml-org/llama.cpp/discussions/4167#discussioncomment-11233679",
+      "found_text": "(bảng llama-bench không có cột batch)",
+      "note": "Thread ghi 'PP means prompt processing (bs = 512), TG means text-generation (bs = 1)'. batch=1 theo quy ước của các file m2-ultra-* (số chuỗi đồng thời), không phải ubatch của PP. Không tính là lệch."
+    },
+    "hardware_id": {
+      "file_value": "apple-m4-max",
+      "extracted": "apple-m4-max",
+      "match": true,
+      "source_url": "https://github.com/ggml-org/llama.cpp/discussions/4167#discussioncomment-11233679",
+      "found_text": "M4 Max (Macbook Pro 16\" 2024), 12+4 CPU, 40GPU, 128 GB Memory ✅",
+      "note": "Comment: 40 GPU, 16 nhân CPU (12+4). support.apple.com/en-us/121553: 'M4 Max with 16-core CPU and 40-core GPU (546GB/s memory bandwidth)'. data/hardware/apple-m4-max.json: memory_bandwidth_gbs=546 GB/s (verified), note nói rõ 546 là bản 16 CPU/40 GPU; memory_gb=128 khớp '128 GB Memory'. Summary của thread cũng ghi 'M4 Max | 546 | 40'. Hồ sơ phần cứng không có trường số nhân GPU, nên 40 lõi chỉ khớp qua note."
+    },
+    "model_ref": {
+      "file_value": "NousResearch/Llama-2-7b-hf (GGUF Llama-2-7B, file không ghi)",
+      "extracted": null,
+      "match": true,
+      "source_url": "https://github.com/ggml-org/llama.cpp/discussions/4167#discussioncomment-11233679",
+      "found_text": "llama 7B mostly Q4_0 | 3.56 GiB | 6.74 B",
+      "note": "Comment không ghi tên file GGUF; file ghi 'file không ghi' là đúng. Kích thước/params trùng các bài base khác trong thread."
+    }
+  },
+  "issues": [
+    "excerpt chỉ trích dòng tg 128 (83.06); không chứa giá trị pp 512 (885.68). Nên thêm dòng pp vào excerpt để truy vết.",
+    "Hướng dẫn hiện tại trong bài gốc đã đổi sang commit c1d0e7a00 + ggml-org/Llama-2-7B-GGUF (cập nhật 2026 Aug 25); bài này chạy 8e672efe theo hướng dẫn cũ, và file ghi đúng 8e672ef."
+  ],
+  "method": "Lấy nội dung comment qua GitHub GraphQL API (repository ggml-org/llama.cpp, discussion 4167, comments.databaseId) trước khi đọc file; sau đó so từng trường."
+}
