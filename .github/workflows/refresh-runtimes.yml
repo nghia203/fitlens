@@ -1,8 +1,8 @@
-name: Refresh runtimes (weekly)
+name: Refresh runtimes (biweekly)
 
 on:
   schedule:
-    - cron: "41 3 * * 3"   # thứ Tư 03:41 UTC
+    - cron: "41 3 3,17 * *"   # ngày 3 và 17, 03:41 UTC
   workflow_dispatch:
 
 concurrency:

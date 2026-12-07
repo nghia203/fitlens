@@ -1,8 +1,8 @@
-name: Refresh models (daily)
+name: Refresh models (biweekly)
 
 on:
   schedule:
-    - cron: "17 2 * * *"   # 02:17 UTC = 09:17 Asia/Saigon
+    - cron: "17 2 1,15 * *"   # ngày 1 và 15, 02:17 UTC = 09:17 Asia/Saigon (cách nhau 13–17 ngày)
   workflow_dispatch:
     inputs:
       repos:

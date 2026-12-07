@@ -1,6 +1,6 @@
 ---
 name: runtime-curator
-description: "Theo dõi bản phát hành mới của llama.cpp, vLLM, SGLang, Ollama, MLX và cập nhật hồ sơ data/runtimes (giá trị mặc định, kiểu KV cache, điều kiện bật tính năng). Dùng trong đợt cập nhật runtime hằng tuần."
+description: "Theo dõi bản phát hành mới của llama.cpp, vLLM, SGLang, Ollama, MLX và cập nhật hồ sơ data/runtimes (giá trị mặc định, kiểu KV cache, điều kiện bật tính năng). Dùng trong đợt cập nhật runtime hai tuần một lần."
 tools: Read, Write, Edit, Bash, Grep, Glob, WebFetch
 model: sonnet
 color: yellow

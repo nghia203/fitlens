@@ -1,6 +1,6 @@
 ---
 name: refresh-models
-description: "Đợt cập nhật dữ liệu model: tìm model mới trên Hugging Face, tạo hồ sơ, kiểm chứng độc lập, chạy cổng độ chính xác, rồi mở PR. Chạy hằng ngày từ GitHub Actions hoặc tay khi cần."
+description: "Đợt cập nhật dữ liệu model: tìm model mới trên Hugging Face, tạo hồ sơ, kiểm chứng độc lập, chạy cổng độ chính xác, rồi mở PR. Chạy hai tuần một lần (ngày 1 và 15) từ GitHub Actions hoặc tay khi cần."
 argument-hint: "[org/name ...] (bỏ trống để tự tìm)"
 disable-model-invocation: true
 allowed-tools: Agent Bash(uv run python3 tools/*) Bash(git *) Bash(gh pr create *) Bash(gh pr view *) Bash(gh pr list *) Bash(date *) Read Write Edit Grep Glob WebFetch

@@ -1,6 +1,6 @@
 ---
 name: hardware-curator
-description: "Tìm GPU/chip mới từ trang chính thức của hãng (NVIDIA, AMD, Apple, Intel) và tạo hoặc bổ sung hồ sơ trong data/hardware, mỗi trường kèm nguồn. Dùng cho đợt cập nhật phần cứng hằng tuần hoặc khi cần lấp trường còn thiếu."
+description: "Tìm GPU/chip mới từ trang chính thức của hãng (NVIDIA, AMD, Apple, Intel) và tạo hoặc bổ sung hồ sơ trong data/hardware, mỗi trường kèm nguồn. Dùng cho đợt cập nhật phần cứng hai tuần một lần hoặc khi cần lấp trường còn thiếu."
 tools: Read, Write, Edit, Bash, Grep, Glob, WebFetch, WebSearch
 model: sonnet
 color: green
