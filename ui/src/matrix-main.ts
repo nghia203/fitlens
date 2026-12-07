@@ -44,7 +44,7 @@ const cfg: Config = {
   model: pick("model", data.models.map((m) => m.id)),
   hw: pick("hw", data.hardware.map((h) => h.id)),
   quant: "", // unused by view 3: rows are quants
-  kv: pick("kv", kvDtypes) as KvDtype,
+  kv: pick("kv", ["f16", ...kvDtypes]) as KvDtype,
   ctx: 0, // unused: columns are contexts
   seq: Number(q.get("seq")) > 0 ? Math.floor(Number(q.get("seq"))) : 1,
 };
@@ -116,6 +116,7 @@ function render(m: Matrix) {
       s.append(g);
     });
   });
+  s.setAttribute("style", `max-width:${W}px`); // few columns must not scale up
   $("grid").replaceChildren(s);
   $("legend").replaceChildren(...(["fits", "tight", "no_fit"] as const).map((v) => el("li", {},
     el("span", { className: `sw sw-${v}`, textContent: SYMBOL[v] }), VERDICT_LABEL[v])),

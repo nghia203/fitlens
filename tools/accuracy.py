@@ -24,7 +24,7 @@ import refmodel  # noqa: E402
 from common import ROOT, iter_data_files, load_json, load_policy  # noqa: E402
 
 REPORTS = ROOT / "reports"
-TS_METRICS = {"kv_cache_bytes", "recurrent_state_bytes", "weights_bytes", "active_weights_bytes"}
+TS_METRICS = {"kv_cache_bytes", "recurrent_state_bytes", "layer_kv_cache_bytes", "layer_recurrent_state_bytes", "weights_bytes", "active_weights_bytes"}
 GATE1_MIN_MEMORY_CASES = 30
 
 

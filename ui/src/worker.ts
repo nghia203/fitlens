@@ -2,13 +2,14 @@
 import { fitMemory, type FitInput } from "../../engine/src/fit.ts";
 import { KV_BYTES } from "../../engine/src/memory.ts";
 import { buildCurve } from "./curve.ts";
+import { buildLayers, type LayersInput } from "./layers.ts";
 
-type Msg = { id: number; input?: FitInput; curve?: { input: FitInput; modelMax: number } };
+type Msg = { id: number; input?: FitInput; curve?: { input: FitInput; modelMax: number }; layers?: LayersInput };
 self.onmessage = (e: MessageEvent<Msg>) => {
-  const { id, input, curve } = e.data;
+  const { id, input, curve, layers } = e.data;
   try {
     // No input = handshake: tell the UI which KV dtypes the engine knows.
-    self.postMessage(curve ? { id, curve: buildCurve(curve.input, curve.modelMax) }
+    self.postMessage(layers ? { id, layers: buildLayers(layers) } : curve ? { id, curve: buildCurve(curve.input, curve.modelMax) }
       : input ? { id, result: fitMemory(input) } : { id, kvDtypes: Object.keys(KV_BYTES) });
   } catch (err) {
     self.postMessage({ id, error: (err as Error).message });

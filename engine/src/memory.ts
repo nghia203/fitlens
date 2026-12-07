@@ -132,17 +132,41 @@ export function kvCacheBytes(
   kvDtype: KvDtype = "f16",
   indexerDtype: IndexerDtype = kvDtype,
 ): number {
+  return layerMemory(m, contextTokens, sequences, kvDtype, indexerDtype).reduce((s, l) => s + l.kv_cache_bytes, 0);
+}
+
+export interface LayerMemory {
+  index: number;
+  kind: LayerKind;
+  // Tokens held per sequence: context for full, min(context, window) for sliding, 0 for linear.
+  tokens_cached: number;
+  // KV (+ DSA indexer keys) for all sequences.
+  kv_cache_bytes: number;
+  // Gated DeltaNet state for all sequences; 0 for attention layers, null when the profile lacks the sizes.
+  recurrent_state_bytes: number | null;
+}
+
+// Per-layer view of kvCacheBytes and recurrentStateBytes (their totals are sums of this).
+export function layerMemory(
+  m: ModelShape,
+  contextTokens: number,
+  sequences = 1,
+  kvDtype: KvDtype = "f16",
+  indexerDtype: IndexerDtype = kvDtype,
+): LayerMemory[] {
   const bytes = KV_BYTES[kvDtype];
   if (bytes == null) throw new EngineError(`unknown kv dtype ${kvDtype}`);
+  const kinds = layerKinds(m);
   const per = kvElemsPerTokenPerLayer(m) * bytes + indexerBytesPerTokenPerLayer(m, indexerDtype);
+  const rs = recurrentStatePerLayer(m);
   const win = m.sliding_window ?? null;
-  let total = 0;
-  for (const kind of layerKinds(m)) {
-    if (kind === "linear") continue;
+  return kinds.map((kind, index) => {
+    if (kind === "linear") {
+      return { index, kind, tokens_cached: 0, kv_cache_bytes: 0, recurrent_state_bytes: rs == null ? null : rs * Math.max(1, sequences) };
+    }
     const tokens = kind === "sliding" && win ? Math.min(contextTokens, win) : contextTokens;
-    total += per * tokens;
-  }
-  return total * sequences;
+    return { index, kind, tokens_cached: tokens, kv_cache_bytes: per * tokens * sequences, recurrent_state_bytes: 0 };
+  });
 }
 
 // llama.cpp keeps the recurrent state of every linear_attention layer in f32 (type_r = type_s = GGML_TYPE_F32),
@@ -153,13 +177,19 @@ export function kvCacheBytes(
 export function recurrentStateBytes(m: ModelShape, sequences = 1): number {
   const nLinear = layerKinds(m).filter((k) => k === "linear").length;
   if (nLinear === 0) return 0;
-  const { linear_conv_kernel_dim: k, linear_num_key_heads: hk, linear_key_head_dim: dk } = m;
-  const { linear_num_value_heads: hv, linear_value_head_dim: dv } = m;
-  if (k == null || hk == null || dk == null || hv == null || dv == null) {
+  const perLayer = recurrentStatePerLayer(m);
+  if (perLayer == null) {
     throw new EngineError("linear_attention layers need linear_conv_kernel_dim, linear_num_key_heads, linear_key_head_dim, linear_num_value_heads, linear_value_head_dim");
   }
-  const perLayer = (k - 1) * (hv * dv + 2 * hk * dk) + dk * hv * dv;
-  return nLinear * perLayer * 4 * Math.max(1, sequences);
+  return nLinear * perLayer * Math.max(1, sequences);
+}
+
+// Bytes of one linear_attention layer's state for one sequence, or null when the profile lacks the sizes.
+function recurrentStatePerLayer(m: ModelShape): number | null {
+  const { linear_conv_kernel_dim: k, linear_num_key_heads: hk, linear_key_head_dim: dk } = m;
+  const { linear_num_value_heads: hv, linear_value_head_dim: dv } = m;
+  if (k == null || hk == null || dk == null || hv == null || dv == null) return null;
+  return ((k - 1) * (hv * dv + 2 * hk * dk) + dk * hv * dv) * 4;
 }
 
 export function decodeUpperBoundTps(activeWeightBytes: number, kvBytesRead: number, bandwidthGBs: number): number {

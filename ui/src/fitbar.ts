@@ -61,6 +61,15 @@ export function fitInput(d: UiData, c: Config): FitInput {
   };
 }
 
+// A context above the model's max_context is cut to it; returns the note to show, "" when nothing changed.
+export function clampContext(d: UiData, c: { model: string; ctx: number }): string {
+  const max = d.models.find((m) => m.id === c.model)?.fields.max_context?.value as number | undefined;
+  if (!max || c.ctx <= max) return "";
+  const note = ` — context đã giảm từ ${c.ctx} xuống ${max} token (tối đa của model)`;
+  c.ctx = max;
+  return note;
+}
+
 export function fmt(bytes: number, unit: Unit): string {
   const div = unit === "GB" ? 1e9 : 2 ** 30;
   return `${(bytes / div).toFixed(1)} ${unit}`;
@@ -70,7 +79,7 @@ export function fmtRange(r: Range, unit: Unit): string {
   return `${fmt(r.low, unit)} – ${fmt(r.high, unit)} (điển hình ${fmt(r.typical, unit)})`;
 }
 
-function field(rec: { fields: Record<string, Sourced> }, name: string): Input | null {
+export function field(rec: { fields: Record<string, Sourced> }, name: string): Input | null {
   const f = rec.fields[name];
   if (!f) return null;
   const value = Array.isArray(f.value) ? `[${f.value.length} mục]` : `${f.value}${f.unit ? " " + f.unit : ""}`;
@@ -84,12 +93,60 @@ const KV_FIELDS: Record<string, string[]> = {
   other: ["num_hidden_layers", "num_key_value_heads", "head_dim", "sliding_window", "layer_types"],
 };
 
+export const relErrInput = (d: UiData): Input =>
+  ({ name: "relErr", value: `±${d.relErr.value * 100}%`, note: `${d.relErr.label} (${d.relErr.source})` });
+
+// Formula + inputs of the three model-memory parts; shared by every view that has no hardware in it too.
+export function memoryDetails(d: UiData, c: Omit<Config, "hw">, hasRecurrent: boolean): Record<"weights" | "kv" | "recurrent", Detail> {
+  const m = d.models.find((x) => x.id === c.model)!;
+  const q = d.quants.find((x) => x.id === c.quant)!;
+  const errInput = relErrInput(d);
+  const kvFields = KV_FIELDS[m.attention] ?? KV_FIELDS.other;
+  const linear = (m.fields.layer_types?.value as string[] | undefined)?.some((t) => t.includes("linear")) ?? false;
+  return {
+    weights: {
+      title: "Trọng số",
+      formula: m.fields.params_language
+        ? "weightsBytes = params_language × bpw / 8 (GGUF chỉ chứa phần ngôn ngữ: không vision tower, không đầu MTP)"
+        : "weightsBytes = params_total × bpw / 8",
+      inputs: [field(m, "params_language") ?? field(m, "params_total"), { name: `bpw (${q.id}, đo trên ${q.measured_on})`, value: `${q.entry.value} ${q.entry.unit ?? ""}`,
+        status: q.entry.status, sources: q.entry.sources, note: q.entry.note }, errInput].filter((x): x is Input => !!x),
+      note: m.fields.num_experts ? "MoE: mọi expert đều nằm trong bộ nhớ, nên dùng params_total." : undefined,
+    },
+    kv: {
+      title: "KV cache",
+      formula: m.attention === "mla"
+        ? "kvCacheBytes = Σ_layer (kv_lora_rank + qk_rope_head_dim) × bytes(kv_dtype) × tokens × sequences"
+        : "kvCacheBytes = Σ_layer 2 × n_kv_heads × head_dim × bytes(kv_dtype) × tokens_layer × sequences; tokens_layer = min(context, sliding_window) với layer sliding",
+      inputs: [
+        ...kvFields.map((k) => field(m, k)).filter((x): x is Input => !!x),
+        { name: "kv_dtype", value: c.kv, note: "byte/phần tử theo engine KV_BYTES (định dạng khối llama.cpp)" },
+        { name: "context_tokens", value: String(c.ctx) },
+        { name: "sequences", value: String(c.seq) },
+        errInput,
+      ],
+    },
+    recurrent: {
+      title: "Trạng thái hồi quy (Gated DeltaNet)",
+      formula: "recurrentStateBytes = n_layer_linear × 4 × [(K − 1) × (Hv × Dv + 2 × Hk × Dk) + Dk × Hv × Dv] × sequences (f32, không phụ thuộc context)",
+      inputs: [
+        ...["layer_types", "linear_conv_kernel_dim", "linear_num_key_heads", "linear_key_head_dim", "linear_num_value_heads", "linear_value_head_dim"]
+          .map((k) => field(m, k)).filter((x): x is Input => !!x),
+        { name: "sequences", value: String(c.seq) },
+        errInput,
+      ],
+      note: !linear ? "Model không có layer linear_attention: không có trạng thái hồi quy."
+        : hasRecurrent ? "Mỗi sequence một bản trạng thái; llama.cpp nhân thêm khi bật speculative decoding có rollback (n_rs_seq > 0), chưa tính ở đây."
+        : "Hồ sơ model chưa có kích thước Gated DeltaNet (linear_*): phần này CHƯA có trong thanh.",
+    },
+  };
+}
+
 export function buildView(d: UiData, c: Config, r: FitResult, unit: Unit): View {
   const m = d.models.find((x) => x.id === c.model)!;
   const h = d.hardware.find((x) => x.id === c.hw)!;
   const q = d.quants.find((x) => x.id === c.quant)!;
-  const errInput: Input = { name: "relErr", value: `±${d.relErr.value * 100}%`, note: `${d.relErr.label} (${d.relErr.source})` };
-  const kvFields = KV_FIELDS[m.attention] ?? KV_FIELDS.other;
+  const errInput = relErrInput(d);
 
   const kvEnd = r.weights.typical + r.kv.typical;
   const segments: Segment[] = [
@@ -99,7 +156,6 @@ export function buildView(d: UiData, c: Config, r: FitResult, unit: Unit): View 
   if (r.recurrent && r.recurrent.typical > 0) {
     segments.push({ part: "recurrent", label: "Trạng thái hồi quy", from: kvEnd, to: r.used.typical, text: fmtRange(r.recurrent, unit) });
   }
-  const linear = (m.fields.layer_types?.value as string[] | undefined)?.some((t) => t.includes("linear")) ?? false;
   if (r.free.typical > 0) {
     segments.push({ part: "free", label: "Còn trống", from: r.used.typical, to: r.capacityBytes, text: fmtRange(r.free, unit) });
   }
@@ -117,41 +173,7 @@ export function buildView(d: UiData, c: Config, r: FitResult, unit: Unit): View 
     segments,
     unverified: all.includes("provisional"),
     details: {
-      weights: {
-        title: "Trọng số",
-        formula: m.fields.params_language
-          ? "weightsBytes = params_language × bpw / 8 (GGUF chỉ chứa phần ngôn ngữ: không vision tower, không đầu MTP)"
-          : "weightsBytes = params_total × bpw / 8",
-        inputs: [field(m, "params_language") ?? field(m, "params_total"), { name: `bpw (${q.id}, đo trên ${q.measured_on})`, value: `${q.entry.value} ${q.entry.unit ?? ""}`,
-          status: q.entry.status, sources: q.entry.sources, note: q.entry.note }, errInput].filter((x): x is Input => !!x),
-        note: m.fields.num_experts ? "MoE: mọi expert đều nằm trong bộ nhớ, nên dùng params_total." : undefined,
-      },
-      kv: {
-        title: "KV cache",
-        formula: m.attention === "mla"
-          ? "kvCacheBytes = Σ_layer (kv_lora_rank + qk_rope_head_dim) × bytes(kv_dtype) × tokens × sequences"
-          : "kvCacheBytes = Σ_layer 2 × n_kv_heads × head_dim × bytes(kv_dtype) × tokens_layer × sequences; tokens_layer = min(context, sliding_window) với layer sliding",
-        inputs: [
-          ...kvFields.map((k) => field(m, k)).filter((x): x is Input => !!x),
-          { name: "kv_dtype", value: c.kv, note: "byte/phần tử theo engine KV_BYTES (định dạng khối llama.cpp)" },
-          { name: "context_tokens", value: String(c.ctx) },
-          { name: "sequences", value: String(c.seq) },
-          errInput,
-        ],
-      },
-      recurrent: {
-        title: "Trạng thái hồi quy (Gated DeltaNet)",
-        formula: "recurrentStateBytes = n_layer_linear × 4 × [(K − 1) × (Hv × Dv + 2 × Hk × Dk) + Dk × Hv × Dv] × sequences (f32, không phụ thuộc context)",
-        inputs: [
-          ...["layer_types", "linear_conv_kernel_dim", "linear_num_key_heads", "linear_key_head_dim", "linear_num_value_heads", "linear_value_head_dim"]
-            .map((k) => field(m, k)).filter((x): x is Input => !!x),
-          { name: "sequences", value: String(c.seq) },
-          errInput,
-        ],
-        note: !linear ? "Model không có layer linear_attention: không có trạng thái hồi quy."
-          : r.recurrent ? "Mỗi sequence một bản trạng thái; llama.cpp nhân thêm khi bật speculative decoding có rollback (n_rs_seq > 0), chưa tính ở đây."
-          : "Hồ sơ model chưa có kích thước Gated DeltaNet (linear_*): phần này CHƯA có trong thanh.",
-      },
+      ...memoryDetails(d, c, r.recurrent != null),
       overhead: {
         title: "Overhead / activation",
         formula: "chưa mô hình hoá",

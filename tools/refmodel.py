@@ -153,6 +153,31 @@ def recurrent_state_bytes(model: dict, sequences: int = 1) -> float:
     return float(linear_layers * (conv + delta) * 4 * max(1, sequences))
 
 
+def layer_memory(model: dict, context_tokens: int, sequences: int = 1, kv_dtype: str = "f16",
+                 indexer_dtype: str | None = None) -> list[dict]:
+    """Per-layer split of kv_cache_bytes and recurrent_state_bytes (each total is the sum of this list).
+    recurrent_state_bytes is None on linear layers when the Gated DeltaNet sizes are missing."""
+    kinds = _layer_kinds(model)
+    kv_total = kv_cache_bytes(model, context_tokens, sequences, kv_dtype, indexer_dtype)
+    per_token_bytes = kv_elems_per_token_per_layer(model) * KV_BYTES[kv_dtype] + indexer_key_bytes(model, indexer_dtype or kv_dtype)
+    n_linear = kinds.count("linear")
+    try:
+        state_one = recurrent_state_bytes(model, sequences) / n_linear if n_linear else 0.0
+    except EngineError:
+        state_one = None
+    window = model.get("sliding_window")
+    out = []
+    for i, kind in enumerate(kinds):
+        if kind == "linear":
+            out.append({"index": i, "kind": kind, "tokens_cached": 0, "kv_cache_bytes": 0.0, "recurrent_state_bytes": state_one})
+            continue
+        tokens = min(context_tokens, window) if (kind == "sliding" and window) else context_tokens
+        out.append({"index": i, "kind": kind, "tokens_cached": tokens,
+                    "kv_cache_bytes": per_token_bytes * tokens * sequences, "recurrent_state_bytes": 0.0})
+    assert abs(sum(l["kv_cache_bytes"] for l in out) - kv_total) <= 1e-9 * max(1.0, kv_total)
+    return out
+
+
 def decode_upper_bound_tps(active_weight_bytes: float, kv_bytes_read: float, bandwidth_gbs: float) -> float:
     """Memory-bandwidth roofline for batch-1 decode (tokens/s)."""
     if bandwidth_gbs <= 0:
@@ -173,6 +198,12 @@ def evaluate(case_input: dict, metric: str, efficiency: float | None = None) -> 
         return weights_bytes(gguf_params(model, case_input.get("include_mtp", False)), case_input["weight_bpw"])
     if metric == "recurrent_state_bytes":
         return recurrent_state_bytes(model, seqs)
+    if metric in ("layer_kv_cache_bytes", "layer_recurrent_state_bytes"):
+        layer = layer_memory(model, ctx, seqs, kv_dtype, idx_dtype)[case_input["layer_index"]]
+        value = layer[metric.removeprefix("layer_")]
+        if value is None:
+            raise EngineError("linear_attention layer needs the Gated DeltaNet sizes")
+        return value
     if metric == "active_weights_bytes":
         return weights_bytes(active_params(model), case_input["weight_bpw"])
     if metric == "decode_tokens_per_s":

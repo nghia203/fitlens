@@ -12,6 +12,7 @@ const light = {
   onKv: "#000000",
   recurrent: "#009E73",
   onRecurrent: "#000000",
+  sliding: "#CC79A7", // sliding-window layer marker (view 4)
   overhead: "#9e9e9e",
   free: "transparent",
   freeStroke: "#5c5c5c",
@@ -32,6 +33,7 @@ const dark: typeof light = {
   onKv: "#000000",
   recurrent: "#009E73",
   onRecurrent: "#000000",
+  sliding: "#CC79A7",
   overhead: "#8a8a8a",
   free: "transparent",
   freeStroke: "#b0b0b0",
