@@ -1,6 +1,6 @@
 ---
 name: refresh-hardware
-description: "Đợt cập nhật phần cứng hằng tuần: tìm sản phẩm mới trên trang chính thức của hãng, lấp các trường còn candidate, kiểm chứng độc lập, mở PR. Không bao giờ tự nâng lên verified."
+description: "Đợt cập nhật phần cứng hai tuần một lần: tìm sản phẩm mới trên trang chính thức của hãng, lấp các trường còn candidate, kiểm chứng độc lập, mở PR. Không bao giờ tự nâng lên verified."
 argument-hint: "[tên sản phẩm ...] (bỏ trống để tự tìm)"
 disable-model-invocation: true
 allowed-tools: Agent Bash(uv run python3 tools/*) Bash(git *) Bash(gh pr create *) Bash(gh pr view *) Bash(gh pr list *) Bash(date *) Read Write Edit Grep Glob WebFetch WebSearch

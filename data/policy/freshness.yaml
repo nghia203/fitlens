@@ -18,7 +18,7 @@ statuses:
 datasets:
   models:
     path: data/models
-    check_every: 24h
+    check_every: 14d                    # workflow chạy ngày 1 và 15 hằng tháng
     discovery:
       # Tác giả theo dõi thường xuyên. Thêm/bớt qua PR.
       authors: [meta-llama, Qwen, mistralai, deepseek-ai, google, microsoft, nvidia, openai, ibm-granite, allenai]
@@ -26,8 +26,8 @@ datasets:
       top_downloads_limit: 50
       pipeline_tag: text-generation
     slo:
-      new_popular_model_visible_within: 24h   # ở trạng thái provisional
-      revision_recheck_every: 7d              # kiểm tra commit mới trên Hub
+      new_popular_model_visible_within: 18d   # ở trạng thái provisional; khoảng giữa hai đợt tối đa 17 ngày
+      revision_recheck_every: 14d             # kiểm tra commit mới trên Hub
     # Dữ liệu model đọc thẳng từ file (config.json, header safetensors/GGUF) nên được tự động hoá nhiều nhất.
     auto_merge_when: [schema_ok, plausibility_ok, pinned_revision, architecture_supported, verifier_agrees, golden_no_regression]
     promote_to_verified_when: [verifier_agrees, params_match_header_within_pct_1]
@@ -35,12 +35,12 @@ datasets:
 
   hardware:
     path: data/hardware
-    check_every: 7d
+    check_every: 14d
     discovery:
       primary_sources: [nvidia.com, amd.com, apple.com, intel.com]
       blocked_sources: [techpowerup.com, corsproxy.io]   # robots.txt chặn bot / proxy bên thứ ba
     slo:
-      new_product_visible_within: 7d     # tính từ ngày hãng đăng trang thông số
+      new_product_visible_within: 18d    # tính từ ngày hãng đăng trang thông số
       reverify_every: 180d
     publish_provisional_when: [primary_vendor_source, verifier_agrees, plausibility_ok]
     promote_to_verified_when: [second_independent_source_or_benchmark, human_approval]
@@ -48,10 +48,10 @@ datasets:
 
   runtimes:
     path: data/runtimes
-    check_every: 7d
+    check_every: 14d
     watch: [ggml-org/llama.cpp, vllm-project/vllm, sgl-project/sglang, ollama/ollama, ml-explore/mlx-lm]
     slo:
-      new_release_profiled_within: 14d
+      new_release_profiled_within: 18d
     human_review_when: [default_changed, kv_dtype_removed]
 
   quant_bpw:
@@ -61,7 +61,7 @@ datasets:
 
   benchmarks:
     path: data/benchmarks
-    check_every: 7d                      # import định kỳ; bài gửi của người dùng đi vào liên tục
+    check_every: 14d                     # import định kỳ; bài gửi của người dùng đi vào liên tục
     # Hệ số hiệu suất gom theo (hardware, runtime, quant): tỷ lệ đo/trần roofline lệch theo quant
     # (llama.cpp Metal, M2 Ultra 76 lõi: F16 ~0,69, Q8_0 ~0,60, Q4_0 ~0,45). min_samples tính trong
     # cùng nhóm, không kể chính ca đang test (leave-one-out) → cần >= min_samples + 1 benchmark mỗi quant.
