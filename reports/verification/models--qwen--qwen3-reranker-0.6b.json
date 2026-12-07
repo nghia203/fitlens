@@ -1,7 +1,7 @@
 {
   "record": "data/models/qwen--qwen3-reranker-0.6b.json",
   "verifier": "tools/verify_hf.py",
-  "date": "2026-12-05",
+  "date": "2026-12-06",
   "verdict": "agree",
   "fields": {
     "num_hidden_layers": {

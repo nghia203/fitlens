@@ -18,12 +18,12 @@
       "sources": [
         {
           "url": "https://huggingface.co/Qwen/Qwen3-4B-Instruct-2507-FP8/blob/8591804019c8b22094c3b5b4454e0edc05dffc98/config.json",
-          "retrieved_at": "2026-12-05",
+          "retrieved_at": "2026-12-06",
           "excerpt": "num_hidden_layers: 36"
         }
       ],
       "verified_by": "verify_hf",
-      "verified_at": "2026-12-05"
+      "verified_at": "2026-12-06"
     },
     "hidden_size": {
       "value": 2560,
@@ -32,12 +32,12 @@
       "sources": [
         {
           "url": "https://huggingface.co/Qwen/Qwen3-4B-Instruct-2507-FP8/blob/8591804019c8b22094c3b5b4454e0edc05dffc98/config.json",
-          "retrieved_at": "2026-12-05",
+          "retrieved_at": "2026-12-06",
           "excerpt": "hidden_size: 2560"
         }
       ],
       "verified_by": "verify_hf",
-      "verified_at": "2026-12-05"
+      "verified_at": "2026-12-06"
     },
     "num_attention_heads": {
       "value": 32,
@@ -46,12 +46,12 @@
       "sources": [
         {
           "url": "https://huggingface.co/Qwen/Qwen3-4B-Instruct-2507-FP8/blob/8591804019c8b22094c3b5b4454e0edc05dffc98/config.json",
-          "retrieved_at": "2026-12-05",
+          "retrieved_at": "2026-12-06",
           "excerpt": "num_attention_heads: 32"
         }
       ],
       "verified_by": "verify_hf",
-      "verified_at": "2026-12-05"
+      "verified_at": "2026-12-06"
     },
     "vocab_size": {
       "value": 151936,
@@ -60,12 +60,12 @@
       "sources": [
         {
           "url": "https://huggingface.co/Qwen/Qwen3-4B-Instruct-2507-FP8/blob/8591804019c8b22094c3b5b4454e0edc05dffc98/config.json",
-          "retrieved_at": "2026-12-05",
+          "retrieved_at": "2026-12-06",
           "excerpt": "vocab_size: 151936"
         }
       ],
       "verified_by": "verify_hf",
-      "verified_at": "2026-12-05"
+      "verified_at": "2026-12-06"
     },
     "torch_dtype": {
       "value": "bfloat16",
@@ -74,12 +74,12 @@
       "sources": [
         {
           "url": "https://huggingface.co/Qwen/Qwen3-4B-Instruct-2507-FP8/blob/8591804019c8b22094c3b5b4454e0edc05dffc98/config.json",
-          "retrieved_at": "2026-12-05",
+          "retrieved_at": "2026-12-06",
           "excerpt": "torch_dtype: bfloat16"
         }
       ],
       "verified_by": "verify_hf",
-      "verified_at": "2026-12-05"
+      "verified_at": "2026-12-06"
     },
     "tie_word_embeddings": {
       "value": true,
@@ -88,12 +88,12 @@
       "sources": [
         {
           "url": "https://huggingface.co/Qwen/Qwen3-4B-Instruct-2507-FP8/blob/8591804019c8b22094c3b5b4454e0edc05dffc98/config.json",
-          "retrieved_at": "2026-12-05",
+          "retrieved_at": "2026-12-06",
           "excerpt": "tie_word_embeddings: True"
         }
       ],
       "verified_by": "verify_hf",
-      "verified_at": "2026-12-05"
+      "verified_at": "2026-12-06"
     },
     "num_key_value_heads": {
       "value": 8,
@@ -102,12 +102,12 @@
       "sources": [
         {
           "url": "https://huggingface.co/Qwen/Qwen3-4B-Instruct-2507-FP8/blob/8591804019c8b22094c3b5b4454e0edc05dffc98/config.json",
-          "retrieved_at": "2026-12-05",
+          "retrieved_at": "2026-12-06",
           "excerpt": "num_key_value_heads: 8"
         }
       ],
       "verified_by": "verify_hf",
-      "verified_at": "2026-12-05"
+      "verified_at": "2026-12-06"
     },
     "head_dim": {
       "value": 128,
@@ -116,12 +116,12 @@
       "sources": [
         {
           "url": "https://huggingface.co/Qwen/Qwen3-4B-Instruct-2507-FP8/blob/8591804019c8b22094c3b5b4454e0edc05dffc98/config.json",
-          "retrieved_at": "2026-12-05",
+          "retrieved_at": "2026-12-06",
           "excerpt": "head_dim: 128"
         }
       ],
       "verified_by": "verify_hf",
-      "verified_at": "2026-12-05"
+      "verified_at": "2026-12-06"
     },
     "max_context": {
       "value": 262144,
@@ -130,13 +130,13 @@
       "sources": [
         {
           "url": "https://huggingface.co/Qwen/Qwen3-4B-Instruct-2507-FP8/blob/8591804019c8b22094c3b5b4454e0edc05dffc98/config.json",
-          "retrieved_at": "2026-12-05",
+          "retrieved_at": "2026-12-06",
           "excerpt": "max_position_embeddings: 262144"
         }
       ],
       "unit": "tokens",
       "verified_by": "verify_hf",
-      "verified_at": "2026-12-05"
+      "verified_at": "2026-12-06"
     },
     "params_total": {
       "value": 4411646016,
@@ -145,12 +145,12 @@
       "sources": [
         {
           "url": "https://huggingface.co/Qwen/Qwen3-4B-Instruct-2507-FP8/tree/8591804019c8b22094c3b5b4454e0edc05dffc98",
-          "retrieved_at": "2026-12-05"
+          "retrieved_at": "2026-12-06"
         }
       ],
       "note": "Parameters by storage dtype (MXFP4 *_blocks count 2 per byte, *_scales excluded): {'F16': 778330176, 'F8_E4M3': 3633315840}",
       "verified_by": "verify_hf",
-      "verified_at": "2026-12-05"
+      "verified_at": "2026-12-06"
     }
   },
   "notes": [
