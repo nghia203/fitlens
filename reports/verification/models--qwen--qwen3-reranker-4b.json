@@ -1,0 +1,69 @@
+{
+  "record": "data/models/qwen--qwen3-reranker-4b.json",
+  "verifier": "tools/verify_hf.py",
+  "date": "2026-12-05",
+  "verdict": "agree",
+  "fields": {
+    "num_hidden_layers": {
+      "file_value": 36,
+      "extracted": 36,
+      "match": true,
+      "source_url": "https://huggingface.co/Qwen/Qwen3-Reranker-4B/tree/22e683669bc0f0bd69640a1354a6d0aebcfeede5"
+    },
+    "hidden_size": {
+      "file_value": 2560,
+      "extracted": 2560,
+      "match": true,
+      "source_url": "https://huggingface.co/Qwen/Qwen3-Reranker-4B/tree/22e683669bc0f0bd69640a1354a6d0aebcfeede5"
+    },
+    "num_attention_heads": {
+      "file_value": 32,
+      "extracted": 32,
+      "match": true,
+      "source_url": "https://huggingface.co/Qwen/Qwen3-Reranker-4B/tree/22e683669bc0f0bd69640a1354a6d0aebcfeede5"
+    },
+    "vocab_size": {
+      "file_value": 151669,
+      "extracted": 151669,
+      "match": true,
+      "source_url": "https://huggingface.co/Qwen/Qwen3-Reranker-4B/tree/22e683669bc0f0bd69640a1354a6d0aebcfeede5"
+    },
+    "torch_dtype": {
+      "file_value": "bfloat16",
+      "extracted": "bfloat16",
+      "match": true,
+      "source_url": "https://huggingface.co/Qwen/Qwen3-Reranker-4B/tree/22e683669bc0f0bd69640a1354a6d0aebcfeede5"
+    },
+    "tie_word_embeddings": {
+      "file_value": true,
+      "extracted": true,
+      "match": true,
+      "source_url": "https://huggingface.co/Qwen/Qwen3-Reranker-4B/tree/22e683669bc0f0bd69640a1354a6d0aebcfeede5"
+    },
+    "num_key_value_heads": {
+      "file_value": 8,
+      "extracted": 8,
+      "match": true,
+      "source_url": "https://huggingface.co/Qwen/Qwen3-Reranker-4B/tree/22e683669bc0f0bd69640a1354a6d0aebcfeede5"
+    },
+    "head_dim": {
+      "file_value": 128,
+      "extracted": 128,
+      "match": true,
+      "source_url": "https://huggingface.co/Qwen/Qwen3-Reranker-4B/tree/22e683669bc0f0bd69640a1354a6d0aebcfeede5"
+    },
+    "max_context": {
+      "file_value": 40960,
+      "extracted": 40960,
+      "match": true,
+      "source_url": "https://huggingface.co/Qwen/Qwen3-Reranker-4B/tree/22e683669bc0f0bd69640a1354a6d0aebcfeede5"
+    },
+    "params_total": {
+      "file_value": 4021784576,
+      "extracted": 4021784576,
+      "match": true,
+      "source_url": "https://huggingface.co/Qwen/Qwen3-Reranker-4B/tree/22e683669bc0f0bd69640a1354a6d0aebcfeede5"
+    }
+  },
+  "issues": []
+}

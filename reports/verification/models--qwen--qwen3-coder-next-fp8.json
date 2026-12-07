@@ -1,0 +1,120 @@
+{
+  "record": "data/models/qwen--qwen3-coder-next-fp8.json",
+  "verifier": "tools/verify_hf.py",
+  "date": "2026-12-05",
+  "verdict": "agree",
+  "fields": {
+    "num_hidden_layers": {
+      "file_value": 48,
+      "extracted": 48,
+      "match": true,
+      "source_url": "https://huggingface.co/Qwen/Qwen3-Coder-Next-FP8/tree/da6e2ed27304dd39abadd9c82ef50e8de67bdd4c"
+    },
+    "hidden_size": {
+      "file_value": 2048,
+      "extracted": 2048,
+      "match": true,
+      "source_url": "https://huggingface.co/Qwen/Qwen3-Coder-Next-FP8/tree/da6e2ed27304dd39abadd9c82ef50e8de67bdd4c"
+    },
+    "num_attention_heads": {
+      "file_value": 16,
+      "extracted": 16,
+      "match": true,
+      "source_url": "https://huggingface.co/Qwen/Qwen3-Coder-Next-FP8/tree/da6e2ed27304dd39abadd9c82ef50e8de67bdd4c"
+    },
+    "vocab_size": {
+      "file_value": 151936,
+      "extracted": 151936,
+      "match": true,
+      "source_url": "https://huggingface.co/Qwen/Qwen3-Coder-Next-FP8/tree/da6e2ed27304dd39abadd9c82ef50e8de67bdd4c"
+    },
+    "torch_dtype": {
+      "file_value": "bfloat16",
+      "extracted": "bfloat16",
+      "match": true,
+      "source_url": "https://huggingface.co/Qwen/Qwen3-Coder-Next-FP8/tree/da6e2ed27304dd39abadd9c82ef50e8de67bdd4c"
+    },
+    "tie_word_embeddings": {
+      "file_value": false,
+      "extracted": false,
+      "match": true,
+      "source_url": "https://huggingface.co/Qwen/Qwen3-Coder-Next-FP8/tree/da6e2ed27304dd39abadd9c82ef50e8de67bdd4c"
+    },
+    "linear_conv_kernel_dim": {
+      "file_value": 4,
+      "extracted": 4,
+      "match": true,
+      "source_url": "https://huggingface.co/Qwen/Qwen3-Coder-Next-FP8/tree/da6e2ed27304dd39abadd9c82ef50e8de67bdd4c"
+    },
+    "linear_num_key_heads": {
+      "file_value": 16,
+      "extracted": 16,
+      "match": true,
+      "source_url": "https://huggingface.co/Qwen/Qwen3-Coder-Next-FP8/tree/da6e2ed27304dd39abadd9c82ef50e8de67bdd4c"
+    },
+    "linear_key_head_dim": {
+      "file_value": 128,
+      "extracted": 128,
+      "match": true,
+      "source_url": "https://huggingface.co/Qwen/Qwen3-Coder-Next-FP8/tree/da6e2ed27304dd39abadd9c82ef50e8de67bdd4c"
+    },
+    "linear_num_value_heads": {
+      "file_value": 32,
+      "extracted": 32,
+      "match": true,
+      "source_url": "https://huggingface.co/Qwen/Qwen3-Coder-Next-FP8/tree/da6e2ed27304dd39abadd9c82ef50e8de67bdd4c"
+    },
+    "linear_value_head_dim": {
+      "file_value": 128,
+      "extracted": 128,
+      "match": true,
+      "source_url": "https://huggingface.co/Qwen/Qwen3-Coder-Next-FP8/tree/da6e2ed27304dd39abadd9c82ef50e8de67bdd4c"
+    },
+    "num_key_value_heads": {
+      "file_value": 2,
+      "extracted": 2,
+      "match": true,
+      "source_url": "https://huggingface.co/Qwen/Qwen3-Coder-Next-FP8/tree/da6e2ed27304dd39abadd9c82ef50e8de67bdd4c"
+    },
+    "head_dim": {
+      "file_value": 256,
+      "extracted": 256,
+      "match": true,
+      "source_url": "https://huggingface.co/Qwen/Qwen3-Coder-Next-FP8/tree/da6e2ed27304dd39abadd9c82ef50e8de67bdd4c"
+    },
+    "max_context": {
+      "file_value": 262144,
+      "extracted": 262144,
+      "match": true,
+      "source_url": "https://huggingface.co/Qwen/Qwen3-Coder-Next-FP8/tree/da6e2ed27304dd39abadd9c82ef50e8de67bdd4c"
+    },
+    "num_experts": {
+      "file_value": 512,
+      "extracted": 512,
+      "match": true,
+      "source_url": "https://huggingface.co/Qwen/Qwen3-Coder-Next-FP8/tree/da6e2ed27304dd39abadd9c82ef50e8de67bdd4c"
+    },
+    "num_experts_per_tok": {
+      "file_value": 10,
+      "extracted": 10,
+      "match": true,
+      "source_url": "https://huggingface.co/Qwen/Qwen3-Coder-Next-FP8/tree/da6e2ed27304dd39abadd9c82ef50e8de67bdd4c"
+    },
+    "params_total": {
+      "file_value": 79679212800,
+      "extracted": 79679212800,
+      "match": true,
+      "source_url": "https://huggingface.co/Qwen/Qwen3-Coder-Next-FP8/tree/da6e2ed27304dd39abadd9c82ef50e8de67bdd4c"
+    },
+    "params_active": {
+      "file_value": 3875124480,
+      "extracted": 3875124480,
+      "match": true,
+      "source_url": "https://huggingface.co/Qwen/Qwen3-Coder-Next-FP8/tree/da6e2ed27304dd39abadd9c82ef50e8de67bdd4c"
+    }
+  },
+  "issues": [],
+  "notes": [
+    "params_total 79679212800 vs Hub API 79674391296 (+0.006%)"
+  ]
+}

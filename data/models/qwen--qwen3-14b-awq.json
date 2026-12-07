@@ -1,0 +1,140 @@
+{
+  "id": "Qwen/Qwen3-14B-AWQ",
+  "revision": "31c69efc29464b6bb0aee1398b5a7b50a99340c3",
+  "status": "candidate",
+  "engine_supported": true,
+  "architecture": {
+    "model_type": "qwen3",
+    "architectures": [
+      "Qwen3ForCausalLM"
+    ],
+    "attention": "gqa"
+  },
+  "fields": {
+    "num_hidden_layers": {
+      "value": 40,
+      "method": "file_metadata",
+      "status": "candidate",
+      "sources": [
+        {
+          "url": "https://huggingface.co/Qwen/Qwen3-14B-AWQ/blob/31c69efc29464b6bb0aee1398b5a7b50a99340c3/config.json",
+          "retrieved_at": "2026-12-05",
+          "excerpt": "num_hidden_layers: 40"
+        }
+      ]
+    },
+    "hidden_size": {
+      "value": 5120,
+      "method": "file_metadata",
+      "status": "candidate",
+      "sources": [
+        {
+          "url": "https://huggingface.co/Qwen/Qwen3-14B-AWQ/blob/31c69efc29464b6bb0aee1398b5a7b50a99340c3/config.json",
+          "retrieved_at": "2026-12-05",
+          "excerpt": "hidden_size: 5120"
+        }
+      ]
+    },
+    "num_attention_heads": {
+      "value": 40,
+      "method": "file_metadata",
+      "status": "candidate",
+      "sources": [
+        {
+          "url": "https://huggingface.co/Qwen/Qwen3-14B-AWQ/blob/31c69efc29464b6bb0aee1398b5a7b50a99340c3/config.json",
+          "retrieved_at": "2026-12-05",
+          "excerpt": "num_attention_heads: 40"
+        }
+      ]
+    },
+    "vocab_size": {
+      "value": 151936,
+      "method": "file_metadata",
+      "status": "candidate",
+      "sources": [
+        {
+          "url": "https://huggingface.co/Qwen/Qwen3-14B-AWQ/blob/31c69efc29464b6bb0aee1398b5a7b50a99340c3/config.json",
+          "retrieved_at": "2026-12-05",
+          "excerpt": "vocab_size: 151936"
+        }
+      ]
+    },
+    "torch_dtype": {
+      "value": "float16",
+      "method": "file_metadata",
+      "status": "candidate",
+      "sources": [
+        {
+          "url": "https://huggingface.co/Qwen/Qwen3-14B-AWQ/blob/31c69efc29464b6bb0aee1398b5a7b50a99340c3/config.json",
+          "retrieved_at": "2026-12-05",
+          "excerpt": "torch_dtype: float16"
+        }
+      ]
+    },
+    "tie_word_embeddings": {
+      "value": false,
+      "method": "file_metadata",
+      "status": "candidate",
+      "sources": [
+        {
+          "url": "https://huggingface.co/Qwen/Qwen3-14B-AWQ/blob/31c69efc29464b6bb0aee1398b5a7b50a99340c3/config.json",
+          "retrieved_at": "2026-12-05",
+          "excerpt": "tie_word_embeddings: False"
+        }
+      ]
+    },
+    "num_key_value_heads": {
+      "value": 8,
+      "method": "file_metadata",
+      "status": "candidate",
+      "sources": [
+        {
+          "url": "https://huggingface.co/Qwen/Qwen3-14B-AWQ/blob/31c69efc29464b6bb0aee1398b5a7b50a99340c3/config.json",
+          "retrieved_at": "2026-12-05",
+          "excerpt": "num_key_value_heads: 8"
+        }
+      ]
+    },
+    "head_dim": {
+      "value": 128,
+      "method": "file_metadata",
+      "status": "candidate",
+      "sources": [
+        {
+          "url": "https://huggingface.co/Qwen/Qwen3-14B-AWQ/blob/31c69efc29464b6bb0aee1398b5a7b50a99340c3/config.json",
+          "retrieved_at": "2026-12-05",
+          "excerpt": "head_dim: 128"
+        }
+      ]
+    },
+    "max_context": {
+      "value": 40960,
+      "method": "file_metadata",
+      "status": "candidate",
+      "sources": [
+        {
+          "url": "https://huggingface.co/Qwen/Qwen3-14B-AWQ/blob/31c69efc29464b6bb0aee1398b5a7b50a99340c3/config.json",
+          "retrieved_at": "2026-12-05",
+          "excerpt": "max_position_embeddings: 40960"
+        }
+      ],
+      "unit": "tokens"
+    },
+    "params_total": {
+      "value": 3323878400,
+      "method": "file_metadata",
+      "status": "candidate",
+      "sources": [
+        {
+          "url": "https://huggingface.co/Qwen/Qwen3-14B-AWQ/tree/31c69efc29464b6bb0aee1398b5a7b50a99340c3",
+          "retrieved_at": "2026-12-05"
+        }
+      ],
+      "note": "Parameters by storage dtype (MXFP4 *_blocks count 2 per byte, *_scales excluded): {'I32': 1664409600, 'BF16': 1659468800}"
+    }
+  },
+  "notes": [
+    "BLOCKER: packed dtypes ['I32'] in headers: element count is not the parameter count",
+    "BLOCKER: header params 3323878400 vs Hub API 14768307200 differ by 77.49%"
+  ]
+}
