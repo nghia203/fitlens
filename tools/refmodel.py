@@ -18,6 +18,9 @@ Formulas follow the proposal ("Mô hình tính toán"):
 """
 from __future__ import annotations
 
+import bisect
+import struct
+
 # Bytes per KV element. q8_0 / q4_0 are llama.cpp block formats:
 # q8_0 = 32 int8 + 1 fp16 scale = 34 bytes per 32 values; q4_0 = 16 + 2 = 18 bytes per 32.
 KV_BYTES = {
@@ -178,6 +181,39 @@ def layer_memory(model: dict, context_tokens: int, sequences: int = 1, kv_dtype:
     return out
 
 
+def _f32(x: float) -> float:
+    return struct.unpack("f", struct.pack("f", x))[0]
+
+
+def layer_device(il: int, n_layer: int, n_gpu_layers: int, tensor_split: list[float]):
+    """llama.cpp (--split-mode layer) device of layer il; il == n_layer is the output layer.
+    Returns "cpu" or a GPU index. Split points are cumulative shares of tensor_split, in float32."""
+    if n_layer <= 0 or n_gpu_layers < 0 or not tensor_split or any(x < 0 for x in tensor_split):
+        raise EngineError("need n_layer > 0, n_gpu_layers >= 0 and non-negative tensor_split")
+    first_gpu_layer = max(n_layer + 1 - n_gpu_layers, 0)
+    gpu_layers = min(n_gpu_layers, n_layer + 1)
+    if il < first_gpu_layer or il - first_gpu_layer >= gpu_layers:
+        return "cpu"
+    cumulative, running = [], _f32(0.0)
+    for share in tensor_split:
+        running = _f32(running + _f32(share))
+        cumulative.append(running)
+    count = len(tensor_split)
+    points = [_f32(c / running) if running else _f32((k + 1) / count) for k, c in enumerate(cumulative)]
+    pos = _f32((il - first_gpu_layer) / gpu_layers)
+    return min(bisect.bisect_right(points, pos), count - 1)
+
+
+def device_kv_cache_bytes(model: dict, device, n_gpu_layers: int, tensor_split: list[float], context_tokens: int,
+                          sequences: int = 1, kv_dtype: str = "f16", indexer_dtype: str | None = None) -> float:
+    """KV cache held by one device: each offloaded layer keeps its cache on its own device."""
+    if device != "cpu" and not (0 <= device < len(tensor_split)):
+        raise EngineError(f"device {device!r} not in tensor_split")
+    n = int(model["num_hidden_layers"])
+    return sum(l["kv_cache_bytes"] for l in layer_memory(model, context_tokens, sequences, kv_dtype, indexer_dtype)
+               if layer_device(l["index"], n, n_gpu_layers, tensor_split) == device)
+
+
 def decode_upper_bound_tps(active_weight_bytes: float, kv_bytes_read: float, bandwidth_gbs: float) -> float:
     """Memory-bandwidth roofline for batch-1 decode (tokens/s)."""
     if bandwidth_gbs <= 0:
@@ -204,6 +240,9 @@ def evaluate(case_input: dict, metric: str, efficiency: float | None = None) -> 
         if value is None:
             raise EngineError("linear_attention layer needs the Gated DeltaNet sizes")
         return value
+    if metric == "device_kv_cache_bytes":
+        return device_kv_cache_bytes(model, case_input["device"], case_input["n_gpu_layers"], case_input["tensor_split"],
+                                     ctx, seqs, kv_dtype, idx_dtype)
     if metric == "active_weights_bytes":
         return weights_bytes(active_params(model), case_input["weight_bpw"])
     if metric == "decode_tokens_per_s":
