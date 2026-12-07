@@ -1,0 +1,41 @@
+{
+  "id": "azure-standard-e4as-v4",
+  "vendor": "amd",
+  "name": "Azure Standard_E4as_v4 (4 vCPU AMD EPYC 7452, 32 GB)",
+  "kind": "cpu",
+  "status": "candidate",
+  "fields": {
+    "memory_gb": {
+      "value": 32,
+      "unit": "GB",
+      "method": "vendor_spec",
+      "status": "candidate",
+      "sources": [
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/virtual-machines/sizes/memory-optimized/easv4-series",
+          "title": "Easv4 sizes series (Microsoft Learn)",
+          "retrieved_at": "2026-12-07",
+          "excerpt": "Size Name vCPUs (Qty.) Memory (GB) Standard_E2as_v4 2 16 Standard_E4as_v4 4 32"
+        }
+      ],
+      "note": "Bảng kích thước ghi 'Memory (GB)' nhưng phần Host specifications ghi GiB; VM đo được free -m total 32041 MiB (~33,6 GB), xem reports/runs/azure-bench-2026-12-07-standard_e4as_v4/free.txt."
+    },
+    "memory_bandwidth_gbs": {
+      "value": null,
+      "unit": "GB/s",
+      "method": "vendor_spec",
+      "status": "candidate",
+      "sources": [
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/virtual-machines/sizes/memory-optimized/easv4-series",
+          "title": "Easv4 sizes series (Microsoft Learn)",
+          "retrieved_at": "2026-12-07"
+        }
+      ],
+      "note": "Microsoft không công bố băng thông RAM cho từng VM; VM chỉ được 2 lõi vật lý (4 vCPU, SMT) trên host EPYC 7452 dùng chung, nên không dùng băng thông của cả socket."
+    }
+  },
+  "notes": [
+    "Series Easv4 chạy trên EPYC 7452 hoặc EPYC 7763v; hồ sơ này ứng với máy đo ngày 2026-12-07 (lscpu: AMD EPYC 7452, 2 lõi x 2 thread, L3 16 MiB)."
+  ]
+}

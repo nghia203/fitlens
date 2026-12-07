@@ -1,0 +1,55 @@
+{
+  "id": "azure-standard-nd96isr-h100-v5-eastus",
+  "provider": "azure",
+  "instance": "Standard_ND96isr_H100_v5",
+  "region": "eastus",
+  "hardware_id": "nvidia-h100-sxm",
+  "status": "provisional",
+  "fields": {
+    "gpu_count": {
+      "value": 8,
+      "method": "vendor_spec",
+      "status": "provisional",
+      "sources": [
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/virtual-machines/sizes/gpu-accelerated/ndh100v5-series",
+          "title": "ND-H100-v5 sizes series (Microsoft Learn)",
+          "excerpt": "Accelerators 8 GPUs Nvidia H100 GPU (80GB) ... Standard_ND96isr_H100_v5 8 640",
+          "retrieved_at": "2026-12-07"
+        }
+      ],
+      "note": "Microsoft không ghi SXM hay PCIe; 80 GB + NVLink khớp H100 SXM."
+    },
+    "usd_per_hour": {
+      "value": 98.32,
+      "unit": "USD/h",
+      "method": "vendor_spec",
+      "status": "provisional",
+      "sources": [
+        {
+          "url": "https://prices.azure.com/api/retail/prices?%24filter=serviceName+eq+%27Virtual+Machines%27+and+armSkuName+eq+%27Standard_ND96isr_H100_v5%27+and+armRegionName+eq+%27eastus%27+and+priceType+eq+%27Consumption%27",
+          "title": "Azure Retail Prices API",
+          "retrieved_at": "2026-12-07",
+          "excerpt": "on-demand, Linux, retailPrice 98.32 USD / 1 Hour"
+        }
+      ]
+    },
+    "usd_per_hour_spot": {
+      "value": 18.169536,
+      "unit": "USD/h",
+      "method": "vendor_spec",
+      "status": "provisional",
+      "sources": [
+        {
+          "url": "https://prices.azure.com/api/retail/prices?%24filter=serviceName+eq+%27Virtual+Machines%27+and+armSkuName+eq+%27Standard_ND96isr_H100_v5%27+and+armRegionName+eq+%27eastus%27+and+priceType+eq+%27Consumption%27",
+          "title": "Azure Retail Prices API",
+          "retrieved_at": "2026-12-07",
+          "excerpt": "Spot, Linux, retailPrice 18.169536 USD / 1 Hour"
+        }
+      ]
+    }
+  },
+  "notes": [
+    "Giá bán lẻ công khai, chưa trừ giảm giá cam kết; Spot có thể bị thu hồi bất cứ lúc nào."
+  ]
+}

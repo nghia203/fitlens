@@ -84,7 +84,7 @@ def main() -> int:
         folder = cfg["path"].split("/", 1)[1]
         limit = parse_duration(cfg.get("stale_after") or cfg["check_every"]) * (1 if cfg.get("stale_after") else 2)
         counts[ds] = Counter()
-        for p in iter_data_files(folder) if folder in ("runtimes", "quant", "benchmarks") else []:
+        for p in iter_data_files(folder) if folder in ("runtimes", "quant", "benchmarks", "prices") else []:
             r = load_json(p)
             counts[ds][r.get("status", "?")] += 1
             newest = max((d for _, f in sourced_fields(r) if (d := newest_date(f))), default=None)

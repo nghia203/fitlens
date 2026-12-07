@@ -21,6 +21,7 @@ DATASETS = {
     "quant": "quant.schema.json",
     "golden": "golden.schema.json",
     "benchmarks": "benchmark.schema.json",
+    "prices": "price.schema.json",
 }
 
 STATUS_RANK = {"candidate": 0, "provisional": 1, "verified": 2, "deprecated": -1}
