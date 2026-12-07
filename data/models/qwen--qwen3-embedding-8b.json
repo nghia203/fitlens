@@ -1,7 +1,7 @@
 {
   "id": "Qwen/Qwen3-Embedding-8B",
   "revision": "1d8ad4ca9b3dd8059ad90a75d4983776a23d44af",
-  "status": "verified",
+  "status": "deprecated",
   "engine_supported": true,
   "architecture": {
     "model_type": "qwen3",
@@ -154,6 +154,7 @@
     }
   },
   "notes": [
-    "Hub API parameter count agrees within 0.000%."
+    "Hub API parameter count agrees within 0.000%.",
+    "Deprecated 2026-12-07 theo yêu cầu của nghia203: danh mục chỉ giữ model open weight ra đời từ 2026-01-01 (ngày tạo repo gốc trên Hugging Face: Qwen/Qwen3-Embedding-8B tạo 2025-06-03 <- Qwen/Qwen3-8B-Base tạo 2025-04-28). Giá trị giữ nguyên để tra lịch sử và cho các ca đo cũ."
   ]
 }

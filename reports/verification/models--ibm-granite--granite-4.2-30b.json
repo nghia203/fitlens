@@ -1,0 +1,69 @@
+{
+  "record": "data/models/ibm-granite--granite-4.2-30b.json",
+  "verifier": "tools/verify_hf.py",
+  "date": "2026-12-07",
+  "verdict": "agree",
+  "fields": {
+    "num_hidden_layers": {
+      "file_value": 64,
+      "extracted": 64,
+      "match": true,
+      "source_url": "https://huggingface.co/ibm-granite/granite-4.2-30b/tree/9e668ce1c538387ef24d3644e9b0606647762636"
+    },
+    "hidden_size": {
+      "file_value": 4096,
+      "extracted": 4096,
+      "match": true,
+      "source_url": "https://huggingface.co/ibm-granite/granite-4.2-30b/tree/9e668ce1c538387ef24d3644e9b0606647762636"
+    },
+    "num_attention_heads": {
+      "file_value": 32,
+      "extracted": 32,
+      "match": true,
+      "source_url": "https://huggingface.co/ibm-granite/granite-4.2-30b/tree/9e668ce1c538387ef24d3644e9b0606647762636"
+    },
+    "vocab_size": {
+      "file_value": 100352,
+      "extracted": 100352,
+      "match": true,
+      "source_url": "https://huggingface.co/ibm-granite/granite-4.2-30b/tree/9e668ce1c538387ef24d3644e9b0606647762636"
+    },
+    "torch_dtype": {
+      "file_value": "bfloat16",
+      "extracted": "bfloat16",
+      "match": true,
+      "source_url": "https://huggingface.co/ibm-granite/granite-4.2-30b/tree/9e668ce1c538387ef24d3644e9b0606647762636"
+    },
+    "tie_word_embeddings": {
+      "file_value": false,
+      "extracted": false,
+      "match": true,
+      "source_url": "https://huggingface.co/ibm-granite/granite-4.2-30b/tree/9e668ce1c538387ef24d3644e9b0606647762636"
+    },
+    "num_key_value_heads": {
+      "file_value": 8,
+      "extracted": 8,
+      "match": true,
+      "source_url": "https://huggingface.co/ibm-granite/granite-4.2-30b/tree/9e668ce1c538387ef24d3644e9b0606647762636"
+    },
+    "head_dim": {
+      "file_value": 128,
+      "extracted": 128,
+      "match": true,
+      "source_url": "https://huggingface.co/ibm-granite/granite-4.2-30b/tree/9e668ce1c538387ef24d3644e9b0606647762636"
+    },
+    "max_context": {
+      "file_value": 131072,
+      "extracted": 131072,
+      "match": true,
+      "source_url": "https://huggingface.co/ibm-granite/granite-4.2-30b/tree/9e668ce1c538387ef24d3644e9b0606647762636"
+    },
+    "params_total": {
+      "file_value": 29276770304,
+      "extracted": 29276770304,
+      "match": true,
+      "source_url": "https://huggingface.co/ibm-granite/granite-4.2-30b/tree/9e668ce1c538387ef24d3644e9b0606647762636"
+    }
+  },
+  "issues": []
+}

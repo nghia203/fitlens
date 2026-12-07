@@ -25,6 +25,9 @@ datasets:
       per_author_limit: 20
       top_downloads_limit: 50
       pipeline_tag: text-generation
+      # Phạm vi model (xem docs/data-policy.md "Phạm vi dữ liệu"). Chưa tool nào áp tự động.
+      released_on_or_after: 2026-01-01     # ngày tạo repo gốc trên Hugging Face
+      require_open_weights: true           # tải được file trọng số công khai (kể cả repo gated cần đồng ý license)
     slo:
       new_popular_model_visible_within: 18d   # ở trạng thái provisional; khoảng giữa hai đợt tối đa 17 ngày
       revision_recheck_every: 14d             # kiểm tra commit mới trên Hub
@@ -37,6 +40,8 @@ datasets:
     path: data/hardware
     check_every: 14d
     discovery:
+      # Danh sách GPU cần có hồ sơ = các GPU đang cho thuê trên vast.ai. Thông số vẫn lấy từ primary_sources.
+      catalog_source: vast.ai
       primary_sources: [nvidia.com, amd.com, apple.com, intel.com]
       blocked_sources: [techpowerup.com, corsproxy.io]   # robots.txt chặn bot / proxy bên thứ ba
     slo:

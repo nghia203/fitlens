@@ -1,0 +1,80 @@
+{
+  "record": "data/hardware/nvidia-rtx-pro-6000-blackwell-server.json",
+  "verifier": "data-verifier",
+  "date": "2026-12-07",
+  "verdict": "agree",
+  "verdict_reason": "Cả 5 trường provisional khớp tuyệt đối với trang sản phẩm. fp16_tflops_dense và nvlink_supported là candidate (null), không tính vào verdict; lý do candidate đúng: trang ghi 'FP16 | BF16 Tensor Core 1 PFLOP' không kèm điều kiện dense/sparsity, và bảng thông số không có dòng NVLink.",
+  "fields": {
+    "memory_gb": {
+      "file_value": 96,
+      "extracted": 96,
+      "match": true,
+      "unit": "GB",
+      "source_url": "https://www.nvidia.com/en-us/data-center/rtx-pro-6000-blackwell-server-edition/",
+      "found_text": "GPU Memory 96 GB GDDR7",
+      "verdict": "agree"
+    },
+    "memory_type": {
+      "file_value": "GDDR7",
+      "extracted": "GDDR7",
+      "match": true,
+      "unit": null,
+      "source_url": "https://www.nvidia.com/en-us/data-center/rtx-pro-6000-blackwell-server-edition/",
+      "found_text": "GPU Memory 96GB GDDR7 with ECC",
+      "verdict": "agree"
+    },
+    "memory_bus_bits": {
+      "file_value": 512,
+      "extracted": 512,
+      "match": true,
+      "unit": "bit",
+      "source_url": "https://www.nvidia.com/en-us/data-center/rtx-pro-6000-blackwell-server-edition/",
+      "found_text": "Memory Interface 512-bit",
+      "verdict": "agree"
+    },
+    "memory_bandwidth_gbs": {
+      "file_value": 1597,
+      "extracted": 1597,
+      "match": true,
+      "unit": "GB/s",
+      "source_url": "https://www.nvidia.com/en-us/data-center/rtx-pro-6000-blackwell-server-edition/",
+      "found_text": "Memory Bandwidth 1597 GB/s",
+      "verdict": "agree"
+    },
+    "fp16_tflops_dense": {
+      "file_value": null,
+      "extracted": null,
+      "match": true,
+      "unit": "TFLOPS",
+      "source_url": "https://www.nvidia.com/en-us/data-center/rtx-pro-6000-blackwell-server-edition/",
+      "found_text": "FP16 | BF16 Tensor Core 1 PFLOP (không có chú thích dense/sparsity trên trang)",
+      "verdict": "agree",
+      "note": "candidate: không tính vào verdict tổng"
+    },
+    "nvlink_supported": {
+      "file_value": null,
+      "extracted": null,
+      "match": true,
+      "unit": null,
+      "source_url": "https://www.nvidia.com/en-us/data-center/rtx-pro-6000-blackwell-server-edition/",
+      "found_text": "Bảng Specifications không có dòng NVLink",
+      "verdict": "agree",
+      "note": "candidate: không tính vào verdict tổng"
+    },
+    "tdp_w": {
+      "file_value": 600,
+      "extracted": 600,
+      "match": true,
+      "unit": "W",
+      "source_url": "https://www.nvidia.com/en-us/data-center/rtx-pro-6000-blackwell-server-edition/",
+      "found_text": "Max Power Consumption Up to 600W (configurable)",
+      "verdict": "agree"
+    }
+  },
+  "issues": [
+    "Không có lỗi ở trường provisional.",
+    "tdp_w=600 là số 'Up to ... (configurable)'; note đã ghi điều kiện.",
+    "Tôi đã kiểm khối 'Quick Specs' không nằm trong HTML comment; giá trị hiển thị thật.",
+    "fp16_tflops_dense candidate: đồng ý không suy từ 1 PFLOP; trang không nói có sparsity hay không."
+  ]
+}

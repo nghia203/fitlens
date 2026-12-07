@@ -1,7 +1,7 @@
 {
   "id": "Qwen/Qwen3-14B-AWQ",
   "revision": "31c69efc29464b6bb0aee1398b5a7b50a99340c3",
-  "status": "candidate",
+  "status": "deprecated",
   "engine_supported": true,
   "architecture": {
     "model_type": "qwen3",
@@ -135,6 +135,7 @@
   },
   "notes": [
     "BLOCKER: packed dtypes ['I32'] in headers: element count is not the parameter count",
-    "BLOCKER: header params 3323878400 vs Hub API 14768307200 differ by 77.49%"
+    "BLOCKER: header params 3323878400 vs Hub API 14768307200 differ by 77.49%",
+    "Deprecated 2026-12-07 theo yêu cầu của nghia203: danh mục chỉ giữ model open weight ra đời từ 2026-01-01 (ngày tạo repo gốc trên Hugging Face: Qwen/Qwen3-14B-AWQ tạo 2025-05-01 <- Qwen/Qwen3-14B tạo 2025-04-27). Giá trị giữ nguyên để tra lịch sử và cho các ca đo cũ."
   ]
 }

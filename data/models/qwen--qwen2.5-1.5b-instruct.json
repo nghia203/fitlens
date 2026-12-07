@@ -1,7 +1,7 @@
 {
   "id": "Qwen/Qwen2.5-1.5B-Instruct",
   "revision": "989aa7980e4cf806f80c7fef2b1adb7bc71aa306",
-  "status": "verified",
+  "status": "deprecated",
   "engine_supported": true,
   "architecture": {
     "model_type": "qwen2",
@@ -154,6 +154,7 @@
     }
   },
   "notes": [
-    "Hub API parameter count agrees within 0.000%."
+    "Hub API parameter count agrees within 0.000%.",
+    "Deprecated 2026-12-07 theo yêu cầu của nghia203: danh mục chỉ giữ model open weight ra đời từ 2026-01-01 (ngày tạo repo gốc trên Hugging Face: Qwen/Qwen2.5-1.5B-Instruct tạo 2024-09-17 <- Qwen/Qwen2.5-1.5B tạo 2024-09-15). Giá trị giữ nguyên để tra lịch sử và cho các ca đo cũ."
   ]
 }

@@ -1,7 +1,7 @@
 {
   "id": "NousResearch/Llama-2-7b-hf",
   "revision": "8efe6c9b93655b934e27bd9981e3ec13e55aee9d",
-  "status": "provisional",
+  "status": "deprecated",
   "engine_supported": true,
   "architecture": {
     "model_type": "llama",
@@ -134,6 +134,7 @@
     }
   },
   "notes": [
-    "Hub API parameter count agrees within 0.000%."
+    "Hub API parameter count agrees within 0.000%.",
+    "Deprecated 2026-12-07 theo yêu cầu của nghia203: danh mục chỉ giữ model open weight ra đời từ 2026-01-01 (ngày tạo repo gốc trên Hugging Face: NousResearch/Llama-2-7b-hf tạo 2023-07-18). Giá trị giữ nguyên để tra lịch sử và cho các ca đo cũ."
   ]
 }

@@ -1,0 +1,160 @@
+{
+  "id": "nvidia-h200-sxm",
+  "vendor": "nvidia",
+  "name": "NVIDIA H200 SXM",
+  "kind": "datacenter_gpu",
+  "status": "provisional",
+  "notes": [
+    "Trang hãng gắn chú thích 1 cho cột thông số: 'Preliminary specifications. May be subject to change.'",
+    "H200 NVL là hồ sơ riêng (chưa có)."
+  ],
+  "fields": {
+    "memory_gb": {
+      "value": 141,
+      "unit": "GB",
+      "method": "vendor_spec",
+      "status": "provisional",
+      "sources": [
+        {
+          "url": "https://www.nvidia.com/en-us/data-center/h200/",
+          "title": "NVIDIA H200 Tensor Core GPU",
+          "retrieved_at": "2026-12-07",
+          "excerpt": "the NVIDIA H200 is the first GPU to offer 141 gigabytes (GB) of HBM3e memory at 4.8 terabytes per second (TB/s)"
+        }
+      ]
+    },
+    "memory_type": {
+      "value": "HBM3e",
+      "method": "vendor_spec",
+      "status": "provisional",
+      "sources": [
+        {
+          "url": "https://www.nvidia.com/en-us/data-center/h200/",
+          "retrieved_at": "2026-12-07",
+          "excerpt": "the NVIDIA H200 is the first GPU to offer 141 gigabytes (GB) of HBM3e memory at 4.8 terabytes per second (TB/s)"
+        }
+      ]
+    },
+    "memory_bandwidth_gbs": {
+      "value": 4800,
+      "unit": "GB/s",
+      "method": "vendor_spec",
+      "status": "provisional",
+      "note": "Hãng ghi 4.8TB/s, đổi thành 4800 GB/s.",
+      "sources": [
+        {
+          "url": "https://www.nvidia.com/en-us/data-center/h200/",
+          "retrieved_at": "2026-12-07",
+          "excerpt": "Specifications table, H200 SXM column: GPU Memory Bandwidth 4.8TB/s"
+        }
+      ]
+    },
+    "fp16_tflops_sparse": {
+      "value": 1979,
+      "unit": "TFLOPS",
+      "method": "vendor_spec",
+      "status": "provisional",
+      "note": "Trang hãng gắn chú thích 2 'With sparsity.' cho các dòng Tensor Core.",
+      "sources": [
+        {
+          "url": "https://www.nvidia.com/en-us/data-center/h200/",
+          "retrieved_at": "2026-12-07",
+          "excerpt": "FP16 Tensor Core2 1,979 TFLOPS ... 2 With sparsity."
+        }
+      ]
+    },
+    "fp16_tflops_dense": {
+      "value": null,
+      "unit": "TFLOPS",
+      "method": "vendor_spec",
+      "status": "candidate",
+      "note": "Trang H200 chỉ ghi số with sparsity. Cần datasheet/whitepaper của hãng ghi số dense cho H200 SXM. Không tự chia đôi.",
+      "sources": [
+        {
+          "url": "https://www.nvidia.com/en-us/data-center/h200/",
+          "retrieved_at": "2026-12-07"
+        }
+      ]
+    },
+    "fp8_tflops_sparse": {
+      "value": 3958,
+      "unit": "TFLOPS",
+      "method": "vendor_spec",
+      "status": "provisional",
+      "note": "With sparsity (chú thích 2 trên trang hãng).",
+      "sources": [
+        {
+          "url": "https://www.nvidia.com/en-us/data-center/h200/",
+          "retrieved_at": "2026-12-07",
+          "excerpt": "FP8 Tensor Core2 3,958 TFLOPS ... 2 With sparsity."
+        }
+      ]
+    },
+    "int8_tops": {
+      "value": null,
+      "unit": "TOPS",
+      "method": "vendor_spec",
+      "status": "candidate",
+      "note": "Trang hãng chỉ ghi 'INT8 Tensor Core2 3,958 TFLOPS' với chú thích with sparsity; schema không có trường int8 sparse. Cần nguồn hãng ghi số INT8 dense.",
+      "sources": [
+        {
+          "url": "https://www.nvidia.com/en-us/data-center/h200/",
+          "retrieved_at": "2026-12-07",
+          "excerpt": "INT8 Tensor Core2 3,958 TFLOPS"
+        }
+      ]
+    },
+    "interconnect_type": {
+      "value": "NVLink",
+      "method": "vendor_spec",
+      "status": "provisional",
+      "sources": [
+        {
+          "url": "https://www.nvidia.com/en-us/data-center/h200/",
+          "retrieved_at": "2026-12-07",
+          "excerpt": "Interconnect NVIDIA NVLink: 900GB/s PCIe Gen5: 128GB/s"
+        }
+      ]
+    },
+    "interconnect_bandwidth_gbs": {
+      "value": 900,
+      "unit": "GB/s",
+      "method": "vendor_spec",
+      "status": "provisional",
+      "note": "Băng thông NVLink theo trang hãng; giống H100 SXM là tổng hai chiều, trang H200 không ghi rõ chiều.",
+      "sources": [
+        {
+          "url": "https://www.nvidia.com/en-us/data-center/h200/",
+          "retrieved_at": "2026-12-07",
+          "excerpt": "Interconnect NVIDIA NVLink: 900GB/s PCIe Gen5: 128GB/s"
+        }
+      ]
+    },
+    "nvlink_supported": {
+      "value": true,
+      "method": "vendor_spec",
+      "status": "provisional",
+      "sources": [
+        {
+          "url": "https://www.nvidia.com/en-us/data-center/h200/",
+          "retrieved_at": "2026-12-07",
+          "excerpt": "Interconnect NVIDIA NVLink: 900GB/s PCIe Gen5: 128GB/s"
+        }
+      ]
+    },
+    "tdp_w": {
+      "value": 700,
+      "unit": "W",
+      "method": "vendor_spec",
+      "status": "provisional",
+      "note": "Hãng ghi 'Up to 700W (configurable)': mức tối đa.",
+      "sources": [
+        {
+          "url": "https://www.nvidia.com/en-us/data-center/h200/",
+          "retrieved_at": "2026-12-07",
+          "excerpt": "Max Thermal Design Power (TDP) Up to 700W (configurable)"
+        }
+      ]
+    }
+  }
+}
