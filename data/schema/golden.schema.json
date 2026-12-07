@@ -27,6 +27,9 @@
         "context_tokens": { "type": "integer", "minimum": 1 },
         "sequences": { "type": "integer", "minimum": 1 },
         "layer_index": { "description": "layer_kv_cache_bytes / layer_recurrent_state_bytes: chỉ số layer (0 = đầu tiên).", "type": "integer", "minimum": 0 },
+        "n_gpu_layers": { "description": "device_*: số layer đưa lên GPU như -ngl của llama.cpp (tính cả layer output, nên n_layer + 1 = tất cả).", "type": "integer", "minimum": 0 },
+        "tensor_split": { "description": "device_*: tỷ lệ chia layer giữa các GPU như -ts của llama.cpp (mặc định của llama.cpp là bộ nhớ trống của từng GPU).", "type": "array", "items": { "type": "number", "minimum": 0 }, "minItems": 1 },
+        "device": { "description": "device_*: thiết bị cần lấy: \"cpu\" hoặc chỉ số GPU (0 = đầu tiên).", "oneOf": [{ "const": "cpu" }, { "type": "integer", "minimum": 0 }] },
         "include_mtp": { "description": "weights_bytes: GGUF có chứa đầu MTP (mtp.*) hay không; true thì cộng params_mtp vào params_language.", "type": "boolean" }
       }
     },
@@ -34,7 +37,7 @@
       "type": "object",
       "required": ["metric", "value", "unit"],
       "properties": {
-        "metric": { "enum": ["kv_cache_bytes", "recurrent_state_bytes", "layer_kv_cache_bytes", "layer_recurrent_state_bytes", "weights_bytes", "active_weights_bytes", "total_vram_bytes", "decode_tokens_per_s", "prefill_tokens_per_s"] },
+        "metric": { "enum": ["kv_cache_bytes", "recurrent_state_bytes", "layer_kv_cache_bytes", "layer_recurrent_state_bytes", "device_kv_cache_bytes", "weights_bytes", "active_weights_bytes", "total_vram_bytes", "decode_tokens_per_s", "prefill_tokens_per_s"] },
         "value": { "type": "number" },
         "unit": { "type": "string" }
       }

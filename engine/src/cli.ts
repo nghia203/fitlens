@@ -1,5 +1,6 @@
 // Reads a JSON array of {id, input, metric} from stdin and prints {id: value | {error}}.
 // Used by tools/accuracy.py to cross-check the TypeScript engine against tools/refmodel.py.
+import { deviceMemory, type Device } from "./split.ts";
 import { activeParams, kvCacheBytes, layerMemory, recurrentStateBytes, weightParams, weightsBytes, type IndexerDtype, type KvDtype, type ModelShape } from "./memory.ts";
 
 interface Job {
@@ -14,6 +15,9 @@ interface Job {
     weight_bpw?: number;
     include_mtp?: boolean;
     layer_index?: number;
+    n_gpu_layers?: number;
+    tensor_split?: number[];
+    device?: Device;
   };
 }
 
@@ -37,6 +41,11 @@ for (const job of jobs) {
       const v = job.metric === "layer_kv_cache_bytes" ? layer.kv_cache_bytes : layer.recurrent_state_bytes;
       if (v == null) throw new Error("linear_attention layer needs the Gated DeltaNet sizes");
       out[job.id] = v;
+    } else if (job.metric === "device_kv_cache_bytes") {
+      const d = deviceMemory(i.model, i.n_gpu_layers ?? NaN, i.tensor_split ?? [], i.context_tokens ?? 4096, i.sequences ?? 1, i.kv_dtype ?? "f16", i.indexer_dtype)
+        .find((x) => x.device === i.device);
+      if (!d) throw new Error(`device ${i.device} not in tensor_split`);
+      out[job.id] = d.kv_cache_bytes;
     } else if (job.metric === "active_weights_bytes") {
       out[job.id] = weightsBytes(activeParams(i.model), i.weight_bpw ?? NaN);
     } else {
