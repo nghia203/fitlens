@@ -1,7 +1,7 @@
 {
   "id": "Qwen/Qwen3-4B-Instruct-2507-FP8",
   "revision": "8591804019c8b22094c3b5b4454e0edc05dffc98",
-  "status": "verified",
+  "status": "deprecated",
   "engine_supported": true,
   "architecture": {
     "model_type": "qwen3",
@@ -154,6 +154,7 @@
     }
   },
   "notes": [
-    "Hub API parameter count agrees within 0.005%."
+    "Hub API parameter count agrees within 0.005%.",
+    "Deprecated 2026-12-07 theo yêu cầu của nghia203: danh mục chỉ giữ model open weight ra đời từ 2026-01-01 (ngày tạo repo gốc trên Hugging Face: Qwen/Qwen3-4B-Instruct-2507-FP8 tạo 2025-08-06 <- Qwen/Qwen3-4B-Instruct-2507 tạo 2025-08-05). Giá trị giữ nguyên để tra lịch sử và cho các ca đo cũ."
   ]
 }

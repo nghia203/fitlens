@@ -1,0 +1,181 @@
+{
+  "id": "microsoft/Aion-1.0-Instruct-2.3B",
+  "revision": "c29e95f3e7ad3df7f539aba7c362d3f654091563",
+  "status": "candidate",
+  "engine_supported": false,
+  "architecture": {
+    "model_type": "aion_instruct",
+    "architectures": [
+      "AionInstructForCausalLM"
+    ],
+    "attention": "hybrid"
+  },
+  "fields": {
+    "num_hidden_layers": {
+      "value": 28,
+      "method": "file_metadata",
+      "status": "candidate",
+      "sources": [
+        {
+          "url": "https://huggingface.co/microsoft/Aion-1.0-Instruct-2.3B/blob/c29e95f3e7ad3df7f539aba7c362d3f654091563/config.json",
+          "retrieved_at": "2026-12-07",
+          "excerpt": "num_hidden_layers: 28"
+        }
+      ]
+    },
+    "hidden_size": {
+      "value": 2048,
+      "method": "file_metadata",
+      "status": "candidate",
+      "sources": [
+        {
+          "url": "https://huggingface.co/microsoft/Aion-1.0-Instruct-2.3B/blob/c29e95f3e7ad3df7f539aba7c362d3f654091563/config.json",
+          "retrieved_at": "2026-12-07",
+          "excerpt": "hidden_size: 2048"
+        }
+      ]
+    },
+    "num_attention_heads": {
+      "value": 24,
+      "method": "file_metadata",
+      "status": "candidate",
+      "sources": [
+        {
+          "url": "https://huggingface.co/microsoft/Aion-1.0-Instruct-2.3B/blob/c29e95f3e7ad3df7f539aba7c362d3f654091563/config.json",
+          "retrieved_at": "2026-12-07",
+          "excerpt": "num_attention_heads: 24"
+        }
+      ]
+    },
+    "vocab_size": {
+      "value": 200029,
+      "method": "file_metadata",
+      "status": "candidate",
+      "sources": [
+        {
+          "url": "https://huggingface.co/microsoft/Aion-1.0-Instruct-2.3B/blob/c29e95f3e7ad3df7f539aba7c362d3f654091563/config.json",
+          "retrieved_at": "2026-12-07",
+          "excerpt": "vocab_size: 200029"
+        }
+      ]
+    },
+    "tie_word_embeddings": {
+      "value": true,
+      "method": "file_metadata",
+      "status": "candidate",
+      "sources": [
+        {
+          "url": "https://huggingface.co/microsoft/Aion-1.0-Instruct-2.3B/blob/c29e95f3e7ad3df7f539aba7c362d3f654091563/config.json",
+          "retrieved_at": "2026-12-07",
+          "excerpt": "tie_word_embeddings: True"
+        }
+      ]
+    },
+    "num_key_value_heads": {
+      "value": 8,
+      "method": "file_metadata",
+      "status": "candidate",
+      "sources": [
+        {
+          "url": "https://huggingface.co/microsoft/Aion-1.0-Instruct-2.3B/blob/c29e95f3e7ad3df7f539aba7c362d3f654091563/config.json",
+          "retrieved_at": "2026-12-07",
+          "excerpt": "num_key_value_heads: 8"
+        }
+      ]
+    },
+    "head_dim": {
+      "value": 128,
+      "method": "file_metadata",
+      "status": "candidate",
+      "sources": [
+        {
+          "url": "https://huggingface.co/microsoft/Aion-1.0-Instruct-2.3B/blob/c29e95f3e7ad3df7f539aba7c362d3f654091563/config.json",
+          "retrieved_at": "2026-12-07",
+          "excerpt": "head_dim: 128"
+        }
+      ]
+    },
+    "max_context": {
+      "value": 32768,
+      "method": "file_metadata",
+      "status": "candidate",
+      "sources": [
+        {
+          "url": "https://huggingface.co/microsoft/Aion-1.0-Instruct-2.3B/blob/c29e95f3e7ad3df7f539aba7c362d3f654091563/config.json",
+          "retrieved_at": "2026-12-07",
+          "excerpt": "max_position_embeddings: 32768"
+        }
+      ],
+      "unit": "tokens"
+    },
+    "layer_types": {
+      "value": [
+        "sliding_attention",
+        "sliding_attention",
+        "full_attention",
+        "full_attention",
+        "full_attention",
+        "sliding_attention",
+        "sliding_attention",
+        "sliding_attention",
+        "sliding_attention",
+        "full_attention",
+        "sliding_attention",
+        "sliding_attention",
+        "sliding_attention",
+        "full_attention",
+        "sliding_attention",
+        "full_attention",
+        "full_attention",
+        "sliding_attention",
+        "sliding_attention",
+        "sliding_attention",
+        "sliding_attention",
+        "sliding_attention",
+        "sliding_attention",
+        "sliding_attention",
+        "sliding_attention",
+        "sliding_attention",
+        "sliding_attention",
+        "sliding_attention"
+      ],
+      "method": "file_metadata",
+      "status": "candidate",
+      "sources": [
+        {
+          "url": "https://huggingface.co/microsoft/Aion-1.0-Instruct-2.3B/blob/c29e95f3e7ad3df7f539aba7c362d3f654091563/config.json",
+          "retrieved_at": "2026-12-07"
+        }
+      ]
+    },
+    "sliding_window": {
+      "value": 2048,
+      "method": "file_metadata",
+      "status": "candidate",
+      "sources": [
+        {
+          "url": "https://huggingface.co/microsoft/Aion-1.0-Instruct-2.3B/blob/c29e95f3e7ad3df7f539aba7c362d3f654091563/config.json",
+          "retrieved_at": "2026-12-07"
+        }
+      ],
+      "unit": "tokens"
+    },
+    "params_total": {
+      "value": 2288831488,
+      "method": "file_metadata",
+      "status": "candidate",
+      "sources": [
+        {
+          "url": "https://huggingface.co/microsoft/Aion-1.0-Instruct-2.3B/tree/c29e95f3e7ad3df7f539aba7c362d3f654091563",
+          "retrieved_at": "2026-12-07"
+        }
+      ],
+      "note": "Parameters by storage dtype (MXFP4 *_blocks count 2 per byte, *_scales excluded): {'BF16': 2288831488}"
+    }
+  },
+  "notes": [
+    "Hub API parameter count agrees within 0.000%.",
+    "Non-standard attention (hybrid) on a model_type without a golden case: needs engine-engineer.",
+    "BLOCKER: engine does not support attention=hybrid for model_type=aion_instruct"
+  ]
+}

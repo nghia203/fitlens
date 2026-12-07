@@ -1,0 +1,104 @@
+{
+  "record": "data/hardware/nvidia-a100-sxm4-40gb.json",
+  "verifier": "data-verifier",
+  "date": "2026-12-07",
+  "verdict": "agree",
+  "verdict_reason": "Cả 10 trường provisional khớp tuyệt đối với datasheet A100 (Jun21), cột A100 40GB SXM. Số sparsity (dấu *) được tách đúng khỏi số dense.",
+  "fields": {
+    "memory_gb": {
+      "file_value": 40,
+      "extracted": 40,
+      "match": true,
+      "unit": "GB",
+      "source_url": "https://nvidia.com/content/dam/en-zz/Solutions/Data-Center/a100/pdf/nvidia-a100-datasheet-us-nvidia-1758950-r4-web.pdf",
+      "found_text": "GPU Memory 40GB 80GB 40GB 80GB (cột 3 = A100 40GB SXM)",
+      "verdict": "agree"
+    },
+    "memory_type": {
+      "file_value": "HBM2",
+      "extracted": "HBM2",
+      "match": true,
+      "unit": null,
+      "source_url": "https://nvidia.com/content/dam/en-zz/Solutions/Data-Center/a100/pdf/nvidia-a100-datasheet-us-nvidia-1758950-r4-web.pdf",
+      "found_text": "HBM2 HBM2e HBM2 HBM2e",
+      "verdict": "agree"
+    },
+    "memory_bandwidth_gbs": {
+      "file_value": 1555,
+      "extracted": 1555,
+      "match": true,
+      "unit": "GB/s",
+      "source_url": "https://nvidia.com/content/dam/en-zz/Solutions/Data-Center/a100/pdf/nvidia-a100-datasheet-us-nvidia-1758950-r4-web.pdf",
+      "found_text": "GPU Memory Bandwidth 1,555GB/s 1,935GB/s 1,555GB/s 2,039GB/s",
+      "verdict": "agree"
+    },
+    "fp16_tflops_dense": {
+      "file_value": 312,
+      "extracted": 312,
+      "match": true,
+      "unit": "TFLOPS",
+      "source_url": "https://nvidia.com/content/dam/en-zz/Solutions/Data-Center/a100/pdf/nvidia-a100-datasheet-us-nvidia-1758950-r4-web.pdf",
+      "found_text": "FP16 Tensor Core 312 TFLOPS | 624 TFLOPS* ... * With sparsity",
+      "verdict": "agree"
+    },
+    "fp16_tflops_sparse": {
+      "file_value": 624,
+      "extracted": 624,
+      "match": true,
+      "unit": "TFLOPS",
+      "source_url": "https://nvidia.com/content/dam/en-zz/Solutions/Data-Center/a100/pdf/nvidia-a100-datasheet-us-nvidia-1758950-r4-web.pdf",
+      "found_text": "FP16 Tensor Core 312 TFLOPS | 624 TFLOPS* ... * With sparsity",
+      "verdict": "agree"
+    },
+    "int8_tops": {
+      "file_value": 624,
+      "extracted": 624,
+      "match": true,
+      "unit": "TOPS",
+      "source_url": "https://nvidia.com/content/dam/en-zz/Solutions/Data-Center/a100/pdf/nvidia-a100-datasheet-us-nvidia-1758950-r4-web.pdf",
+      "found_text": "INT8 Tensor Core 624 TOPS | 1248 TOPS*",
+      "verdict": "agree"
+    },
+    "interconnect_type": {
+      "file_value": "NVLink",
+      "extracted": "NVLink",
+      "match": true,
+      "unit": null,
+      "source_url": "https://nvidia.com/content/dam/en-zz/Solutions/Data-Center/a100/pdf/nvidia-a100-datasheet-us-nvidia-1758950-r4-web.pdf",
+      "found_text": "Interconnect (SXM) NVLink: 600GB/s PCIe Gen4: 64GB/s",
+      "verdict": "agree"
+    },
+    "interconnect_bandwidth_gbs": {
+      "file_value": 600,
+      "extracted": 600,
+      "match": true,
+      "unit": "GB/s",
+      "source_url": "https://nvidia.com/content/dam/en-zz/Solutions/Data-Center/a100/pdf/nvidia-a100-datasheet-us-nvidia-1758950-r4-web.pdf",
+      "found_text": "NVLink: 600GB/s ... ** SXM4 GPUs via HGX A100 server boards",
+      "verdict": "agree"
+    },
+    "nvlink_supported": {
+      "file_value": true,
+      "extracted": true,
+      "match": true,
+      "unit": null,
+      "source_url": "https://nvidia.com/content/dam/en-zz/Solutions/Data-Center/a100/pdf/nvidia-a100-datasheet-us-nvidia-1758950-r4-web.pdf",
+      "found_text": "NVLink: 600GB/s",
+      "verdict": "agree"
+    },
+    "tdp_w": {
+      "file_value": 400,
+      "extracted": 400,
+      "match": true,
+      "unit": "W",
+      "source_url": "https://nvidia.com/content/dam/en-zz/Solutions/Data-Center/a100/pdf/nvidia-a100-datasheet-us-nvidia-1758950-r4-web.pdf",
+      "found_text": "Max Thermal Design Power (TDP) 250W 300W 400W 400W",
+      "verdict": "agree"
+    }
+  },
+  "issues": [
+    "Không có lỗi.",
+    "URL datasheet là 'https://nvidia.com/...' (không có www); vẫn tải được và trả đúng PDF.",
+    "Datasheet không nói 600GB/s là một chiều hay hai chiều; note đã ghi."
+  ]
+}

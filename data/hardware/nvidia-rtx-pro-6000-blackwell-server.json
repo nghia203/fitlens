@@ -1,0 +1,106 @@
+{
+  "id": "nvidia-rtx-pro-6000-blackwell-server",
+  "vendor": "nvidia",
+  "name": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+  "kind": "datacenter_gpu",
+  "status": "provisional",
+  "notes": [
+    "Tên trên vast.ai: 'RTX PRO 6000 S'. Bản Workstation và Max-Q là hồ sơ riêng (chưa có).",
+    "Trang hãng ghi FP4 Tensor Core 4 PFLOPS, FP8 Tensor Core 2 PFLOPS, FP16 | BF16 Tensor Core 1 PFLOP nhưng KHÔNG có chú thích dense hay sparsity, nên chưa ghi vào trường fp*_dense / fp*_sparse. Datasheet (resources.nvidia.com/en-us-rtx-pro-6000) không đọc được bằng bot."
+  ],
+  "fields": {
+    "memory_gb": {
+      "value": 96,
+      "unit": "GB",
+      "method": "vendor_spec",
+      "status": "provisional",
+      "sources": [
+        {
+          "url": "https://www.nvidia.com/en-us/data-center/rtx-pro-6000-blackwell-server-edition/",
+          "title": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+          "retrieved_at": "2026-12-07",
+          "excerpt": "GPU Memory 96 GB GDDR7"
+        }
+      ]
+    },
+    "memory_type": {
+      "value": "GDDR7",
+      "method": "vendor_spec",
+      "status": "provisional",
+      "note": "Có ECC.",
+      "sources": [
+        {
+          "url": "https://www.nvidia.com/en-us/data-center/rtx-pro-6000-blackwell-server-edition/",
+          "retrieved_at": "2026-12-07",
+          "excerpt": "96GB GDDR7 with ECC"
+        }
+      ]
+    },
+    "memory_bus_bits": {
+      "value": 512,
+      "unit": "bit",
+      "method": "vendor_spec",
+      "status": "provisional",
+      "sources": [
+        {
+          "url": "https://www.nvidia.com/en-us/data-center/rtx-pro-6000-blackwell-server-edition/",
+          "retrieved_at": "2026-12-07",
+          "excerpt": "Memory Interface 512-bit"
+        }
+      ]
+    },
+    "memory_bandwidth_gbs": {
+      "value": 1597,
+      "unit": "GB/s",
+      "method": "vendor_spec",
+      "status": "provisional",
+      "sources": [
+        {
+          "url": "https://www.nvidia.com/en-us/data-center/rtx-pro-6000-blackwell-server-edition/",
+          "retrieved_at": "2026-12-07",
+          "excerpt": "Memory Bandwidth 1597 GB/s"
+        }
+      ]
+    },
+    "fp16_tflops_dense": {
+      "value": null,
+      "unit": "TFLOPS",
+      "method": "vendor_spec",
+      "status": "candidate",
+      "note": "Trang hãng ghi 'FP16 | BF16 Tensor Core 1 PFLOP' (= 1000 TFLOPS) nhưng không nói dense hay with sparsity. Cần datasheet hoặc whitepaper của hãng ghi rõ điều kiện.",
+      "sources": [
+        {
+          "url": "https://www.nvidia.com/en-us/data-center/rtx-pro-6000-blackwell-server-edition/",
+          "retrieved_at": "2026-12-07",
+          "excerpt": "FP16 | BF16 Tensor Core 1 PFLOP"
+        }
+      ]
+    },
+    "nvlink_supported": {
+      "value": null,
+      "method": "vendor_spec",
+      "status": "candidate",
+      "note": "Bảng thông số không có dòng NVLink; trang chỉ nói hỗ trợ PCI Express Gen 5. Cần nguồn hãng xác nhận có/không NVLink.",
+      "sources": [
+        {
+          "url": "https://www.nvidia.com/en-us/data-center/rtx-pro-6000-blackwell-server-edition/",
+          "retrieved_at": "2026-12-07"
+        }
+      ]
+    },
+    "tdp_w": {
+      "value": 600,
+      "unit": "W",
+      "method": "vendor_spec",
+      "status": "provisional",
+      "note": "Hãng ghi 'Up to 600W (configurable)': mức tối đa, nhà tích hợp có thể đặt thấp hơn.",
+      "sources": [
+        {
+          "url": "https://www.nvidia.com/en-us/data-center/rtx-pro-6000-blackwell-server-edition/",
+          "retrieved_at": "2026-12-07",
+          "excerpt": "Max Power Consumption Up to 600W (configurable)"
+        }
+      ]
+    }
+  }
+}

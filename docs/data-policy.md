@@ -23,6 +23,13 @@ FitLens không chọn một trong hai. Nó **tách dữ liệu thành các trạ
 - Nhãn "chưa xác minh" trên giao diện cho người dùng biết mức tin cậy.
 - `verified` mới là chuẩn để đo độ chính xác. Không agent nào được tự đổi giá trị `verified`.
 
+## Phạm vi dữ liệu
+
+Cấu hình trong `discovery` của [`data/policy/freshness.yaml`](../data/policy/freshness.yaml).
+
+- **Model**: chỉ nhận model **open weight** (file trọng số tải được công khai, kể cả repo gated chỉ cần đồng ý license) và **ra đời từ 2026-01-01 trở đi** (tính theo ngày tạo repo gốc trên Hugging Face; bản quant/fine-tune tính theo model gốc). Model cũ hơn đã có hồ sơ không xoá mà chuyển dần sang `deprecated`.
+- **Phần cứng**: danh sách GPU cần có hồ sơ lấy từ các GPU đang cho thuê trên **vast.ai**. vast.ai chỉ dùng để chọn GPU nào; thông số (VRAM, băng thông, TFLOPS) vẫn lấy từ trang của hãng như mục dưới.
+
 ## Mỗi loại dữ liệu một nhịp
 
 | Loại dữ liệu | Kiểm tra | Mục tiêu bám sát | Tự động merge khi | Bắt buộc người duyệt khi |

@@ -1,0 +1,158 @@
+{
+  "id": "nvidia-rtx-3090",
+  "vendor": "nvidia",
+  "name": "NVIDIA GeForce RTX 3090",
+  "kind": "discrete_gpu",
+  "status": "provisional",
+  "fields": {
+    "memory_gb": {
+      "value": 24,
+      "unit": "GB",
+      "method": "vendor_spec",
+      "status": "provisional",
+      "sources": [
+        {
+          "url": "https://www.nvidia.com/en-us/geforce/graphics-cards/30-series/rtx-3090-3090ti/",
+          "title": "GeForce RTX 3090 Family",
+          "retrieved_at": "2026-12-07",
+          "excerpt": "24 GB GDDR6X"
+        },
+        {
+          "url": "https://images.nvidia.com/aem-dam/en-zz/Solutions/geforce/ampere/pdf/NVIDIA-ampere-GA102-GPU-Architecture-Whitepaper-V1.pdf",
+          "title": "NVIDIA Ampere GA102 GPU Architecture whitepaper",
+          "retrieved_at": "2026-12-07",
+          "excerpt": "The RTX 3090 is 1.5x faster than TITAN RTX and ships with 82 SMs, 10496 CUDA Cores, and 24 GB of GDDR6X memory running at 19.5 Gbps."
+        }
+      ],
+      "note": "Trang hãng gộp RTX 3090 và 3090 Ti; số lấy ở cột RTX 3090 (không Ti)."
+    },
+    "memory_type": {
+      "value": "GDDR6X",
+      "method": "vendor_spec",
+      "status": "provisional",
+      "sources": [
+        {
+          "url": "https://www.nvidia.com/en-us/geforce/graphics-cards/30-series/rtx-3090-3090ti/",
+          "retrieved_at": "2026-12-07",
+          "excerpt": "24 GB GDDR6X"
+        }
+      ]
+    },
+    "memory_bus_bits": {
+      "value": 384,
+      "unit": "bit",
+      "method": "vendor_spec",
+      "status": "provisional",
+      "sources": [
+        {
+          "url": "https://www.nvidia.com/en-us/geforce/graphics-cards/30-series/rtx-3090-3090ti/",
+          "retrieved_at": "2026-12-07",
+          "excerpt": "Memory Interface Width 384-bit"
+        }
+      ]
+    },
+    "memory_bandwidth_gbs": {
+      "value": 936,
+      "unit": "GB/s",
+      "method": "vendor_spec",
+      "status": "provisional",
+      "note": "Trang sản phẩm không ghi băng thông; số lấy từ whitepaper GA102 của NVIDIA (Appendix A, Table 9, cột RTX 3090 FE).",
+      "sources": [
+        {
+          "url": "https://images.nvidia.com/aem-dam/en-zz/Solutions/geforce/ampere/pdf/NVIDIA-ampere-GA102-GPU-Architecture-Whitepaper-V1.pdf",
+          "title": "NVIDIA Ampere GA102 GPU Architecture whitepaper",
+          "retrieved_at": "2026-12-07",
+          "excerpt": "Utilizing PAM4 signaling we are able to achieve memory data rates as high as 19.5 Gbps, yielding 936 GB/sec of peak memory bandwidth in the GeForce RTX 3090."
+        }
+      ]
+    },
+    "fp16_tflops_dense": {
+      "value": 142,
+      "unit": "TFLOPS",
+      "method": "vendor_spec",
+      "status": "provisional",
+      "note": "FP16 Tensor với FP16 accumulate (dense), theo quyết định của nghia203 2026-12-07. Với FP32 accumulate (bằng số BF16) là 71.",
+      "sources": [
+        {
+          "url": "https://images.nvidia.com/aem-dam/en-zz/Solutions/geforce/ampere/pdf/NVIDIA-ampere-GA102-GPU-Architecture-Whitepaper-V1.pdf",
+          "retrieved_at": "2026-12-07",
+          "excerpt": "Peak FP16 Tensor TFLOPS with FP16 130.5 142/2842 Accumulate1"
+        }
+      ]
+    },
+    "fp16_tflops_sparse": {
+      "value": 284,
+      "unit": "TFLOPS",
+      "method": "vendor_spec",
+      "status": "provisional",
+      "note": "With sparsity (chú thích 2 của whitepaper), FP16 accumulate. Với FP32 accumulate là 142.",
+      "sources": [
+        {
+          "url": "https://images.nvidia.com/aem-dam/en-zz/Solutions/geforce/ampere/pdf/NVIDIA-ampere-GA102-GPU-Architecture-Whitepaper-V1.pdf",
+          "retrieved_at": "2026-12-07",
+          "excerpt": "Peak FP16 Tensor TFLOPS with FP16 130.5 142/2842 Accumulate1 ... 2. Effective TOPS / TFLOPS using the new Sparsity Feature"
+        }
+      ]
+    },
+    "int8_tops": {
+      "value": 284,
+      "unit": "TOPS",
+      "method": "vendor_spec",
+      "status": "provisional",
+      "note": "Số dense. Số with sparsity là 568.",
+      "sources": [
+        {
+          "url": "https://images.nvidia.com/aem-dam/en-zz/Solutions/geforce/ampere/pdf/NVIDIA-ampere-GA102-GPU-Architecture-Whitepaper-V1.pdf",
+          "retrieved_at": "2026-12-07",
+          "excerpt": "Peak INT8 Tensor TOPS1 261 284/5682"
+        }
+      ]
+    },
+    "nvlink_supported": {
+      "value": true,
+      "method": "vendor_spec",
+      "status": "provisional",
+      "note": "Chỉ nối được 2 GPU (whitepaper: 3-Way và 4-Way SLI không hỗ trợ).",
+      "sources": [
+        {
+          "url": "https://www.nvidia.com/en-us/geforce/graphics-cards/30-series/rtx-3090-3090ti/",
+          "retrieved_at": "2026-12-07",
+          "excerpt": "NVIDIA NVLink (SLI-Ready) Yes"
+        },
+        {
+          "url": "https://images.nvidia.com/aem-dam/en-zz/Solutions/geforce/ampere/pdf/NVIDIA-ampere-GA102-GPU-Architecture-Whitepaper-V1.pdf",
+          "retrieved_at": "2026-12-07",
+          "excerpt": "In addition, two RTX 3090 GPUs can be connected together for SLI using NVLink. (Note that 3-Way and 4-Way SLI configurations are not supported.)"
+        }
+      ]
+    },
+    "interconnect_bandwidth_gbs": {
+      "value": null,
+      "unit": "GB/s",
+      "method": "vendor_spec",
+      "status": "candidate",
+      "note": "Whitepaper GA102 ghi 112.5 GB/s tổng giữa hai GPU nhưng chỉ nêu cho A40 / RTX A6000, không ghi riêng cho RTX 3090. Cần nguồn hãng ghi băng thông NVLink của RTX 3090.",
+      "sources": [
+        {
+          "url": "https://images.nvidia.com/aem-dam/en-zz/Solutions/geforce/ampere/pdf/NVIDIA-ampere-GA102-GPU-Architecture-Whitepaper-V1.pdf",
+          "retrieved_at": "2026-12-07",
+          "excerpt": "Four links provide 56.25 GB/sec bandwidth in each direction, and 112.5 GB/sec total bandwidth between two GPUs. Two NVIDIA A40 or two NVIDIA RTX A6000 GPUs can be connected with NVLink"
+        }
+      ]
+    },
+    "tdp_w": {
+      "value": 350,
+      "unit": "W",
+      "method": "vendor_spec",
+      "status": "provisional",
+      "note": "Đây là Total Graphics Power (TGP) do NVIDIA công bố, không phải TDP chip.",
+      "sources": [
+        {
+          "url": "https://images.nvidia.com/aem-dam/en-zz/Solutions/geforce/ampere/pdf/NVIDIA-ampere-GA102-GPU-Architecture-Whitepaper-V1.pdf",
+          "retrieved_at": "2026-12-07",
+          "excerpt": "Total Graphics Power (TGP) 280 Watts 350 Watts"
+        }
+      ]
+    }
+  }
+}

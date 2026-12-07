@@ -1,0 +1,145 @@
+{
+  "id": "nvidia-a100-sxm4-40gb",
+  "vendor": "nvidia",
+  "name": "NVIDIA A100 SXM4 40GB",
+  "kind": "datacenter_gpu",
+  "status": "provisional",
+  "notes": [
+    "Tên trên vast.ai: 'A100 SXM4' (hiện chỉ có bản 40 GB). Bản 80 GB SXM và các bản PCIe là hồ sơ riêng (chưa có).",
+    "Trang sản phẩm a100 hiện chỉ còn cột 80GB; số 40GB SXM lấy từ datasheet A100 của NVIDIA."
+  ],
+  "fields": {
+    "memory_gb": {
+      "value": 40,
+      "unit": "GB",
+      "method": "vendor_spec",
+      "status": "provisional",
+      "sources": [
+        {
+          "url": "https://nvidia.com/content/dam/en-zz/Solutions/Data-Center/a100/pdf/nvidia-a100-datasheet-us-nvidia-1758950-r4-web.pdf",
+          "title": "NVIDIA A100 Tensor Core GPU datasheet",
+          "retrieved_at": "2026-12-07",
+          "excerpt": "A100 40GB PCIe | A100 80GB PCIe | A100 40GB SXM | A100 80GB SXM ... GPU Memory 40GB 80GB 40GB 80GB HBM2 HBM2e HBM2 HBM2e"
+        }
+      ]
+    },
+    "memory_type": {
+      "value": "HBM2",
+      "method": "vendor_spec",
+      "status": "provisional",
+      "sources": [
+        {
+          "url": "https://nvidia.com/content/dam/en-zz/Solutions/Data-Center/a100/pdf/nvidia-a100-datasheet-us-nvidia-1758950-r4-web.pdf",
+          "retrieved_at": "2026-12-07",
+          "excerpt": "GPU Memory 40GB 80GB 40GB 80GB HBM2 HBM2e HBM2 HBM2e"
+        }
+      ]
+    },
+    "memory_bandwidth_gbs": {
+      "value": 1555,
+      "unit": "GB/s",
+      "method": "vendor_spec",
+      "status": "provisional",
+      "sources": [
+        {
+          "url": "https://nvidia.com/content/dam/en-zz/Solutions/Data-Center/a100/pdf/nvidia-a100-datasheet-us-nvidia-1758950-r4-web.pdf",
+          "retrieved_at": "2026-12-07",
+          "excerpt": "GPU Memory Bandwidth 1,555GB/s 1,935GB/s 1,555GB/s 2,039GB/s"
+        }
+      ]
+    },
+    "fp16_tflops_dense": {
+      "value": 312,
+      "unit": "TFLOPS",
+      "method": "vendor_spec",
+      "status": "provisional",
+      "note": "Datasheet ghi 'dense | sparse' trên cùng dòng, chung cho mọi bản A100.",
+      "sources": [
+        {
+          "url": "https://nvidia.com/content/dam/en-zz/Solutions/Data-Center/a100/pdf/nvidia-a100-datasheet-us-nvidia-1758950-r4-web.pdf",
+          "retrieved_at": "2026-12-07",
+          "excerpt": "FP16 Tensor Core 312 TFLOPS | 624 TFLOPS* ... * With sparsity"
+        }
+      ]
+    },
+    "fp16_tflops_sparse": {
+      "value": 624,
+      "unit": "TFLOPS",
+      "method": "vendor_spec",
+      "status": "provisional",
+      "note": "With sparsity (dấu * trong datasheet).",
+      "sources": [
+        {
+          "url": "https://nvidia.com/content/dam/en-zz/Solutions/Data-Center/a100/pdf/nvidia-a100-datasheet-us-nvidia-1758950-r4-web.pdf",
+          "retrieved_at": "2026-12-07",
+          "excerpt": "FP16 Tensor Core 312 TFLOPS | 624 TFLOPS* ... * With sparsity"
+        }
+      ]
+    },
+    "int8_tops": {
+      "value": 624,
+      "unit": "TOPS",
+      "method": "vendor_spec",
+      "status": "provisional",
+      "note": "Số dense. Số with sparsity là 1248.",
+      "sources": [
+        {
+          "url": "https://nvidia.com/content/dam/en-zz/Solutions/Data-Center/a100/pdf/nvidia-a100-datasheet-us-nvidia-1758950-r4-web.pdf",
+          "retrieved_at": "2026-12-07",
+          "excerpt": "INT8 Tensor Core 624 TOPS | 1248 TOPS*"
+        }
+      ]
+    },
+    "interconnect_type": {
+      "value": "NVLink",
+      "method": "vendor_spec",
+      "status": "provisional",
+      "sources": [
+        {
+          "url": "https://nvidia.com/content/dam/en-zz/Solutions/Data-Center/a100/pdf/nvidia-a100-datasheet-us-nvidia-1758950-r4-web.pdf",
+          "retrieved_at": "2026-12-07",
+          "excerpt": "Interconnect ... NVLink: 600GB/s PCIe Gen4: 64GB/s"
+        }
+      ]
+    },
+    "interconnect_bandwidth_gbs": {
+      "value": 600,
+      "unit": "GB/s",
+      "method": "vendor_spec",
+      "status": "provisional",
+      "note": "Cột SXM; NVLink qua bo mạch HGX A100 (chú thích ** của datasheet). Datasheet không ghi một chiều hay hai chiều.",
+      "sources": [
+        {
+          "url": "https://nvidia.com/content/dam/en-zz/Solutions/Data-Center/a100/pdf/nvidia-a100-datasheet-us-nvidia-1758950-r4-web.pdf",
+          "retrieved_at": "2026-12-07",
+          "excerpt": "NVLink: 600GB/s PCIe Gen4: 64GB/s ... ** SXM4 GPUs via HGX A100 server boards; PCIe GPUs via NVLink Bridge for up to two GPUs"
+        }
+      ]
+    },
+    "nvlink_supported": {
+      "value": true,
+      "method": "vendor_spec",
+      "status": "provisional",
+      "sources": [
+        {
+          "url": "https://nvidia.com/content/dam/en-zz/Solutions/Data-Center/a100/pdf/nvidia-a100-datasheet-us-nvidia-1758950-r4-web.pdf",
+          "retrieved_at": "2026-12-07",
+          "excerpt": "NVLink: 600GB/s PCIe Gen4: 64GB/s"
+        }
+      ]
+    },
+    "tdp_w": {
+      "value": 400,
+      "unit": "W",
+      "method": "vendor_spec",
+      "status": "provisional",
+      "sources": [
+        {
+          "url": "https://nvidia.com/content/dam/en-zz/Solutions/Data-Center/a100/pdf/nvidia-a100-datasheet-us-nvidia-1758950-r4-web.pdf",
+          "retrieved_at": "2026-12-07",
+          "excerpt": "Max Thermal Design Power (TDP) 250W 300W 400W 400W"
+        }
+      ]
+    }
+  }
+}

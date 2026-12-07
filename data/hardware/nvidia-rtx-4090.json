@@ -1,0 +1,179 @@
+{
+  "id": "nvidia-rtx-4090",
+  "vendor": "nvidia",
+  "name": "NVIDIA GeForce RTX 4090",
+  "kind": "discrete_gpu",
+  "status": "provisional",
+  "fields": {
+    "memory_gb": {
+      "value": 24,
+      "unit": "GB",
+      "method": "vendor_spec",
+      "status": "provisional",
+      "sources": [
+        {
+          "url": "https://www.nvidia.com/en-us/geforce/graphics-cards/40-series/rtx-4090/",
+          "title": "GeForce RTX 4090",
+          "retrieved_at": "2026-12-07",
+          "excerpt": "24 GB GDDR6X"
+        },
+        {
+          "url": "https://images.nvidia.com/aem-dam/Solutions/geforce/ada/nvidia-ada-gpu-architecture.pdf",
+          "title": "NVIDIA Ada GPU Architecture whitepaper",
+          "retrieved_at": "2026-12-07",
+          "excerpt": "Frame Buffer Memory Size and Type ... 24 GB GDDR6X"
+        }
+      ]
+    },
+    "memory_type": {
+      "value": "GDDR6X",
+      "method": "vendor_spec",
+      "status": "provisional",
+      "sources": [
+        {
+          "url": "https://www.nvidia.com/en-us/geforce/graphics-cards/40-series/rtx-4090/",
+          "retrieved_at": "2026-12-07",
+          "excerpt": "Memory Type GDDR6X"
+        }
+      ]
+    },
+    "memory_bus_bits": {
+      "value": 384,
+      "unit": "bit",
+      "method": "vendor_spec",
+      "status": "provisional",
+      "sources": [
+        {
+          "url": "https://www.nvidia.com/en-us/geforce/graphics-cards/40-series/rtx-4090/",
+          "retrieved_at": "2026-12-07",
+          "excerpt": "Memory Interface Width 384-bit"
+        }
+      ]
+    },
+    "memory_bandwidth_gbs": {
+      "value": 1008,
+      "unit": "GB/s",
+      "method": "vendor_spec",
+      "status": "provisional",
+      "note": "Trang sản phẩm không ghi băng thông; số lấy từ whitepaper Ada của NVIDIA (Appendix A, Table 2, cột GeForce RTX 4090, 21 Gbps).",
+      "sources": [
+        {
+          "url": "https://images.nvidia.com/aem-dam/Solutions/geforce/ada/nvidia-ada-gpu-architecture.pdf",
+          "title": "NVIDIA Ada GPU Architecture whitepaper",
+          "retrieved_at": "2026-12-07",
+          "excerpt": "Memory Clock (Data Rate) 14 Gbps 21 Gbps 21 Gbps / Memory Bandwidth 616 GB/sec 1008 GB/sec 1008 GB/sec"
+        }
+      ]
+    },
+    "fp16_tflops_dense": {
+      "value": 330.3,
+      "unit": "TFLOPS",
+      "method": "vendor_spec",
+      "status": "provisional",
+      "note": "FP16 Tensor với FP16 accumulate (dense), theo quyết định của nghia203 2026-12-07. Với FP32 accumulate (bằng số BF16) là 165.2.",
+      "sources": [
+        {
+          "url": "https://images.nvidia.com/aem-dam/Solutions/geforce/ada/nvidia-ada-gpu-architecture.pdf",
+          "retrieved_at": "2026-12-07",
+          "excerpt": "Peak FP16 Tensor TFLOPS 113.8 160/3202 330.3/660.62 with FP16 Accumulate1"
+        }
+      ]
+    },
+    "fp16_tflops_sparse": {
+      "value": 660.6,
+      "unit": "TFLOPS",
+      "method": "vendor_spec",
+      "status": "provisional",
+      "note": "With sparsity (chú thích 2 của whitepaper), FP16 accumulate. Với FP32 accumulate là 330.4.",
+      "sources": [
+        {
+          "url": "https://images.nvidia.com/aem-dam/Solutions/geforce/ada/nvidia-ada-gpu-architecture.pdf",
+          "retrieved_at": "2026-12-07",
+          "excerpt": "Peak FP16 Tensor TFLOPS 113.8 160/3202 330.3/660.62 with FP16 Accumulate1 ... 2. Effective TOPS / TFLOPS using the new Sparsity Feature"
+        }
+      ]
+    },
+    "fp8_tflops_dense": {
+      "value": 330.3,
+      "unit": "TFLOPS",
+      "method": "vendor_spec",
+      "status": "provisional",
+      "note": "FP8 Tensor với FP32 accumulate (hãng sửa số này ở bản whitepaper v2.02, chú thích 4). Với FP16 accumulate là 660.6.",
+      "sources": [
+        {
+          "url": "https://images.nvidia.com/aem-dam/Solutions/geforce/ada/nvidia-ada-gpu-architecture.pdf",
+          "retrieved_at": "2026-12-07",
+          "excerpt": "Peak FP8 Tensor TFLOPS N/A N/A 330.3/660.62,4 with FP32 Accumulate1"
+        }
+      ]
+    },
+    "fp8_tflops_sparse": {
+      "value": 660.6,
+      "unit": "TFLOPS",
+      "method": "vendor_spec",
+      "status": "provisional",
+      "note": "With sparsity, FP32 accumulate. Với FP16 accumulate là 1321.2.",
+      "sources": [
+        {
+          "url": "https://images.nvidia.com/aem-dam/Solutions/geforce/ada/nvidia-ada-gpu-architecture.pdf",
+          "retrieved_at": "2026-12-07",
+          "excerpt": "Peak FP8 Tensor TFLOPS N/A N/A 330.3/660.62,4 with FP32 Accumulate1"
+        }
+      ]
+    },
+    "int8_tops": {
+      "value": 660.6,
+      "unit": "TOPS",
+      "method": "vendor_spec",
+      "status": "provisional",
+      "note": "Số dense. Số with sparsity là 1321.2.",
+      "sources": [
+        {
+          "url": "https://images.nvidia.com/aem-dam/Solutions/geforce/ada/nvidia-ada-gpu-architecture.pdf",
+          "retrieved_at": "2026-12-07",
+          "excerpt": "Peak INT8 Tensor TOPS1 227.7 320/6402 660.6/1321.22"
+        }
+      ]
+    },
+    "ai_tops_vendor": {
+      "value": 1321,
+      "unit": "AI TOPS",
+      "method": "vendor_spec",
+      "status": "provisional",
+      "note": "Số marketing của hãng, khớp với số CÓ sparsity 1321.2 (FP8 FP16-accumulate / INT8) trong whitepaper Ada. Không dùng thay FLOPS dense.",
+      "sources": [
+        {
+          "url": "https://www.nvidia.com/en-us/geforce/graphics-cards/40-series/rtx-4090/",
+          "retrieved_at": "2026-12-07",
+          "excerpt": "Tensor Cores (AI) 4th Generation 1321 AI TOPS"
+        }
+      ]
+    },
+    "nvlink_supported": {
+      "value": false,
+      "method": "vendor_spec",
+      "status": "provisional",
+      "sources": [
+        {
+          "url": "https://www.nvidia.com/en-us/geforce/graphics-cards/40-series/rtx-4090/",
+          "retrieved_at": "2026-12-07",
+          "excerpt": "NVIDIA NVLink (SLI-Ready) No"
+        }
+      ]
+    },
+    "tdp_w": {
+      "value": 450,
+      "unit": "W",
+      "method": "vendor_spec",
+      "status": "provisional",
+      "note": "Đây là Total Graphics Power (TGP) do NVIDIA công bố, không phải TDP chip.",
+      "sources": [
+        {
+          "url": "https://www.nvidia.com/en-us/geforce/graphics-cards/40-series/rtx-4090/",
+          "retrieved_at": "2026-12-07",
+          "excerpt": "Total Graphics Power (W) 450"
+        }
+      ]
+    }
+  }
+}

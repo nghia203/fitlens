@@ -1,7 +1,7 @@
 {
   "id": "Qwen/Qwen3-Reranker-0.6B",
   "revision": "e61197ed45024b0ed8a2d74b80b4d909f1255473",
-  "status": "verified",
+  "status": "deprecated",
   "engine_supported": true,
   "architecture": {
     "model_type": "qwen3",
@@ -154,6 +154,7 @@
     }
   },
   "notes": [
-    "Hub API parameter count agrees within 0.000%."
+    "Hub API parameter count agrees within 0.000%.",
+    "Deprecated 2026-12-07 theo yêu cầu của nghia203: danh mục chỉ giữ model open weight ra đời từ 2026-01-01 (ngày tạo repo gốc trên Hugging Face: Qwen/Qwen3-Reranker-0.6B tạo 2025-05-29 <- Qwen/Qwen3-0.6B-Base tạo 2025-04-28). Giá trị giữ nguyên để tra lịch sử và cho các ca đo cũ."
   ]
 }

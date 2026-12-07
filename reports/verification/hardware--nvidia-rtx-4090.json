@@ -1,0 +1,123 @@
+{
+  "record": "data/hardware/nvidia-rtx-4090.json",
+  "verifier": "data-verifier",
+  "date": "2026-12-07",
+  "verdict": "agree",
+  "verdict_reason": "Cả 12 trường provisional khớp tuyệt đối với số tự trích từ trang sản phẩm RTX 4090 và whitepaper Ada (Appendix A, cột GeForce RTX 4090). Số có sparsity đều ở trường *_sparse, số dense ở *_dense. Băng thông lấy từ whitepaper vì trang sản phẩm không ghi; đó là tài liệu chính hãng. fp16_tflops_dense/sparse kiểm theo biến thể FP16 accumulate (quyết định của người dùng 2026-12-07), khớp 330.3/660.6. fp8 vẫn là biến thể FP32 accumulate.",
+  "fields": {
+    "memory_gb": {
+      "file_value": 24,
+      "extracted": 24,
+      "match": true,
+      "unit": "GB",
+      "source_url": "https://www.nvidia.com/en-us/geforce/graphics-cards/40-series/rtx-4090/",
+      "found_text": "Standard Memory Config 24 GB GDDR6X",
+      "verdict": "agree"
+    },
+    "memory_type": {
+      "file_value": "GDDR6X",
+      "extracted": "GDDR6X",
+      "match": true,
+      "unit": null,
+      "source_url": "https://www.nvidia.com/en-us/geforce/graphics-cards/40-series/rtx-4090/",
+      "found_text": "Memory Type GDDR6X",
+      "verdict": "agree"
+    },
+    "memory_bus_bits": {
+      "file_value": 384,
+      "extracted": 384,
+      "match": true,
+      "unit": "bit",
+      "source_url": "https://www.nvidia.com/en-us/geforce/graphics-cards/40-series/rtx-4090/",
+      "found_text": "Memory Interface Width 384-bit",
+      "verdict": "agree"
+    },
+    "memory_bandwidth_gbs": {
+      "file_value": 1008,
+      "extracted": 1008,
+      "match": true,
+      "unit": "GB/s",
+      "source_url": "https://images.nvidia.com/aem-dam/Solutions/geforce/ada/nvidia-ada-gpu-architecture.pdf",
+      "found_text": "Memory Clock (Data Rate) 14 Gbps 21 Gbps 21 Gbps / Memory Bandwidth 616 GB/sec 1008 GB/sec 1008 GB/sec",
+      "verdict": "agree"
+    },
+    "fp16_tflops_dense": {
+      "file_value": 330.3,
+      "extracted": 330.3,
+      "match": true,
+      "unit": "TFLOPS",
+      "source_url": "https://images.nvidia.com/aem-dam/Solutions/geforce/ada/nvidia-ada-gpu-architecture.pdf",
+      "found_text": "Peak FP16 Tensor TFLOPS with FP16 Accumulate1 113.8 160/320(2) 330.3/660.6(2)",
+      "verdict": "agree"
+    },
+    "fp16_tflops_sparse": {
+      "file_value": 660.6,
+      "extracted": 660.6,
+      "match": true,
+      "unit": "TFLOPS",
+      "source_url": "https://images.nvidia.com/aem-dam/Solutions/geforce/ada/nvidia-ada-gpu-architecture.pdf",
+      "found_text": "Peak FP16 Tensor TFLOPS with FP16 Accumulate1 113.8 160/320(2) 330.3/660.6(2); 2. Effective TOPS / TFLOPS using the new Sparsity Feature",
+      "verdict": "agree"
+    },
+    "fp8_tflops_dense": {
+      "file_value": 330.3,
+      "extracted": 330.3,
+      "match": true,
+      "unit": "TFLOPS",
+      "source_url": "https://images.nvidia.com/aem-dam/Solutions/geforce/ada/nvidia-ada-gpu-architecture.pdf",
+      "found_text": "Peak FP8 Tensor TFLOPS with FP32 Accumulate1 N/A N/A 330.3/660.6(2,4)",
+      "verdict": "agree"
+    },
+    "fp8_tflops_sparse": {
+      "file_value": 660.6,
+      "extracted": 660.6,
+      "match": true,
+      "unit": "TFLOPS",
+      "source_url": "https://images.nvidia.com/aem-dam/Solutions/geforce/ada/nvidia-ada-gpu-architecture.pdf",
+      "found_text": "Peak FP8 Tensor TFLOPS with FP32 Accumulate1 N/A N/A 330.3/660.6(2,4)",
+      "verdict": "agree"
+    },
+    "int8_tops": {
+      "file_value": 660.6,
+      "extracted": 660.6,
+      "match": true,
+      "unit": "TOPS",
+      "source_url": "https://images.nvidia.com/aem-dam/Solutions/geforce/ada/nvidia-ada-gpu-architecture.pdf",
+      "found_text": "Peak INT8 Tensor TOPS1 227.7 320/640(2) 660.6/1321.2(2)",
+      "verdict": "agree"
+    },
+    "ai_tops_vendor": {
+      "file_value": 1321,
+      "extracted": 1321,
+      "match": true,
+      "unit": "AI TOPS",
+      "source_url": "https://www.nvidia.com/en-us/geforce/graphics-cards/40-series/rtx-4090/",
+      "found_text": "Tensor Cores (AI) 4th Generation 1321 AI TOPS",
+      "verdict": "agree"
+    },
+    "nvlink_supported": {
+      "file_value": false,
+      "extracted": false,
+      "match": true,
+      "unit": null,
+      "source_url": "https://www.nvidia.com/en-us/geforce/graphics-cards/40-series/rtx-4090/",
+      "found_text": "NVIDIA NVLink (SLI-Ready) No",
+      "verdict": "agree"
+    },
+    "tdp_w": {
+      "file_value": 450,
+      "extracted": 450,
+      "match": true,
+      "unit": "W",
+      "source_url": "https://www.nvidia.com/en-us/geforce/graphics-cards/40-series/rtx-4090/",
+      "found_text": "Total Graphics Power (W) 450",
+      "verdict": "agree"
+    }
+  },
+  "issues": [
+    "Không có lỗi giá trị. fp16_tflops_dense/sparse đã đổi sang FP16 accumulate (330.3 / 660.6) theo quyết định của người dùng; khớp whitepaper.",
+    "Cần người duyệt: biến thể accumulate không nhất quán giữa các trường. fp16 dùng FP16 accumulate (330.3) còn fp8_tflops_dense dùng FP32 accumulate (330.3). Vì vậy engine sẽ thấy FP8 nhanh bằng FP16. Nếu muốn nhất quán, theo whitepaper fp8 FP16 accumulate là 660.6 dense / 1321.2 sparse.",
+    "ai_tops_vendor 1321 là số marketing có sparsity (bằng FP8 FP16-accumulate / INT8 sparse 1321.2 trong whitepaper); note đã ghi rõ.",
+    "tdp_w là TGP của card (Founders Edition); note đã ghi rõ."
+  ]
+}

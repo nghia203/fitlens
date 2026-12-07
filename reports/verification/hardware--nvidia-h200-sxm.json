@@ -1,0 +1,116 @@
+{
+  "record": "data/hardware/nvidia-h200-sxm.json",
+  "verifier": "data-verifier",
+  "date": "2026-12-07",
+  "verdict": "agree",
+  "verdict_reason": "Cả 8 trường provisional khớp tuyệt đối với bảng Specifications, cột H200 SXM. Số Tensor Core đều mang chú thích 2 'With sparsity.' và được ghi đúng vào trường *_sparse. Ba trường candidate (fp16_tflops_dense, int8_tops = null) không tính vào verdict; đồng ý không chia đôi.",
+  "fields": {
+    "memory_gb": {
+      "file_value": 141,
+      "extracted": 141,
+      "match": true,
+      "unit": "GB",
+      "source_url": "https://www.nvidia.com/en-us/data-center/h200/",
+      "found_text": "GPU Memory 141GB 141GB; và: first GPU to offer 141 gigabytes (GB) of HBM3e memory",
+      "verdict": "agree"
+    },
+    "memory_type": {
+      "file_value": "HBM3e",
+      "extracted": "HBM3e",
+      "match": true,
+      "unit": null,
+      "source_url": "https://www.nvidia.com/en-us/data-center/h200/",
+      "found_text": "141 gigabytes (GB) of HBM3e memory at 4.8 terabytes per second (TB/s)",
+      "verdict": "agree"
+    },
+    "memory_bandwidth_gbs": {
+      "file_value": 4800,
+      "extracted": 4800,
+      "match": true,
+      "unit": "GB/s",
+      "source_url": "https://www.nvidia.com/en-us/data-center/h200/",
+      "found_text": "GPU Memory Bandwidth 4.8TB/s 4.8TB/s (4.8 TB/s = 4800 GB/s)",
+      "verdict": "agree"
+    },
+    "fp16_tflops_sparse": {
+      "file_value": 1979,
+      "extracted": 1979,
+      "match": true,
+      "unit": "TFLOPS",
+      "source_url": "https://www.nvidia.com/en-us/data-center/h200/",
+      "found_text": "FP16 Tensor Core² 1,979 TFLOPS 1,671 TFLOPS ... 2 With sparsity.",
+      "verdict": "agree"
+    },
+    "fp16_tflops_dense": {
+      "file_value": null,
+      "extracted": null,
+      "match": true,
+      "unit": "TFLOPS",
+      "source_url": "https://www.nvidia.com/en-us/data-center/h200/",
+      "found_text": "Trang chỉ ghi số with sparsity; không có số dense",
+      "verdict": "agree",
+      "note": "candidate: không tính vào verdict tổng"
+    },
+    "fp8_tflops_sparse": {
+      "file_value": 3958,
+      "extracted": 3958,
+      "match": true,
+      "unit": "TFLOPS",
+      "source_url": "https://www.nvidia.com/en-us/data-center/h200/",
+      "found_text": "FP8 Tensor Core² 3,958 TFLOPS 3,341 TFLOPS ... 2 With sparsity.",
+      "verdict": "agree"
+    },
+    "int8_tops": {
+      "file_value": null,
+      "extracted": null,
+      "match": true,
+      "unit": "TOPS",
+      "source_url": "https://www.nvidia.com/en-us/data-center/h200/",
+      "found_text": "INT8 Tensor Core² 3,958 TFLOPS 3,341 TFLOPS (with sparsity; không có số dense)",
+      "verdict": "agree",
+      "note": "candidate: không tính vào verdict tổng"
+    },
+    "interconnect_type": {
+      "file_value": "NVLink",
+      "extracted": "NVLink",
+      "match": true,
+      "unit": null,
+      "source_url": "https://www.nvidia.com/en-us/data-center/h200/",
+      "found_text": "Interconnect NVIDIA NVLink: 900GB/s PCIe Gen5: 128GB/s",
+      "verdict": "agree"
+    },
+    "interconnect_bandwidth_gbs": {
+      "file_value": 900,
+      "extracted": 900,
+      "match": true,
+      "unit": "GB/s",
+      "source_url": "https://www.nvidia.com/en-us/data-center/h200/",
+      "found_text": "Interconnect NVIDIA NVLink: 900GB/s",
+      "verdict": "agree"
+    },
+    "nvlink_supported": {
+      "file_value": true,
+      "extracted": true,
+      "match": true,
+      "unit": null,
+      "source_url": "https://www.nvidia.com/en-us/data-center/h200/",
+      "found_text": "Interconnect NVIDIA NVLink: 900GB/s",
+      "verdict": "agree"
+    },
+    "tdp_w": {
+      "file_value": 700,
+      "extracted": 700,
+      "match": true,
+      "unit": "W",
+      "source_url": "https://www.nvidia.com/en-us/data-center/h200/",
+      "found_text": "Max Thermal Design Power (TDP) Up to 700W (configurable) Up to 600W (configurable)",
+      "verdict": "agree"
+    }
+  },
+  "issues": [
+    "Không có lỗi ở trường provisional.",
+    "Cột H200 SXM mang chú thích 1 'Preliminary specifications. May be subject to change.'; notes của hồ sơ đã ghi.",
+    "tdp_w=700 là 'Up to ... (configurable)'; note đã ghi.",
+    "Trang ghi INT8 bằng đơn vị 'TFLOPS' (sic); file để int8_tops null nên không có lỗi đơn vị."
+  ]
+}
