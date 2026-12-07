@@ -5,7 +5,7 @@ import { readFileSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { fitMemory } from "../../engine/src/fit.ts";
-import { buildView, fitInput, TITLE, type Config, type UiData } from "../src/fitbar.ts";
+import { buildView, clampContext, fitInput, TITLE, type Config, type UiData } from "../src/fitbar.ts";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
 const read = (p: string) => JSON.parse(readFileSync(join(root, p), "utf8"));
@@ -83,4 +83,12 @@ test("view 1 snapshot on H100: fits", () => {
   ]);
   assert.equal(v.segments[3].to, v.capacity);
   assert.equal(v.segments[2].to, v.segments[3].from);
+});
+
+test("context above the model's max_context is cut, with a note", () => {
+  const max = data.models[0].fields.max_context.value as number;
+  const c = { model: data.models[0].id, ctx: max + 1 };
+  assert.match(clampContext(data, c), /tối đa của model/);
+  assert.equal(c.ctx, max);
+  assert.equal(clampContext(data, c), "");
 });

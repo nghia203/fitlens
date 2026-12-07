@@ -1,6 +1,6 @@
 // Reads a JSON array of {id, input, metric} from stdin and prints {id: value | {error}}.
 // Used by tools/accuracy.py to cross-check the TypeScript engine against tools/refmodel.py.
-import { activeParams, kvCacheBytes, recurrentStateBytes, weightParams, weightsBytes, type IndexerDtype, type KvDtype, type ModelShape } from "./memory.ts";
+import { activeParams, kvCacheBytes, layerMemory, recurrentStateBytes, weightParams, weightsBytes, type IndexerDtype, type KvDtype, type ModelShape } from "./memory.ts";
 
 interface Job {
   id: string;
@@ -13,6 +13,7 @@ interface Job {
     sequences?: number;
     weight_bpw?: number;
     include_mtp?: boolean;
+    layer_index?: number;
   };
 }
 
@@ -30,6 +31,12 @@ for (const job of jobs) {
       out[job.id] = weightsBytes(weightParams(i.model, i.include_mtp ?? false), i.weight_bpw ?? NaN);
     } else if (job.metric === "recurrent_state_bytes") {
       out[job.id] = recurrentStateBytes(i.model, i.sequences ?? 1);
+    } else if (job.metric === "layer_kv_cache_bytes" || job.metric === "layer_recurrent_state_bytes") {
+      const layer = layerMemory(i.model, i.context_tokens ?? 4096, i.sequences ?? 1, i.kv_dtype ?? "f16", i.indexer_dtype)[i.layer_index ?? -1];
+      if (!layer) throw new Error(`layer_index ${i.layer_index} out of range`);
+      const v = job.metric === "layer_kv_cache_bytes" ? layer.kv_cache_bytes : layer.recurrent_state_bytes;
+      if (v == null) throw new Error("linear_attention layer needs the Gated DeltaNet sizes");
+      out[job.id] = v;
     } else if (job.metric === "active_weights_bytes") {
       out[job.id] = weightsBytes(activeParams(i.model), i.weight_bpw ?? NaN);
     } else {
