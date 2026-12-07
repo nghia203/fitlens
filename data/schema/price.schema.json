@@ -1,0 +1,23 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://fitlens.local/schema/price.schema.json",
+  "title": "Giá thuê một loại máy GPU trên cloud, theo region",
+  "type": "object",
+  "required": ["id", "provider", "instance", "region", "hardware_id", "status", "fields"],
+  "additionalProperties": false,
+  "properties": {
+    "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$" },
+    "provider": { "enum": ["azure"] },
+    "instance": { "type": "string" },
+    "region": { "type": "string" },
+    "hardware_id": { "type": "string", "description": "id trong data/hardware của từng GPU trong máy" },
+    "status": { "$ref": "common.schema.json#/$defs/status" },
+    "fields": {
+      "type": "object",
+      "required": ["gpu_count", "usd_per_hour"],
+      "propertyNames": { "enum": ["gpu_count", "usd_per_hour", "usd_per_hour_spot"] },
+      "additionalProperties": { "$ref": "common.schema.json#/$defs/sourced" }
+    },
+    "notes": { "type": "array", "items": { "type": "string" } }
+  }
+}

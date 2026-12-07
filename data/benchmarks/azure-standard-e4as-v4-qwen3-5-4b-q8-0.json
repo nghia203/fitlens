@@ -1,0 +1,32 @@
+{
+  "id": "azure-standard-e4as-v4-qwen3-5-4b-q8-0",
+  "status": "candidate",
+  "origin": "maintainer_run",
+  "hardware_id": "azure-standard-e4as-v4",
+  "model_ref": "Qwen/Qwen3.5-4B",
+  "quant": "Q8_0",
+  "runtime": {
+    "name": "llama.cpp",
+    "version": "commit 90a6562",
+    "flags": "llama-bench -m Qwen3.5-4B-Q8_0.gguf -p 512 -n 128 -r 5 -ngl 0"
+  },
+  "settings": {
+    "prompt_tokens": 512,
+    "gen_tokens": 128,
+    "batch": 1,
+    "gpu_layers": 0
+  },
+  "metrics": {
+    "prefill_tokens_per_s": 15.94,
+    "decode_tokens_per_s": 4.74
+  },
+  "sources": [
+    {
+      "url": "https://github.com/nghia203/fitlens/blob/main/reports/runs/azure-bench-2026-12-07-standard_e4as_v4/Qwen3.5-4B-Q8_0.json",
+      "title": "llama-bench JSON (maintainer run)",
+      "retrieved_at": "2026-12-07",
+      "excerpt": "AMD EPYC 7452 32-Core Processor | qwen35 4B Q8_0 | threads 2 | ngl 0 | pp512 | 15.94 ± 0.01 t/s | build 90a6562 (1)\nAMD EPYC 7452 32-Core Processor | qwen35 4B Q8_0 | threads 2 | ngl 0 | tg128 | 4.74 ± 0.01 t/s | build 90a6562 (1)"
+    }
+  ],
+  "log_excerpt": "AMD EPYC 7452 32-Core Processor | qwen35 4B Q8_0 | threads 2 | ngl 0 | pp512 | 15.94 ± 0.01 t/s | build 90a6562 (1)\nAMD EPYC 7452 32-Core Processor | qwen35 4B Q8_0 | threads 2 | ngl 0 | tg128 | 4.74 ± 0.01 t/s | build 90a6562 (1)"
+}
