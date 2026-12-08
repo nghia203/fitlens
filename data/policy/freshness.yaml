@@ -25,6 +25,8 @@ datasets:
       per_author_limit: 20
       top_downloads_limit: 50
       pipeline_tag: text-generation
+      # Tag Hugging Face được nhận khi profile: LLM decoder thuần và LLM decoder có vision (Qwen3.5/3.6). Không nhận embedding, reranker.
+      allowed_pipeline_tags: [text-generation, image-text-to-text]
       # Phạm vi model (xem docs/data-policy.md "Phạm vi dữ liệu"). Chưa tool nào áp tự động.
       released_on_or_after: 2026-01-01     # ngày tạo repo gốc trên Hugging Face
       require_open_weights: true           # tải được file trọng số công khai (kể cả repo gated cần đồng ý license)
@@ -87,6 +89,8 @@ accuracy_gates:
   speed_median_abs_error_pct_max: 25
   max_regression_pct_points: 1.0         # so với nhánh main
   crosscheck_ts_vs_python_max_diff_pct: 0.1
+  # Khoảng low–high cho người dùng: phân vị này của |sai số| các ca golden memory verified, tính riêng cho trọng số / KV / trạng thái hồi quy.
+  ui_range_error_percentile: 90
 
 volume_guards:
   max_files_changed_auto: 40             # PR tự động đổi nhiều hơn → nghi lỗi scraper → người duyệt

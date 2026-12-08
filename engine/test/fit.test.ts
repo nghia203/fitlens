@@ -48,3 +48,11 @@ test("fitMemory adds the recurrent state of linear-attention layers; null when s
   assert.equal(r.used.typical, 1e9 + 256000 * 2 + 256);
   assert.equal(fitMemory(base).recurrent?.typical, 0);
 });
+
+test("fitMemory takes a relErr per part; used adds the parts' bounds", () => {
+  const r = fitMemory({ ...base, relErr: { weights: 0.05, kv: 0, recurrent: 0 } });
+  assert.equal(r.kv.low, r.kv.typical);
+  assert.equal(r.weights.high, r.weights.typical * 1.05);
+  assert.equal(r.used.high, r.weights.high + r.kv.high);
+  assert.throws(() => fitMemory({ ...base, relErr: { weights: 1, kv: 0, recurrent: 0 } }), EngineError);
+});

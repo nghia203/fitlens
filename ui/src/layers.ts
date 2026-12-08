@@ -1,8 +1,8 @@
 // View 4 "Bộ nhớ nằm ở đâu trong model?": pure view-model. Every byte comes from engine/src/memory.ts;
 // buildLayers runs in the worker, the rest only formats.
 import {
-  asRange, EngineError, kvCacheBytes, layerMemory, recurrentStateBytes, weightParams, weightsBytes,
-  type KvDtype, type LayerMemory, type ModelShape, type Range,
+  asRange, EngineError, errFor, kvCacheBytes, layerMemory, recurrentStateBytes, weightParams, weightsBytes,
+  type KvDtype, type LayerMemory, type ModelShape, type Part, type Range, type RelErr,
 } from "../../engine/src/memory.ts";
 import { field, memoryDetails, relErrInput, shapeOf, UNVERIFIED, type Config, type Detail, type Input, type UiData, type Unit } from "./fitbar.ts";
 
@@ -15,27 +15,27 @@ export const KIND_LABEL: Record<LayerKind, string> = { full: "full (toàn cục)
 export const KIND_LETTER: Record<LayerKind, string> = { full: "F", sliding: "S", linear: "L" };
 
 export type LayerConfig = Omit<Config, "hw">;
-export interface LayersInput { model: ModelShape; weightBpw: number; kvDtype: KvDtype; contextTokens: number; sequences: number; relErr: number }
+export interface LayersInput { model: ModelShape; weightBpw: number; kvDtype: KvDtype; contextTokens: number; sequences: number; relErr: RelErr }
 export interface Layer { index: number; kind: LayerKind; tokens: number; kv: Range; recurrent: Range | null }
 export interface LayersResult { layers: Layer[]; weights: Range; kv: Range; recurrent: Range | null; max: number }
 
 // Indexer dtype is left at the engine default (= kv dtype), as in engine/src/fit.ts used by the other views.
 export function buildLayers(i: LayersInput): LayersResult {
-  const range = (v: number) => asRange(v, i.relErr);
+  const range = (v: number, part: Part) => asRange(v, errFor(i.relErr, part));
   const layers = layerMemory(i.model, i.contextTokens, i.sequences, i.kvDtype).map((l) => ({
-    index: l.index, kind: l.kind, tokens: l.tokens_cached, kv: range(l.kv_cache_bytes),
-    recurrent: l.recurrent_state_bytes == null ? null : range(l.recurrent_state_bytes),
+    index: l.index, kind: l.kind, tokens: l.tokens_cached, kv: range(l.kv_cache_bytes, "kv"),
+    recurrent: l.recurrent_state_bytes == null ? null : range(l.recurrent_state_bytes, "recurrent"),
   }));
   let rec: Range | null = null;
   try {
-    rec = range(recurrentStateBytes(i.model, i.sequences));
+    rec = range(recurrentStateBytes(i.model, i.sequences), "recurrent");
   } catch (e) {
     if (!(e instanceof EngineError)) throw e; // linear_* sizes missing from the profile
   }
   return {
     layers,
-    weights: range(weightsBytes(weightParams(i.model), i.weightBpw)),
-    kv: range(kvCacheBytes(i.model, i.contextTokens, i.sequences, i.kvDtype)),
+    weights: range(weightsBytes(weightParams(i.model), i.weightBpw), "weights"),
+    kv: range(kvCacheBytes(i.model, i.contextTokens, i.sequences, i.kvDtype), "kv"),
     recurrent: rec,
     max: Math.max(...layers.map((l) => Math.max(l.kv.high, l.recurrent?.high ?? 0))), // bar scale
   };

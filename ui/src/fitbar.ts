@@ -1,7 +1,7 @@
 // View 1 "Có vừa không?": pure view-model. Takes engine output + data records, returns what the SVG shows.
 // No arithmetic on memory here beyond unit formatting; every byte count comes from engine/src/fit.ts.
 import type { FitInput, FitResult, Verdict } from "../../engine/src/fit.ts";
-import type { KvDtype, ModelShape, Range } from "../../engine/src/memory.ts";
+import type { KvDtype, ModelShape, Range, RelErr as EngineRelErr } from "../../engine/src/memory.ts";
 import type { Part } from "./theme.ts";
 
 export interface Source { url: string; title?: string; retrieved_at: string; excerpt?: string }
@@ -9,7 +9,8 @@ export interface Sourced { value: unknown; unit?: string; method: string; status
 export interface ModelRec { id: string; status: string; revision?: string; attention: ModelShape["attention"]; fields: Record<string, Sourced> }
 export interface HardwareRec { id: string; name: string; status: string; fields: Record<string, Sourced> }
 export interface QuantRec { id: string; format?: string; measured_on?: string; entry: Sourced }
-export interface RelErr { value: number; label: string; source: string }
+// value: one error for every part, or one per part (weights / kv / recurrent).
+export interface RelErr { value: EngineRelErr; label: string; source: string }
 export interface UiData { relErr: RelErr; models: ModelRec[]; hardware: HardwareRec[]; quants: QuantRec[] }
 
 export interface Config { model: string; hw: string; quant: string; kv: KvDtype; ctx: number; seq: number }
@@ -94,7 +95,9 @@ const KV_FIELDS: Record<string, string[]> = {
 };
 
 export const relErrInput = (d: UiData): Input =>
-  ({ name: "relErr", value: `±${d.relErr.value * 100}%`, note: `${d.relErr.label} (${d.relErr.source})` });
+  ({ name: "relErr", value: fmtErr(d.relErr.value), note: `${d.relErr.label} (${d.relErr.source})` });
+const pct = (x: number) => `±${+(x * 100).toFixed(2)}%`;
+const fmtErr = (r: EngineRelErr) => typeof r === "number" ? pct(r) : `trọng số ${pct(r.weights)}, KV ${pct(r.kv)}, hồi quy ${pct(r.recurrent)}`;
 
 // Formula + inputs of the three model-memory parts; shared by every view that has no hardware in it too.
 export function memoryDetails(d: UiData, c: Omit<Config, "hw">, hasRecurrent: boolean): Record<"weights" | "kv" | "recurrent", Detail> {

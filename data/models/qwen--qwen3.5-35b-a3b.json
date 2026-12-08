@@ -1,7 +1,7 @@
 {
   "id": "Qwen/Qwen3.5-35B-A3B",
   "revision": "2508b2437e382c605eb0fc52b83f5545960f6b4a",
-  "status": "provisional",
+  "status": "verified",
   "engine_supported": true,
   "architecture": {
     "model_type": "qwen3_5_moe_text",
@@ -329,14 +329,16 @@
     "tie_word_embeddings": {
       "value": false,
       "method": "file_metadata",
-      "status": "provisional",
+      "status": "verified",
       "sources": [
         {
           "url": "https://huggingface.co/Qwen/Qwen3.5-35B-A3B/blob/2508b2437e382c605eb0fc52b83f5545960f6b4a/config.json",
           "retrieved_at": "2026-12-08",
           "excerpt": "tie_word_embeddings: False"
         }
-      ]
+      ],
+      "verified_by": "data-verifier",
+      "verified_at": "2026-12-08"
     },
     "params_per_layer": {
       "value": [
@@ -382,7 +384,7 @@
         836246016
       ],
       "method": "file_metadata",
-      "status": "provisional",
+      "status": "verified",
       "sources": [
         {
           "url": "https://huggingface.co/Qwen/Qwen3.5-35B-A3B/tree/2508b2437e382c605eb0fc52b83f5545960f6b4a",
@@ -390,12 +392,14 @@
         }
       ],
       "unit": "params",
-      "note": "Sum of tensors named *layers.N.* per N (vision and mtp.* excluded). llama.cpp placement: embedding on CPU, layers.N on layer N's device, final norm + lm_head on the output layer's device."
+      "note": "Sum of tensors named *layers.N.* per N (vision and mtp.* excluded). llama.cpp placement: embedding on CPU, layers.N on layer N's device, final norm + lm_head on the output layer's device.",
+      "verified_by": "data-verifier",
+      "verified_at": "2026-12-08"
     },
     "params_embedding": {
       "value": 508559360,
       "method": "file_metadata",
-      "status": "provisional",
+      "status": "verified",
       "sources": [
         {
           "url": "https://huggingface.co/Qwen/Qwen3.5-35B-A3B/tree/2508b2437e382c605eb0fc52b83f5545960f6b4a",
@@ -403,12 +407,14 @@
         }
       ],
       "unit": "params",
-      "note": "Tensor *embed_tokens.weight."
+      "note": "Tensor *embed_tokens.weight.",
+      "verified_by": "data-verifier",
+      "verified_at": "2026-12-08"
     },
     "params_output": {
       "value": 508561408,
       "method": "file_metadata",
-      "status": "provisional",
+      "status": "verified",
       "sources": [
         {
           "url": "https://huggingface.co/Qwen/Qwen3.5-35B-A3B/tree/2508b2437e382c605eb0fc52b83f5545960f6b4a",
@@ -416,7 +422,9 @@
         }
       ],
       "unit": "params",
-      "note": "Final norm.weight + lm_head.weight (no lm_head when tied)."
+      "note": "Final norm.weight + lm_head.weight (no lm_head when tied).",
+      "verified_by": "data-verifier",
+      "verified_at": "2026-12-08"
     }
   },
   "notes": [

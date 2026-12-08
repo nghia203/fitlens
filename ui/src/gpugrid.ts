@@ -1,7 +1,7 @@
 // View 5 "Chia nhiều GPU hoặc offload thế nào?": pure view-model. Layer placement and per-device KV come from
 // engine/src/split.ts, capacity from engine/src/fit.ts; buildGrid runs in the worker, the rest only formats.
 import { fitMemory, type FitInput } from "../../engine/src/fit.ts";
-import { asRange, weightParams, weightsBytes, type Range } from "../../engine/src/memory.ts";
+import { asRange, errFor, sumRanges, weightParams, weightsBytes, type Part, type Range } from "../../engine/src/memory.ts";
 import { deviceMemory, deviceWeights, type Device } from "../../engine/src/split.ts";
 import { field, fmt, memoryDetails, OVERHEAD, relErrInput, shapeOf, UNVERIFIED, type Detail, type Input, type Source, type UiData, type Unit } from "./fitbar.ts";
 import { fmtSpan, type LayerConfig } from "./layers.ts";
@@ -31,18 +31,21 @@ export interface Cell { device: Device; layers: number[]; hasOutput: boolean; we
 export interface GridResult { cells: Cell[]; weights: Range; scaleMax: number }
 
 export function buildGrid(i: GridInput): GridResult {
-  const range = (v: number) => asRange(v, i.fit.relErr);
+  const range = (v: number, part: Part) => asRange(v, errFor(i.fit.relErr, part));
   const capacity = (memoryGb: number, gpuMemoryFraction?: number) => fitMemory({ ...i.fit, memoryGb, gpuMemoryFraction }).capacityBytes;
   const w = deviceWeights(i.fit.model, i.nGpuLayers, i.tensorSplit, i.fit.weightBpw);
   const cells = deviceMemory(i.fit.model, i.nGpuLayers, i.tensorSplit, i.fit.contextTokens, i.fit.sequences, i.fit.kvDtype).map((d, k): Cell => {
     const cap = d.device === "cpu" ? (i.ramGb ? capacity(i.ramGb) : null) : capacity(i.gpus[d.device].memoryGb, i.gpus[d.device].gpuMemoryFraction);
     const wb = w ? w[k].weights_bytes : null; // same device order as deviceMemory
-    const known = range((wb ?? 0) + d.kv_cache_bytes + (d.recurrent_state_bytes ?? 0));
+    const weights = wb == null ? null : range(wb, "weights");
+    const kv = range(d.kv_cache_bytes, "kv");
+    const recurrent = d.recurrent_state_bytes == null ? null : range(d.recurrent_state_bytes, "recurrent");
+    const known = sumRanges([weights, kv, recurrent].filter((x): x is Range => !!x));
     const verdict: DeviceVerdict = cap == null ? "no_capacity" : known.low > cap ? "no_fit" : known.high > cap ? "tight" : wb == null ? "open" : "fits";
-    return { device: d.device, layers: d.layers, hasOutput: d.has_output, weights: wb == null ? null : range(wb), kv: range(d.kv_cache_bytes),
-      recurrent: d.recurrent_state_bytes == null ? null : range(d.recurrent_state_bytes), known, capacity: cap, verdict };
+    return { device: d.device, layers: d.layers, hasOutput: d.has_output, weights, kv,
+      recurrent, known, capacity: cap, verdict };
   });
-  return { cells, weights: range(weightsBytes(weightParams(i.fit.model), i.fit.weightBpw)),
+  return { cells, weights: range(weightsBytes(weightParams(i.fit.model), i.fit.weightBpw), "weights"),
     scaleMax: Math.max(...cells.map((c) => Math.max(c.capacity ?? 0, c.known.high))) };
 }
 
