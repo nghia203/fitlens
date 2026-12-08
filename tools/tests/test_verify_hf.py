@@ -71,6 +71,15 @@ class Extract(unittest.TestCase):
         values, _, _ = extract(CFG, [{"model.layers.0.self_attn.k_proj.weight": t("BF16", 32, 64)}])
         self.assertNotIn("params_language", values)
 
+    def test_nvfp4_and_awq_count_like_the_hub(self):
+        # Shapes and dtypes as in nvidia/Qwen3.6-35B-A3B-NVFP4 and Qwen/Qwen3-14B-AWQ; Hub per-dtype counts agree.
+        nv = [{"a.weight": t("U8", 8, 4), "a.weight_scale": t("F8_E4M3", 8, 1), "a.weight_scale_2": t("F32"),
+               "a.input_scale": t("F32"), "b.weight": t("F8_E4M3", 8, 8), "b.weight_scale": t("F32"), "c.weight": t("BF16", 3)}]
+        self.assertEqual(count_parameters(nv, ("modelopt", None))[0], 64 + 64 + 3)
+        awq = [{"a.qweight": t("I32", 8, 2), "a.qzeros": t("I32", 1, 2), "a.scales": t("BF16", 1, 16), "e.weight": t("BF16", 5)}]
+        self.assertEqual(count_parameters(awq, ("awq", 4))[0], 128 + 5)
+        self.assertEqual(len(count_parameters(awq, ("gptq", 4))[2]), 2)  # other formats stay unknown
+
     def test_unknown_packing_is_not_guessed(self):
         values, _, issues = extract(CFG, [{"model.layers.0.q.qweight": t("I32", 4, 4)}])
         self.assertNotIn("params_total", values)

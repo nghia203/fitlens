@@ -1,8 +1,8 @@
 {
   "id": "nvidia/Gemma-4-26B-A4B-NVFP4",
   "revision": "a19cfe00be84568a6867111c9a68c9c44fdcffe6",
-  "status": "candidate",
-  "engine_supported": false,
+  "status": "provisional",
+  "engine_supported": true,
   "architecture": {
     "model_type": "gemma4_text",
     "architectures": [
@@ -14,11 +14,11 @@
     "num_hidden_layers": {
       "value": 30,
       "method": "file_metadata",
-      "status": "candidate",
+      "status": "provisional",
       "sources": [
         {
           "url": "https://huggingface.co/nvidia/Gemma-4-26B-A4B-NVFP4/blob/a19cfe00be84568a6867111c9a68c9c44fdcffe6/config.json",
-          "retrieved_at": "2026-12-07",
+          "retrieved_at": "2026-12-08",
           "excerpt": "num_hidden_layers: 30"
         }
       ]
@@ -26,11 +26,11 @@
     "hidden_size": {
       "value": 2816,
       "method": "file_metadata",
-      "status": "candidate",
+      "status": "provisional",
       "sources": [
         {
           "url": "https://huggingface.co/nvidia/Gemma-4-26B-A4B-NVFP4/blob/a19cfe00be84568a6867111c9a68c9c44fdcffe6/config.json",
-          "retrieved_at": "2026-12-07",
+          "retrieved_at": "2026-12-08",
           "excerpt": "hidden_size: 2816"
         }
       ]
@@ -38,11 +38,11 @@
     "num_attention_heads": {
       "value": 16,
       "method": "file_metadata",
-      "status": "candidate",
+      "status": "provisional",
       "sources": [
         {
           "url": "https://huggingface.co/nvidia/Gemma-4-26B-A4B-NVFP4/blob/a19cfe00be84568a6867111c9a68c9c44fdcffe6/config.json",
-          "retrieved_at": "2026-12-07",
+          "retrieved_at": "2026-12-08",
           "excerpt": "num_attention_heads: 16"
         }
       ]
@@ -50,11 +50,11 @@
     "vocab_size": {
       "value": 262144,
       "method": "file_metadata",
-      "status": "candidate",
+      "status": "provisional",
       "sources": [
         {
           "url": "https://huggingface.co/nvidia/Gemma-4-26B-A4B-NVFP4/blob/a19cfe00be84568a6867111c9a68c9c44fdcffe6/config.json",
-          "retrieved_at": "2026-12-07",
+          "retrieved_at": "2026-12-08",
           "excerpt": "vocab_size: 262144"
         }
       ]
@@ -62,23 +62,71 @@
     "tie_word_embeddings": {
       "value": true,
       "method": "file_metadata",
-      "status": "candidate",
+      "status": "provisional",
       "sources": [
         {
           "url": "https://huggingface.co/nvidia/Gemma-4-26B-A4B-NVFP4/blob/a19cfe00be84568a6867111c9a68c9c44fdcffe6/config.json",
-          "retrieved_at": "2026-12-07",
+          "retrieved_at": "2026-12-08",
           "excerpt": "tie_word_embeddings: True"
+        }
+      ]
+    },
+    "global_head_dim": {
+      "value": 512,
+      "method": "file_metadata",
+      "status": "provisional",
+      "sources": [
+        {
+          "url": "https://huggingface.co/nvidia/Gemma-4-26B-A4B-NVFP4/blob/a19cfe00be84568a6867111c9a68c9c44fdcffe6/config.json",
+          "retrieved_at": "2026-12-08",
+          "excerpt": "global_head_dim: 512"
+        }
+      ]
+    },
+    "num_global_key_value_heads": {
+      "value": 2,
+      "method": "file_metadata",
+      "status": "provisional",
+      "sources": [
+        {
+          "url": "https://huggingface.co/nvidia/Gemma-4-26B-A4B-NVFP4/blob/a19cfe00be84568a6867111c9a68c9c44fdcffe6/config.json",
+          "retrieved_at": "2026-12-08",
+          "excerpt": "num_global_key_value_heads: 2"
+        }
+      ]
+    },
+    "attention_k_eq_v": {
+      "value": true,
+      "method": "file_metadata",
+      "status": "provisional",
+      "sources": [
+        {
+          "url": "https://huggingface.co/nvidia/Gemma-4-26B-A4B-NVFP4/blob/a19cfe00be84568a6867111c9a68c9c44fdcffe6/config.json",
+          "retrieved_at": "2026-12-08",
+          "excerpt": "attention_k_eq_v: True"
+        }
+      ]
+    },
+    "num_kv_shared_layers": {
+      "value": 0,
+      "method": "file_metadata",
+      "status": "provisional",
+      "sources": [
+        {
+          "url": "https://huggingface.co/nvidia/Gemma-4-26B-A4B-NVFP4/blob/a19cfe00be84568a6867111c9a68c9c44fdcffe6/config.json",
+          "retrieved_at": "2026-12-08",
+          "excerpt": "num_kv_shared_layers: 0"
         }
       ]
     },
     "num_key_value_heads": {
       "value": 8,
       "method": "file_metadata",
-      "status": "candidate",
+      "status": "provisional",
       "sources": [
         {
           "url": "https://huggingface.co/nvidia/Gemma-4-26B-A4B-NVFP4/blob/a19cfe00be84568a6867111c9a68c9c44fdcffe6/config.json",
-          "retrieved_at": "2026-12-07",
+          "retrieved_at": "2026-12-08",
           "excerpt": "num_key_value_heads: 8"
         }
       ]
@@ -86,11 +134,11 @@
     "head_dim": {
       "value": 256,
       "method": "file_metadata",
-      "status": "candidate",
+      "status": "provisional",
       "sources": [
         {
           "url": "https://huggingface.co/nvidia/Gemma-4-26B-A4B-NVFP4/blob/a19cfe00be84568a6867111c9a68c9c44fdcffe6/config.json",
-          "retrieved_at": "2026-12-07",
+          "retrieved_at": "2026-12-08",
           "excerpt": "head_dim: 256"
         }
       ]
@@ -98,11 +146,11 @@
     "max_context": {
       "value": 262144,
       "method": "file_metadata",
-      "status": "candidate",
+      "status": "provisional",
       "sources": [
         {
           "url": "https://huggingface.co/nvidia/Gemma-4-26B-A4B-NVFP4/blob/a19cfe00be84568a6867111c9a68c9c44fdcffe6/config.json",
-          "retrieved_at": "2026-12-07",
+          "retrieved_at": "2026-12-08",
           "excerpt": "max_position_embeddings: 262144"
         }
       ],
@@ -142,22 +190,22 @@
         "full_attention"
       ],
       "method": "file_metadata",
-      "status": "candidate",
+      "status": "provisional",
       "sources": [
         {
           "url": "https://huggingface.co/nvidia/Gemma-4-26B-A4B-NVFP4/blob/a19cfe00be84568a6867111c9a68c9c44fdcffe6/config.json",
-          "retrieved_at": "2026-12-07"
+          "retrieved_at": "2026-12-08"
         }
       ]
     },
     "sliding_window": {
       "value": 1024,
       "method": "file_metadata",
-      "status": "candidate",
+      "status": "provisional",
       "sources": [
         {
           "url": "https://huggingface.co/nvidia/Gemma-4-26B-A4B-NVFP4/blob/a19cfe00be84568a6867111c9a68c9c44fdcffe6/config.json",
-          "retrieved_at": "2026-12-07"
+          "retrieved_at": "2026-12-08"
         }
       ],
       "unit": "tokens"
@@ -165,45 +213,143 @@
     "num_experts": {
       "value": 128,
       "method": "file_metadata",
-      "status": "candidate",
+      "status": "provisional",
       "sources": [
         {
           "url": "https://huggingface.co/nvidia/Gemma-4-26B-A4B-NVFP4/blob/a19cfe00be84568a6867111c9a68c9c44fdcffe6/config.json",
-          "retrieved_at": "2026-12-07",
+          "retrieved_at": "2026-12-08",
           "excerpt": "num_experts: 128"
         }
       ]
     },
-    "params_total": {
-      "value": 15814340686,
+    "num_experts_per_tok": {
+      "value": 8,
       "method": "file_metadata",
-      "status": "candidate",
+      "status": "provisional",
+      "sources": [
+        {
+          "url": "https://huggingface.co/nvidia/Gemma-4-26B-A4B-NVFP4/blob/a19cfe00be84568a6867111c9a68c9c44fdcffe6/config.json",
+          "retrieved_at": "2026-12-08",
+          "excerpt": "top_k_experts: 8"
+        }
+      ]
+    },
+    "params_total": {
+      "value": 25805936206,
+      "method": "file_metadata",
+      "status": "provisional",
       "sources": [
         {
           "url": "https://huggingface.co/nvidia/Gemma-4-26B-A4B-NVFP4/tree/a19cfe00be84568a6867111c9a68c9c44fdcffe6",
-          "retrieved_at": "2026-12-07"
+          "retrieved_at": "2026-12-08"
         }
       ],
-      "note": "Parameters by storage dtype (MXFP4 *_blocks count 2 per byte, *_scales excluded): {'F32': 23040, 'BF16': 2967950926, 'F8_E4M3': 1427374080, 'U8': 11418992640} Multimodal repo: includes non-language towers (e.g. vision encoder, projector), which are loaded too."
+      "note": "Parameters by storage dtype (MXFP4 *_blocks and ModelOpt NVFP4 U8 *.weight count 2 per byte, AWQ I32 *.qweight 32/bits per element; quantization scales and zero points excluded): {'BF16': 2967950926, 'modelopt:U8': 22837985280} Multimodal repo: includes non-language towers (e.g. vision encoder, projector), which are loaded too."
     },
     "params_language": {
-      "value": 15244790302,
+      "value": 25233141790,
       "method": "file_metadata",
-      "status": "candidate",
+      "status": "provisional",
       "sources": [
         {
           "url": "https://huggingface.co/nvidia/Gemma-4-26B-A4B-NVFP4/tree/a19cfe00be84568a6867111c9a68c9c44fdcffe6",
-          "retrieved_at": "2026-12-07"
+          "retrieved_at": "2026-12-08"
         }
       ],
-      "note": "params_total minus vision-tower tensors (569550384) and MTP-head tensors mtp.* (0): what a llama.cpp GGUF of the language model holds."
+      "note": "params_total minus vision-tower tensors (572794416) and MTP-head tensors mtp.* (0): what a llama.cpp GGUF of the language model holds."
+    },
+    "params_per_layer": {
+      "value": [
+        814094977,
+        814094977,
+        814094977,
+        814094977,
+        814094977,
+        828513409,
+        814094977,
+        814094977,
+        814094977,
+        814094977,
+        814094977,
+        828513409,
+        814094977,
+        814094977,
+        814094977,
+        814094977,
+        814094977,
+        828513409,
+        814094977,
+        814094977,
+        814094977,
+        814094977,
+        814094977,
+        828513409,
+        814094977,
+        814094977,
+        814094977,
+        814094977,
+        814094977,
+        828513409
+      ],
+      "method": "file_metadata",
+      "status": "provisional",
+      "sources": [
+        {
+          "url": "https://huggingface.co/nvidia/Gemma-4-26B-A4B-NVFP4/tree/a19cfe00be84568a6867111c9a68c9c44fdcffe6",
+          "retrieved_at": "2026-12-08"
+        }
+      ],
+      "unit": "params",
+      "note": "Sum of tensors named *layers.N.* per N (vision and mtp.* excluded). llama.cpp placement: embedding on CPU, layers.N on layer N's device, final norm + lm_head on the output layer's device."
+    },
+    "params_embedding": {
+      "value": 738197504,
+      "method": "file_metadata",
+      "status": "provisional",
+      "sources": [
+        {
+          "url": "https://huggingface.co/nvidia/Gemma-4-26B-A4B-NVFP4/tree/a19cfe00be84568a6867111c9a68c9c44fdcffe6",
+          "retrieved_at": "2026-12-08"
+        }
+      ],
+      "unit": "params",
+      "note": "Tensor *embed_tokens.weight."
+    },
+    "params_output": {
+      "value": 2816,
+      "method": "file_metadata",
+      "status": "provisional",
+      "sources": [
+        {
+          "url": "https://huggingface.co/nvidia/Gemma-4-26B-A4B-NVFP4/tree/a19cfe00be84568a6867111c9a68c9c44fdcffe6",
+          "retrieved_at": "2026-12-08"
+        }
+      ],
+      "unit": "params",
+      "note": "Final norm.weight + lm_head.weight (no lm_head when tied)."
+    },
+    "params_active": {
+      "value": 4395325006,
+      "method": "derived",
+      "status": "provisional",
+      "sources": [
+        {
+          "url": "https://huggingface.co/nvidia/Gemma-4-26B-A4B-NVFP4/tree/a19cfe00be84568a6867111c9a68c9c44fdcffe6",
+          "retrieved_at": "2026-12-08"
+        }
+      ],
+      "note": "params_total - routed + routed * k / E with routed-expert elements=22837985280 (tensors named *.experts.*), k=8, E=128.",
+      "derived_from": {
+        "formula": "params_total - routed_expert_params * (1 - num_experts_per_tok / num_experts)",
+        "inputs": [
+          "params_total",
+          "num_experts",
+          "num_experts_per_tok"
+        ]
+      }
     }
   },
   "notes": [
-    "Non-standard attention (hybrid) on a model_type without a golden case: needs engine-engineer.",
-    "BLOCKER: packed dtypes ['U8'] in headers: element count is not the parameter count",
-    "BLOCKER: header params 15814340686 vs Hub API 14386941232 differ by 9.92%",
-    "BLOCKER: MoE: cannot derive params_active (need num_experts_per_tok and routed-expert tensors)",
-    "BLOCKER: engine does not support attention=hybrid for model_type=gemma4_text"
+    "Hub API parameter count agrees within 0.000%."
   ]
 }

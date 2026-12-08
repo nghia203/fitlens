@@ -1,7 +1,7 @@
 {
   "id": "nvidia/Qwen3.6-35B-A3B-NVFP4",
   "revision": "1355db6a052410cfd62085d94b58866fd0f2c3c5",
-  "status": "candidate",
+  "status": "provisional",
   "engine_supported": true,
   "architecture": {
     "model_type": "qwen3_5_moe_text",
@@ -14,11 +14,11 @@
     "num_hidden_layers": {
       "value": 40,
       "method": "file_metadata",
-      "status": "candidate",
+      "status": "provisional",
       "sources": [
         {
           "url": "https://huggingface.co/nvidia/Qwen3.6-35B-A3B-NVFP4/blob/1355db6a052410cfd62085d94b58866fd0f2c3c5/config.json",
-          "retrieved_at": "2026-12-07",
+          "retrieved_at": "2026-12-08",
           "excerpt": "num_hidden_layers: 40"
         }
       ]
@@ -26,11 +26,11 @@
     "hidden_size": {
       "value": 2048,
       "method": "file_metadata",
-      "status": "candidate",
+      "status": "provisional",
       "sources": [
         {
           "url": "https://huggingface.co/nvidia/Qwen3.6-35B-A3B-NVFP4/blob/1355db6a052410cfd62085d94b58866fd0f2c3c5/config.json",
-          "retrieved_at": "2026-12-07",
+          "retrieved_at": "2026-12-08",
           "excerpt": "hidden_size: 2048"
         }
       ]
@@ -38,11 +38,11 @@
     "num_attention_heads": {
       "value": 16,
       "method": "file_metadata",
-      "status": "candidate",
+      "status": "provisional",
       "sources": [
         {
           "url": "https://huggingface.co/nvidia/Qwen3.6-35B-A3B-NVFP4/blob/1355db6a052410cfd62085d94b58866fd0f2c3c5/config.json",
-          "retrieved_at": "2026-12-07",
+          "retrieved_at": "2026-12-08",
           "excerpt": "num_attention_heads: 16"
         }
       ]
@@ -50,11 +50,11 @@
     "vocab_size": {
       "value": 248320,
       "method": "file_metadata",
-      "status": "candidate",
+      "status": "provisional",
       "sources": [
         {
           "url": "https://huggingface.co/nvidia/Qwen3.6-35B-A3B-NVFP4/blob/1355db6a052410cfd62085d94b58866fd0f2c3c5/config.json",
-          "retrieved_at": "2026-12-07",
+          "retrieved_at": "2026-12-08",
           "excerpt": "vocab_size: 248320"
         }
       ]
@@ -62,11 +62,11 @@
     "tie_word_embeddings": {
       "value": false,
       "method": "file_metadata",
-      "status": "candidate",
+      "status": "provisional",
       "sources": [
         {
           "url": "https://huggingface.co/nvidia/Qwen3.6-35B-A3B-NVFP4/blob/1355db6a052410cfd62085d94b58866fd0f2c3c5/config.json",
-          "retrieved_at": "2026-12-07",
+          "retrieved_at": "2026-12-08",
           "excerpt": "tie_word_embeddings: False"
         }
       ]
@@ -74,11 +74,11 @@
     "linear_conv_kernel_dim": {
       "value": 4,
       "method": "file_metadata",
-      "status": "candidate",
+      "status": "provisional",
       "sources": [
         {
           "url": "https://huggingface.co/nvidia/Qwen3.6-35B-A3B-NVFP4/blob/1355db6a052410cfd62085d94b58866fd0f2c3c5/config.json",
-          "retrieved_at": "2026-12-07",
+          "retrieved_at": "2026-12-08",
           "excerpt": "linear_conv_kernel_dim: 4"
         }
       ]
@@ -86,11 +86,11 @@
     "linear_num_key_heads": {
       "value": 16,
       "method": "file_metadata",
-      "status": "candidate",
+      "status": "provisional",
       "sources": [
         {
           "url": "https://huggingface.co/nvidia/Qwen3.6-35B-A3B-NVFP4/blob/1355db6a052410cfd62085d94b58866fd0f2c3c5/config.json",
-          "retrieved_at": "2026-12-07",
+          "retrieved_at": "2026-12-08",
           "excerpt": "linear_num_key_heads: 16"
         }
       ]
@@ -98,11 +98,11 @@
     "linear_key_head_dim": {
       "value": 128,
       "method": "file_metadata",
-      "status": "candidate",
+      "status": "provisional",
       "sources": [
         {
           "url": "https://huggingface.co/nvidia/Qwen3.6-35B-A3B-NVFP4/blob/1355db6a052410cfd62085d94b58866fd0f2c3c5/config.json",
-          "retrieved_at": "2026-12-07",
+          "retrieved_at": "2026-12-08",
           "excerpt": "linear_key_head_dim: 128"
         }
       ]
@@ -110,11 +110,11 @@
     "linear_num_value_heads": {
       "value": 32,
       "method": "file_metadata",
-      "status": "candidate",
+      "status": "provisional",
       "sources": [
         {
           "url": "https://huggingface.co/nvidia/Qwen3.6-35B-A3B-NVFP4/blob/1355db6a052410cfd62085d94b58866fd0f2c3c5/config.json",
-          "retrieved_at": "2026-12-07",
+          "retrieved_at": "2026-12-08",
           "excerpt": "linear_num_value_heads: 32"
         }
       ]
@@ -122,11 +122,11 @@
     "linear_value_head_dim": {
       "value": 128,
       "method": "file_metadata",
-      "status": "candidate",
+      "status": "provisional",
       "sources": [
         {
           "url": "https://huggingface.co/nvidia/Qwen3.6-35B-A3B-NVFP4/blob/1355db6a052410cfd62085d94b58866fd0f2c3c5/config.json",
-          "retrieved_at": "2026-12-07",
+          "retrieved_at": "2026-12-08",
           "excerpt": "linear_value_head_dim: 128"
         }
       ]
@@ -134,11 +134,11 @@
     "num_key_value_heads": {
       "value": 2,
       "method": "file_metadata",
-      "status": "candidate",
+      "status": "provisional",
       "sources": [
         {
           "url": "https://huggingface.co/nvidia/Qwen3.6-35B-A3B-NVFP4/blob/1355db6a052410cfd62085d94b58866fd0f2c3c5/config.json",
-          "retrieved_at": "2026-12-07",
+          "retrieved_at": "2026-12-08",
           "excerpt": "num_key_value_heads: 2"
         }
       ]
@@ -146,11 +146,11 @@
     "head_dim": {
       "value": 256,
       "method": "file_metadata",
-      "status": "candidate",
+      "status": "provisional",
       "sources": [
         {
           "url": "https://huggingface.co/nvidia/Qwen3.6-35B-A3B-NVFP4/blob/1355db6a052410cfd62085d94b58866fd0f2c3c5/config.json",
-          "retrieved_at": "2026-12-07",
+          "retrieved_at": "2026-12-08",
           "excerpt": "head_dim: 256"
         }
       ]
@@ -158,11 +158,11 @@
     "max_context": {
       "value": 262144,
       "method": "file_metadata",
-      "status": "candidate",
+      "status": "provisional",
       "sources": [
         {
           "url": "https://huggingface.co/nvidia/Qwen3.6-35B-A3B-NVFP4/blob/1355db6a052410cfd62085d94b58866fd0f2c3c5/config.json",
-          "retrieved_at": "2026-12-07",
+          "retrieved_at": "2026-12-08",
           "excerpt": "max_position_embeddings: 262144"
         }
       ],
@@ -212,22 +212,22 @@
         "full_attention"
       ],
       "method": "file_metadata",
-      "status": "candidate",
+      "status": "provisional",
       "sources": [
         {
           "url": "https://huggingface.co/nvidia/Qwen3.6-35B-A3B-NVFP4/blob/1355db6a052410cfd62085d94b58866fd0f2c3c5/config.json",
-          "retrieved_at": "2026-12-07"
+          "retrieved_at": "2026-12-08"
         }
       ]
     },
     "num_experts": {
       "value": 256,
       "method": "file_metadata",
-      "status": "candidate",
+      "status": "provisional",
       "sources": [
         {
           "url": "https://huggingface.co/nvidia/Qwen3.6-35B-A3B-NVFP4/blob/1355db6a052410cfd62085d94b58866fd0f2c3c5/config.json",
-          "retrieved_at": "2026-12-07",
+          "retrieved_at": "2026-12-08",
           "excerpt": "num_experts: 256"
         }
       ]
@@ -235,35 +235,35 @@
     "num_experts_per_tok": {
       "value": 8,
       "method": "file_metadata",
-      "status": "candidate",
+      "status": "provisional",
       "sources": [
         {
           "url": "https://huggingface.co/nvidia/Qwen3.6-35B-A3B-NVFP4/blob/1355db6a052410cfd62085d94b58866fd0f2c3c5/config.json",
-          "retrieved_at": "2026-12-07",
+          "retrieved_at": "2026-12-08",
           "excerpt": "num_experts_per_tok: 8"
         }
       ]
     },
     "params_total": {
-      "value": 21581478246,
+      "value": 35951822704,
       "method": "file_metadata",
-      "status": "candidate",
+      "status": "provisional",
       "sources": [
         {
           "url": "https://huggingface.co/nvidia/Qwen3.6-35B-A3B-NVFP4/tree/1355db6a052410cfd62085d94b58866fd0f2c3c5",
-          "retrieved_at": "2026-12-07"
+          "retrieved_at": "2026-12-08"
         }
       ],
-      "note": "Parameters by storage dtype (MXFP4 *_blocks count 2 per byte, *_scales excluded): {'F32': 61942, 'BF16': 1825916784, 'F8_E4M3': 3332177920, 'U8': 16423321600} Multimodal repo: includes non-language towers (e.g. vision encoder, projector), which are loaded too."
+      "note": "Parameters by storage dtype (MXFP4 *_blocks and ModelOpt NVFP4 U8 *.weight count 2 per byte, AWQ I32 *.qweight 32/bits per element; quantization scales and zero points excluded): {'BF16': 1825916784, 'F8_E4M3': 1279262720, 'modelopt:U8': 32846643200} Multimodal repo: includes non-language towers (e.g. vision encoder, projector), which are loaded too."
     },
     "params_language": {
-      "value": 20290266230,
+      "value": 34660610688,
       "method": "file_metadata",
-      "status": "candidate",
+      "status": "provisional",
       "sources": [
         {
           "url": "https://huggingface.co/nvidia/Qwen3.6-35B-A3B-NVFP4/tree/1355db6a052410cfd62085d94b58866fd0f2c3c5",
-          "retrieved_at": "2026-12-07"
+          "retrieved_at": "2026-12-08"
         }
       ],
       "note": "params_total minus vision-tower tensors (446571248) and MTP-head tensors mtp.* (844640768): what a llama.cpp GGUF of the language model holds."
@@ -271,26 +271,106 @@
     "params_mtp": {
       "value": 844640768,
       "method": "file_metadata",
-      "status": "candidate",
+      "status": "provisional",
       "sources": [
         {
           "url": "https://huggingface.co/nvidia/Qwen3.6-35B-A3B-NVFP4/tree/1355db6a052410cfd62085d94b58866fd0f2c3c5",
-          "retrieved_at": "2026-12-07"
+          "retrieved_at": "2026-12-08"
         }
       ],
       "note": "MTP head tensors (mtp.*); recent GGUF conversions include them."
     },
-    "params_active": {
-      "value": 3248115942,
-      "method": "derived",
-      "status": "candidate",
+    "params_per_layer": {
+      "value": [
+        842700992,
+        842700992,
+        842700992,
+        836246016,
+        842700992,
+        842700992,
+        842700992,
+        836246016,
+        842700992,
+        842700992,
+        842700992,
+        836246016,
+        842700992,
+        842700992,
+        842700992,
+        836246016,
+        842700992,
+        842700992,
+        842700992,
+        836246016,
+        842700992,
+        842700992,
+        842700992,
+        836246016,
+        842700992,
+        842700992,
+        842700992,
+        836246016,
+        842700992,
+        842700992,
+        842700992,
+        836246016,
+        842700992,
+        842700992,
+        842700992,
+        836246016,
+        842700992,
+        842700992,
+        842700992,
+        836246016
+      ],
+      "method": "file_metadata",
+      "status": "provisional",
       "sources": [
         {
           "url": "https://huggingface.co/nvidia/Qwen3.6-35B-A3B-NVFP4/tree/1355db6a052410cfd62085d94b58866fd0f2c3c5",
-          "retrieved_at": "2026-12-07"
+          "retrieved_at": "2026-12-08"
         }
       ],
-      "note": "params_total - routed + routed * k / E with routed-expert elements=18924761088 (tensors named *.experts.*), k=8, E=256.",
+      "unit": "params",
+      "note": "Sum of tensors named *layers.N.* per N (vision and mtp.* excluded). llama.cpp placement: embedding on CPU, layers.N on layer N's device, final norm + lm_head on the output layer's device."
+    },
+    "params_embedding": {
+      "value": 508559360,
+      "method": "file_metadata",
+      "status": "provisional",
+      "sources": [
+        {
+          "url": "https://huggingface.co/nvidia/Qwen3.6-35B-A3B-NVFP4/tree/1355db6a052410cfd62085d94b58866fd0f2c3c5",
+          "retrieved_at": "2026-12-08"
+        }
+      ],
+      "unit": "params",
+      "note": "Tensor *embed_tokens.weight."
+    },
+    "params_output": {
+      "value": 508561408,
+      "method": "file_metadata",
+      "status": "provisional",
+      "sources": [
+        {
+          "url": "https://huggingface.co/nvidia/Qwen3.6-35B-A3B-NVFP4/tree/1355db6a052410cfd62085d94b58866fd0f2c3c5",
+          "retrieved_at": "2026-12-08"
+        }
+      ],
+      "unit": "params",
+      "note": "Final norm.weight + lm_head.weight (no lm_head when tied)."
+    },
+    "params_active": {
+      "value": 3966060400,
+      "method": "derived",
+      "status": "provisional",
+      "sources": [
+        {
+          "url": "https://huggingface.co/nvidia/Qwen3.6-35B-A3B-NVFP4/tree/1355db6a052410cfd62085d94b58866fd0f2c3c5",
+          "retrieved_at": "2026-12-08"
+        }
+      ],
+      "note": "params_total - routed + routed * k / E with routed-expert elements=33017561088 (tensors named *.experts.*), k=8, E=256.",
       "derived_from": {
         "formula": "params_total - routed_expert_params * (1 - num_experts_per_tok / num_experts)",
         "inputs": [
@@ -302,7 +382,6 @@
     }
   },
   "notes": [
-    "BLOCKER: packed dtypes ['U8'] in headers: element count is not the parameter count",
-    "BLOCKER: header params 21581478246 vs Hub API 18683860336 differ by 15.51%"
+    "Hub API parameter count agrees within 0.000%."
   ]
 }
