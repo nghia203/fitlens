@@ -1,0 +1,239 @@
+{
+  "id": "allenai/AstaBrief_8B_SFT",
+  "revision": "d2d57580d2255422a4c1e4ca4efb6b169a134351",
+  "status": "verified",
+  "engine_supported": true,
+  "architecture": {
+    "model_type": "qwen3",
+    "architectures": [
+      "Qwen3ForCausalLM"
+    ],
+    "attention": "gqa"
+  },
+  "fields": {
+    "num_hidden_layers": {
+      "value": 36,
+      "method": "file_metadata",
+      "status": "verified",
+      "sources": [
+        {
+          "url": "https://huggingface.co/allenai/AstaBrief_8B_SFT/blob/d2d57580d2255422a4c1e4ca4efb6b169a134351/config.json",
+          "retrieved_at": "2026-12-08",
+          "excerpt": "num_hidden_layers: 36"
+        }
+      ],
+      "verified_by": "verify_hf",
+      "verified_at": "2026-12-08"
+    },
+    "hidden_size": {
+      "value": 4096,
+      "method": "file_metadata",
+      "status": "verified",
+      "sources": [
+        {
+          "url": "https://huggingface.co/allenai/AstaBrief_8B_SFT/blob/d2d57580d2255422a4c1e4ca4efb6b169a134351/config.json",
+          "retrieved_at": "2026-12-08",
+          "excerpt": "hidden_size: 4096"
+        }
+      ],
+      "verified_by": "verify_hf",
+      "verified_at": "2026-12-08"
+    },
+    "num_attention_heads": {
+      "value": 32,
+      "method": "file_metadata",
+      "status": "verified",
+      "sources": [
+        {
+          "url": "https://huggingface.co/allenai/AstaBrief_8B_SFT/blob/d2d57580d2255422a4c1e4ca4efb6b169a134351/config.json",
+          "retrieved_at": "2026-12-08",
+          "excerpt": "num_attention_heads: 32"
+        }
+      ],
+      "verified_by": "verify_hf",
+      "verified_at": "2026-12-08"
+    },
+    "vocab_size": {
+      "value": 151936,
+      "method": "file_metadata",
+      "status": "verified",
+      "sources": [
+        {
+          "url": "https://huggingface.co/allenai/AstaBrief_8B_SFT/blob/d2d57580d2255422a4c1e4ca4efb6b169a134351/config.json",
+          "retrieved_at": "2026-12-08",
+          "excerpt": "vocab_size: 151936"
+        }
+      ],
+      "verified_by": "verify_hf",
+      "verified_at": "2026-12-08"
+    },
+    "torch_dtype": {
+      "value": "bfloat16",
+      "method": "file_metadata",
+      "status": "verified",
+      "sources": [
+        {
+          "url": "https://huggingface.co/allenai/AstaBrief_8B_SFT/blob/d2d57580d2255422a4c1e4ca4efb6b169a134351/config.json",
+          "retrieved_at": "2026-12-08",
+          "excerpt": "torch_dtype: bfloat16"
+        }
+      ],
+      "verified_by": "verify_hf",
+      "verified_at": "2026-12-08"
+    },
+    "tie_word_embeddings": {
+      "value": false,
+      "method": "file_metadata",
+      "status": "verified",
+      "sources": [
+        {
+          "url": "https://huggingface.co/allenai/AstaBrief_8B_SFT/blob/d2d57580d2255422a4c1e4ca4efb6b169a134351/config.json",
+          "retrieved_at": "2026-12-08",
+          "excerpt": "tie_word_embeddings: False"
+        }
+      ],
+      "verified_by": "verify_hf",
+      "verified_at": "2026-12-08"
+    },
+    "num_key_value_heads": {
+      "value": 8,
+      "method": "file_metadata",
+      "status": "verified",
+      "sources": [
+        {
+          "url": "https://huggingface.co/allenai/AstaBrief_8B_SFT/blob/d2d57580d2255422a4c1e4ca4efb6b169a134351/config.json",
+          "retrieved_at": "2026-12-08",
+          "excerpt": "num_key_value_heads: 8"
+        }
+      ],
+      "verified_by": "verify_hf",
+      "verified_at": "2026-12-08"
+    },
+    "head_dim": {
+      "value": 128,
+      "method": "file_metadata",
+      "status": "verified",
+      "sources": [
+        {
+          "url": "https://huggingface.co/allenai/AstaBrief_8B_SFT/blob/d2d57580d2255422a4c1e4ca4efb6b169a134351/config.json",
+          "retrieved_at": "2026-12-08",
+          "excerpt": "head_dim: 128"
+        }
+      ],
+      "verified_by": "verify_hf",
+      "verified_at": "2026-12-08"
+    },
+    "max_context": {
+      "value": 40960,
+      "method": "file_metadata",
+      "status": "verified",
+      "sources": [
+        {
+          "url": "https://huggingface.co/allenai/AstaBrief_8B_SFT/blob/d2d57580d2255422a4c1e4ca4efb6b169a134351/config.json",
+          "retrieved_at": "2026-12-08",
+          "excerpt": "max_position_embeddings: 40960"
+        }
+      ],
+      "unit": "tokens",
+      "verified_by": "verify_hf",
+      "verified_at": "2026-12-08"
+    },
+    "params_total": {
+      "value": 8190735360,
+      "method": "file_metadata",
+      "status": "verified",
+      "sources": [
+        {
+          "url": "https://huggingface.co/allenai/AstaBrief_8B_SFT/tree/d2d57580d2255422a4c1e4ca4efb6b169a134351",
+          "retrieved_at": "2026-12-08"
+        }
+      ],
+      "note": "Parameters by storage dtype (MXFP4 *_blocks and ModelOpt NVFP4 U8 *.weight count 2 per byte, AWQ I32 *.qweight 32/bits per element; quantization scales and zero points excluded): {'BF16': 8190735360}",
+      "verified_by": "verify_hf",
+      "verified_at": "2026-12-08"
+    },
+    "params_per_layer": {
+      "value": [
+        192946432,
+        192946432,
+        192946432,
+        192946432,
+        192946432,
+        192946432,
+        192946432,
+        192946432,
+        192946432,
+        192946432,
+        192946432,
+        192946432,
+        192946432,
+        192946432,
+        192946432,
+        192946432,
+        192946432,
+        192946432,
+        192946432,
+        192946432,
+        192946432,
+        192946432,
+        192946432,
+        192946432,
+        192946432,
+        192946432,
+        192946432,
+        192946432,
+        192946432,
+        192946432,
+        192946432,
+        192946432,
+        192946432,
+        192946432,
+        192946432,
+        192946432
+      ],
+      "method": "file_metadata",
+      "status": "verified",
+      "sources": [
+        {
+          "url": "https://huggingface.co/allenai/AstaBrief_8B_SFT/tree/d2d57580d2255422a4c1e4ca4efb6b169a134351",
+          "retrieved_at": "2026-12-08"
+        }
+      ],
+      "unit": "params",
+      "note": "Sum of tensors named *layers.N.* per N (vision and mtp.* excluded). llama.cpp placement: embedding on CPU, layers.N on layer N's device, final norm + lm_head on the output layer's device.",
+      "verified_by": "verify_hf",
+      "verified_at": "2026-12-08"
+    },
+    "params_embedding": {
+      "value": 622329856,
+      "method": "file_metadata",
+      "status": "verified",
+      "sources": [
+        {
+          "url": "https://huggingface.co/allenai/AstaBrief_8B_SFT/tree/d2d57580d2255422a4c1e4ca4efb6b169a134351",
+          "retrieved_at": "2026-12-08"
+        }
+      ],
+      "unit": "params",
+      "note": "Tensor *embed_tokens.weight.",
+      "verified_by": "verify_hf",
+      "verified_at": "2026-12-08"
+    },
+    "params_output": {
+      "value": 622333952,
+      "method": "file_metadata",
+      "status": "verified",
+      "sources": [
+        {
+          "url": "https://huggingface.co/allenai/AstaBrief_8B_SFT/tree/d2d57580d2255422a4c1e4ca4efb6b169a134351",
+          "retrieved_at": "2026-12-08"
+        }
+      ],
+      "unit": "params",
+      "note": "Final norm.weight + lm_head.weight (no lm_head when tied).",
+      "verified_by": "verify_hf",
+      "verified_at": "2026-12-08"
+    }
+  },
+  "notes": []
+}

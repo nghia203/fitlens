@@ -1,0 +1,161 @@
+{
+  "record": "data/models/qwen--qwen3guard-gen-8b.json",
+  "verifier": "tools/verify_hf.py",
+  "date": "2026-12-08",
+  "verdict": "agree",
+  "fields": {
+    "num_hidden_layers": {
+      "file_value": 36,
+      "extracted": 36,
+      "match": true,
+      "source_url": "https://huggingface.co/Qwen/Qwen3Guard-Gen-8B/tree/4505cb1a6f1864f21f8b27f7daf1b9a1aab6edbb"
+    },
+    "hidden_size": {
+      "file_value": 4096,
+      "extracted": 4096,
+      "match": true,
+      "source_url": "https://huggingface.co/Qwen/Qwen3Guard-Gen-8B/tree/4505cb1a6f1864f21f8b27f7daf1b9a1aab6edbb"
+    },
+    "num_attention_heads": {
+      "file_value": 32,
+      "extracted": 32,
+      "match": true,
+      "source_url": "https://huggingface.co/Qwen/Qwen3Guard-Gen-8B/tree/4505cb1a6f1864f21f8b27f7daf1b9a1aab6edbb"
+    },
+    "vocab_size": {
+      "file_value": 151936,
+      "extracted": 151936,
+      "match": true,
+      "source_url": "https://huggingface.co/Qwen/Qwen3Guard-Gen-8B/tree/4505cb1a6f1864f21f8b27f7daf1b9a1aab6edbb"
+    },
+    "torch_dtype": {
+      "file_value": "bfloat16",
+      "extracted": "bfloat16",
+      "match": true,
+      "source_url": "https://huggingface.co/Qwen/Qwen3Guard-Gen-8B/tree/4505cb1a6f1864f21f8b27f7daf1b9a1aab6edbb"
+    },
+    "tie_word_embeddings": {
+      "file_value": false,
+      "extracted": false,
+      "match": true,
+      "source_url": "https://huggingface.co/Qwen/Qwen3Guard-Gen-8B/tree/4505cb1a6f1864f21f8b27f7daf1b9a1aab6edbb"
+    },
+    "num_key_value_heads": {
+      "file_value": 8,
+      "extracted": 8,
+      "match": true,
+      "source_url": "https://huggingface.co/Qwen/Qwen3Guard-Gen-8B/tree/4505cb1a6f1864f21f8b27f7daf1b9a1aab6edbb"
+    },
+    "head_dim": {
+      "file_value": 128,
+      "extracted": 128,
+      "match": true,
+      "source_url": "https://huggingface.co/Qwen/Qwen3Guard-Gen-8B/tree/4505cb1a6f1864f21f8b27f7daf1b9a1aab6edbb"
+    },
+    "max_context": {
+      "file_value": 32768,
+      "extracted": 32768,
+      "match": true,
+      "source_url": "https://huggingface.co/Qwen/Qwen3Guard-Gen-8B/tree/4505cb1a6f1864f21f8b27f7daf1b9a1aab6edbb"
+    },
+    "params_total": {
+      "file_value": 8190735360,
+      "extracted": 8190735360,
+      "match": true,
+      "source_url": "https://huggingface.co/Qwen/Qwen3Guard-Gen-8B/tree/4505cb1a6f1864f21f8b27f7daf1b9a1aab6edbb"
+    },
+    "params_per_layer": {
+      "file_value": [
+        192946432,
+        192946432,
+        192946432,
+        192946432,
+        192946432,
+        192946432,
+        192946432,
+        192946432,
+        192946432,
+        192946432,
+        192946432,
+        192946432,
+        192946432,
+        192946432,
+        192946432,
+        192946432,
+        192946432,
+        192946432,
+        192946432,
+        192946432,
+        192946432,
+        192946432,
+        192946432,
+        192946432,
+        192946432,
+        192946432,
+        192946432,
+        192946432,
+        192946432,
+        192946432,
+        192946432,
+        192946432,
+        192946432,
+        192946432,
+        192946432,
+        192946432
+      ],
+      "extracted": [
+        192946432,
+        192946432,
+        192946432,
+        192946432,
+        192946432,
+        192946432,
+        192946432,
+        192946432,
+        192946432,
+        192946432,
+        192946432,
+        192946432,
+        192946432,
+        192946432,
+        192946432,
+        192946432,
+        192946432,
+        192946432,
+        192946432,
+        192946432,
+        192946432,
+        192946432,
+        192946432,
+        192946432,
+        192946432,
+        192946432,
+        192946432,
+        192946432,
+        192946432,
+        192946432,
+        192946432,
+        192946432,
+        192946432,
+        192946432,
+        192946432,
+        192946432
+      ],
+      "match": true,
+      "source_url": "https://huggingface.co/Qwen/Qwen3Guard-Gen-8B/tree/4505cb1a6f1864f21f8b27f7daf1b9a1aab6edbb"
+    },
+    "params_embedding": {
+      "file_value": 622329856,
+      "extracted": 622329856,
+      "match": true,
+      "source_url": "https://huggingface.co/Qwen/Qwen3Guard-Gen-8B/tree/4505cb1a6f1864f21f8b27f7daf1b9a1aab6edbb"
+    },
+    "params_output": {
+      "file_value": 622333952,
+      "extracted": 622333952,
+      "match": true,
+      "source_url": "https://huggingface.co/Qwen/Qwen3Guard-Gen-8B/tree/4505cb1a6f1864f21f8b27f7daf1b9a1aab6edbb"
+    }
+  },
+  "issues": []
+}

@@ -1,0 +1,187 @@
+{
+  "id": "allenai/Bolmo-7B",
+  "revision": "11586e083d5f02977045893f3a0f38e41fba1d0a",
+  "status": "candidate",
+  "engine_supported": false,
+  "architecture": {
+    "model_type": "bolmo",
+    "architectures": [
+      "BolmoForCausalLM"
+    ],
+    "attention": "hybrid"
+  },
+  "fields": {
+    "num_hidden_layers": {
+      "value": 32,
+      "method": "file_metadata",
+      "status": "candidate",
+      "sources": [
+        {
+          "url": "https://huggingface.co/allenai/Bolmo-7B/blob/11586e083d5f02977045893f3a0f38e41fba1d0a/config.json",
+          "retrieved_at": "2026-12-08",
+          "excerpt": "num_hidden_layers: 32"
+        }
+      ]
+    },
+    "hidden_size": {
+      "value": 4096,
+      "method": "file_metadata",
+      "status": "candidate",
+      "sources": [
+        {
+          "url": "https://huggingface.co/allenai/Bolmo-7B/blob/11586e083d5f02977045893f3a0f38e41fba1d0a/config.json",
+          "retrieved_at": "2026-12-08",
+          "excerpt": "hidden_size: 4096"
+        }
+      ]
+    },
+    "num_attention_heads": {
+      "value": 32,
+      "method": "file_metadata",
+      "status": "candidate",
+      "sources": [
+        {
+          "url": "https://huggingface.co/allenai/Bolmo-7B/blob/11586e083d5f02977045893f3a0f38e41fba1d0a/config.json",
+          "retrieved_at": "2026-12-08",
+          "excerpt": "num_attention_heads: 32"
+        }
+      ]
+    },
+    "vocab_size": {
+      "value": 520,
+      "method": "file_metadata",
+      "status": "candidate",
+      "sources": [
+        {
+          "url": "https://huggingface.co/allenai/Bolmo-7B/blob/11586e083d5f02977045893f3a0f38e41fba1d0a/config.json",
+          "retrieved_at": "2026-12-08",
+          "excerpt": "vocab_size: 520"
+        }
+      ]
+    },
+    "tie_word_embeddings": {
+      "value": false,
+      "method": "file_metadata",
+      "status": "candidate",
+      "sources": [
+        {
+          "url": "https://huggingface.co/allenai/Bolmo-7B/blob/11586e083d5f02977045893f3a0f38e41fba1d0a/config.json",
+          "retrieved_at": "2026-12-08",
+          "excerpt": "tie_word_embeddings: False"
+        }
+      ]
+    },
+    "num_key_value_heads": {
+      "value": 32,
+      "method": "file_metadata",
+      "status": "candidate",
+      "sources": [
+        {
+          "url": "https://huggingface.co/allenai/Bolmo-7B/blob/11586e083d5f02977045893f3a0f38e41fba1d0a/config.json",
+          "retrieved_at": "2026-12-08",
+          "excerpt": "num_key_value_heads: 32"
+        }
+      ]
+    },
+    "head_dim": {
+      "value": 128,
+      "method": "file_metadata",
+      "status": "candidate",
+      "sources": [
+        {
+          "url": "https://huggingface.co/allenai/Bolmo-7B/blob/11586e083d5f02977045893f3a0f38e41fba1d0a/config.json",
+          "retrieved_at": "2026-12-08",
+          "excerpt": "head_dim: 128"
+        }
+      ]
+    },
+    "max_context": {
+      "value": 65536,
+      "method": "file_metadata",
+      "status": "candidate",
+      "sources": [
+        {
+          "url": "https://huggingface.co/allenai/Bolmo-7B/blob/11586e083d5f02977045893f3a0f38e41fba1d0a/config.json",
+          "retrieved_at": "2026-12-08",
+          "excerpt": "max_position_embeddings: 65536"
+        }
+      ],
+      "unit": "tokens"
+    },
+    "layer_types": {
+      "value": [
+        "sliding_attention",
+        "sliding_attention",
+        "sliding_attention",
+        "full_attention",
+        "sliding_attention",
+        "sliding_attention",
+        "sliding_attention",
+        "full_attention",
+        "sliding_attention",
+        "sliding_attention",
+        "sliding_attention",
+        "full_attention",
+        "sliding_attention",
+        "sliding_attention",
+        "sliding_attention",
+        "full_attention",
+        "sliding_attention",
+        "sliding_attention",
+        "sliding_attention",
+        "full_attention",
+        "sliding_attention",
+        "sliding_attention",
+        "sliding_attention",
+        "full_attention",
+        "sliding_attention",
+        "sliding_attention",
+        "sliding_attention",
+        "full_attention",
+        "sliding_attention",
+        "sliding_attention",
+        "sliding_attention",
+        "full_attention"
+      ],
+      "method": "file_metadata",
+      "status": "candidate",
+      "sources": [
+        {
+          "url": "https://huggingface.co/allenai/Bolmo-7B/blob/11586e083d5f02977045893f3a0f38e41fba1d0a/config.json",
+          "retrieved_at": "2026-12-08"
+        }
+      ]
+    },
+    "sliding_window": {
+      "value": 4096,
+      "method": "file_metadata",
+      "status": "candidate",
+      "sources": [
+        {
+          "url": "https://huggingface.co/allenai/Bolmo-7B/blob/11586e083d5f02977045893f3a0f38e41fba1d0a/config.json",
+          "retrieved_at": "2026-12-08"
+        }
+      ],
+      "unit": "tokens"
+    },
+    "params_total": {
+      "value": 7633084576,
+      "method": "file_metadata",
+      "status": "candidate",
+      "sources": [
+        {
+          "url": "https://huggingface.co/allenai/Bolmo-7B/tree/11586e083d5f02977045893f3a0f38e41fba1d0a",
+          "retrieved_at": "2026-12-08"
+        }
+      ],
+      "note": "Parameters by storage dtype (MXFP4 *_blocks and ModelOpt NVFP4 U8 *.weight count 2 per byte, AWQ I32 *.qweight 32/bits per element; quantization scales and zero points excluded): {'F32': 7633084576}"
+    }
+  },
+  "notes": [
+    "No per-layer params (per-device weights unavailable): tensor model.local_decoder.in_projection.bias is not a layer, embedding or output tensor",
+    "Hub API parameter count agrees within 0.000%.",
+    "Non-standard attention (hybrid) on a model_type without a golden case: needs engine-engineer.",
+    "BLOCKER: byte-level model with local encoder/decoder layers (xLSTM state, patch-level KV): not modelled by the engine",
+    "BLOCKER: engine does not support attention=hybrid for model_type=bolmo"
+  ]
+}

@@ -1,0 +1,173 @@
+{
+  "id": "allenai/Llama-3-Blama-8B",
+  "revision": "1349fc101b0c25b060e2912b9cc6a7ce82c50be3",
+  "status": "candidate",
+  "engine_supported": true,
+  "architecture": {
+    "model_type": "bolmo",
+    "architectures": [
+      "BolmoForCausalLM"
+    ],
+    "attention": "gqa"
+  },
+  "fields": {
+    "num_hidden_layers": {
+      "value": 32,
+      "method": "file_metadata",
+      "status": "candidate",
+      "sources": [
+        {
+          "url": "https://huggingface.co/allenai/Llama-3-Blama-8B/blob/1349fc101b0c25b060e2912b9cc6a7ce82c50be3/config.json",
+          "retrieved_at": "2026-12-08",
+          "excerpt": "num_hidden_layers: 32"
+        }
+      ]
+    },
+    "hidden_size": {
+      "value": 4096,
+      "method": "file_metadata",
+      "status": "candidate",
+      "sources": [
+        {
+          "url": "https://huggingface.co/allenai/Llama-3-Blama-8B/blob/1349fc101b0c25b060e2912b9cc6a7ce82c50be3/config.json",
+          "retrieved_at": "2026-12-08",
+          "excerpt": "hidden_size: 4096"
+        }
+      ]
+    },
+    "num_attention_heads": {
+      "value": 32,
+      "method": "file_metadata",
+      "status": "candidate",
+      "sources": [
+        {
+          "url": "https://huggingface.co/allenai/Llama-3-Blama-8B/blob/1349fc101b0c25b060e2912b9cc6a7ce82c50be3/config.json",
+          "retrieved_at": "2026-12-08",
+          "excerpt": "num_attention_heads: 32"
+        }
+      ]
+    },
+    "vocab_size": {
+      "value": 520,
+      "method": "file_metadata",
+      "status": "candidate",
+      "sources": [
+        {
+          "url": "https://huggingface.co/allenai/Llama-3-Blama-8B/blob/1349fc101b0c25b060e2912b9cc6a7ce82c50be3/config.json",
+          "retrieved_at": "2026-12-08",
+          "excerpt": "vocab_size: 520"
+        }
+      ]
+    },
+    "tie_word_embeddings": {
+      "value": false,
+      "method": "file_metadata",
+      "status": "candidate",
+      "sources": [
+        {
+          "url": "https://huggingface.co/allenai/Llama-3-Blama-8B/blob/1349fc101b0c25b060e2912b9cc6a7ce82c50be3/config.json",
+          "retrieved_at": "2026-12-08",
+          "excerpt": "tie_word_embeddings: False"
+        }
+      ]
+    },
+    "num_key_value_heads": {
+      "value": 8,
+      "method": "file_metadata",
+      "status": "candidate",
+      "sources": [
+        {
+          "url": "https://huggingface.co/allenai/Llama-3-Blama-8B/blob/1349fc101b0c25b060e2912b9cc6a7ce82c50be3/config.json",
+          "retrieved_at": "2026-12-08",
+          "excerpt": "num_key_value_heads: 8"
+        }
+      ]
+    },
+    "head_dim": {
+      "value": 128,
+      "method": "file_metadata",
+      "status": "candidate",
+      "sources": [
+        {
+          "url": "https://huggingface.co/allenai/Llama-3-Blama-8B/blob/1349fc101b0c25b060e2912b9cc6a7ce82c50be3/config.json",
+          "retrieved_at": "2026-12-08",
+          "excerpt": "head_dim: 128"
+        }
+      ]
+    },
+    "max_context": {
+      "value": 8192,
+      "method": "file_metadata",
+      "status": "candidate",
+      "sources": [
+        {
+          "url": "https://huggingface.co/allenai/Llama-3-Blama-8B/blob/1349fc101b0c25b060e2912b9cc6a7ce82c50be3/config.json",
+          "retrieved_at": "2026-12-08",
+          "excerpt": "max_position_embeddings: 8192"
+        }
+      ],
+      "unit": "tokens"
+    },
+    "layer_types": {
+      "value": [
+        "full_attention",
+        "full_attention",
+        "full_attention",
+        "full_attention",
+        "full_attention",
+        "full_attention",
+        "full_attention",
+        "full_attention",
+        "full_attention",
+        "full_attention",
+        "full_attention",
+        "full_attention",
+        "full_attention",
+        "full_attention",
+        "full_attention",
+        "full_attention",
+        "full_attention",
+        "full_attention",
+        "full_attention",
+        "full_attention",
+        "full_attention",
+        "full_attention",
+        "full_attention",
+        "full_attention",
+        "full_attention",
+        "full_attention",
+        "full_attention",
+        "full_attention",
+        "full_attention",
+        "full_attention",
+        "full_attention",
+        "full_attention"
+      ],
+      "method": "file_metadata",
+      "status": "candidate",
+      "sources": [
+        {
+          "url": "https://huggingface.co/allenai/Llama-3-Blama-8B/blob/1349fc101b0c25b060e2912b9cc6a7ce82c50be3/config.json",
+          "retrieved_at": "2026-12-08"
+        }
+      ]
+    },
+    "params_total": {
+      "value": 8250736800,
+      "method": "file_metadata",
+      "status": "candidate",
+      "sources": [
+        {
+          "url": "https://huggingface.co/allenai/Llama-3-Blama-8B/tree/1349fc101b0c25b060e2912b9cc6a7ce82c50be3",
+          "retrieved_at": "2026-12-08"
+        }
+      ],
+      "note": "Parameters by storage dtype (MXFP4 *_blocks and ModelOpt NVFP4 U8 *.weight count 2 per byte, AWQ I32 *.qweight 32/bits per element; quantization scales and zero points excluded): {'F32': 8250736800}"
+    }
+  },
+  "notes": [
+    "No per-layer params (per-device weights unavailable): tensor model.local_decoder.in_projection.bias is not a layer, embedding or output tensor",
+    "Hub API parameter count agrees within 0.000%.",
+    "BLOCKER: byte-level model with local encoder/decoder layers (xLSTM state, patch-level KV): not modelled by the engine"
+  ]
+}

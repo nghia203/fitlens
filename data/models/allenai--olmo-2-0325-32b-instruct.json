@@ -1,0 +1,269 @@
+{
+  "id": "allenai/OLMo-2-0325-32B-Instruct",
+  "revision": "6be039a1d9a088cf7f1b835cf1f570d0eac956f8",
+  "status": "verified",
+  "engine_supported": true,
+  "architecture": {
+    "model_type": "olmo2",
+    "architectures": [
+      "Olmo2ForCausalLM"
+    ],
+    "attention": "gqa"
+  },
+  "fields": {
+    "num_hidden_layers": {
+      "value": 64,
+      "method": "file_metadata",
+      "status": "verified",
+      "sources": [
+        {
+          "url": "https://huggingface.co/allenai/OLMo-2-0325-32B-Instruct/blob/6be039a1d9a088cf7f1b835cf1f570d0eac956f8/config.json",
+          "retrieved_at": "2026-12-08",
+          "excerpt": "num_hidden_layers: 64"
+        }
+      ],
+      "verified_by": "verify_hf",
+      "verified_at": "2026-12-08"
+    },
+    "hidden_size": {
+      "value": 5120,
+      "method": "file_metadata",
+      "status": "verified",
+      "sources": [
+        {
+          "url": "https://huggingface.co/allenai/OLMo-2-0325-32B-Instruct/blob/6be039a1d9a088cf7f1b835cf1f570d0eac956f8/config.json",
+          "retrieved_at": "2026-12-08",
+          "excerpt": "hidden_size: 5120"
+        }
+      ],
+      "verified_by": "verify_hf",
+      "verified_at": "2026-12-08"
+    },
+    "num_attention_heads": {
+      "value": 40,
+      "method": "file_metadata",
+      "status": "verified",
+      "sources": [
+        {
+          "url": "https://huggingface.co/allenai/OLMo-2-0325-32B-Instruct/blob/6be039a1d9a088cf7f1b835cf1f570d0eac956f8/config.json",
+          "retrieved_at": "2026-12-08",
+          "excerpt": "num_attention_heads: 40"
+        }
+      ],
+      "verified_by": "verify_hf",
+      "verified_at": "2026-12-08"
+    },
+    "vocab_size": {
+      "value": 100352,
+      "method": "file_metadata",
+      "status": "verified",
+      "sources": [
+        {
+          "url": "https://huggingface.co/allenai/OLMo-2-0325-32B-Instruct/blob/6be039a1d9a088cf7f1b835cf1f570d0eac956f8/config.json",
+          "retrieved_at": "2026-12-08",
+          "excerpt": "vocab_size: 100352"
+        }
+      ],
+      "verified_by": "verify_hf",
+      "verified_at": "2026-12-08"
+    },
+    "torch_dtype": {
+      "value": "bfloat16",
+      "method": "file_metadata",
+      "status": "verified",
+      "sources": [
+        {
+          "url": "https://huggingface.co/allenai/OLMo-2-0325-32B-Instruct/blob/6be039a1d9a088cf7f1b835cf1f570d0eac956f8/config.json",
+          "retrieved_at": "2026-12-08",
+          "excerpt": "torch_dtype: bfloat16"
+        }
+      ],
+      "verified_by": "verify_hf",
+      "verified_at": "2026-12-08"
+    },
+    "tie_word_embeddings": {
+      "value": false,
+      "method": "file_metadata",
+      "status": "verified",
+      "sources": [
+        {
+          "url": "https://huggingface.co/allenai/OLMo-2-0325-32B-Instruct/blob/6be039a1d9a088cf7f1b835cf1f570d0eac956f8/config.json",
+          "retrieved_at": "2026-12-08",
+          "excerpt": "tie_word_embeddings: False"
+        }
+      ],
+      "verified_by": "verify_hf",
+      "verified_at": "2026-12-08"
+    },
+    "num_key_value_heads": {
+      "value": 8,
+      "method": "file_metadata",
+      "status": "verified",
+      "sources": [
+        {
+          "url": "https://huggingface.co/allenai/OLMo-2-0325-32B-Instruct/blob/6be039a1d9a088cf7f1b835cf1f570d0eac956f8/config.json",
+          "retrieved_at": "2026-12-08",
+          "excerpt": "num_key_value_heads: 8"
+        }
+      ],
+      "verified_by": "verify_hf",
+      "verified_at": "2026-12-08"
+    },
+    "head_dim": {
+      "value": 128,
+      "method": "file_metadata",
+      "status": "verified",
+      "sources": [
+        {
+          "url": "https://huggingface.co/allenai/OLMo-2-0325-32B-Instruct/tree/6be039a1d9a088cf7f1b835cf1f570d0eac956f8",
+          "retrieved_at": "2026-12-08"
+        }
+      ],
+      "note": "Measured from layers.0 k_proj (rows / n_kv) or fused qkv_proj (rows / (n_heads + 2 n_kv)) shape in the safetensors header.",
+      "verified_by": "verify_hf",
+      "verified_at": "2026-12-08"
+    },
+    "max_context": {
+      "value": 4096,
+      "method": "file_metadata",
+      "status": "verified",
+      "sources": [
+        {
+          "url": "https://huggingface.co/allenai/OLMo-2-0325-32B-Instruct/blob/6be039a1d9a088cf7f1b835cf1f570d0eac956f8/config.json",
+          "retrieved_at": "2026-12-08",
+          "excerpt": "max_position_embeddings: 4096"
+        }
+      ],
+      "unit": "tokens",
+      "verified_by": "verify_hf",
+      "verified_at": "2026-12-08"
+    },
+    "params_total": {
+      "value": 32234279936,
+      "method": "file_metadata",
+      "status": "verified",
+      "sources": [
+        {
+          "url": "https://huggingface.co/allenai/OLMo-2-0325-32B-Instruct/tree/6be039a1d9a088cf7f1b835cf1f570d0eac956f8",
+          "retrieved_at": "2026-12-08"
+        }
+      ],
+      "note": "Parameters by storage dtype (MXFP4 *_blocks and ModelOpt NVFP4 U8 *.weight count 2 per byte, AWQ I32 *.qweight 32/bits per element; quantization scales and zero points excluded): {'BF16': 32234279936}",
+      "verified_by": "verify_hf",
+      "verified_at": "2026-12-08"
+    },
+    "params_per_layer": {
+      "value": [
+        487604224,
+        487604224,
+        487604224,
+        487604224,
+        487604224,
+        487604224,
+        487604224,
+        487604224,
+        487604224,
+        487604224,
+        487604224,
+        487604224,
+        487604224,
+        487604224,
+        487604224,
+        487604224,
+        487604224,
+        487604224,
+        487604224,
+        487604224,
+        487604224,
+        487604224,
+        487604224,
+        487604224,
+        487604224,
+        487604224,
+        487604224,
+        487604224,
+        487604224,
+        487604224,
+        487604224,
+        487604224,
+        487604224,
+        487604224,
+        487604224,
+        487604224,
+        487604224,
+        487604224,
+        487604224,
+        487604224,
+        487604224,
+        487604224,
+        487604224,
+        487604224,
+        487604224,
+        487604224,
+        487604224,
+        487604224,
+        487604224,
+        487604224,
+        487604224,
+        487604224,
+        487604224,
+        487604224,
+        487604224,
+        487604224,
+        487604224,
+        487604224,
+        487604224,
+        487604224,
+        487604224,
+        487604224,
+        487604224,
+        487604224
+      ],
+      "method": "file_metadata",
+      "status": "verified",
+      "sources": [
+        {
+          "url": "https://huggingface.co/allenai/OLMo-2-0325-32B-Instruct/tree/6be039a1d9a088cf7f1b835cf1f570d0eac956f8",
+          "retrieved_at": "2026-12-08"
+        }
+      ],
+      "unit": "params",
+      "note": "Sum of tensors named *layers.N.* per N (vision and mtp.* excluded). llama.cpp placement: embedding on CPU, layers.N on layer N's device, final norm + lm_head on the output layer's device.",
+      "verified_by": "verify_hf",
+      "verified_at": "2026-12-08"
+    },
+    "params_embedding": {
+      "value": 513802240,
+      "method": "file_metadata",
+      "status": "verified",
+      "sources": [
+        {
+          "url": "https://huggingface.co/allenai/OLMo-2-0325-32B-Instruct/tree/6be039a1d9a088cf7f1b835cf1f570d0eac956f8",
+          "retrieved_at": "2026-12-08"
+        }
+      ],
+      "unit": "params",
+      "note": "Tensor *embed_tokens.weight.",
+      "verified_by": "verify_hf",
+      "verified_at": "2026-12-08"
+    },
+    "params_output": {
+      "value": 513807360,
+      "method": "file_metadata",
+      "status": "verified",
+      "sources": [
+        {
+          "url": "https://huggingface.co/allenai/OLMo-2-0325-32B-Instruct/tree/6be039a1d9a088cf7f1b835cf1f570d0eac956f8",
+          "retrieved_at": "2026-12-08"
+        }
+      ],
+      "unit": "params",
+      "note": "Final norm.weight + lm_head.weight (no lm_head when tied).",
+      "verified_by": "verify_hf",
+      "verified_at": "2026-12-08"
+    }
+  },
+  "notes": [
+    "Hub API parameter count agrees within 0.000%."
+  ]
+}
