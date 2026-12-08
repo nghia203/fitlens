@@ -87,6 +87,12 @@ class Extract(unittest.TestCase):
         self.assertEqual(values["head_dim"], 16)
         self.assertFalse([i for i in issues if "head_dim" in i])
 
+    def test_qwen3_next_layer_types_from_interval(self):
+        cfg = {**CFG, "model_type": "qwen3_next", "num_hidden_layers": 4, "full_attention_interval": 2, "num_experts": None}
+        values, arch, _ = extract(cfg, HEADERS)
+        self.assertEqual(values["layer_types"], ["linear_attention", "full_attention"] * 2)
+        self.assertEqual(arch["attention"], "hybrid")
+
     def test_unknown_packing_is_not_guessed(self):
         values, _, issues = extract(CFG, [{"model.layers.0.q.qweight": t("I32", 4, 4)}])
         self.assertNotIn("params_total", values)

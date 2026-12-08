@@ -116,6 +116,20 @@ class ParseTests(unittest.TestCase):
         h = unpack_quantized({"quantization_config": {"quant_method": "gptq", "bits": 4}}, awq)
         self.assertTrue(any(is_packed(n, i) for n, i in h[0].items()))
 
+    def test_qwen3_next_layer_types_derived_from_interval(self):
+        tc = {"model_type": "qwen3_next", "num_hidden_layers": 8, "hidden_size": 1024, "num_attention_heads": 8,
+              "num_key_value_heads": 2, "head_dim": 128, "max_position_embeddings": 4096, "full_attention_interval": 4}
+        rec = build_profile("x/y", SHA, tc, [header(2, 128, 1024, layers=8)], None, SUPPORTED)
+        lt = rec["fields"]["layer_types"]
+        self.assertEqual(lt["value"], ["linear_attention"] * 3 + ["full_attention"] + ["linear_attention"] * 3 + ["full_attention"])
+        self.assertEqual(lt["method"], "derived")
+        self.assertEqual(len(lt["sources"]), 2)
+        self.assertEqual(lt["derived_from"]["inputs"], ["num_hidden_layers", "full_attention_interval"])
+        self.assertEqual(rec["architecture"]["attention"], "hybrid")
+        tc.pop("full_attention_interval")
+        rec = build_profile("x/y", SHA, tc, [header(2, 128, 1024, layers=8)], None, SUPPORTED)
+        self.assertTrue(any("BLOCKER" in n and "full_attention_interval" in n for n in rec["notes"]))
+
     def test_byte_level_local_layers_blocked(self):
         tc = {"model_type": "bolmo", "num_hidden_layers": 2, "hidden_size": 1024, "num_attention_heads": 8,
               "num_key_value_heads": 8, "head_dim": 128, "max_position_embeddings": 4096, "num_local_decoder_layers": 4}
