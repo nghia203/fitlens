@@ -4,7 +4,7 @@ import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from hf_fetch import build_profile, count_params, merge_new_fields, detect_attention, head_dim_from_tensors, is_packed  # noqa: E402
+from hf_fetch import build_profile, check_task, count_params, merge_new_fields, detect_attention, head_dim_from_tensors, is_packed  # noqa: E402
 
 SUPPORTED = {
     "attention": ["mha", "gqa", "mqa", "mla", "hybrid"],
@@ -143,6 +143,14 @@ class ParseTests(unittest.TestCase):
         h = {"model.layers.0.self_attn.qkv_proj.weight": {"dtype": "BF16", "shape": [7680, 5120]}}
         self.assertEqual(head_dim_from_tensors([h], 10, 40), 128)
         self.assertIsNone(head_dim_from_tensors([h], 10))  # without n_heads we cannot split it
+
+
+class CheckTaskTest(unittest.TestCase):
+    def test_rejects_embedding_and_reranker(self):
+        check_task("org/llm", {"pipeline_tag": "text-generation"})
+        for tag in ("feature-extraction", "text-ranking", "sentence-similarity", None):
+            with self.assertRaises(SystemExit):
+                check_task("org/x", {"pipeline_tag": tag})
 
 
 if __name__ == "__main__":
