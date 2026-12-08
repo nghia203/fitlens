@@ -73,3 +73,14 @@ test("view 4 sliding layers (gpt-oss golden shape): window caps tokens", () => {
   assert.deepEqual([s.layers[0].tokens, s.layers[1].tokens], [128, 32768]);
   assert.equal(s.kv.typical, g.expected.value);
 });
+
+test("view 4 Gemma 4: full layers show global_head_dim, KV-shared layers say they reuse KV", () => {
+  const g = read("data/models/nvidia--nvidia-nemotron-3.5-bolt-e4b-bf16.json");
+  const d: UiData = { ...data, models: [{ id: g.id, status: g.status, attention: g.architecture.attention, fields: g.fields }] };
+  const c: LayerConfig = { ...cfg, model: g.id, ctx: 32768, seq: 1, kv: "f16" };
+  const lr = buildLayers(layersInput(d, c));
+  assert.equal(lr.kv.typical, 557842432); // formula-gemma4-e4b-kv-shared-f16-32k
+  assert.match(layerDetails(d, c, lr, 5, "GB")[0].formula, /2 × num_key_value_heads × global_head_dim/);
+  assert.match(layerDetails(d, c, lr, 0, "GB")[0].formula, /2 × num_key_value_heads × head_dim/);
+  assert.match(layerDetails(d, c, lr, 30, "GB")[0].formula, /dùng lại K\/V/);
+});

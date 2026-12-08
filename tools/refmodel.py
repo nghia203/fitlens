@@ -11,6 +11,8 @@ Formulas follow the proposal ("Mô hình tính toán"):
   DSA indexer (deepseek_v32) adds index_head_dim keys per token per layer:
     llama.cpp stores them in the main cache type; vLLM stores fp8 + one fp32 scale per 128 ("fp8_block128")
   sliding-window layers keep min(T, window) tokens; linear-attention layers keep no per-token KV
+  Gemma 4: full_attention layers cache global_head_dim-wide heads, and num_global_key_value_heads of them when
+    attention_k_eq_v (no v_proj, but K and V are both cached); the last num_kv_shared_layers layers cache nothing
   decode upper bound = bandwidth / (active weight bytes + KV bytes read per token)
   GGUF weights use params_language (no vision tower, no MTP head) when known, + params_mtp if the GGUF kept MTP
   llama.cpp per-device weights: CPU = embedding + its layers; output device += final norm + lm_head
@@ -78,14 +80,19 @@ def _layer_kinds(model: dict) -> list[str]:
     return ["full"] * layers
 
 
-def kv_elems_per_token_per_layer(model: dict) -> float:
+def kv_elems_per_token_per_layer(model: dict, kind: str = "sliding") -> float:
+    """K + V elements one attention layer caches per token. kind is the layer kind from _layer_kinds."""
     attn = model.get("attention", "gqa")
     if attn == "mla":
         for key in ("kv_lora_rank", "qk_rope_head_dim"):
             if model.get(key) is None:
                 raise EngineError(f"MLA model needs {key}")
         return float(model["kv_lora_rank"] + model["qk_rope_head_dim"])
-    if model.get("head_dim") is None:
+    is_full = kind == "full"
+    head_dim = model.get("head_dim")
+    if is_full and model.get("global_head_dim") is not None:
+        head_dim = model["global_head_dim"]
+    if head_dim is None:
         raise EngineError("head_dim is required; never infer it from hidden_size / num_heads")
     if attn == "mha":
         n_kv = model["num_attention_heads"]
@@ -93,9 +100,21 @@ def kv_elems_per_token_per_layer(model: dict) -> float:
         n_kv = 1
     elif attn in ("gqa", "hybrid"):
         n_kv = model["num_key_value_heads"]
+        # HF Gemma4TextConfig: the global KV head count applies only when attention_k_eq_v is set.
+        if is_full and model.get("attention_k_eq_v") and model.get("num_global_key_value_heads") is not None:
+            n_kv = model["num_global_key_value_heads"]
     else:
         raise EngineError(f"attention type {attn!r} not supported by the reference model")
-    return 2.0 * n_kv * model["head_dim"]
+    return 2.0 * n_kv * head_dim
+
+
+def _owns_kv(model: dict) -> list[bool]:
+    """False for KV-shared layers (Gemma 4: the last num_kv_shared_layers reuse an earlier layer's cache)."""
+    layers = int(model["num_hidden_layers"])
+    shared = model.get("num_kv_shared_layers") or 0
+    if shared >= layers:
+        raise EngineError("every layer reuses KV: assistant/drafter model, its cache belongs to the target model")
+    return [i < layers - shared for i in range(layers)]
 
 
 def indexer_key_bytes(model: dict, indexer_dtype: str) -> float:
@@ -115,18 +134,7 @@ def indexer_key_bytes(model: dict, indexer_dtype: str) -> float:
 
 def kv_cache_bytes(model: dict, context_tokens: int, sequences: int = 1, kv_dtype: str = "f16",
                    indexer_dtype: str | None = None) -> float:
-    if kv_dtype not in KV_BYTES:
-        raise EngineError(f"unknown kv dtype {kv_dtype!r}")
-    per = kv_elems_per_token_per_layer(model) * KV_BYTES[kv_dtype]
-    per += indexer_key_bytes(model, indexer_dtype or kv_dtype)
-    window = model.get("sliding_window")
-    total = 0.0
-    for kind in _layer_kinds(model):
-        if kind == "linear":
-            continue
-        tokens = min(context_tokens, window) if (kind == "sliding" and window) else context_tokens
-        total += per * tokens
-    return total * sequences
+    return sum(l["kv_cache_bytes"] for l in layer_memory(model, context_tokens, sequences, kv_dtype, indexer_dtype))
 
 
 def gguf_params(model: dict, include_mtp: bool = False) -> float:
@@ -162,9 +170,11 @@ def layer_memory(model: dict, context_tokens: int, sequences: int = 1, kv_dtype:
                  indexer_dtype: str | None = None) -> list[dict]:
     """Per-layer split of kv_cache_bytes and recurrent_state_bytes (each total is the sum of this list).
     recurrent_state_bytes is None on linear layers when the Gated DeltaNet sizes are missing."""
+    if kv_dtype not in KV_BYTES:
+        raise EngineError(f"unknown kv dtype {kv_dtype!r}")
     kinds = _layer_kinds(model)
-    kv_total = kv_cache_bytes(model, context_tokens, sequences, kv_dtype, indexer_dtype)
-    per_token_bytes = kv_elems_per_token_per_layer(model) * KV_BYTES[kv_dtype] + indexer_key_bytes(model, indexer_dtype or kv_dtype)
+    owns = _owns_kv(model)
+    index_bytes = indexer_key_bytes(model, indexer_dtype or kv_dtype)
     n_linear = kinds.count("linear")
     try:
         state_one = recurrent_state_bytes(model, sequences) / n_linear if n_linear else 0.0
@@ -176,10 +186,13 @@ def layer_memory(model: dict, context_tokens: int, sequences: int = 1, kv_dtype:
         if kind == "linear":
             out.append({"index": i, "kind": kind, "tokens_cached": 0, "kv_cache_bytes": 0.0, "recurrent_state_bytes": state_one})
             continue
+        if not owns[i]:
+            out.append({"index": i, "kind": kind, "tokens_cached": 0, "kv_cache_bytes": 0.0, "recurrent_state_bytes": 0.0})
+            continue
         tokens = min(context_tokens, window) if (kind == "sliding" and window) else context_tokens
+        per_token = kv_elems_per_token_per_layer(model, kind) * KV_BYTES[kv_dtype] + index_bytes
         out.append({"index": i, "kind": kind, "tokens_cached": tokens,
-                    "kv_cache_bytes": per_token_bytes * tokens * sequences, "recurrent_state_bytes": 0.0})
-    assert abs(sum(l["kv_cache_bytes"] for l in out) - kv_total) <= 1e-9 * max(1.0, kv_total)
+                    "kv_cache_bytes": per_token * tokens * sequences, "recurrent_state_bytes": 0.0})
     return out
 
 

@@ -17,6 +17,13 @@ export interface ModelShape {
   index_head_dim?: number;
   sliding_window?: number | null;
   layer_types?: string[];
+  // Gemma 4 (gemma4_text): full_attention layers use their own head size, and their own KV head count
+  // when attention_k_eq_v (V = normed K, no v_proj; the cache still stores K and V).
+  global_head_dim?: number;
+  num_global_key_value_heads?: number | null;
+  attention_k_eq_v?: boolean;
+  // The last num_kv_shared_layers layers read the KV of an earlier layer of the same type and cache nothing.
+  num_kv_shared_layers?: number;
   params_total?: number;
   // Language-model part of params_total (no vision tower, no MTP head): what a llama.cpp GGUF holds.
   params_language?: number;
@@ -114,22 +121,25 @@ function layerKinds(m: ModelShape): LayerKind[] {
   return Array(n).fill("full");
 }
 
-export function kvElemsPerTokenPerLayer(m: ModelShape): number {
+// `full`: the layer is a full_attention layer (Gemma 4 gives those global_head_dim / global KV heads).
+export function kvElemsPerTokenPerLayer(m: ModelShape, full = false): number {
   if (m.attention === "mla") {
     if (m.kv_lora_rank == null || m.qk_rope_head_dim == null) {
       throw new EngineError("MLA model needs kv_lora_rank and qk_rope_head_dim");
     }
     return m.kv_lora_rank + m.qk_rope_head_dim;
   }
-  if (m.head_dim == null) {
+  const headDim = full && m.global_head_dim != null ? m.global_head_dim : m.head_dim;
+  if (headDim == null) {
     throw new EngineError("head_dim is required; never infer it from hidden_size / num_heads");
   }
-  let nKv: number | undefined;
+  let nKv: number | null | undefined;
   if (m.attention === "mha") nKv = m.num_attention_heads;
   else if (m.attention === "mqa") nKv = 1;
+  else if (full && m.attention_k_eq_v && m.num_global_key_value_heads != null) nKv = m.num_global_key_value_heads;
   else nKv = m.num_key_value_heads;
   if (nKv == null) throw new EngineError(`missing head count for attention=${m.attention}`);
-  return 2 * nKv * m.head_dim;
+  return 2 * nKv * headDim;
 }
 
 export function kvCacheBytes(
@@ -145,7 +155,7 @@ export function kvCacheBytes(
 export interface LayerMemory {
   index: number;
   kind: LayerKind;
-  // Tokens held per sequence: context for full, min(context, window) for sliding, 0 for linear.
+  // Tokens held per sequence: context for full, min(context, window) for sliding, 0 for linear and KV-shared layers.
   tokens_cached: number;
   // KV (+ DSA indexer keys) for all sequences.
   kv_cache_bytes: number;
@@ -164,15 +174,22 @@ export function layerMemory(
   const bytes = KV_BYTES[kvDtype];
   if (bytes == null) throw new EngineError(`unknown kv dtype ${kvDtype}`);
   const kinds = layerKinds(m);
-  const per = kvElemsPerTokenPerLayer(m) * bytes + indexerBytesPerTokenPerLayer(m, indexerDtype);
+  const idx = indexerBytesPerTokenPerLayer(m, indexerDtype);
+  // Per kind, computed only for kinds that occur (a full-only model may lack head_dim), as refmodel does.
+  const per = (kind: "full" | "sliding") => kvElemsPerTokenPerLayer(m, kind === "full") * bytes + idx;
   const rs = recurrentStatePerLayer(m);
   const win = m.sliding_window ?? null;
+  const shared = m.num_kv_shared_layers ?? 0;
+  // All layers shared = an assistant/drafter that reads the target model's cache; not a standalone model.
+  if (shared >= kinds.length) throw new EngineError("num_kv_shared_layers covers every layer: KV lives in the target model");
+  const firstShared = kinds.length - shared;
   return kinds.map((kind, index) => {
     if (kind === "linear") {
       return { index, kind, tokens_cached: 0, kv_cache_bytes: 0, recurrent_state_bytes: rs == null ? null : rs * Math.max(1, sequences) };
     }
+    if (index >= firstShared) return { index, kind, tokens_cached: 0, kv_cache_bytes: 0, recurrent_state_bytes: 0 };
     const tokens = kind === "sliding" && win ? Math.min(contextTokens, win) : contextTokens;
-    return { index, kind, tokens_cached: tokens, kv_cache_bytes: per * tokens * sequences, recurrent_state_bytes: 0 };
+    return { index, kind, tokens_cached: tokens, kv_cache_bytes: per(kind) * tokens * sequences, recurrent_state_bytes: 0 };
   });
 }
 

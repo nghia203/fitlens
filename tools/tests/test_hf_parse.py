@@ -104,6 +104,26 @@ class ParseTests(unittest.TestCase):
         rec = build_profile("x/y", SHA, cfg, [header(8, 128, 1024)], None, SUPPORTED)
         self.assertEqual(rec["fields"]["index_head_dim"]["value"], 128)
 
+    def test_gemma4_fields_and_top_k_experts(self):
+        tc = {"model_type": "gemma4_text", "num_hidden_layers": 2, "hidden_size": 1024, "num_attention_heads": 8,
+              "num_key_value_heads": 8, "head_dim": 128, "global_head_dim": 512, "num_global_key_value_heads": 2,
+              "attention_k_eq_v": False, "num_kv_shared_layers": 0, "max_position_embeddings": 4096,
+              "layer_types": ["sliding_attention", "full_attention"], "sliding_window": 512,
+              "num_experts": 4, "top_k_experts": 2}
+        f = build_profile("x/y", SHA, {"text_config": tc}, [header(8, 128, 1024)], None, SUPPORTED)["fields"]
+        self.assertEqual([f[k]["value"] for k in ("global_head_dim", "num_global_key_value_heads", "attention_k_eq_v",
+                                                   "num_kv_shared_layers", "num_experts_per_tok")], [512, 2, False, 0, 2])
+        # llama.cpp TextModel.filter_tensors drops audio/vision towers and their embed_* projections (mmproj).
+        h = {**header(8, 128, 1024), "model.audio_tower.layers.0.w": {"dtype": "BF16", "shape": [7]},
+             "model.embed_audio.embedding_projection.weight": {"dtype": "BF16", "shape": [3]},
+             "model.embed_vision.embedding_projection.weight": {"dtype": "BF16", "shape": [2]}}
+        f = build_profile("x/y", SHA, {"text_config": tc}, [h], None, SUPPORTED)["fields"]
+        self.assertEqual(f["params_total"]["value"] - f["params_language"]["value"], 12)
+        for bad, word in (({"global_head_dim": None}, "global_head_dim"), ({"num_kv_shared_layers": 2}, "reuses KV"),
+                          ({"use_bidirectional_attention": "all"}, "bidirectional"), ({"layer_types": None}, "layer_types")):
+            rec = build_profile("x/y", SHA, {"text_config": {**tc, **bad}}, [header(8, 128, 1024)], None, SUPPORTED)
+            self.assertTrue(any("BLOCKER" in n and word in n for n in rec["notes"]), bad)
+
     def test_multimodal_mtp_repo_splits_language_params(self):
         # Qwen3.5 layout: GGUF holds model.language_model.* + lm_head; vision ships as mmproj, MTP is optional.
         cfg = {"model_type": "qwen3_5", "text_config": {
