@@ -271,6 +271,100 @@
       },
       "verified_by": "verify_hf",
       "verified_at": "2026-12-06"
+    },
+    "params_per_layer": {
+      "value": [
+        1648531648,
+        1648531648,
+        1648531648,
+        1642076672,
+        1648531648,
+        1648531648,
+        1648531648,
+        1642076672,
+        1648531648,
+        1648531648,
+        1648531648,
+        1642076672,
+        1648531648,
+        1648531648,
+        1648531648,
+        1642076672,
+        1648531648,
+        1648531648,
+        1648531648,
+        1642076672,
+        1648531648,
+        1648531648,
+        1648531648,
+        1642076672,
+        1648531648,
+        1648531648,
+        1648531648,
+        1642076672,
+        1648531648,
+        1648531648,
+        1648531648,
+        1642076672,
+        1648531648,
+        1648531648,
+        1648531648,
+        1642076672,
+        1648531648,
+        1648531648,
+        1648531648,
+        1642076672,
+        1648531648,
+        1648531648,
+        1648531648,
+        1642076672,
+        1648531648,
+        1648531648,
+        1648531648,
+        1642076672
+      ],
+      "method": "file_metadata",
+      "status": "verified",
+      "sources": [
+        {
+          "url": "https://huggingface.co/Qwen/Qwen3-Coder-Next-Base/tree/1b6df59d5f75ab51edb9ad8cb3ea69c5d0aedd57",
+          "retrieved_at": "2026-12-08"
+        }
+      ],
+      "unit": "params",
+      "note": "Sum of tensors named *layers.N.* per N (vision and mtp.* excluded). llama.cpp placement: embedding on CPU, layers.N on layer N's device, final norm + lm_head on the output layer's device.",
+      "verified_by": "data-verifier",
+      "verified_at": "2026-12-08"
+    },
+    "params_embedding": {
+      "value": 311164928,
+      "method": "file_metadata",
+      "status": "verified",
+      "sources": [
+        {
+          "url": "https://huggingface.co/Qwen/Qwen3-Coder-Next-Base/tree/1b6df59d5f75ab51edb9ad8cb3ea69c5d0aedd57",
+          "retrieved_at": "2026-12-08"
+        }
+      ],
+      "unit": "params",
+      "note": "Tensor *embed_tokens.weight.",
+      "verified_by": "data-verifier",
+      "verified_at": "2026-12-08"
+    },
+    "params_output": {
+      "value": 311166976,
+      "method": "file_metadata",
+      "status": "verified",
+      "sources": [
+        {
+          "url": "https://huggingface.co/Qwen/Qwen3-Coder-Next-Base/tree/1b6df59d5f75ab51edb9ad8cb3ea69c5d0aedd57",
+          "retrieved_at": "2026-12-08"
+        }
+      ],
+      "unit": "params",
+      "note": "Final norm.weight + lm_head.weight (no lm_head when tied).",
+      "verified_by": "data-verifier",
+      "verified_at": "2026-12-08"
     }
   },
   "notes": [

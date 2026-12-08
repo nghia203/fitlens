@@ -267,6 +267,98 @@
       "note": "MTP head tensors (mtp.*); recent GGUF conversions include them.",
       "verified_by": "verify_hf",
       "verified_at": "2026-12-05"
+    },
+    "tie_word_embeddings": {
+      "value": false,
+      "method": "file_metadata",
+      "status": "verified",
+      "sources": [
+        {
+          "url": "https://huggingface.co/Qwen/Qwen3.5-9B/blob/c202236235762e1c871ad0ccb60c8ee5ba337b9a/config.json",
+          "retrieved_at": "2026-12-08",
+          "excerpt": "tie_word_embeddings: False"
+        }
+      ],
+      "verified_by": "data-verifier",
+      "verified_at": "2026-12-08"
+    },
+    "params_per_layer": {
+      "value": [
+        218407104,
+        218407104,
+        218407104,
+        209723904,
+        218407104,
+        218407104,
+        218407104,
+        209723904,
+        218407104,
+        218407104,
+        218407104,
+        209723904,
+        218407104,
+        218407104,
+        218407104,
+        209723904,
+        218407104,
+        218407104,
+        218407104,
+        209723904,
+        218407104,
+        218407104,
+        218407104,
+        209723904,
+        218407104,
+        218407104,
+        218407104,
+        209723904,
+        218407104,
+        218407104,
+        218407104,
+        209723904
+      ],
+      "method": "file_metadata",
+      "status": "verified",
+      "sources": [
+        {
+          "url": "https://huggingface.co/Qwen/Qwen3.5-9B/tree/c202236235762e1c871ad0ccb60c8ee5ba337b9a",
+          "retrieved_at": "2026-12-08"
+        }
+      ],
+      "unit": "params",
+      "note": "Sum of tensors named *layers.N.* per N (vision and mtp.* excluded). llama.cpp placement: embedding on CPU, layers.N on layer N's device, final norm + lm_head on the output layer's device.",
+      "verified_by": "data-verifier",
+      "verified_at": "2026-12-08"
+    },
+    "params_embedding": {
+      "value": 1017118720,
+      "method": "file_metadata",
+      "status": "verified",
+      "sources": [
+        {
+          "url": "https://huggingface.co/Qwen/Qwen3.5-9B/tree/c202236235762e1c871ad0ccb60c8ee5ba337b9a",
+          "retrieved_at": "2026-12-08"
+        }
+      ],
+      "unit": "params",
+      "note": "Tensor *embed_tokens.weight.",
+      "verified_by": "data-verifier",
+      "verified_at": "2026-12-08"
+    },
+    "params_output": {
+      "value": 1017122816,
+      "method": "file_metadata",
+      "status": "verified",
+      "sources": [
+        {
+          "url": "https://huggingface.co/Qwen/Qwen3.5-9B/tree/c202236235762e1c871ad0ccb60c8ee5ba337b9a",
+          "retrieved_at": "2026-12-08"
+        }
+      ],
+      "unit": "params",
+      "note": "Final norm.weight + lm_head.weight (no lm_head when tied).",
+      "verified_by": "data-verifier",
+      "verified_at": "2026-12-08"
     }
   },
   "notes": [

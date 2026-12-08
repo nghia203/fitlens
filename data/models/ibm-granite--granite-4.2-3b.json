@@ -151,6 +151,92 @@
       "note": "Parameters by storage dtype (MXFP4 *_blocks count 2 per byte, *_scales excluded): {'BF16': 3659737600}",
       "verified_by": "verify_hf",
       "verified_at": "2026-12-07"
+    },
+    "params_per_layer": {
+      "value": [
+        78648320,
+        78648320,
+        78648320,
+        78648320,
+        78648320,
+        78648320,
+        78648320,
+        78648320,
+        78648320,
+        78648320,
+        78648320,
+        78648320,
+        78648320,
+        78648320,
+        78648320,
+        78648320,
+        78648320,
+        78648320,
+        78648320,
+        78648320,
+        78648320,
+        78648320,
+        78648320,
+        78648320,
+        78648320,
+        78648320,
+        78648320,
+        78648320,
+        78648320,
+        78648320,
+        78648320,
+        78648320,
+        78648320,
+        78648320,
+        78648320,
+        78648320,
+        78648320,
+        78648320,
+        78648320,
+        78648320
+      ],
+      "method": "file_metadata",
+      "status": "verified",
+      "sources": [
+        {
+          "url": "https://huggingface.co/ibm-granite/granite-4.2-3b/tree/4e9c275e232f10211ec88644d106a1f6a1b60e06",
+          "retrieved_at": "2026-12-08"
+        }
+      ],
+      "unit": "params",
+      "note": "Sum of tensors named *layers.N.* per N (vision and mtp.* excluded). llama.cpp placement: embedding on CPU, layers.N on layer N's device, final norm + lm_head on the output layer's device.",
+      "verified_by": "data-verifier",
+      "verified_at": "2026-12-08"
+    },
+    "params_embedding": {
+      "value": 256901120,
+      "method": "file_metadata",
+      "status": "verified",
+      "sources": [
+        {
+          "url": "https://huggingface.co/ibm-granite/granite-4.2-3b/tree/4e9c275e232f10211ec88644d106a1f6a1b60e06",
+          "retrieved_at": "2026-12-08"
+        }
+      ],
+      "unit": "params",
+      "note": "Tensor *embed_tokens.weight.",
+      "verified_by": "data-verifier",
+      "verified_at": "2026-12-08"
+    },
+    "params_output": {
+      "value": 256903680,
+      "method": "file_metadata",
+      "status": "verified",
+      "sources": [
+        {
+          "url": "https://huggingface.co/ibm-granite/granite-4.2-3b/tree/4e9c275e232f10211ec88644d106a1f6a1b60e06",
+          "retrieved_at": "2026-12-08"
+        }
+      ],
+      "unit": "params",
+      "note": "Final norm.weight + lm_head.weight (no lm_head when tied).",
+      "verified_by": "data-verifier",
+      "verified_at": "2026-12-08"
     }
   },
   "notes": [
