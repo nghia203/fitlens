@@ -314,6 +314,10 @@ def build_profile(repo: str, sha: str, cfg: dict, headers: list[dict], api_total
             fields["num_experts_per_tok"] = fld(tc[key], excerpt=f"{key}: {tc[key]}")
             break
 
+    # Byte-level models (Bolmo): local xLSTM encoder/decoder layers keep recurrent state the engine does not model,
+    # and the global attention layers run on patches, not on the bytes context is counted in (modeling_bolmo.py).
+    if tc.get("num_local_encoder_layers") or tc.get("num_local_decoder_layers"):
+        blockers.append("byte-level model with local encoder/decoder layers (xLSTM state, patch-level KV): not modelled by the engine")
     # Gemma 4 cases the engine does not model; transformers would silently fill global_head_dim=512 if absent.
     if str(tc.get("model_type", "")).startswith("gemma4"):
         if tc.get("global_head_dim") is None:
