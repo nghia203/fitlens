@@ -65,11 +65,22 @@ export function vllmSupport(d: UiData): { id: string; error: string | null }[] {
 }
 
 const HYBRID = "vLLM cấp phát hybrid chưa được mô hình hoá cho model này";
+const KIND_VI = { full: "full", sliding: "sliding", linear: "Gated DeltaNet" } as const;
+// Hybrid models hold blocks in several KV cache groups (vLLM hybrid allocator); one group = the old formula.
+export function perUserFormula(r: ConcurrencyResult): string {
+  if (r.groups.length <= 1) return `blocks_per_user = ceil((prompt + output) / block_size) = ceil(${r.tokensPerUser} / ${r.blockSize}) = ${r.blocksPerUser}`;
+  const parts = r.groups.map((g, k) => `nhóm ${k + 1} ${KIND_VI[g.kind]} (${g.layers} layer): ${g.blocksPerUser}`);
+  return `blocks_per_user = tổng qua ${r.groups.length} nhóm KV của vLLM = ${parts.join(" + ")} = ${r.blocksPerUser}`
+    + " (full: ceil(T / block_size); sliding: chỉ block trong cửa sổ; Gated DeltaNet: 1–2 block trạng thái)";
+}
+
 export function errorText(msg: string): string {
   const map: [RegExp, string][] = [
     [/sliding-window|linear-attention/, `${HYBRID} (có layer sliding-window hoặc linear attention)`],
     [/DSA indexer/, `${HYBRID} (có cache của DSA indexer)`],
     [/KV-shared/, `${HYBRID} (có layer dùng chung KV)`],
+    [/Gated DeltaNet state needs torch_dtype/, "Hồ sơ model thiếu torch_dtype (hoặc mamba_ssm_dtype): chưa tính được kích thước trạng thái Gated DeltaNet trong vLLM"],
+    [/different KV sizes/, `${HYBRID} (layer full và sliding có kích thước KV khác nhau)`],
     [/linear_\* sizes without/, "Hồ sơ model có kích thước linear_* nhưng thiếu layer_types: không biết layer nào là full attention"],
     [/fp8 MLA/, "Cache MLA fp8 của vLLM (fp8_ds_mla) chưa được mô hình hoá"],
     [/KV cache dtype must be/, `KV dtype này không dùng được với vLLM trong engine (chỉ ${VLLM_KV.join(", ")})`],
@@ -162,7 +173,8 @@ export function serveDetails(d: UiData, c: ServeConfig, s: ServeResult, unit: Un
   ];
   const memory = [field(h, "memory_gb")].filter((x): x is Input => !!x);
   const block: Input = { name: "block_size", value: String(r.blockSize),
-    note: r.blockSize === VLLM_DEFAULT_BLOCK_SIZE ? "mặc định của vLLM (--block-size không đặt)" : `người dùng nhập; mặc định ${VLLM_DEFAULT_BLOCK_SIZE}` };
+    note: r.blockSize !== c.block ? `vLLM tự nâng từ ${c.block} để một block attention chứa vừa trạng thái Gated DeltaNet (căn theo trang mamba)`
+      : r.blockSize === VLLM_DEFAULT_BLOCK_SIZE ? "mặc định của vLLM (--block-size không đặt)" : `người dùng nhập; mặc định ${VLLM_DEFAULT_BLOCK_SIZE}` };
   const blockSrc = codeInput(d, `block_size mặc định ${VLLM_DEFAULT_BLOCK_SIZE}; block_size từ attention backend`, "config/cache.py", "attention/backend.py");
   const kvDtype: Input = { name: "kv_dtype (--kv-cache-dtype)", value: c.kv, note: "byte/phần tử theo engine KV_BYTES" };
   const perTok = m.attention === "mla" ? "(kv_lora_rank + qk_rope_head_dim)" : m.attention === "mha" ? "2 × num_attention_heads × head_dim" : "2 × num_key_value_heads × head_dim";
@@ -172,8 +184,7 @@ export function serveDetails(d: UiData, c: ServeConfig, s: ServeResult, unit: Un
   const total = (h.fields.memory_gb.value as number) * 1e9;
   const tokens: Input[] = [{ name: "prompt_tokens (trung bình)", value: String(c.prompt) }, { name: "output_tokens (trung bình)", value: String(c.output) }];
   const notModelled = `Chưa mô hình hoá: ${r.notModelled.map((k) => NOT_MODELLED_TEXT[k]).join("; ")}.`;
-  const servedFormula = "served = min(users, floor(total_blocks / blocks_per_user)); blocks_per_user = ceil((prompt + output) / block_size) = "
-    + `ceil(${r.tokensPerUser} / ${r.blockSize}) = ${r.blocksPerUser}`;
+  const servedFormula = `served = min(users, floor(total_blocks / blocks_per_user)); ${perUserFormula(r)}`;
   const tpsInputs: Input[] = [
     ...[field(h, "memory_bandwidth_gbs")].filter((x): x is Input => !!x),
     ...f("params_active", "params_total", "params_mtp", "num_experts"), ...kvFields, kvDtype, ...tokens, err,
@@ -252,7 +263,7 @@ export function userDetail(c: ServeConfig, s: ServeResult, user: number): Detail
   const a = s.r.allocation[user];
   return {
     title: `Người ${user + 1}: block ${a.firstBlock + 1}–${a.firstBlock + a.blocks} (${a.blocks} block)`,
-    formula: `blocks_per_user = ceil((prompt + output) / block_size) = ceil((${c.prompt} + ${c.output}) / ${s.r.blockSize}) = ${a.blocks}`,
+    formula: perUserFormula(s.r),
     inputs: [{ name: "prompt_tokens (trung bình)", value: String(c.prompt) }, { name: "output_tokens (trung bình)", value: String(c.output) }, { name: "block_size", value: String(s.r.blockSize) }],
     note: "Vẽ liền nhau cho dễ nhìn; vLLM cấp block từ hàng đợi block trống nên trên GPU chúng không nhất thiết liền nhau. Block cuối có thể chưa đầy token.",
   };

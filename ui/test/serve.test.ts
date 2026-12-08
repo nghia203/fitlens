@@ -73,10 +73,24 @@ test("view 6 details: formula, inputs and sources for the pool and block size", 
 });
 
 test("view 6 unsupported models are named with a Vietnamese reason", () => {
-  const swa = read("data/golden/formula-gpt-oss-20b-swa-f16-32k.json").input.model;
+  const swa = read("data/golden/formula-gemma4-26b-a4b-kv-global-heads-f16-32k.json").input.model;
   const d: UiData = { ...data, models: [...data.models, { id: "swa", status: "verified", attention: swa.attention,
     fields: Object.fromEntries(Object.entries({ ...swa, params_total: 1 }).map(([k, v]) => [k, { value: v, method: "test", status: "verified" }])) }] };
   assert.deepEqual(vllmSupport(d).map((x) => x.error), [null, "vLLM cấp phát hybrid chưa được mô hình hoá cho model này (có layer sliding-window hoặc linear attention)"]);
   assert.match(errorText("vLLM KV cache dtype must be one of f16, bf16, fp8"), /không dùng được với vLLM/);
   assert.equal(fmtCount({ low: 6, typical: 6, high: 6 }), "6");
+});
+
+test("view 6 hybrid: Olmo-3.1-32B-Think (sliding + full) on H100 sums blocks over vLLM KV cache groups", () => {
+  const og = read("data/golden/formula-vllm-olmo31-32b-sliding-users-queued-h100.json");
+  const om = read("data/models/allenai--olmo-3.1-32b-think.json");
+  const d: UiData = { ...data, models: [{ id: om.id, status: om.status, attention: om.architecture.attention, fields: om.fields }] };
+  const i = og.input;
+  const c: ServeConfig = { ...cfg, model: om.id, kv: i.kv_dtype, block: i.block_size, users: i.users, prompt: i.prompt_tokens, output: i.output_tokens };
+  const os = buildServe(serveInput(d, c));
+  assert.equal(os.r.usersServed.typical, og.expected.value);
+  assert.equal(os.r.blocksPerUser, 352); // 157 full + 3 sliding groups x 65
+  const f = serveDetails(d, c, os, "GB").served.formula;
+  assert.match(f, /tổng qua 4 nhóm KV của vLLM = nhóm 1 full \(16 layer\): 157 \+ nhóm 2 sliding \(16 layer\): 65/);
+  assert.match(errorText("vLLM Gated DeltaNet state needs torch_dtype (and mamba_ssm_dtype when config.json sets it)"), /thiếu torch_dtype/);
 });
