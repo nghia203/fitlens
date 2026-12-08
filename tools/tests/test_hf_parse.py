@@ -120,6 +120,38 @@ class ParseTests(unittest.TestCase):
         self.assertEqual(f["linear_num_value_heads"]["value"], 4)
         self.assertEqual(f["linear_conv_kernel_dim"]["value"], 4)
 
+    def test_per_layer_params_for_llama_cpp_placement(self):
+        # Qwen3.5 layout: tie flag only at the top level, lm_head present, vision and mtp.* excluded.
+        cfg = {"model_type": "qwen3_5", "tie_word_embeddings": False, "text_config": {
+            "model_type": "qwen3_5_text", "num_hidden_layers": 2, "hidden_size": 4, "num_attention_heads": 2,
+            "num_key_value_heads": 1, "head_dim": 2, "max_position_embeddings": 4096}}
+        bf = lambda *shape: {"dtype": "BF16", "shape": list(shape)}  # noqa: E731
+        h = {"model.language_model.embed_tokens.weight": bf(10, 4), "lm_head.weight": bf(10, 4),
+             "model.language_model.norm.weight": bf(4),
+             "model.language_model.layers.0.self_attn.k_proj.weight": bf(2, 4),
+             "model.language_model.layers.1.self_attn.k_proj.weight": bf(2, 4),
+             "model.language_model.layers.1.mlp.experts.gate_up_proj": bf(3, 4),
+             "model.visual.blocks.0.attn.qkv.weight": bf(7), "mtp.layers.0.mlp.up_proj.weight": bf(5)}
+        f = build_profile("x/y", SHA, cfg, [h], None, SUPPORTED)["fields"]
+        self.assertEqual(f["tie_word_embeddings"]["value"], False)
+        self.assertEqual(f["params_per_layer"]["value"], [8, 20])
+        self.assertEqual((f["params_embedding"]["value"], f["params_output"]["value"]), (40, 44))
+        self.assertEqual(sum(f["params_per_layer"]["value"]) + 40 + 44, f["params_language"]["value"])
+
+    def test_per_layer_params_not_guessed(self):
+        cfg = {"num_hidden_layers": 2, "hidden_size": 64, "num_attention_heads": 4, "head_dim": 16,
+               "max_position_embeddings": 4096, "tie_word_embeddings": True}
+        h = header(4, 16, 64)
+        h["model.embed_tokens.weight"] = {"dtype": "BF16", "shape": [10, 64]}
+        self.assertIn("params_per_layer", build_profile("x/y", SHA, cfg, [h], None, SUPPORTED)["fields"])
+        for bad in ({"lm_head.weight": {"dtype": "BF16", "shape": [10, 64]}},  # tied but has lm_head
+                    {"model.rotary.weight": {"dtype": "BF16", "shape": [3]}}):  # tensor of unknown placement
+            rec = build_profile("x/y", SHA, cfg, [{**h, **bad}], None, SUPPORTED)
+            self.assertNotIn("params_per_layer", rec["fields"])
+            self.assertTrue(any("No per-layer params" in n for n in rec["notes"]))
+        no_tie = {k: v for k, v in cfg.items() if k != "tie_word_embeddings"}
+        self.assertNotIn("params_per_layer", build_profile("x/y", SHA, no_tie, [h], None, SUPPORTED)["fields"])
+
     def test_text_only_repo_has_no_params_language(self):
         rec = build_profile("x/y", SHA, {"num_hidden_layers": 2, "hidden_size": 64, "num_attention_heads": 4,
                                          "head_dim": 16, "max_position_embeddings": 4096}, [header(4, 16, 64)], None, SUPPORTED)

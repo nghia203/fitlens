@@ -27,5 +27,21 @@ class LayerMemory(unittest.TestCase):
         self.assertEqual(layers[2]["recurrent_state_bytes"], 0.0)
 
 
+class DeviceWeights(unittest.TestCase):
+    def test_devices_sum_to_whole_model(self):
+        case = json.loads((CASE.parent / "formula-split-weights-cpu.json").read_text())["input"]
+        model = case["model"]
+        whole = refmodel.weights_bytes(refmodel.gguf_params(model), 4.5)
+        for ngl, ts in ((0, [1]), (8, [1, 3]), (99, [1, 1, 1]), (5, [0, 2])):
+            got = sum(refmodel.device_weights_bytes(model, d, ngl, ts, 4.5) for d in ["cpu", *range(len(ts))])
+            self.assertAlmostEqual(got, whole, msg=f"ngl={ngl} ts={ts}")
+
+    def test_missing_counts_refuse(self):
+        model = {k: v for k, v in json.loads((CASE.parent / "formula-split-weights-cpu.json").read_text())["input"]["model"].items()
+                 if k != "params_per_layer"}
+        with self.assertRaises(refmodel.EngineError):
+            refmodel.device_weights_bytes(model, 0, 8, [1, 3], 4.5)
+
+
 if __name__ == "__main__":
     unittest.main()

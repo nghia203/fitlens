@@ -1,7 +1,7 @@
 {
   "id": "Qwen/Qwen3.5-35B-A3B",
   "revision": "2508b2437e382c605eb0fc52b83f5545960f6b4a",
-  "status": "verified",
+  "status": "provisional",
   "engine_supported": true,
   "architecture": {
     "model_type": "qwen3_5_moe_text",
@@ -325,6 +325,98 @@
       "note": "MTP head tensors (mtp.*); recent GGUF conversions include them.",
       "verified_by": "verify_hf",
       "verified_at": "2026-12-05"
+    },
+    "tie_word_embeddings": {
+      "value": false,
+      "method": "file_metadata",
+      "status": "provisional",
+      "sources": [
+        {
+          "url": "https://huggingface.co/Qwen/Qwen3.5-35B-A3B/blob/2508b2437e382c605eb0fc52b83f5545960f6b4a/config.json",
+          "retrieved_at": "2026-12-08",
+          "excerpt": "tie_word_embeddings: False"
+        }
+      ]
+    },
+    "params_per_layer": {
+      "value": [
+        842700992,
+        842700992,
+        842700992,
+        836246016,
+        842700992,
+        842700992,
+        842700992,
+        836246016,
+        842700992,
+        842700992,
+        842700992,
+        836246016,
+        842700992,
+        842700992,
+        842700992,
+        836246016,
+        842700992,
+        842700992,
+        842700992,
+        836246016,
+        842700992,
+        842700992,
+        842700992,
+        836246016,
+        842700992,
+        842700992,
+        842700992,
+        836246016,
+        842700992,
+        842700992,
+        842700992,
+        836246016,
+        842700992,
+        842700992,
+        842700992,
+        836246016,
+        842700992,
+        842700992,
+        842700992,
+        836246016
+      ],
+      "method": "file_metadata",
+      "status": "provisional",
+      "sources": [
+        {
+          "url": "https://huggingface.co/Qwen/Qwen3.5-35B-A3B/tree/2508b2437e382c605eb0fc52b83f5545960f6b4a",
+          "retrieved_at": "2026-12-08"
+        }
+      ],
+      "unit": "params",
+      "note": "Sum of tensors named *layers.N.* per N (vision and mtp.* excluded). llama.cpp placement: embedding on CPU, layers.N on layer N's device, final norm + lm_head on the output layer's device."
+    },
+    "params_embedding": {
+      "value": 508559360,
+      "method": "file_metadata",
+      "status": "provisional",
+      "sources": [
+        {
+          "url": "https://huggingface.co/Qwen/Qwen3.5-35B-A3B/tree/2508b2437e382c605eb0fc52b83f5545960f6b4a",
+          "retrieved_at": "2026-12-08"
+        }
+      ],
+      "unit": "params",
+      "note": "Tensor *embed_tokens.weight."
+    },
+    "params_output": {
+      "value": 508561408,
+      "method": "file_metadata",
+      "status": "provisional",
+      "sources": [
+        {
+          "url": "https://huggingface.co/Qwen/Qwen3.5-35B-A3B/tree/2508b2437e382c605eb0fc52b83f5545960f6b4a",
+          "retrieved_at": "2026-12-08"
+        }
+      ],
+      "unit": "params",
+      "note": "Final norm.weight + lm_head.weight (no lm_head when tied)."
     }
   },
   "notes": [

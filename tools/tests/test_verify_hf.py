@@ -54,6 +54,19 @@ class Extract(unittest.TestCase):
         self.assertEqual((values["params_total"], values["params_language"], values["params_mtp"]), (2048 + 150, 2048, 50))
         self.assertEqual(values["linear_num_value_heads"], 4)
 
+    def test_params_by_llama_cpp_placement(self):
+        cfg = {"tie_word_embeddings": False, "text_config": dict(CFG, num_hidden_layers=2)}
+        h = [{"model.language_model.embed_tokens.weight": t("BF16", 10, 4), "lm_head.weight": t("BF16", 10, 4),
+              "model.language_model.norm.weight": t("BF16", 4),
+              "model.language_model.layers.0.self_attn.k_proj.weight": t("BF16", 32, 64),
+              "model.language_model.layers.1.mlp.up_proj.weight": t("BF16", 3, 3),
+              "model.visual.blocks.0.attn.qkv.weight": t("BF16", 10, 10), "mtp.fc.weight": t("BF16", 5, 10)}]
+        values, _, _ = extract(cfg, h)
+        self.assertEqual((values["params_per_layer"], values["params_embedding"], values["params_output"]), ([2048, 9], 40, 44))
+        self.assertIs(values["tie_word_embeddings"], False)
+        h[0]["model.rotary_emb.weight"] = t("BF16", 3)  # unknown placement: not recomputed
+        self.assertNotIn("params_per_layer", extract(cfg, h)[0])
+
     def test_text_only_has_no_params_language(self):
         values, _, _ = extract(CFG, [{"model.layers.0.self_attn.k_proj.weight": t("BF16", 32, 64)}])
         self.assertNotIn("params_language", values)
