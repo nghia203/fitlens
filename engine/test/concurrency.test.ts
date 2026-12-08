@@ -48,9 +48,57 @@ test("simulateConcurrency: model larger than the budget serves nobody", () => {
   assert.equal(r.usersQueued.typical, 10);
 });
 
+// Same shapes as data/golden/formula-vllm-olmo31-* and formula-vllm-qwen3-coder-next-gdn-* (hand arithmetic there).
+const olmo: ConcurrencyInput = {
+  ...base,
+  model: { attention: "hybrid", num_hidden_layers: 64, num_attention_heads: 40, num_key_value_heads: 8, head_dim: 128, sliding_window: 4096,
+    layer_types: Array.from({ length: 64 }, (_, i) => (i % 4 === 3 ? "full_attention" : "sliding_attention")), params_total: 32233522176 },
+  promptTokens: 8000,
+  outputTokens: 2000,
+};
+const coderNext: ConcurrencyInput = {
+  ...base,
+  model: { attention: "hybrid", num_hidden_layers: 48, num_attention_heads: 16, num_key_value_heads: 2, head_dim: 256,
+    layer_types: Array.from({ length: 48 }, (_, i) => (i % 4 === 3 ? "full_attention" : "linear_attention")),
+    linear_conv_kernel_dim: 4, linear_num_key_heads: 16, linear_key_head_dim: 128, linear_num_value_heads: 32, linear_value_head_dim: 128,
+    torch_dtype: "bfloat16", num_experts: 512, params_total: 79679212800, params_active: 3875124480 },
+  weightBpw: 8,
+  memoryGb: 141,
+  users: 200,
+  promptTokens: 8000,
+  outputTokens: 2000,
+};
+
+test("simulateConcurrency: sliding-window groups free blocks behind the window", () => {
+  const r = simulateConcurrency(olmo);
+  assert.deepEqual(r.groups.map((g) => [g.kind, g.layers, g.blocksPerUser]), [["full", 16, 157], ["sliding", 16, 65], ["sliding", 16, 65], ["sliding", 16, 65]]);
+  assert.equal(r.bytesPerBlock.typical, 4194304);
+  assert.equal(r.totalBlocks.typical, 2176);
+  assert.equal(r.blocksPerUser, 352);
+  assert.equal(r.usersServed.typical, 6);
+  // Short requests stay inside the window: every group holds cdiv(tokens, 64).
+  assert.equal(simulateConcurrency({ ...olmo, promptTokens: 1000, outputTokens: 0 }).blocksPerUser, 4 * 16);
+});
+
+test("simulateConcurrency: Gated DeltaNet raises the block size and holds 1-2 state blocks per group", () => {
+  const r = simulateConcurrency(coderNext);
+  assert.equal(r.blockSize, 576);
+  assert.deepEqual(r.groups.map((g) => [g.kind, g.layers, g.blocksPerUser]), [["full", 12, 18], ["linear", 12, 2], ["linear", 12, 2], ["linear", 12, 2]]);
+  assert.equal(r.bytesPerBlock.typical, 14155776);
+  assert.equal(r.totalBlocks.typical, 3534);
+  assert.equal(r.usersServed.typical, 147);
+  assert.equal(r.usersQueued.typical, 53);
+  // Decode has not crossed a block boundary past the prompt: only the running state.
+  assert.equal(simulateConcurrency({ ...coderNext, promptTokens: 8000, outputTokens: 10 }).groups[1].blocksPerUser, 1);
+  const { torch_dtype: _, ...noDtype } = coderNext.model;
+  assert.throws(() => simulateConcurrency({ ...coderNext, model: noDtype }), EngineError);
+  // fp32 ssm state (Qwen3.5 config mamba_ssm_dtype) doubles the state: 64 * cdiv(2146304, 131072) = 1088.
+  assert.equal(simulateConcurrency({ ...coderNext, model: { ...coderNext.model, mamba_ssm_dtype: "float32" } }).blockSize, 1088);
+});
+
 test("simulateConcurrency refuses hybrid allocator layouts and llama.cpp dtypes", () => {
-  const swa = { ...base.model, attention: "hybrid" as const, sliding_window: 128, num_hidden_layers: 2, layer_types: ["sliding_attention", "full_attention"] };
-  assert.throws(() => simulateConcurrency({ ...base, model: swa }), EngineError);
+  const gemma4 = { ...olmo.model, global_head_dim: 256, num_global_key_value_heads: 2, attention_k_eq_v: true };
+  assert.throws(() => simulateConcurrency({ ...olmo, model: gemma4 }), EngineError);
   assert.throws(() => simulateConcurrency({ ...base, model: { ...base.model, num_kv_shared_layers: 4 } }), EngineError);
   assert.throws(() => simulateConcurrency({ ...base, kvDtype: "q8_0" }), EngineError);
   assert.throws(() => simulateConcurrency({ ...base, model: { ...base.model, linear_conv_kernel_dim: 4 } }), EngineError);

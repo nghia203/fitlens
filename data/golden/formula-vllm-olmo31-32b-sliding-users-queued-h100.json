@@ -1,0 +1,164 @@
+{
+  "id": "formula-vllm-olmo31-32b-sliding-users-queued-h100",
+  "kind": "formula",
+  "status": "provisional",
+  "note": "Olmo 3.1 32B Think: 64 layer = 48 sliding_attention (cửa sổ 4096) + 16 full_attention, 8 KV head, head_dim 128, bf16. Mỗi token mỗi layer = 8 x (128 + 128) x 2 byte = 4096 byte; mọi layer cùng kích thước nên page (64 token) = 64 x 4096 = 262144 byte cho cả hai loại, không cần đệm. Nhóm KV của vLLM (_get_kv_cache_groups_uniform_page_size): bucket full 16 layer, bucket sliding 48 layer; min 16, max 48 >= 1,5 x 16 nên group_size = 16 => 1 nhóm full + cdiv(48,16) = 3 nhóm sliding, mỗi nhóm 16 layer. Byte mỗi block = 16 x 262144 = 4194304 (block id dùng chung một pool, nhóm nào giữ block đó thì 16 layer của nhóm dùng nó). requested = ceil(80e9 x 0,92) = 73600000000. Trọng số bf16 = 32233522176 x 2 = 64467044352. Pool = 9132955648. num_blocks = floor(9132955648 / 4194304) = floor(2177,47) = 2177; trừ null block => 2176. Mỗi người: prompt 8000 + output 2000 = 10000 token. Nhóm full: cdiv(10000, 64) = 157 block. Nhóm sliding ở bước decode cuối: đã tính 9999 token, bỏ qua max(0, 9999 - (4096 - 1)) = 5904 token = floor(5904 / 64) = 92 block đầu (trả về pool, thay bằng null block) => giữ 157 - 92 = 65 block, x 3 nhóm = 195. Tổng 157 + 195 = 352 block mỗi người (nếu coi mọi layer là full: 4 x 157 = 628). Phục vụ floor(2176 / 352) = 6 người (2112 block), 4 trong 10 người phải chờ.",
+  "input": {
+    "model": {
+      "attention": "hybrid",
+      "num_hidden_layers": 64,
+      "num_attention_heads": 40,
+      "num_key_value_heads": 8,
+      "head_dim": 128,
+      "sliding_window": 4096,
+      "layer_types": [
+        "sliding_attention",
+        "sliding_attention",
+        "sliding_attention",
+        "full_attention",
+        "sliding_attention",
+        "sliding_attention",
+        "sliding_attention",
+        "full_attention",
+        "sliding_attention",
+        "sliding_attention",
+        "sliding_attention",
+        "full_attention",
+        "sliding_attention",
+        "sliding_attention",
+        "sliding_attention",
+        "full_attention",
+        "sliding_attention",
+        "sliding_attention",
+        "sliding_attention",
+        "full_attention",
+        "sliding_attention",
+        "sliding_attention",
+        "sliding_attention",
+        "full_attention",
+        "sliding_attention",
+        "sliding_attention",
+        "sliding_attention",
+        "full_attention",
+        "sliding_attention",
+        "sliding_attention",
+        "sliding_attention",
+        "full_attention",
+        "sliding_attention",
+        "sliding_attention",
+        "sliding_attention",
+        "full_attention",
+        "sliding_attention",
+        "sliding_attention",
+        "sliding_attention",
+        "full_attention",
+        "sliding_attention",
+        "sliding_attention",
+        "sliding_attention",
+        "full_attention",
+        "sliding_attention",
+        "sliding_attention",
+        "sliding_attention",
+        "full_attention",
+        "sliding_attention",
+        "sliding_attention",
+        "sliding_attention",
+        "full_attention",
+        "sliding_attention",
+        "sliding_attention",
+        "sliding_attention",
+        "full_attention",
+        "sliding_attention",
+        "sliding_attention",
+        "sliding_attention",
+        "full_attention",
+        "sliding_attention",
+        "sliding_attention",
+        "sliding_attention",
+        "full_attention"
+      ],
+      "params_total": 32233522176
+    },
+    "weight_bpw": 16,
+    "kv_dtype": "bf16",
+    "memory_gb": 80,
+    "gpu_memory_utilization": 0.92,
+    "block_size": 64,
+    "users": 10,
+    "prompt_tokens": 8000,
+    "output_tokens": 2000
+  },
+  "expected": {
+    "metric": "vllm_users_served",
+    "value": 6,
+    "unit": "users"
+  },
+  "tolerance_pct": 0.01,
+  "sources": [
+    {
+      "url": "https://huggingface.co/allenai/Olmo-3.1-32B-Think/blob/97ade57a9cc55ed48bcd76be4b7a3b6fee61b80d/config.json",
+      "retrieved_at": "2026-12-08",
+      "excerpt": "num_hidden_layers 64, num_key_value_heads 8, sliding_window 4096, layer_types (3 sliding_attention : 1 full_attention); head_dim 128 and params_total 32233522176 from provisional profile data/models/allenai--olmo-3.1-32b-think.json"
+    },
+    {
+      "url": "https://github.com/vllm-project/vllm/blob/e9316b5bd79b270d6fda660a633f4882523effe7/vllm/model_executor/models/transformers/base.py",
+      "retrieved_at": "2026-12-08",
+      "excerpt": "# Handle interleaved sliding window attention / if layer_types and layer_types[i] == \"sliding_attention\": kwargs[\"per_layer_sliding_window\"] = text_config.sliding_window"
+    },
+    {
+      "url": "https://github.com/vllm-project/vllm/blob/e9316b5bd79b270d6fda660a633f4882523effe7/vllm/model_executor/layers/attention/attention.py",
+      "retrieved_at": "2026-12-08",
+      "excerpt": "if self.sliding_window is not None: ... sw_block_size = _largest_kernel_block_within(..., page_budget = sw_per_token * block_size, divisor_of=block_size) ... return SlidingWindowManager.layer_config(spec, sliding_window=self.sliding_window) else: ... return FullAttentionManager.layer_config(spec)"
+    },
+    {
+      "url": "https://github.com/vllm-project/vllm/blob/e9316b5bd79b270d6fda660a633f4882523effe7/vllm/v1/core/single_type_kv_cache_manager.py",
+      "retrieved_at": "2026-12-08",
+      "excerpt": "SlidingWindowManager.sliding_window_reach = params.sliding_window - 1 + params.extra_retained_tokens ... get_num_skipped_tokens: return max(0, num_computed_tokens - self.num_retained_tokens) ... remove_skipped_blocks: num_skipped_blocks = num_skipped_tokens // self.block_size"
+    },
+    {
+      "url": "https://github.com/vllm-project/vllm/blob/e9316b5bd79b270d6fda660a633f4882523effe7/vllm/v1/core/single_type_kv_cache_manager.py",
+      "retrieved_at": "2026-12-08",
+      "excerpt": "self._remove_blocks_in_range(request_id, 0, num_skipped_blocks) (Free blocks ... and replace with null_block) ... get_num_blocks_to_allocate: num_required_blocks = cdiv(num_tokens, self.block_size)"
+    },
+    {
+      "url": "https://github.com/vllm-project/vllm/blob/e9316b5bd79b270d6fda660a633f4882523effe7/vllm/config/vllm.py",
+      "retrieved_at": "2026-12-08",
+      "excerpt": "if self.scheduler_config.disable_hybrid_kv_cache_manager is None: # Default to enable HMA if not explicitly disabled"
+    },
+    {
+      "url": "https://github.com/vllm-project/vllm/blob/e9316b5bd79b270d6fda660a633f4882523effe7/vllm/v1/worker/utils.py",
+      "retrieved_at": "2026-12-08",
+      "excerpt": "requested_memory = math.ceil(init_snapshot.total_memory * gpu_memory_utilization)"
+    },
+    {
+      "url": "https://github.com/vllm-project/vllm/blob/e9316b5bd79b270d6fda660a633f4882523effe7/vllm/v1/worker/gpu_worker.py",
+      "retrieved_at": "2026-12-08",
+      "excerpt": "self.available_kv_cache_memory_bytes = (self.requested_memory - profile_result.non_kv_cache_memory - cudagraph_memory_estimate)  [only weights are modelled]"
+    },
+    {
+      "url": "https://github.com/vllm-project/vllm/blob/e9316b5bd79b270d6fda660a633f4882523effe7/vllm/v1/core/kv_cache_planning.py",
+      "retrieved_at": "2026-12-08",
+      "excerpt": "_get_kv_cache_groups_uniform_page_size: layer_buckets = _bucket_layers(layer_configs) ... min_num_layers = min(len(layers) ...) ... group_size = min_num_layers ... max_num_layers = max(...) ... if max_num_layers < min_num_layers * 1.5: group_size = max_num_layers"
+    },
+    {
+      "url": "https://github.com/vllm-project/vllm/blob/e9316b5bd79b270d6fda660a633f4882523effe7/vllm/v1/core/kv_cache_planning.py",
+      "retrieved_at": "2026-12-08",
+      "excerpt": "num_groups = cdiv(len(layers), group_size) ... grouped_layers.append(layers[i::num_groups]) ... _get_kv_cache_bytes_per_block: bytes_per_block = max(group.page_size_bytes for group in kv_cache_groups) ... get_kv_cache_config_from_groups: size = bytes_per_block * num_blocks"
+    },
+    {
+      "url": "https://github.com/vllm-project/vllm/blob/e9316b5bd79b270d6fda660a633f4882523effe7/vllm/v1/core/kv_cache_planning.py",
+      "retrieved_at": "2026-12-08",
+      "excerpt": "# Groups alias from byte 0"
+    },
+    {
+      "url": "https://github.com/vllm-project/vllm/blob/e9316b5bd79b270d6fda660a633f4882523effe7/vllm/v1/core/kv_cache_utils.py",
+      "retrieved_at": "2026-12-08",
+      "excerpt": "get_max_concurrency_for_kv_cache_config: A request ... consumes whole blocks from each group's block table, and all device groups draw those block ids from one shared pool, so the per-request total is the sum over groups."
+    },
+    {
+      "url": "https://github.com/vllm-project/vllm/blob/e9316b5bd79b270d6fda660a633f4882523effe7/vllm/v1/core/block_pool.py",
+      "retrieved_at": "2026-12-08",
+      "excerpt": "self.null_block = self.free_block_queue.popleft() ... # Subtract 1 to account for null block."
+    }
+  ]
+}

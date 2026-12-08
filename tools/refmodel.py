@@ -270,44 +270,108 @@ def decode_upper_bound_tps(active_weight_bytes: float, kv_bytes_read: float, ban
 
 
 VLLM_KV_BYTES = {"f16": 2, "bf16": 2, "fp8": 1}
+TORCH_DTYPE_BYTES = {"bfloat16": 2, "float16": 2, "float32": 4}
+
+
+def _cdiv(a: int, b: int) -> int:
+    return -(-a // b)
+
+
+def _vllm_gdn_state(model: dict) -> int:
+    """One Gated DeltaNet layer's vLLM state (tp 1, no spec decode): conv in the model dtype, ssm in mamba_ssm_dtype."""
+    need = ("linear_conv_kernel_dim", "linear_num_key_heads", "linear_key_head_dim", "linear_num_value_heads", "linear_value_head_dim")
+    if any(model.get(k) is None for k in need):
+        raise EngineError("linear_attention layers need the Gated DeltaNet sizes")
+    conv_b = TORCH_DTYPE_BYTES.get(model.get("torch_dtype"))
+    ssm_b = TORCH_DTYPE_BYTES.get(model.get("mamba_ssm_dtype") or model.get("torch_dtype"))
+    if conv_b is None or ssm_b is None:
+        raise EngineError("Gated DeltaNet state needs torch_dtype (and mamba_ssm_dtype if config.json has it)")
+    conv_channels = model["linear_key_head_dim"] * model["linear_num_key_heads"] * 2 \
+        + model["linear_value_head_dim"] * model["linear_num_value_heads"]
+    conv = conv_channels * (model["linear_conv_kernel_dim"] - 1) * conv_b
+    ssm = model["linear_num_value_heads"] * model["linear_value_head_dim"] * model["linear_key_head_dim"] * ssm_b
+    return conv + ssm
 
 
 def vllm_concurrency(model: dict, weight_bpw: float, kv_dtype: str, memory_gb: float, gpu_memory_utilization: float,
                      block_size: int, users: int, prompt_tokens: int, output_tokens: int,
                      bandwidth_gbs: float | None = None, include_mtp: bool = False) -> dict:
-    """vLLM's paged KV pool for one GPU, typical values only. Hybrid KV cache groups are refused."""
+    """vLLM's paged KV pool for one GPU, typical values only.
+
+    Layers are bucketed by cache manager (full / sliding / mamba); buckets are cut into KV cache groups of
+    group_size layers; one block id = group_size layer pages from a shared pool; a request holds blocks in every group.
+    """
     if kv_dtype not in VLLM_KV_BYTES:
         raise EngineError(f"vLLM kv dtype {kv_dtype!r} not modelled")
     attn = model.get("attention", "gqa")
     if attn == "mla" and kv_dtype == "fp8":
         raise EngineError("fp8_ds_mla layout not modelled")
     if model.get("index_head_dim") is not None or (model.get("num_kv_shared_layers") or 0) > 0:
-        raise EngineError("hybrid KV cache groups not modelled")
-    if any(k != "full" for k in _layer_kinds(model)):
-        raise EngineError("sliding / linear layers: hybrid KV cache groups not modelled")
-    if model.get("linear_conv_kernel_dim") is not None:  # Gated DeltaNet model without layer_types
+        raise EngineError("DSA indexer / KV-shared layers: not modelled")
+    kinds = _layer_kinds(model)
+    n_full, n_sw, n_lin = kinds.count("full"), kinds.count("sliding"), kinds.count("linear")
+    if model.get("linear_conv_kernel_dim") is not None and n_lin == 0:  # Gated DeltaNet model without layer_types
         raise EngineError("linear_* fields but no linear_attention layer_types: incomplete profile")
-    layers = int(model["num_hidden_layers"])
-    if attn == "mla":
-        per_token_layer = model["kv_lora_rank"] + model["qk_rope_head_dim"]  # one latent "head", no V
-    else:
-        if model.get("head_dim") is None:
-            raise EngineError("head_dim is required")
-        heads = {"mha": model.get("num_attention_heads"), "mqa": 1}.get(attn, model.get("num_key_value_heads"))
-        per_token_layer = heads * (model["head_dim"] + model["head_dim"])
-    block_bytes = layers * block_size * per_token_layer * VLLM_KV_BYTES[kv_dtype]
+    if n_full + n_sw == 0:
+        raise EngineError("attention-free model not modelled")
+    if attn == "mla" and (n_sw or n_lin):
+        raise EngineError("MLA mixed with sliding / linear layers not modelled")
+    if n_sw and n_lin:
+        raise EngineError("sliding + linear layers together not modelled")
+    dt = VLLM_KV_BYTES[kv_dtype]
+    tok_full = kv_elems_per_token_per_layer(model, "full") * dt if n_full else 0
+    tok_sw = kv_elems_per_token_per_layer(model, "sliding") * dt if n_sw else 0
+    if n_full and n_sw and tok_full != tok_sw:
+        raise EngineError("full and sliding pages differ (padding / packed layout): not modelled")
+    per_token = int(tok_full or tok_sw)
+    bs = block_size
+    window = model.get("sliding_window")
+    if n_sw:
+        if not window:
+            raise EngineError("sliding layers need sliding_window")
+        if bs % 16:
+            raise EngineError("sliding window with block_size not a multiple of 16 not modelled")
+    state = 0
+    if n_lin:
+        state = _vllm_gdn_state(model)
+        # attention block raised so that one attention page holds a whole GDN state (FA kernel 16, checkpoint 64)
+        kernel = math.lcm(max(16, bs), 64)
+        raised = kernel * _cdiv(state, kernel * per_token)
+        raised = 16 * _cdiv(raised, 16)
+        bs = max(bs, raised)
+    page = bs * per_token  # the mamba page is padded to this
+    counts = {k: c for k, c in (("full", n_full), ("sliding", n_sw), ("linear", n_lin)) if c}
+    smallest, largest = min(counts.values()), max(counts.values())
+    group_size = largest if largest < 1.5 * smallest else smallest
+    groups = []  # (kind, layers)
+    for kind, c in counts.items():
+        g = _cdiv(c, group_size)
+        groups += [(kind, len(range(i, c, g))) for i in range(g)]
+    block_bytes = max(layers for _, layers in groups) * page
+
     params = model["params_total"] - (0 if include_mtp else (model.get("params_mtp") or 0))
     weights = params * weight_bpw / 8
     requested = math.ceil(memory_gb * 1e9 * gpu_memory_utilization)
     pool = requested - weights
     blocks = max(0, int(pool // block_bytes) - 1)
     tokens = prompt_tokens + output_tokens
-    per_user = -(-tokens // block_size)
+
+    def held(kind: str) -> int:
+        n = _cdiv(tokens, bs)
+        if kind == "sliding":  # the last step has tokens-1 computed; tokens before (tokens-1) - (window-1) are freed
+            return n - max(0, tokens - window) // bs
+        if kind == "linear":  # running state + held resume state at the newest block boundary past the prompt
+            resume_idx = (tokens - 1) // bs - 1
+            return 2 if resume_idx >= prompt_tokens // bs else 1
+        return n
+
+    per_user = sum(held(kind) for kind, _ in groups)
     served = min(users, blocks // per_user)
-    out = {"kv_pool_blocks": blocks, "users_served": served, "users_queued": users - served, "blocks_per_user": per_user}
+    out = {"kv_pool_blocks": blocks, "users_served": served, "users_queued": users - served, "blocks_per_user": per_user,
+           "block_size": bs}
     if bandwidth_gbs is not None:
         active = active_params(model) * weight_bpw / 8
-        kv_user = layers * tokens * per_token_layer * VLLM_KV_BYTES[kv_dtype]
+        kv_user = n_full * tokens * tok_full + n_sw * min(tokens, window or tokens) * tok_sw + n_lin * state
         out["decode_tokens_per_s_per_user"] = bandwidth_gbs * 1e9 / (active + max(1, served) * kv_user)
     return out
 

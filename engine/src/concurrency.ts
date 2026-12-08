@@ -2,14 +2,17 @@
 // Follows vLLM e9316b5bd79b270d6fda660a633f4882523effe7 (sources in data/golden/formula-vllm-*.json):
 //   requested   = ceil(total_memory * gpu_memory_utilization)                       v1/worker/utils.py request_memory
 //   pool        = requested - non_kv_cache_memory - cudagraph_memory_estimate         v1/worker/gpu_worker.py
-//   all-full-attention model -> one KV cache group of every layer                     v1/core/kv_cache_planning.py
-//   bytes/block = sum over layers of block_size * kv_heads * (head + head_v) * dtype   v1/kv_cache_interface.py
+//   groups      = layers bucketed by manager (full / sliding window / mamba), each bucket split into
+//                 groups of group_size layers (min bucket, or max if max < 1.5 min)    v1/core/kv_cache_planning.py
+//   bytes/block = largest group's layers * page; all groups draw block ids from one pool
 //   num_blocks  = pool // bytes_per_block, one of them is the null block                v1/core/block_pool.py
-//   blocks/request = cdiv(tokens, block_size)                                          single_type_kv_cache_manager.py
+//   blocks/request = sum over groups (full: cdiv(tokens, bs); sliding: minus blocks behind the window;
+//                    mamba: current state + held resume state)                         single_type_kv_cache_manager.py
+//   Gated DeltaNet models raise block_size until the attention page holds the state   platforms/interface.py
 // Not modelled (listed in result.notModelled): activation peak, non-torch memory (CUDA context, NCCL),
 // CUDA graph memory, prefix-cache sharing, preemption/chunked-prefill dynamics, speculative decoding, TP > 1.
 import {
-  activeParams, asRange, checkRelErr, decodeUpperBoundTps, EngineError, errFor, kvCacheBytes, layerMemory, weightsBytes,
+  activeParams, asRange, checkRelErr, decodeUpperBoundTps, EngineError, errFor, KV_BYTES, kvElemsPerTokenPerLayer, layerMemory, weightsBytes,
   type KvDtype, type ModelShape, type Range, type RelErr,
 } from "./memory.ts";
 
@@ -23,7 +26,7 @@ export interface ConcurrencyInput {
   kvDtype: KvDtype; // vLLM: f16 | bf16 | fp8
   memoryGb: number; // one GPU, vendor GB (1e9 bytes)
   gpuMemoryUtilization: number; // data/runtimes/vllm.json gpu_memory_utilization_default*
-  blockSize?: number; // --block-size, default VLLM_DEFAULT_BLOCK_SIZE
+  blockSize?: number; // --block-size, default VLLM_DEFAULT_BLOCK_SIZE; raised for Gated DeltaNet models (result.blockSize)
   users: number;
   promptTokens: number; // mean
   outputTokens: number; // mean
@@ -35,6 +38,14 @@ export interface UserBlocks {
   user: number; // 0-based
   firstBlock: number; // index among usable blocks (null block excluded)
   blocks: number;
+}
+
+export interface KvGroup {
+  kind: "full" | "sliding" | "linear"; // linear = Gated DeltaNet state (vLLM MambaManager)
+  layers: number;
+  blockSize: number; // tokens per block (a linear group holds one state per block)
+  bytesPerBlock: number; // this group's layers * page; the pool block is the largest group's
+  blocksPerUser: number; // held at the end of a request
 }
 
 export type NotModelled =
@@ -49,7 +60,8 @@ export interface ConcurrencyResult {
   totalBlocks: Range; // usable blocks (null block excluded), >= 0
   blockSize: number;
   tokensPerUser: number; // prompt + output: slots held at the end of a request
-  blocksPerUser: number; // exact count, cdiv(tokensPerUser, blockSize)
+  blocksPerUser: number; // pool blocks one user holds at the end of a request, summed over groups
+  groups: KvGroup[]; // vLLM KV cache groups; one full group (blocksPerUser = cdiv(tokens, blockSize)) for full-attention models
   usersServed: Range;
   usersQueued: Range;
   poolFull: boolean; // typical: some users wait
@@ -72,32 +84,99 @@ function vllmWeightParams(m: ModelShape, includeMtp: boolean): number {
   return m.params_total - (m.params_mtp ?? 0);
 }
 
-// Only models whose every layer is full attention with its own cache: vLLM puts them in one KV cache group.
-// Sliding window (own block size, admission cap from max_num_batched_tokens), linear attention (mamba
-// block size alignment), DSA indexer (second page size) and KV-shared layers go through the hybrid
-// allocator, which is not modelled; refuse instead of guessing.
-function checkSupported(m: ModelShape, kvDtype: KvDtype): void {
+const DTYPE_BYTES: Record<string, number> = { bfloat16: 2, float16: 2, float32: 4 };
+// v1/attention/backends/flash_attn.py get_supported_kernel_block_sizes: [MultipleOf(16)].
+const FA_KERNEL_BLOCK = 16;
+// GDN prefix-cache checkpoint alignment on CUDA: FLA_CHUNK_SIZE = FLASHINFER_GDN_CHECKPOINT_ALIGNMENT = 64.
+const GDN_CHECKPOINT_ALIGNMENT = 64;
+
+const cdiv = (a: number, b: number) => Math.ceil(a / b);
+const gcd = (a: number, b: number): number => (b === 0 ? a : gcd(b, a % b));
+const lcm = (a: number, b: number) => (a / gcd(a, b)) * b;
+
+interface Plan { blockSize: number; page: number; groups: { kind: KvGroup["kind"]; layers: number }[]; perToken: Record<"full" | "sliding", number>; state: number }
+
+// vLLM Gated DeltaNet state of one layer, tp 1, no speculative tokens (mamba_utils.py gated_delta_net_state_shape):
+// conv (Dk*Hk*2 + Dv*Hv) x (K - 1) in the model dtype, ssm Hv x Dv x Dk in mamba_ssm_dtype (else the model dtype).
+// shortcut: a profile without mamba_ssm_dtype is read as a config.json without it; Qwen3.5 sets it, so its profiles need the field.
+function gdnStateBytes(m: ModelShape): number {
+  const { linear_conv_kernel_dim: k, linear_num_key_heads: hk, linear_key_head_dim: dk, linear_num_value_heads: hv, linear_value_head_dim: dv } = m;
+  if (k == null || hk == null || dk == null || hv == null || dv == null) throw new EngineError("linear_attention layers need the Gated DeltaNet sizes");
+  const conv = m.torch_dtype == null ? undefined : DTYPE_BYTES[m.torch_dtype];
+  const ssm = DTYPE_BYTES[m.mamba_ssm_dtype ?? m.torch_dtype ?? ""];
+  if (conv == null || ssm == null) throw new EngineError("vLLM Gated DeltaNet state needs torch_dtype (and mamba_ssm_dtype when config.json sets it)");
+  return (dk * hk * 2 + dv * hv) * (k - 1) * conv + hv * dv * dk * ssm;
+}
+
+// vLLM KV cache groups for one GPU (uniform page size path). Refuses layouts that need page padding or packing
+// (Gemma 4 mixed head sizes), KV-shared layers, the DSA indexer and fp8 MLA instead of guessing.
+function planGroups(m: ModelShape, kvDtype: KvDtype, requestedBlockSize: number): Plan {
   if (!VLLM_KV_DTYPES.includes(kvDtype)) throw new EngineError(`vLLM KV cache dtype must be one of ${VLLM_KV_DTYPES.join(", ")}`);
   if (m.attention === "mla" && kvDtype === "fp8") throw new EngineError("vLLM fp8 MLA cache (fp8_ds_mla) layout is not modelled");
   if (m.index_head_dim != null) throw new EngineError("DSA indexer cache: vLLM hybrid KV cache groups not modelled");
   if ((m.num_kv_shared_layers ?? 0) > 0) throw new EngineError("KV-shared layers: vLLM hybrid KV cache groups not modelled");
-  const kinds = new Set(layerMemory(m, 1, 1, kvDtype).map((l) => l.kind));
-  if (kinds.has("sliding") || kinds.has("linear")) {
-    throw new EngineError("sliding-window / linear-attention layers: vLLM hybrid KV cache allocator not modelled");
-  }
+  const kinds = layerMemory(m, 1, 1, kvDtype).map((l) => l.kind);
+  const count = (k: KvGroup["kind"]) => kinds.filter((x) => x === k).length;
   // Profile has Gated DeltaNet sizes but no layer_types (e.g. qwen3_next): every layer would wrongly count as full attention.
-  if (m.linear_conv_kernel_dim != null) throw new EngineError("linear_* sizes without linear_attention layer_types: profile incomplete");
+  if (m.linear_conv_kernel_dim != null && count("linear") === 0) throw new EngineError("linear_* sizes without linear_attention layer_types: profile incomplete");
+  const perToken = {
+    full: count("full") ? kvElemsPerTokenPerLayer(m, true) * KV_BYTES[kvDtype] : 0,
+    sliding: count("sliding") ? kvElemsPerTokenPerLayer(m, false) * KV_BYTES[kvDtype] : 0,
+  };
+  if (perToken.full && perToken.sliding && perToken.full !== perToken.sliding) {
+    throw new EngineError("full and sliding-window layers with different KV sizes: vLLM page padding / packed layout not modelled");
+  }
+  const attn1 = perToken.full || perToken.sliding;
+  if (!attn1) throw new EngineError("no attention layer: attention-free vLLM models not modelled");
+  if (m.attention === "mla" && kinds.some((k) => k !== "full")) throw new EngineError("MLA with sliding-window / linear-attention layers not modelled");
+  let blockSize = requestedBlockSize;
+  let state = 0;
+  if (count("sliding")) {
+    if (m.sliding_window == null) throw new EngineError("sliding-window layers need sliding_window in the profile");
+    if (count("linear")) throw new EngineError("sliding-window + linear-attention layers in one model not modelled");
+    // attention.py: a sliding layer takes the primary block size when FlashAttention can run it unsplit.
+    if (blockSize % FA_KERNEL_BLOCK !== 0) throw new EngineError(`sliding-window layers with a block size not a multiple of ${FA_KERNEL_BLOCK} not modelled`);
+  }
+  if (count("linear")) {
+    state = gdnStateBytes(m);
+    // platforms/interface.py _align_hybrid_block_size, prefix caching on (default), FlashAttention, CUDA.
+    const align = lcm(Math.max(FA_KERNEL_BLOCK, blockSize), GDN_CHECKPOINT_ALIGNMENT);
+    const attnBlock = FA_KERNEL_BLOCK * cdiv(align * cdiv(state, align * attn1), FA_KERNEL_BLOCK);
+    blockSize = Math.max(blockSize, attnBlock);
+  }
+  // Mamba pages are padded up to the attention page, so every group shares page = blockSize * attn1.
+  const buckets = (["full", "sliding", "linear"] as const).map((kind) => ({ kind, n: count(kind) })).filter((b) => b.n > 0);
+  const lo = Math.min(...buckets.map((b) => b.n));
+  const hi = Math.max(...buckets.map((b) => b.n));
+  const groupSize = hi < lo * 1.5 ? hi : lo;
+  const groups = buckets.flatMap(({ kind, n }) => {
+    const g = cdiv(n, groupSize);
+    return Array.from({ length: g }, (_, i) => ({ kind, layers: Math.floor(n / g) + (i < n % g ? 1 : 0) }));
+  });
+  return { blockSize, page: blockSize * attn1, groups, perToken, state };
+}
+
+// Blocks one request holds after its last decode step (tokens = prompt + output already in the cache).
+function heldBlocks(kind: KvGroup["kind"], tokens: number, prompt: number, blockSize: number, window: number): number {
+  const all = cdiv(tokens, blockSize);
+  // SlidingWindowManager frees blocks wholly before the last (window - 1) computed tokens.
+  if (kind === "sliding") return all - Math.floor(Math.max(0, tokens - window) / blockSize);
+  // MambaManager with prefix caching: the running state, plus the state at the last block boundary
+  // past the prompt (_decode_resume_block_idx) once decode has crossed one.
+  if (kind === "linear") return 1 + (all - 2 >= Math.floor(prompt / blockSize) ? 1 : 0);
+  return all;
 }
 
 const blocksIn = (pool: number, perBlock: number) => Math.max(0, Math.floor(pool / perBlock) - 1);
 
 export function simulateConcurrency(i: ConcurrencyInput): ConcurrencyResult {
   checkRelErr(i.relErr);
-  checkSupported(i.model, i.kvDtype);
   if (!(i.memoryGb > 0)) throw new EngineError("memory_gb must be positive");
   if (!(i.gpuMemoryUtilization > 0 && i.gpuMemoryUtilization <= 1)) throw new EngineError("gpu_memory_utilization must be in (0, 1]");
-  const blockSize = i.blockSize ?? VLLM_DEFAULT_BLOCK_SIZE;
-  if (!Number.isInteger(blockSize) || blockSize < 1) throw new EngineError("block_size must be a positive integer");
+  const requestedBlockSize = i.blockSize ?? VLLM_DEFAULT_BLOCK_SIZE;
+  if (!Number.isInteger(requestedBlockSize) || requestedBlockSize < 1) throw new EngineError("block_size must be a positive integer");
+  const plan = planGroups(i.model, i.kvDtype, requestedBlockSize);
+  const blockSize = plan.blockSize;
   for (const [k, v] of [["users", i.users], ["prompt_tokens", i.promptTokens], ["output_tokens", i.outputTokens]] as const) {
     if (!Number.isInteger(v) || v < 0) throw new EngineError(`${k} must be a non-negative integer`);
   }
@@ -108,20 +187,26 @@ export function simulateConcurrency(i: ConcurrencyInput): ConcurrencyResult {
   const weights = asRange(weightsBytes(vllmWeightParams(i.model, i.includeMtp ?? false), i.weightBpw), errFor(i.relErr, "weights"));
   const kvPool = { low: requestedBytes - weights.high, typical: requestedBytes - weights.typical, high: requestedBytes - weights.low };
   const kvErr = errFor(i.relErr, "kv");
-  // One group of all layers: a block's bytes equal the KV of blockSize tokens across the model.
-  const bytesPerBlock = asRange(kvCacheBytes(i.model, blockSize, 1, i.kvDtype), kvErr);
+  const bytesPerBlock = asRange(Math.max(...plan.groups.map((g) => g.layers)) * plan.page, kvErr);
   const totalBlocks = {
     low: blocksIn(kvPool.low, bytesPerBlock.high),
     typical: blocksIn(kvPool.typical, bytesPerBlock.typical),
     high: blocksIn(kvPool.high, bytesPerBlock.low),
   };
-  const blocksPerUser = Math.ceil(tokensPerUser / blockSize);
+  const window = i.model.sliding_window ?? Infinity;
+  const groups: KvGroup[] = plan.groups.map((g) => ({
+    ...g, blockSize, bytesPerBlock: g.layers * plan.page, blocksPerUser: heldBlocks(g.kind, tokensPerUser, i.promptTokens, blockSize, window),
+  }));
+  const blocksPerUser = groups.reduce((s, g) => s + g.blocksPerUser, 0);
   const served = (blocks: number) => Math.min(i.users, Math.floor(blocks / blocksPerUser));
   const usersServed = { low: served(totalBlocks.low), typical: served(totalBlocks.typical), high: served(totalBlocks.high) };
   const usersQueued = { low: i.users - usersServed.high, typical: i.users - usersServed.typical, high: i.users - usersServed.low };
   const allocation = Array.from({ length: usersServed.typical }, (_, user) => ({ user, firstBlock: user * blocksPerUser, blocks: blocksPerUser }));
 
-  const kvReadPerUser = asRange(kvCacheBytes(i.model, tokensPerUser, 1, i.kvDtype), kvErr);
+  // A decode step reads every cached token of full layers, the window of sliding layers and each linear layer's state.
+  const kvRead = groups.reduce((s, g) => s + g.layers * (g.kind === "linear" ? plan.state
+    : plan.perToken[g.kind] * Math.min(tokensPerUser, g.kind === "sliding" ? window : Infinity)), 0);
+  const kvReadPerUser = asRange(kvRead, kvErr);
   let perUserTps: Range | null = null;
   let aggregateTps: Range | null = null;
   const notModelled: NotModelled[] = [
@@ -145,7 +230,7 @@ export function simulateConcurrency(i: ConcurrencyInput): ConcurrencyResult {
     };
   }
   return {
-    requestedBytes, weights, kvPool, bytesPerBlock, totalBlocks, blockSize, tokensPerUser, blocksPerUser,
+    requestedBytes, weights, kvPool, bytesPerBlock, totalBlocks, blockSize, tokensPerUser, blocksPerUser, groups,
     usersServed, usersQueued, poolFull: usersQueued.typical > 0, allocation, kvReadPerUser, perUserTps, aggregateTps, notModelled,
   };
 }
