@@ -58,7 +58,8 @@ def build() -> dict:
         if r.get("status") not in SHOWN or not r.get("engine_supported"):
             continue
         models.append({"id": r["id"], "status": r["status"], "revision": r.get("revision"),
-                       "attention": r["architecture"]["attention"], "fields": visible_fields(r.get("fields"))})
+                       "attention": r["architecture"]["attention"], "fields": visible_fields(r.get("fields")),
+                       **({"warning": r["warning"]} if r.get("warning") else {})})
     hardware = []
     for p in iter_data_files("hardware"):
         r = load_json(p)

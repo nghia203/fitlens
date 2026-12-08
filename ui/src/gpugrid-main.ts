@@ -1,5 +1,5 @@
 import type { KvDtype } from "../../engine/src/memory.ts";
-import { clampContext, UNVERIFIED, type Detail, type UiData, type Unit } from "./fitbar.ts";
+import { clampContext, UNVERIFIED, type Detail, type UiData, type Unit, renderWarning, warnTag } from "./fitbar.ts";
 import { cellDetails, cellText, gridInput, summary, TITLE, type GridConfig, type GridResult, type PartKey } from "./gpugrid.ts";
 import { applyTheme, type ThemeName } from "./theme.ts";
 
@@ -72,7 +72,7 @@ function fill(s: HTMLSelectElement, opts: { id: string; label: string }[], value
 }
 const select = (id: string, opts: { id: string; label: string }[], value: string, onChange: (v: string) => void) =>
   fill($(id) as HTMLSelectElement, opts, value, onChange);
-select("model", data.models.map((m) => ({ id: m.id, label: m.id + tag(m.status) })), cfg.model, (v) => { cfg.model = v; sel = null; update(); });
+select("model", data.models.map((m) => ({ id: m.id, label: m.id + tag(m.status) + warnTag(m) })), cfg.model, (v) => { cfg.model = v; sel = null; update(); });
 select("quant", data.quants.map((x) => ({ id: x.id, label: `${x.id} (${x.entry.value} bpw)` + tag(x.entry.status) })), cfg.quant, (v) => { cfg.quant = v; update(); });
 select("kv", kvDtypes.map((k) => ({ id: k, label: k })), cfg.kv, (v) => { cfg.kv = v as KvDtype; update(); });
 for (const k of ["ctx", "seq"] as const) {
@@ -116,6 +116,7 @@ function syncUrl() {
 }
 
 async function update() {
+  renderWarning(data, cfg.model);
   applyTheme(theme, document.documentElement);
   $("unit").textContent = `Đơn vị: ${unit}`;
   $("theme").textContent = theme === "dark" ? "Giao diện sáng" : "Giao diện tối";

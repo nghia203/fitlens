@@ -1,6 +1,6 @@
 import type { FitResult } from "../../engine/src/fit.ts";
 import type { KvDtype } from "../../engine/src/memory.ts";
-import { UNVERIFIED, type Config, type Detail, type UiData, type Unit } from "./fitbar.ts";
+import { UNVERIFIED, type Config, type Detail, type UiData, type Unit, renderWarning, warnTag } from "./fitbar.ts";
 import { buildMatrix, gridInputs, SYMBOL, TITLE, VERDICT_LABEL, type Cell, type Matrix } from "./matrix.ts";
 import { applyTheme, type ThemeName } from "./theme.ts";
 
@@ -62,7 +62,7 @@ function select(id: string, opts: { id: string; label: string }[], value: string
   s.onchange = () => onChange(s.value);
 }
 const tag = (status: string) => (status === "provisional" ? ` (${UNVERIFIED})` : "");
-select("model", data.models.map((m) => ({ id: m.id, label: m.id + tag(m.status) })), cfg.model, (v) => { cfg.model = v; update(); });
+select("model", data.models.map((m) => ({ id: m.id, label: m.id + tag(m.status) + warnTag(m) })), cfg.model, (v) => { cfg.model = v; update(); });
 select("hw", data.hardware.map((h) => ({ id: h.id, label: h.name + tag(h.status) })), cfg.hw, (v) => { cfg.hw = v; update(); });
 select("kv", kvDtypes.map((k) => ({ id: k, label: k })), cfg.kv, (v) => { cfg.kv = v as KvDtype; update(); });
 const seq = $("seq") as HTMLInputElement;
@@ -78,6 +78,7 @@ function syncUrl() {
 }
 
 async function update() {
+  renderWarning(data, cfg.model);
   applyTheme(theme, document.documentElement);
   $("unit").textContent = `Đơn vị: ${unit}`;
   $("theme").textContent = theme === "dark" ? "Giao diện sáng" : "Giao diện tối";
