@@ -1,0 +1,206 @@
+{
+  "record": "data/models/qwen--qwen3-30b-a3b-instruct-2507-fp8.json",
+  "verifier": "tools/verify_hf.py",
+  "date": "2026-12-08",
+  "verdict": "agree",
+  "fields": {
+    "num_hidden_layers": {
+      "file_value": 48,
+      "extracted": 48,
+      "match": true,
+      "source_url": "https://huggingface.co/Qwen/Qwen3-30B-A3B-Instruct-2507-FP8/tree/5a5a776300a41aaa681dd7ff0106608ef2bc90db"
+    },
+    "hidden_size": {
+      "file_value": 2048,
+      "extracted": 2048,
+      "match": true,
+      "source_url": "https://huggingface.co/Qwen/Qwen3-30B-A3B-Instruct-2507-FP8/tree/5a5a776300a41aaa681dd7ff0106608ef2bc90db"
+    },
+    "num_attention_heads": {
+      "file_value": 32,
+      "extracted": 32,
+      "match": true,
+      "source_url": "https://huggingface.co/Qwen/Qwen3-30B-A3B-Instruct-2507-FP8/tree/5a5a776300a41aaa681dd7ff0106608ef2bc90db"
+    },
+    "vocab_size": {
+      "file_value": 151936,
+      "extracted": 151936,
+      "match": true,
+      "source_url": "https://huggingface.co/Qwen/Qwen3-30B-A3B-Instruct-2507-FP8/tree/5a5a776300a41aaa681dd7ff0106608ef2bc90db"
+    },
+    "torch_dtype": {
+      "file_value": "bfloat16",
+      "extracted": "bfloat16",
+      "match": true,
+      "source_url": "https://huggingface.co/Qwen/Qwen3-30B-A3B-Instruct-2507-FP8/tree/5a5a776300a41aaa681dd7ff0106608ef2bc90db"
+    },
+    "tie_word_embeddings": {
+      "file_value": false,
+      "extracted": false,
+      "match": true,
+      "source_url": "https://huggingface.co/Qwen/Qwen3-30B-A3B-Instruct-2507-FP8/tree/5a5a776300a41aaa681dd7ff0106608ef2bc90db"
+    },
+    "num_key_value_heads": {
+      "file_value": 4,
+      "extracted": 4,
+      "match": true,
+      "source_url": "https://huggingface.co/Qwen/Qwen3-30B-A3B-Instruct-2507-FP8/tree/5a5a776300a41aaa681dd7ff0106608ef2bc90db"
+    },
+    "head_dim": {
+      "file_value": 128,
+      "extracted": 128,
+      "match": true,
+      "source_url": "https://huggingface.co/Qwen/Qwen3-30B-A3B-Instruct-2507-FP8/tree/5a5a776300a41aaa681dd7ff0106608ef2bc90db"
+    },
+    "max_context": {
+      "file_value": 262144,
+      "extracted": 262144,
+      "match": true,
+      "source_url": "https://huggingface.co/Qwen/Qwen3-30B-A3B-Instruct-2507-FP8/tree/5a5a776300a41aaa681dd7ff0106608ef2bc90db"
+    },
+    "num_experts": {
+      "file_value": 128,
+      "extracted": 128,
+      "match": true,
+      "source_url": "https://huggingface.co/Qwen/Qwen3-30B-A3B-Instruct-2507-FP8/tree/5a5a776300a41aaa681dd7ff0106608ef2bc90db"
+    },
+    "num_experts_per_tok": {
+      "file_value": 8,
+      "extracted": 8,
+      "match": true,
+      "source_url": "https://huggingface.co/Qwen/Qwen3-30B-A3B-Instruct-2507-FP8/tree/5a5a776300a41aaa681dd7ff0106608ef2bc90db"
+    },
+    "params_total": {
+      "file_value": 30533947392,
+      "extracted": 30533947392,
+      "match": true,
+      "source_url": "https://huggingface.co/Qwen/Qwen3-30B-A3B-Instruct-2507-FP8/tree/5a5a776300a41aaa681dd7ff0106608ef2bc90db"
+    },
+    "params_per_layer": {
+      "file_value": [
+        623158656,
+        623158656,
+        623158656,
+        623158656,
+        623158656,
+        623158656,
+        623158656,
+        623158656,
+        623158656,
+        623158656,
+        623158656,
+        623158656,
+        623158656,
+        623158656,
+        623158656,
+        623158656,
+        623158656,
+        623158656,
+        623158656,
+        623158656,
+        623158656,
+        623158656,
+        623158656,
+        623158656,
+        623158656,
+        623158656,
+        623158656,
+        623158656,
+        623158656,
+        623158656,
+        623158656,
+        623158656,
+        623158656,
+        623158656,
+        623158656,
+        623158656,
+        623158656,
+        623158656,
+        623158656,
+        623158656,
+        623158656,
+        623158656,
+        623158656,
+        623158656,
+        623158656,
+        623158656,
+        623158656,
+        623158656
+      ],
+      "extracted": [
+        623158656,
+        623158656,
+        623158656,
+        623158656,
+        623158656,
+        623158656,
+        623158656,
+        623158656,
+        623158656,
+        623158656,
+        623158656,
+        623158656,
+        623158656,
+        623158656,
+        623158656,
+        623158656,
+        623158656,
+        623158656,
+        623158656,
+        623158656,
+        623158656,
+        623158656,
+        623158656,
+        623158656,
+        623158656,
+        623158656,
+        623158656,
+        623158656,
+        623158656,
+        623158656,
+        623158656,
+        623158656,
+        623158656,
+        623158656,
+        623158656,
+        623158656,
+        623158656,
+        623158656,
+        623158656,
+        623158656,
+        623158656,
+        623158656,
+        623158656,
+        623158656,
+        623158656,
+        623158656,
+        623158656,
+        623158656
+      ],
+      "match": true,
+      "source_url": "https://huggingface.co/Qwen/Qwen3-30B-A3B-Instruct-2507-FP8/tree/5a5a776300a41aaa681dd7ff0106608ef2bc90db"
+    },
+    "params_embedding": {
+      "file_value": 311164928,
+      "extracted": 311164928,
+      "match": true,
+      "source_url": "https://huggingface.co/Qwen/Qwen3-30B-A3B-Instruct-2507-FP8/tree/5a5a776300a41aaa681dd7ff0106608ef2bc90db"
+    },
+    "params_output": {
+      "file_value": 311166976,
+      "extracted": 311166976,
+      "match": true,
+      "source_url": "https://huggingface.co/Qwen/Qwen3-30B-A3B-Instruct-2507-FP8/tree/5a5a776300a41aaa681dd7ff0106608ef2bc90db"
+    },
+    "params_active": {
+      "file_value": 3353198592,
+      "extracted": 3353198592,
+      "match": true,
+      "source_url": "https://huggingface.co/Qwen/Qwen3-30B-A3B-Instruct-2507-FP8/tree/5a5a776300a41aaa681dd7ff0106608ef2bc90db"
+    }
+  },
+  "issues": [],
+  "notes": [
+    "params_total 30533947392 vs Hub API 30532122624 (+0.006%)"
+  ]
+}

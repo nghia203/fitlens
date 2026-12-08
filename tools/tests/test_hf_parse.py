@@ -116,6 +116,13 @@ class ParseTests(unittest.TestCase):
         h = unpack_quantized({"quantization_config": {"quant_method": "gptq", "bits": 4}}, awq)
         self.assertTrue(any(is_packed(n, i) for n, i in h[0].items()))
 
+    def test_byte_level_local_layers_blocked(self):
+        tc = {"model_type": "bolmo", "num_hidden_layers": 2, "hidden_size": 1024, "num_attention_heads": 8,
+              "num_key_value_heads": 8, "head_dim": 128, "max_position_embeddings": 4096, "num_local_decoder_layers": 4}
+        rec = build_profile("x/y", SHA, tc, [header(8, 128, 1024)], None, SUPPORTED)
+        self.assertEqual(rec["status"], "candidate")
+        self.assertTrue(any("BLOCKER" in n and "byte-level" in n for n in rec["notes"]))
+
     def test_gemma4_fields_and_top_k_experts(self):
         tc = {"model_type": "gemma4_text", "num_hidden_layers": 2, "hidden_size": 1024, "num_attention_heads": 8,
               "num_key_value_heads": 8, "head_dim": 128, "global_head_dim": 512, "num_global_key_value_heads": 2,
