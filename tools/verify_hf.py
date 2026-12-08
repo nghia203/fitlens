@@ -127,7 +127,8 @@ def measured_head_dim(headers: list[dict], heads: int | None, kv: int | None) ->
     """head_dim from layer-0 attention weights: k_proj rows / kv, or fused qkv rows / (heads + 2 kv)."""
     for header in headers:
         for name, info in header.items():
-            if name == "__metadata__" or ".layers.0." not in f".{name}" or re.search(r"vision|visual", name):
+            # linear_attn k_proj (Gated DeltaNet key_dim) is not the attention KV width
+            if name == "__metadata__" or ".layers.0." not in f".{name}" or re.search(r"vision|visual|linear_attn", name):
                 continue
             rows = info["shape"][0] if info["shape"] else 0
             if re.search(r"\.(k_proj|wk|key)\.weight$", name) and kv:

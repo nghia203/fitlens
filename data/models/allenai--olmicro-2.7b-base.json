@@ -1,8 +1,8 @@
 {
   "id": "allenai/olmicro-2.7b-base",
   "revision": "7a7826f1f95306b8e8f11da69a4ae6905dceab89",
-  "status": "candidate",
-  "engine_supported": false,
+  "status": "provisional",
+  "engine_supported": true,
   "architecture": {
     "model_type": "olmicro",
     "architectures": [
@@ -14,11 +14,11 @@
     "num_hidden_layers": {
       "value": 30,
       "method": "file_metadata",
-      "status": "candidate",
+      "status": "provisional",
       "sources": [
         {
           "url": "https://huggingface.co/allenai/olmicro-2.7b-base/blob/7a7826f1f95306b8e8f11da69a4ae6905dceab89/config.json",
-          "retrieved_at": "2026-12-07",
+          "retrieved_at": "2026-12-08",
           "excerpt": "num_hidden_layers: 30"
         }
       ]
@@ -26,11 +26,11 @@
     "hidden_size": {
       "value": 1536,
       "method": "file_metadata",
-      "status": "candidate",
+      "status": "provisional",
       "sources": [
         {
           "url": "https://huggingface.co/allenai/olmicro-2.7b-base/blob/7a7826f1f95306b8e8f11da69a4ae6905dceab89/config.json",
-          "retrieved_at": "2026-12-07",
+          "retrieved_at": "2026-12-08",
           "excerpt": "hidden_size: 1536"
         }
       ]
@@ -38,11 +38,11 @@
     "num_attention_heads": {
       "value": 16,
       "method": "file_metadata",
-      "status": "candidate",
+      "status": "provisional",
       "sources": [
         {
           "url": "https://huggingface.co/allenai/olmicro-2.7b-base/blob/7a7826f1f95306b8e8f11da69a4ae6905dceab89/config.json",
-          "retrieved_at": "2026-12-07",
+          "retrieved_at": "2026-12-08",
           "excerpt": "num_attention_heads: 16"
         }
       ]
@@ -50,11 +50,11 @@
     "vocab_size": {
       "value": 100352,
       "method": "file_metadata",
-      "status": "candidate",
+      "status": "provisional",
       "sources": [
         {
           "url": "https://huggingface.co/allenai/olmicro-2.7b-base/blob/7a7826f1f95306b8e8f11da69a4ae6905dceab89/config.json",
-          "retrieved_at": "2026-12-07",
+          "retrieved_at": "2026-12-08",
           "excerpt": "vocab_size: 100352"
         }
       ]
@@ -62,11 +62,11 @@
     "tie_word_embeddings": {
       "value": false,
       "method": "file_metadata",
-      "status": "candidate",
+      "status": "provisional",
       "sources": [
         {
           "url": "https://huggingface.co/allenai/olmicro-2.7b-base/blob/7a7826f1f95306b8e8f11da69a4ae6905dceab89/config.json",
-          "retrieved_at": "2026-12-07",
+          "retrieved_at": "2026-12-08",
           "excerpt": "tie_word_embeddings: False"
         }
       ]
@@ -74,11 +74,11 @@
     "linear_conv_kernel_dim": {
       "value": 4,
       "method": "file_metadata",
-      "status": "candidate",
+      "status": "provisional",
       "sources": [
         {
           "url": "https://huggingface.co/allenai/olmicro-2.7b-base/blob/7a7826f1f95306b8e8f11da69a4ae6905dceab89/config.json",
-          "retrieved_at": "2026-12-07",
+          "retrieved_at": "2026-12-08",
           "excerpt": "linear_conv_kernel_dim: 4"
         }
       ]
@@ -86,11 +86,11 @@
     "linear_num_key_heads": {
       "value": 16,
       "method": "file_metadata",
-      "status": "candidate",
+      "status": "provisional",
       "sources": [
         {
           "url": "https://huggingface.co/allenai/olmicro-2.7b-base/blob/7a7826f1f95306b8e8f11da69a4ae6905dceab89/config.json",
-          "retrieved_at": "2026-12-07",
+          "retrieved_at": "2026-12-08",
           "excerpt": "linear_num_key_heads: 16"
         }
       ]
@@ -98,11 +98,11 @@
     "linear_key_head_dim": {
       "value": 128,
       "method": "file_metadata",
-      "status": "candidate",
+      "status": "provisional",
       "sources": [
         {
           "url": "https://huggingface.co/allenai/olmicro-2.7b-base/blob/7a7826f1f95306b8e8f11da69a4ae6905dceab89/config.json",
-          "retrieved_at": "2026-12-07",
+          "retrieved_at": "2026-12-08",
           "excerpt": "linear_key_head_dim: 128"
         }
       ]
@@ -110,11 +110,11 @@
     "linear_num_value_heads": {
       "value": 16,
       "method": "file_metadata",
-      "status": "candidate",
+      "status": "provisional",
       "sources": [
         {
           "url": "https://huggingface.co/allenai/olmicro-2.7b-base/blob/7a7826f1f95306b8e8f11da69a4ae6905dceab89/config.json",
-          "retrieved_at": "2026-12-07",
+          "retrieved_at": "2026-12-08",
           "excerpt": "linear_num_value_heads: 16"
         }
       ]
@@ -122,11 +122,11 @@
     "linear_value_head_dim": {
       "value": 256,
       "method": "file_metadata",
-      "status": "candidate",
+      "status": "provisional",
       "sources": [
         {
           "url": "https://huggingface.co/allenai/olmicro-2.7b-base/blob/7a7826f1f95306b8e8f11da69a4ae6905dceab89/config.json",
-          "retrieved_at": "2026-12-07",
+          "retrieved_at": "2026-12-08",
           "excerpt": "linear_value_head_dim: 256"
         }
       ]
@@ -134,11 +134,11 @@
     "num_key_value_heads": {
       "value": 8,
       "method": "file_metadata",
-      "status": "candidate",
+      "status": "provisional",
       "sources": [
         {
           "url": "https://huggingface.co/allenai/olmicro-2.7b-base/blob/7a7826f1f95306b8e8f11da69a4ae6905dceab89/config.json",
-          "retrieved_at": "2026-12-07",
+          "retrieved_at": "2026-12-08",
           "excerpt": "num_key_value_heads: 8"
         }
       ]
@@ -146,11 +146,11 @@
     "head_dim": {
       "value": 128,
       "method": "file_metadata",
-      "status": "candidate",
+      "status": "provisional",
       "sources": [
         {
           "url": "https://huggingface.co/allenai/olmicro-2.7b-base/blob/7a7826f1f95306b8e8f11da69a4ae6905dceab89/config.json",
-          "retrieved_at": "2026-12-07",
+          "retrieved_at": "2026-12-08",
           "excerpt": "head_dim: 128"
         }
       ]
@@ -158,11 +158,11 @@
     "max_context": {
       "value": 65536,
       "method": "file_metadata",
-      "status": "candidate",
+      "status": "provisional",
       "sources": [
         {
           "url": "https://huggingface.co/allenai/olmicro-2.7b-base/blob/7a7826f1f95306b8e8f11da69a4ae6905dceab89/config.json",
-          "retrieved_at": "2026-12-07",
+          "retrieved_at": "2026-12-08",
           "excerpt": "max_position_embeddings: 65536"
         }
       ],
@@ -202,30 +202,29 @@
         "full_attention"
       ],
       "method": "file_metadata",
-      "status": "candidate",
+      "status": "provisional",
       "sources": [
         {
           "url": "https://huggingface.co/allenai/olmicro-2.7b-base/blob/7a7826f1f95306b8e8f11da69a4ae6905dceab89/config.json",
-          "retrieved_at": "2026-12-07"
+          "retrieved_at": "2026-12-08"
         }
       ]
     },
     "params_total": {
       "value": 2688613632,
       "method": "file_metadata",
-      "status": "candidate",
+      "status": "provisional",
       "sources": [
         {
           "url": "https://huggingface.co/allenai/olmicro-2.7b-base/tree/7a7826f1f95306b8e8f11da69a4ae6905dceab89",
-          "retrieved_at": "2026-12-07"
+          "retrieved_at": "2026-12-08"
         }
       ],
-      "note": "Parameters by storage dtype (MXFP4 *_blocks count 2 per byte, *_scales excluded): {'BF16': 2688613632}"
+      "note": "Parameters by storage dtype (MXFP4 *_blocks and ModelOpt NVFP4 U8 *.weight count 2 per byte, AWQ I32 *.qweight 32/bits per element; quantization scales and zero points excluded): {'BF16': 2688613632}"
     }
   },
   "notes": [
-    "Hub API parameter count agrees within 0.000%.",
-    "Non-standard attention (hybrid) on a model_type without a golden case: needs engine-engineer.",
-    "BLOCKER: engine does not support attention=hybrid for model_type=olmicro"
+    "No per-layer params (per-device weights unavailable): tensor model.embed_norm.weight is not a layer, embedding or output tensor",
+    "Hub API parameter count agrees within 0.000%."
   ]
 }

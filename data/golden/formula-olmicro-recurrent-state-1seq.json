@@ -1,0 +1,76 @@
+{
+  "id": "formula-olmicro-recurrent-state-1seq",
+  "kind": "formula",
+  "status": "provisional",
+  "note": "Trạng thái hồi quy Gated DeltaNet của allenai/olmicro-2.7b-base (model_type olmicro, mã remote modeling_olmicro.py): 30 layer, 24 linear_attention + 6 full_attention theo layer_types. OlmicroGatedDeltaNet giữ conv state riêng cho q (key_dim), k (key_dim), v (value_dim) với kernel K = linear_conv_kernel_dim, và recurrent state [num_v_heads, head_k_dim, head_v_dim] tính bằng float32 — cùng hình với Gated DeltaNet của qwen3_5_text. K=4, Hk=16, Dk=128, Hv=16, Dv=256. Mỗi layer, mỗi sequence: conv = (K-1)*(Hv*Dv + 2*Hk*Dk) = 3*(4096+4096) = 24576 phần tử; delta = Dk*Hv*Dv = 128*4096 = 524288 phần tử; tổng 548864 * 4 byte = 2195456 byte. 24 layer * 2195456 = 52690944 byte, 1 sequence. llama.cpp chưa hỗ trợ olmicro; công thức theo transformers remote code, dtype f32 như llama.cpp dùng cho Qwen3.5.",
+  "input": {
+    "model": {
+      "attention": "hybrid",
+      "num_hidden_layers": 30,
+      "num_attention_heads": 16,
+      "num_key_value_heads": 8,
+      "head_dim": 128,
+      "layer_types": [
+        "linear_attention",
+        "linear_attention",
+        "linear_attention",
+        "linear_attention",
+        "full_attention",
+        "linear_attention",
+        "linear_attention",
+        "linear_attention",
+        "linear_attention",
+        "full_attention",
+        "linear_attention",
+        "linear_attention",
+        "linear_attention",
+        "linear_attention",
+        "full_attention",
+        "linear_attention",
+        "linear_attention",
+        "linear_attention",
+        "linear_attention",
+        "full_attention",
+        "linear_attention",
+        "linear_attention",
+        "linear_attention",
+        "linear_attention",
+        "full_attention",
+        "linear_attention",
+        "linear_attention",
+        "linear_attention",
+        "linear_attention",
+        "full_attention"
+      ],
+      "linear_conv_kernel_dim": 4,
+      "linear_num_key_heads": 16,
+      "linear_key_head_dim": 128,
+      "linear_num_value_heads": 16,
+      "linear_value_head_dim": 256
+    },
+    "sequences": 1
+  },
+  "expected": {
+    "metric": "recurrent_state_bytes",
+    "value": 52690944,
+    "unit": "bytes"
+  },
+  "tolerance_pct": 0.01,
+  "sources": [
+    {
+      "url": "https://huggingface.co/allenai/olmicro-2.7b-base/blob/7a7826f1f95306b8e8f11da69a4ae6905dceab89/config.json",
+      "retrieved_at": "2026-12-08",
+      "excerpt": "\"linear_conv_kernel_dim\": 4, \"linear_key_head_dim\": 128, \"linear_num_key_heads\": 16, \"linear_num_value_heads\": 16, \"linear_value_head_dim\": 256, \"num_hidden_layers\": 30, \"num_key_value_heads\": 8, \"head_dim\": 128"
+    },
+    {
+      "url": "https://huggingface.co/allenai/olmicro-2.7b-base/blob/7a7826f1f95306b8e8f11da69a4ae6905dceab89/modeling_olmicro.py",
+      "retrieved_at": "2026-12-08",
+      "excerpt": "self.key_dim = self.head_k_dim * self.num_k_heads\n        self.value_dim = self.head_v_dim * self.num_v_heads ... self.q_conv1d = Conv1dClass(hidden_size=self.key_dim ... self.k_conv1d = Conv1dClass(hidden_size=self.key_dim ... self.v_conv1d = Conv1dClass(hidden_size=self.value_dim"
+    },
+    {
+      "url": "https://huggingface.co/allenai/olmicro-2.7b-base/blob/7a7826f1f95306b8e8f11da69a4ae6905dceab89/modeling_olmicro.py",
+      "retrieved_at": "2026-12-08",
+      "excerpt": "x.transpose(1, 2).contiguous().to(torch.float32) for x in (query, key, value, beta, g) ... torch.zeros(batch_size, num_heads, k_head_dim, v_head_dim, dtype=value.dtype, device=value.device)"
+    }
+  ]
+}
