@@ -42,6 +42,9 @@ export interface ModelShape {
   linear_key_head_dim?: number;
   linear_num_value_heads?: number;
   linear_value_head_dim?: number;
+  // config.json dtype names ("bfloat16", "float32"). vLLM sizes the Gated DeltaNet state with them.
+  torch_dtype?: string;
+  mamba_ssm_dtype?: string;
   num_experts?: number;
   num_experts_per_tok?: number;
 }
