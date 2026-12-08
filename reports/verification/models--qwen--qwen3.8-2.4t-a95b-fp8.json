@@ -513,6 +513,18 @@
       "extracted": 96402263936,
       "match": true,
       "source_url": "https://huggingface.co/Qwen/Qwen3.8-2.4T-A95B-FP8/tree/20eb193648df645e73f4572dbf53df50cb4d9fdd"
+    },
+    "torch_dtype": {
+      "file_value": "bfloat16",
+      "extracted": "bfloat16",
+      "match": true,
+      "source_url": "https://huggingface.co/Qwen/Qwen3.8-2.4T-A95B-FP8/tree/20eb193648df645e73f4572dbf53df50cb4d9fdd"
+    },
+    "mamba_ssm_dtype": {
+      "file_value": "float32",
+      "extracted": "float32",
+      "match": true,
+      "source_url": "https://huggingface.co/Qwen/Qwen3.8-2.4T-A95B-FP8/tree/20eb193648df645e73f4572dbf53df50cb4d9fdd"
     }
   },
   "issues": [],

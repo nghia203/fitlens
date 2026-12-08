@@ -385,6 +385,18 @@
       "extracted": 1017122816,
       "match": true,
       "source_url": "https://huggingface.co/Qwen/Qwen3.5-397B-A17B/tree/8472618112abcbd45acbcdc58436aff4233c23f7"
+    },
+    "torch_dtype": {
+      "file_value": "bfloat16",
+      "extracted": "bfloat16",
+      "match": true,
+      "source_url": "https://huggingface.co/Qwen/Qwen3.5-397B-A17B/tree/8472618112abcbd45acbcdc58436aff4233c23f7"
+    },
+    "mamba_ssm_dtype": {
+      "file_value": "float32",
+      "extracted": "float32",
+      "match": true,
+      "source_url": "https://huggingface.co/Qwen/Qwen3.5-397B-A17B/tree/8472618112abcbd45acbcdc58436aff4233c23f7"
     }
   },
   "issues": []

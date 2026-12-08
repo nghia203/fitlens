@@ -529,6 +529,34 @@
       },
       "verified_by": "verify_hf",
       "verified_at": "2026-12-08"
+    },
+    "torch_dtype": {
+      "value": "bfloat16",
+      "method": "file_metadata",
+      "status": "verified",
+      "sources": [
+        {
+          "url": "https://huggingface.co/Qwen/Qwen3.8-2.4T-A95B-FP8/blob/20eb193648df645e73f4572dbf53df50cb4d9fdd/config.json",
+          "retrieved_at": "2026-12-08",
+          "excerpt": "dtype: bfloat16"
+        }
+      ],
+      "verified_by": "verify_hf",
+      "verified_at": "2026-12-08"
+    },
+    "mamba_ssm_dtype": {
+      "value": "float32",
+      "method": "file_metadata",
+      "status": "verified",
+      "sources": [
+        {
+          "url": "https://huggingface.co/Qwen/Qwen3.8-2.4T-A95B-FP8/blob/20eb193648df645e73f4572dbf53df50cb4d9fdd/config.json",
+          "retrieved_at": "2026-12-08",
+          "excerpt": "mamba_ssm_dtype: float32"
+        }
+      ],
+      "verified_by": "verify_hf",
+      "verified_at": "2026-12-08"
     }
   },
   "notes": [

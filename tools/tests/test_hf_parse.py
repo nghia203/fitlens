@@ -163,7 +163,8 @@ class ParseTests(unittest.TestCase):
             "model_type": "qwen3_5_text", "num_hidden_layers": 2, "hidden_size": 64, "num_attention_heads": 4,
             "num_key_value_heads": 2, "head_dim": 16, "max_position_embeddings": 4096,
             "layer_types": ["linear_attention", "full_attention"], "linear_conv_kernel_dim": 4,
-            "linear_num_key_heads": 2, "linear_key_head_dim": 8, "linear_num_value_heads": 4, "linear_value_head_dim": 8}}
+            "linear_num_key_heads": 2, "linear_key_head_dim": 8, "linear_num_value_heads": 4, "linear_value_head_dim": 8,
+            "dtype": "bfloat16", "mamba_ssm_dtype": "float32"}}
         h = {"model.language_model.layers.1.self_attn.k_proj.weight": {"dtype": "BF16", "shape": [32, 64]},
              "model.visual.blocks.0.attn.qkv.weight": {"dtype": "BF16", "shape": [10, 10]},
              "mtp.layers.0.mlp.up_proj.weight": {"dtype": "BF16", "shape": [5, 10]}}
@@ -172,6 +173,8 @@ class ParseTests(unittest.TestCase):
                          (2048 + 100 + 50, 2048, 50))
         self.assertEqual(f["linear_num_value_heads"]["value"], 4)
         self.assertEqual(f["linear_conv_kernel_dim"]["value"], 4)
+        # transformers >= 4.56 key "dtype" lands in torch_dtype; vLLM's GDN ssm dtype is kept separately.
+        self.assertEqual((f["torch_dtype"]["value"], f["mamba_ssm_dtype"]["value"]), ("bfloat16", "float32"))
 
     def test_per_layer_params_for_llama_cpp_placement(self):
         # Qwen3.5 layout: tie flag only at the top level, lm_head present, vision and mtp.* excluded.
