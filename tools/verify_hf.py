@@ -36,9 +36,27 @@ def language_config(cfg: dict) -> dict:
     return cfg
 
 
-def tensor_param_count(name: str, dtype: str, shape: list[int]) -> int | None:
+def quant_format(cfg: dict) -> tuple[str | None, int | None]:
+    """(quant_method, bits) from quantization_config, top level or in the language block."""
+    q = cfg.get("quantization_config") or language_config(cfg).get("quantization_config") or {}
+    return q.get("quant_method"), q.get("bits")
+
+
+def tensor_param_count(name: str, dtype: str, shape: list[int], quant: tuple[str | None, int | None] = (None, None)) -> int | None:
     """Parameters in one tensor; None when the storage format is unknown to this checker."""
     n = math.prod(shape) if shape else 1
+    method, bits = quant
+    leaf = name.split(".")[-1]
+    if method == "modelopt":  # NVIDIA ModelOpt NVFP4/FP8: U8 weight = 2 x FP4 per byte; scales are not parameters
+        if leaf in ("weight_scale", "weight_scale_2", "input_scale"):
+            return 0
+        if dtype == "U8" and leaf == "weight":
+            return 2 * n
+    if method == "awq" and bits in (2, 4, 8):  # AutoAWQ: int32 qweight packs 32/bits values; zeros/scales are not
+        if leaf in ("qzeros", "scales"):
+            return 0
+        if dtype == "I32" and leaf == "qweight":
+            return n * 32 // bits
     if dtype == "U8":
         if name.endswith("_blocks"):  # MXFP4: two 4-bit values per byte
             return 2 * n
@@ -60,7 +78,7 @@ def tensor_group(name: str) -> str:
     return "language"
 
 
-def count_parameters(headers: list[dict]) -> tuple[int, int, list[str], dict[str, int]]:
+def count_parameters(headers: list[dict], quant: tuple = (None, None)) -> tuple[int, int, list[str], dict[str, int]]:
     """(total, routed-expert, tensors with unknown packing, per-group counts). Routed experts = names with '.experts.'."""
     total = routed = 0
     unknown: list[str] = []
@@ -69,7 +87,7 @@ def count_parameters(headers: list[dict]) -> tuple[int, int, list[str], dict[str
         for name, info in header.items():
             if name == "__metadata__":
                 continue
-            n = tensor_param_count(name, info["dtype"], info["shape"])
+            n = tensor_param_count(name, info["dtype"], info["shape"], quant)
             if n is None:
                 unknown.append(name)
                 continue
@@ -80,18 +98,20 @@ def count_parameters(headers: list[dict]) -> tuple[int, int, list[str], dict[str
     return total, routed, unknown, groups
 
 
-def placement_counts(headers: list[dict], n_layers: int) -> tuple[list[int], int, int] | None:
+def placement_counts(headers: list[dict], n_layers: int, quant: tuple = (None, None)) -> tuple[list[int], int, int] | None:
     """Language params by llama.cpp placement: (per layer, embed_tokens, final norm + lm_head); None if any tensor fits none."""
     layers, embed, output = [0] * n_layers, 0, 0
     for header in headers:
         for name, info in header.items():
             if name == "__metadata__" or tensor_group(name) != "language":
                 continue
-            n = tensor_param_count(name, info["dtype"], info["shape"])
+            n = tensor_param_count(name, info["dtype"], info["shape"], quant)
             parts = name.split(".")
             idx = next((int(parts[i + 1]) for i, p in enumerate(parts[:-1]) if p == "layers" and parts[i + 1].isdigit()), None)
             if n is None:
                 return None
+            if n == 0:  # quantization scales (e.g. lm_head.input_scale) hold no parameters
+                continue
             if idx is not None and idx < n_layers:
                 layers[idx] += n
             elif parts[-2:] == ["embed_tokens", "weight"]:
@@ -164,7 +184,8 @@ def extract(cfg: dict, headers: list[dict]) -> tuple[dict, dict, list[str]]:
     elif measured is not None:
         v["head_dim"] = measured
 
-    total, routed, unknown, groups = count_parameters(headers)
+    quant = quant_format(cfg)
+    total, routed, unknown, groups = count_parameters(headers, quant)
     if unknown:
         issues.append(f"{len(unknown)} tensors with unknown packing (e.g. {unknown[0]}); params not checked")
     elif total:
@@ -173,7 +194,7 @@ def extract(cfg: dict, headers: list[dict]) -> tuple[dict, dict, list[str]]:
             v["params_language"] = groups["language"]
         if groups["mtp"]:
             v["params_mtp"] = groups["mtp"]
-        placed = placement_counts(headers, v.get("num_hidden_layers") or 0)
+        placed = placement_counts(headers, v.get("num_hidden_layers") or 0, quant)
         if placed:
             v["params_per_layer"], v["params_embedding"], v["params_output"] = placed
         k = v.get("num_experts_per_tok")

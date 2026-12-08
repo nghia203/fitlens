@@ -1,0 +1,169 @@
+{
+  "record": "data/models/qwen--qwen3-14b-awq.json",
+  "verifier": "tools/verify_hf.py",
+  "date": "2026-12-08",
+  "verdict": "agree",
+  "fields": {
+    "num_hidden_layers": {
+      "file_value": 40,
+      "extracted": 40,
+      "match": true,
+      "source_url": "https://huggingface.co/Qwen/Qwen3-14B-AWQ/tree/31c69efc29464b6bb0aee1398b5a7b50a99340c3"
+    },
+    "hidden_size": {
+      "file_value": 5120,
+      "extracted": 5120,
+      "match": true,
+      "source_url": "https://huggingface.co/Qwen/Qwen3-14B-AWQ/tree/31c69efc29464b6bb0aee1398b5a7b50a99340c3"
+    },
+    "num_attention_heads": {
+      "file_value": 40,
+      "extracted": 40,
+      "match": true,
+      "source_url": "https://huggingface.co/Qwen/Qwen3-14B-AWQ/tree/31c69efc29464b6bb0aee1398b5a7b50a99340c3"
+    },
+    "vocab_size": {
+      "file_value": 151936,
+      "extracted": 151936,
+      "match": true,
+      "source_url": "https://huggingface.co/Qwen/Qwen3-14B-AWQ/tree/31c69efc29464b6bb0aee1398b5a7b50a99340c3"
+    },
+    "torch_dtype": {
+      "file_value": "float16",
+      "extracted": "float16",
+      "match": true,
+      "source_url": "https://huggingface.co/Qwen/Qwen3-14B-AWQ/tree/31c69efc29464b6bb0aee1398b5a7b50a99340c3"
+    },
+    "tie_word_embeddings": {
+      "file_value": false,
+      "extracted": false,
+      "match": true,
+      "source_url": "https://huggingface.co/Qwen/Qwen3-14B-AWQ/tree/31c69efc29464b6bb0aee1398b5a7b50a99340c3"
+    },
+    "num_key_value_heads": {
+      "file_value": 8,
+      "extracted": 8,
+      "match": true,
+      "source_url": "https://huggingface.co/Qwen/Qwen3-14B-AWQ/tree/31c69efc29464b6bb0aee1398b5a7b50a99340c3"
+    },
+    "head_dim": {
+      "file_value": 128,
+      "extracted": 128,
+      "match": true,
+      "source_url": "https://huggingface.co/Qwen/Qwen3-14B-AWQ/tree/31c69efc29464b6bb0aee1398b5a7b50a99340c3"
+    },
+    "max_context": {
+      "file_value": 40960,
+      "extracted": 40960,
+      "match": true,
+      "source_url": "https://huggingface.co/Qwen/Qwen3-14B-AWQ/tree/31c69efc29464b6bb0aee1398b5a7b50a99340c3"
+    },
+    "params_total": {
+      "file_value": 14768307200,
+      "extracted": 14768307200,
+      "match": true,
+      "source_url": "https://huggingface.co/Qwen/Qwen3-14B-AWQ/tree/31c69efc29464b6bb0aee1398b5a7b50a99340c3"
+    },
+    "params_per_layer": {
+      "file_value": [
+        330311936,
+        330311936,
+        330311936,
+        330311936,
+        330311936,
+        330311936,
+        330311936,
+        330311936,
+        330311936,
+        330311936,
+        330311936,
+        330311936,
+        330311936,
+        330311936,
+        330311936,
+        330311936,
+        330311936,
+        330311936,
+        330311936,
+        330311936,
+        330311936,
+        330311936,
+        330311936,
+        330311936,
+        330311936,
+        330311936,
+        330311936,
+        330311936,
+        330311936,
+        330311936,
+        330311936,
+        330311936,
+        330311936,
+        330311936,
+        330311936,
+        330311936,
+        330311936,
+        330311936,
+        330311936,
+        330311936
+      ],
+      "extracted": [
+        330311936,
+        330311936,
+        330311936,
+        330311936,
+        330311936,
+        330311936,
+        330311936,
+        330311936,
+        330311936,
+        330311936,
+        330311936,
+        330311936,
+        330311936,
+        330311936,
+        330311936,
+        330311936,
+        330311936,
+        330311936,
+        330311936,
+        330311936,
+        330311936,
+        330311936,
+        330311936,
+        330311936,
+        330311936,
+        330311936,
+        330311936,
+        330311936,
+        330311936,
+        330311936,
+        330311936,
+        330311936,
+        330311936,
+        330311936,
+        330311936,
+        330311936,
+        330311936,
+        330311936,
+        330311936,
+        330311936
+      ],
+      "match": true,
+      "source_url": "https://huggingface.co/Qwen/Qwen3-14B-AWQ/tree/31c69efc29464b6bb0aee1398b5a7b50a99340c3"
+    },
+    "params_embedding": {
+      "file_value": 777912320,
+      "extracted": 777912320,
+      "match": true,
+      "source_url": "https://huggingface.co/Qwen/Qwen3-14B-AWQ/tree/31c69efc29464b6bb0aee1398b5a7b50a99340c3"
+    },
+    "params_output": {
+      "file_value": 777917440,
+      "extracted": 777917440,
+      "match": true,
+      "source_url": "https://huggingface.co/Qwen/Qwen3-14B-AWQ/tree/31c69efc29464b6bb0aee1398b5a7b50a99340c3"
+    }
+  },
+  "issues": []
+}

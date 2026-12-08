@@ -4,7 +4,7 @@ import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from hf_fetch import build_profile, check_task, count_params, merge_new_fields, detect_attention, head_dim_from_tensors, is_packed  # noqa: E402
+from hf_fetch import build_profile, check_task, count_params, merge_new_fields, detect_attention, head_dim_from_tensors, is_packed, unpack_quantized  # noqa: E402
 
 SUPPORTED = {
     "attention": ["mha", "gqa", "mqa", "mla", "hybrid"],
@@ -103,6 +103,18 @@ class ParseTests(unittest.TestCase):
                "kv_lora_rank": 512, "qk_rope_head_dim": 64, "index_head_dim": 128, "max_position_embeddings": 4096}
         rec = build_profile("x/y", SHA, cfg, [header(8, 128, 1024)], None, SUPPORTED)
         self.assertEqual(rec["fields"]["index_head_dim"]["value"], 128)
+
+    def test_known_quant_formats_unpacked_unknown_still_packed(self):
+        t = lambda d, *s: {"dtype": d, "shape": list(s)}
+        nv = [{"a.weight": t("U8", 8, 4), "a.weight_scale": t("F8_E4M3", 8, 1), "a.input_scale": t("F32"), "r.scale": t("BF16", 4)}]
+        total, _ = count_params(unpack_quantized({"quantization_config": {"quant_method": "modelopt"}}, nv))
+        self.assertEqual(total, 64 + 4)  # router .scale is a real parameter, only quantization scales drop
+        awq = [{"a.qweight": t("I32", 8, 2), "a.qzeros": t("I32", 1, 2), "a.scales": t("BF16", 1, 16)}]
+        h = unpack_quantized({"text_config": {"quantization_config": {"quant_method": "awq", "bits": 4}}}, awq)
+        self.assertEqual(count_params(h)[0], 128)
+        self.assertFalse(any(is_packed(n, i) for n, i in h[0].items()))
+        h = unpack_quantized({"quantization_config": {"quant_method": "gptq", "bits": 4}}, awq)
+        self.assertTrue(any(is_packed(n, i) for n, i in h[0].items()))
 
     def test_gemma4_fields_and_top_k_experts(self):
         tc = {"model_type": "gemma4_text", "num_hidden_layers": 2, "hidden_size": 1024, "num_attention_heads": 8,

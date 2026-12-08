@@ -124,6 +124,35 @@ def tensor_params(name: str, info: dict) -> int:
     return n
 
 
+# Pre-quantized checkpoints whose packing quantization_config names exactly; anything else stays a blocker.
+#   modelopt (NVIDIA ModelOpt NVFP4): U8 *.weight holds two FP4 E2M1 values per byte; weight_scale (FP8 block scale),
+#     weight_scale_2 and input_scale (F32 per-tensor) are scales, not parameters. FP8 layers in the same repo keep
+#     F8 *.weight (1 per element) with F32 weight_scale/input_scale.
+#   awq (AutoAWQ GEMM): I32 *.qweight packs 32 // bits values per element; qzeros and scales are not parameters.
+# This matches the per-dtype counts the Hub API reports for these repos.
+def unpack_quantized(cfg: dict, headers: list[dict]) -> list[dict]:
+    """Headers rewritten so element count = parameter count for known formats (dtype renamed, scales dropped)."""
+    q = cfg.get("quantization_config") or text_config(cfg).get("quantization_config") or {}
+    method = q.get("quant_method")
+    if method == "modelopt":
+        pack, suffix, drop = {"U8": 2}, "weight", {"weight_scale", "weight_scale_2", "input_scale"}
+    elif method == "awq" and q.get("bits") in (2, 4, 8):
+        pack, suffix, drop = {"I32": 32 // q["bits"]}, "qweight", {"qzeros", "scales"}
+    else:
+        return headers
+    out = []
+    for header in headers:
+        h = {}
+        for name, info in header.items():
+            last = name.rsplit(".", 1)[-1]
+            if name != "__metadata__" and last in drop:
+                continue
+            f = pack.get(info.get("dtype")) if last == suffix else None
+            h[name] = {**info, "dtype": f"{method}:{info['dtype']}", "shape": [*info["shape"][:-1], info["shape"][-1] * f]} if f else info
+        out.append(h)
+    return out
+
+
 def is_packed(name: str, info: dict) -> bool:
     """Packed storage whose element count is not the parameter count (MXFP4 is handled above)."""
     return info["dtype"] in PACKED_DTYPES and not (info["dtype"] == "U8" and name.endswith(("_blocks", "_scales")))
@@ -210,6 +239,7 @@ def placement_params(headers: list[dict], n_layers: int) -> tuple[list[int], int
 
 def build_profile(repo: str, sha: str, cfg: dict, headers: list[dict], api_total: int | None, supported: dict) -> dict:
     tc = text_config(cfg)
+    headers = unpack_quantized(cfg, headers)
     attention = detect_attention(tc)
     cfg_url = f"{HUB}/{repo}/blob/{sha}/config.json"
     hdr_url = f"{HUB}/{repo}/tree/{sha}"
@@ -299,7 +329,8 @@ def build_profile(repo: str, sha: str, cfg: dict, headers: list[dict], api_total
     total, by_dtype = count_params(headers)
     if total:
         packed = {i["dtype"] for h in headers for n, i in h.items() if n != "__metadata__" and is_packed(n, i)}
-        note = f"Parameters by storage dtype (MXFP4 *_blocks count 2 per byte, *_scales excluded): {by_dtype}"
+        note = (f"Parameters by storage dtype (MXFP4 *_blocks and ModelOpt NVFP4 U8 *.weight count 2 per byte, "
+                f"AWQ I32 *.qweight 32/bits per element; quantization scales and zero points excluded): {by_dtype}")
         if tc is not cfg:
             note += " Multimodal repo: includes non-language towers (e.g. vision encoder, projector), which are loaded too."
         fields["params_total"] = fld(total, src=hdr_url, note=note)
@@ -394,7 +425,10 @@ def profile(repo: str) -> dict:
         index = get_json(f"{HUB}/{repo}/resolve/{sha}/model.safetensors.index.json")
         shards = sorted(set(index["weight_map"].values()))
     headers = [safetensors_header(f"{HUB}/{repo}/resolve/{sha}/{s}") for s in shards]
-    api_total = (info.get("safetensors") or {}).get("total")
+    st = info.get("safetensors") or {}
+    # Hub "total" counts NVFP4 bytes once while its per-dtype "parameters" count them twice; compare with the latter.
+    quant = (cfg.get("quantization_config") or text_config(cfg).get("quantization_config") or {}).get("quant_method")
+    api_total = sum(st["parameters"].values()) if quant == "modelopt" and st.get("parameters") else st.get("total")
     supported = load_json(ROOT / "engine" / "supported.json")
     return build_profile(repo, sha, cfg, headers, api_total, supported)
 
