@@ -164,9 +164,11 @@ def extract(cfg: dict, headers: list[dict]) -> tuple[dict, dict, list[str]]:
                 "tie_word_embeddings", "kv_lora_rank", "qk_rope_head_dim", "layer_types", "num_experts_per_tok",
                 "index_head_dim", "linear_conv_kernel_dim", "linear_num_key_heads", "linear_key_head_dim",
                 "linear_num_value_heads", "linear_value_head_dim", "global_head_dim", "num_global_key_value_heads",
-                "attention_k_eq_v", "num_kv_shared_layers"):
+                "attention_k_eq_v", "num_kv_shared_layers", "mamba_ssm_dtype"):
         if tc.get(key) is not None:
             v[key] = tc[key]
+    if "torch_dtype" not in v and tc.get("dtype") is not None:  # transformers >= 4.56 renamed torch_dtype
+        v["torch_dtype"] = tc["dtype"]
     if "num_experts_per_tok" not in v and tc.get("top_k_experts"):  # Gemma 4
         v["num_experts_per_tok"] = tc["top_k_experts"]
     if "tie_word_embeddings" not in v and cfg.get("tie_word_embeddings") is not None:

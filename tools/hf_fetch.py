@@ -289,8 +289,10 @@ def build_profile(repo: str, sha: str, cfg: dict, headers: list[dict], api_total
                      ("linear_value_head_dim", "linear_value_head_dim"),
                      # Gemma 4: per-layer-type attention shape and KV sharing (engine/src/memory.ts).
                      ("global_head_dim", "global_head_dim"), ("num_global_key_value_heads", "num_global_key_value_heads"),
-                     ("attention_k_eq_v", "attention_k_eq_v"), ("num_kv_shared_layers", "num_kv_shared_layers")):
-        if tc.get(key) is not None:
+                     ("attention_k_eq_v", "attention_k_eq_v"), ("num_kv_shared_layers", "num_kv_shared_layers"),
+                     # transformers >= 4.56 writes dtype instead of torch_dtype; vLLM keeps the Qwen3.5 GDN ssm state in mamba_ssm_dtype.
+                     ("dtype", "torch_dtype"), ("mamba_ssm_dtype", "mamba_ssm_dtype")):
+        if tc.get(key) is not None and out not in fields:
             fields[out] = fld(tc[key], excerpt=f"{key}: {tc[key]}")
 
     # Multimodal configs keep tie_word_embeddings at the top level (the lm_head belongs to the outer model).
