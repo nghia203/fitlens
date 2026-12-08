@@ -13,6 +13,10 @@ const light = {
   recurrent: "#009E73",
   onRecurrent: "#000000",
   sliding: "#CC79A7", // sliding-window layer marker (view 4)
+  // View 6, one shade per user cycling: all KV (orange family), neighbours differ in lightness, not only hue.
+  user0: "#E69F00",
+  user1: "#8F6200",
+  user2: "#F6CD73",
   overhead: "#9e9e9e",
   free: "transparent",
   freeStroke: "#5c5c5c",
@@ -34,6 +38,9 @@ const dark: typeof light = {
   recurrent: "#009E73",
   onRecurrent: "#000000",
   sliding: "#CC79A7",
+  user0: "#E69F00",
+  user1: "#9C6B00",
+  user2: "#F6CD73",
   overhead: "#8a8a8a",
   free: "transparent",
   freeStroke: "#b0b0b0",
