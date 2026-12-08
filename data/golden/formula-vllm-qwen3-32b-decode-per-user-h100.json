@@ -1,0 +1,73 @@
+{
+  "id": "formula-vllm-qwen3-32b-decode-per-user-h100",
+  "kind": "formula",
+  "status": "provisional",
+  "note": "Trần băng thông decode khi 6 người đang được phục vụ (như ca users-queued). Mỗi bước decode đọc trọng số một lần + KV của mọi người đang chạy. KV mỗi người ở cuối request = 64 x 2 x 8 x 128 x 2 byte x 5000 token = 1310720000 byte. Tổng đọc = 65524246528 + 6 x 1310720000 = 73388566528 byte. tok/s mỗi người = 3350e9 / 73388566528 = 45,6474 (tổng 6 x 45,6474 = 273,88). Băng thông H100 SXM 3350 GB/s (hồ sơ verified). Chưa nhân hệ số hiệu suất.",
+  "input": {
+    "model": {
+      "attention": "gqa",
+      "num_hidden_layers": 64,
+      "num_attention_heads": 64,
+      "num_key_value_heads": 8,
+      "head_dim": 128,
+      "params_total": 32762123264
+    },
+    "weight_bpw": 16,
+    "kv_dtype": "bf16",
+    "memory_gb": 80,
+    "gpu_memory_utilization": 0.92,
+    "block_size": 64,
+    "users": 10,
+    "prompt_tokens": 4000,
+    "output_tokens": 1000,
+    "bandwidth_gbs": 3350
+  },
+  "expected": {
+    "metric": "vllm_decode_tokens_per_s_per_user",
+    "value": 45.64743744820076,
+    "unit": "tokens/s"
+  },
+  "tolerance_pct": 0.01,
+  "sources": [
+    {
+      "url": "https://huggingface.co/Qwen/Qwen3-32B/raw/main/config.json",
+      "retrieved_at": "2026-12-04",
+      "excerpt": "num_hidden_layers 64, num_key_value_heads 8, head_dim 128 (params_total 32762123264 from verified profile data/models/qwen--qwen3-32b.json)"
+    },
+    {
+      "url": "https://www.nvidia.com/en-us/data-center/h100/",
+      "retrieved_at": "2026-12-04",
+      "excerpt": "Specifications table, H100 SXM column: GPU memory bandwidth 3.35TB/s (data/hardware/nvidia-h100-sxm.json, verified)"
+    },
+    {
+      "url": "https://github.com/vllm-project/vllm/blob/e9316b5bd79b270d6fda660a633f4882523effe7/vllm/v1/worker/utils.py",
+      "retrieved_at": "2026-12-08",
+      "excerpt": "requested_memory = math.ceil(init_snapshot.total_memory * gpu_memory_utilization)"
+    },
+    {
+      "url": "https://github.com/vllm-project/vllm/blob/e9316b5bd79b270d6fda660a633f4882523effe7/vllm/v1/worker/gpu_worker.py",
+      "retrieved_at": "2026-12-08",
+      "excerpt": "self.available_kv_cache_memory_bytes = (self.requested_memory - profile_result.non_kv_cache_memory - cudagraph_memory_estimate)  [non_kv_cache_memory = weights + activation peak + non-torch memory; only weights are modelled]"
+    },
+    {
+      "url": "https://github.com/vllm-project/vllm/blob/e9316b5bd79b270d6fda660a633f4882523effe7/vllm/v1/core/kv_cache_planning.py",
+      "retrieved_at": "2026-12-08",
+      "excerpt": "if can_share_block_table(layer_configs): # all layers are full attention ... return [KVCacheGroup.from_layers(layer_configs)] ... num_blocks = (available_memory_one_worker // bytes_per_block ...)"
+    },
+    {
+      "url": "https://github.com/vllm-project/vllm/blob/e9316b5bd79b270d6fda660a633f4882523effe7/vllm/v1/kv_cache_interface.py",
+      "retrieved_at": "2026-12-08",
+      "excerpt": "(head_size + head_size_v) * get_dtype_size(self.dtype) ... unpadded_page_size_bytes = self.num_heads * self.num_states * self.state_content_size_bytes ... KVCacheGroup.page_size_bytes: sum(spec.page_size_bytes for spec in self.kv_cache_specs.values())"
+    },
+    {
+      "url": "https://github.com/vllm-project/vllm/blob/e9316b5bd79b270d6fda660a633f4882523effe7/vllm/v1/core/block_pool.py",
+      "retrieved_at": "2026-12-08",
+      "excerpt": "self.null_block = self.free_block_queue.popleft() ... # Subtract 1 to account for null block. total_gpu_blocks = self.num_gpu_blocks - 1"
+    },
+    {
+      "url": "https://github.com/vllm-project/vllm/blob/e9316b5bd79b270d6fda660a633f4882523effe7/vllm/v1/core/single_type_kv_cache_manager.py",
+      "retrieved_at": "2026-12-08",
+      "excerpt": "num_required_blocks = cdiv(num_tokens, self.block_size)"
+    }
+  ]
+}

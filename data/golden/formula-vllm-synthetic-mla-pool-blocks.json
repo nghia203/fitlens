@@ -1,0 +1,62 @@
+{
+  "id": "formula-vllm-synthetic-mla-pool-blocks",
+  "kind": "formula",
+  "status": "provisional",
+  "note": "MLA tổng hợp: 2 layer, kv_lora_rank 512 + qk_rope_head_dim 64 = 576. vLLM MLAAttentionSpec: num_kv_heads = 1, head_size = 576, head_size_v = 0, nên byte mỗi block = 2 layer x 64 token x 1 x 576 x 2 byte (bf16) = 147456. Trọng số 1e9 tham số x 8 bpw / 8 = 1e9 byte. requested = ceil(2e9 x 0,75) = 1500000000. Pool = 500000000. num_blocks = floor(500000000 / 147456) = floor(3390,8) = 3390 (147456 x 3391 = 500023296 > pool); trừ null block => 3389.",
+  "input": {
+    "model": {
+      "attention": "mla",
+      "num_hidden_layers": 2,
+      "num_attention_heads": 16,
+      "kv_lora_rank": 512,
+      "qk_rope_head_dim": 64,
+      "params_total": 1000000000
+    },
+    "weight_bpw": 8,
+    "kv_dtype": "bf16",
+    "memory_gb": 2,
+    "gpu_memory_utilization": 0.75,
+    "block_size": 64,
+    "users": 1,
+    "prompt_tokens": 100,
+    "output_tokens": 100
+  },
+  "expected": {
+    "metric": "vllm_kv_pool_blocks",
+    "value": 3389,
+    "unit": "blocks"
+  },
+  "tolerance_pct": 0.01,
+  "sources": [
+    {
+      "url": "https://github.com/vllm-project/vllm/blob/e9316b5bd79b270d6fda660a633f4882523effe7/vllm/config/cache.py",
+      "retrieved_at": "2026-12-08",
+      "excerpt": "DEFAULT_BLOCK_SIZE: ClassVar[int] = 64 / DEFAULT_GPU_MEMORY_UTILIZATION: ClassVar[float] = 0.92 ... if self.block_size is None: self.block_size = self.DEFAULT_BLOCK_SIZE ... if self.enable_extensible_kv_cache: return 1.0 / return self.DEFAULT_GPU_MEMORY_UTILIZATION"
+    },
+    {
+      "url": "https://github.com/vllm-project/vllm/blob/e9316b5bd79b270d6fda660a633f4882523effe7/vllm/v1/worker/utils.py",
+      "retrieved_at": "2026-12-08",
+      "excerpt": "requested_memory = math.ceil(init_snapshot.total_memory * gpu_memory_utilization)"
+    },
+    {
+      "url": "https://github.com/vllm-project/vllm/blob/e9316b5bd79b270d6fda660a633f4882523effe7/vllm/v1/core/kv_cache_planning.py",
+      "retrieved_at": "2026-12-08",
+      "excerpt": "if can_share_block_table(layer_configs): # all layers are full attention ... return [KVCacheGroup.from_layers(layer_configs)] ... num_blocks = (available_memory_one_worker // bytes_per_block ...)"
+    },
+    {
+      "url": "https://github.com/vllm-project/vllm/blob/e9316b5bd79b270d6fda660a633f4882523effe7/vllm/v1/kv_cache_interface.py",
+      "retrieved_at": "2026-12-08",
+      "excerpt": "(head_size + head_size_v) * get_dtype_size(self.dtype) ... unpadded_page_size_bytes = self.num_heads * self.num_states * self.state_content_size_bytes ... KVCacheGroup.page_size_bytes: sum(spec.page_size_bytes for spec in self.kv_cache_specs.values())"
+    },
+    {
+      "url": "https://github.com/vllm-project/vllm/blob/e9316b5bd79b270d6fda660a633f4882523effe7/vllm/model_executor/layers/attention/mla_attention.py",
+      "retrieved_at": "2026-12-08",
+      "excerpt": "self.head_size = kv_lora_rank + qk_rope_head_dim ... common_kwargs = dict(block_size=vllm_config.cache_config.block_size, num_kv_heads=1, ..., head_size=self.head_size ...) (kv_cache_interface.py MLAAttentionSpec: head_size_v: int = 0)"
+    },
+    {
+      "url": "https://github.com/vllm-project/vllm/blob/e9316b5bd79b270d6fda660a633f4882523effe7/vllm/v1/core/block_pool.py",
+      "retrieved_at": "2026-12-08",
+      "excerpt": "self.null_block = self.free_block_queue.popleft() ... # Subtract 1 to account for null block. total_gpu_blocks = self.num_gpu_blocks - 1"
+    }
+  ]
+}
