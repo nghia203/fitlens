@@ -1,8 +1,8 @@
 {
   "id": "allenai/Olmo-3.1-32B-Think",
   "revision": "97ade57a9cc55ed48bcd76be4b7a3b6fee61b80d",
-  "status": "candidate",
-  "engine_supported": false,
+  "status": "provisional",
+  "engine_supported": true,
   "architecture": {
     "model_type": "olmo3",
     "architectures": [
@@ -14,7 +14,7 @@
     "num_hidden_layers": {
       "value": 64,
       "method": "file_metadata",
-      "status": "candidate",
+      "status": "provisional",
       "sources": [
         {
           "url": "https://huggingface.co/allenai/Olmo-3.1-32B-Think/blob/97ade57a9cc55ed48bcd76be4b7a3b6fee61b80d/config.json",
@@ -26,7 +26,7 @@
     "hidden_size": {
       "value": 5120,
       "method": "file_metadata",
-      "status": "candidate",
+      "status": "provisional",
       "sources": [
         {
           "url": "https://huggingface.co/allenai/Olmo-3.1-32B-Think/blob/97ade57a9cc55ed48bcd76be4b7a3b6fee61b80d/config.json",
@@ -38,7 +38,7 @@
     "num_attention_heads": {
       "value": 40,
       "method": "file_metadata",
-      "status": "candidate",
+      "status": "provisional",
       "sources": [
         {
           "url": "https://huggingface.co/allenai/Olmo-3.1-32B-Think/blob/97ade57a9cc55ed48bcd76be4b7a3b6fee61b80d/config.json",
@@ -50,7 +50,7 @@
     "vocab_size": {
       "value": 100278,
       "method": "file_metadata",
-      "status": "candidate",
+      "status": "provisional",
       "sources": [
         {
           "url": "https://huggingface.co/allenai/Olmo-3.1-32B-Think/blob/97ade57a9cc55ed48bcd76be4b7a3b6fee61b80d/config.json",
@@ -62,7 +62,7 @@
     "tie_word_embeddings": {
       "value": false,
       "method": "file_metadata",
-      "status": "candidate",
+      "status": "provisional",
       "sources": [
         {
           "url": "https://huggingface.co/allenai/Olmo-3.1-32B-Think/blob/97ade57a9cc55ed48bcd76be4b7a3b6fee61b80d/config.json",
@@ -74,7 +74,7 @@
     "num_key_value_heads": {
       "value": 8,
       "method": "file_metadata",
-      "status": "candidate",
+      "status": "provisional",
       "sources": [
         {
           "url": "https://huggingface.co/allenai/Olmo-3.1-32B-Think/blob/97ade57a9cc55ed48bcd76be4b7a3b6fee61b80d/config.json",
@@ -86,7 +86,7 @@
     "head_dim": {
       "value": 128,
       "method": "file_metadata",
-      "status": "candidate",
+      "status": "provisional",
       "sources": [
         {
           "url": "https://huggingface.co/allenai/Olmo-3.1-32B-Think/tree/97ade57a9cc55ed48bcd76be4b7a3b6fee61b80d",
@@ -98,7 +98,7 @@
     "max_context": {
       "value": 65536,
       "method": "file_metadata",
-      "status": "candidate",
+      "status": "provisional",
       "sources": [
         {
           "url": "https://huggingface.co/allenai/Olmo-3.1-32B-Think/blob/97ade57a9cc55ed48bcd76be4b7a3b6fee61b80d/config.json",
@@ -176,7 +176,7 @@
         "full_attention"
       ],
       "method": "file_metadata",
-      "status": "candidate",
+      "status": "provisional",
       "sources": [
         {
           "url": "https://huggingface.co/allenai/Olmo-3.1-32B-Think/blob/97ade57a9cc55ed48bcd76be4b7a3b6fee61b80d/config.json",
@@ -187,7 +187,7 @@
     "sliding_window": {
       "value": 4096,
       "method": "file_metadata",
-      "status": "candidate",
+      "status": "provisional",
       "sources": [
         {
           "url": "https://huggingface.co/allenai/Olmo-3.1-32B-Think/blob/97ade57a9cc55ed48bcd76be4b7a3b6fee61b80d/config.json",
@@ -199,7 +199,7 @@
     "params_total": {
       "value": 32233522176,
       "method": "file_metadata",
-      "status": "candidate",
+      "status": "provisional",
       "sources": [
         {
           "url": "https://huggingface.co/allenai/Olmo-3.1-32B-Think/tree/97ade57a9cc55ed48bcd76be4b7a3b6fee61b80d",
@@ -276,7 +276,7 @@
         487604224
       ],
       "method": "file_metadata",
-      "status": "candidate",
+      "status": "provisional",
       "sources": [
         {
           "url": "https://huggingface.co/allenai/Olmo-3.1-32B-Think/tree/97ade57a9cc55ed48bcd76be4b7a3b6fee61b80d",
@@ -289,7 +289,7 @@
     "params_embedding": {
       "value": 513423360,
       "method": "file_metadata",
-      "status": "candidate",
+      "status": "provisional",
       "sources": [
         {
           "url": "https://huggingface.co/allenai/Olmo-3.1-32B-Think/tree/97ade57a9cc55ed48bcd76be4b7a3b6fee61b80d",
@@ -302,7 +302,7 @@
     "params_output": {
       "value": 513428480,
       "method": "file_metadata",
-      "status": "candidate",
+      "status": "provisional",
       "sources": [
         {
           "url": "https://huggingface.co/allenai/Olmo-3.1-32B-Think/tree/97ade57a9cc55ed48bcd76be4b7a3b6fee61b80d",
@@ -314,8 +314,6 @@
     }
   },
   "notes": [
-    "Hub API parameter count agrees within 0.000%.",
-    "Non-standard attention (hybrid) on a model_type without a golden case: needs engine-engineer.",
-    "BLOCKER: engine does not support attention=hybrid for model_type=olmo3"
+    "Hub API parameter count agrees within 0.000%."
   ]
 }
