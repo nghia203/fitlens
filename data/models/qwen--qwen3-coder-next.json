@@ -3,6 +3,7 @@
   "revision": "a7fbcb5c0e12d62a448eaa0e260346bf5dcc0feb",
   "status": "verified",
   "engine_supported": true,
+  "warning": "Hồ sơ thiếu layer_types nên engine coi cả 48 layer là full attention; đúng ra là 12 layer full + 36 layer linear attention (Gated DeltaNet, suy từ full_attention_interval = 4). KV cache hiển thị gấp khoảng 4 lần thực tế (ví dụ 3,0 GiB thay vì 0,75 GiB ở 32k token f16), còn trạng thái hồi quy khoảng 75 MiB chưa được tính. Đang chờ sửa: reports/proposals/qwen3-next-layer-types.md.",
   "architecture": {
     "model_type": "qwen3_next",
     "architectures": [

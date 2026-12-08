@@ -1,6 +1,6 @@
 import { VLLM_DEFAULT_BLOCK_SIZE } from "../../engine/src/concurrency.ts";
 import type { KvDtype } from "../../engine/src/memory.ts";
-import { UNVERIFIED, type Detail, type UiData, type Unit } from "./fitbar.ts";
+import { UNVERIFIED, type Detail, type UiData, type Unit, renderWarning, warnTag } from "./fitbar.ts";
 import { fmtSpan } from "./layers.ts";
 import {
   defaultUtil, errorText, fmtCount, fmtTps, serveDetails, serveInput, summary, TITLE, userDetail, VLLM_KV, WEIGHT_DTYPES, WEIGHT_NOTE,
@@ -78,7 +78,7 @@ function select(id: string, opts: { id: string; label: string }[], value: string
   s.replaceChildren(...opts.map((o) => el("option", { value: o.id, textContent: o.label, selected: o.id === value })));
   s.onchange = () => onChange(s.value);
 }
-select("model", models.map((m) => ({ id: m.id, label: m.id + tag(m.status) })), cfg.model, (v) => { cfg.model = v; sel = null; update(); });
+select("model", models.map((m) => ({ id: m.id, label: m.id + tag(m.status) + warnTag(m) })), cfg.model, (v) => { cfg.model = v; sel = null; update(); });
 select("hw", data.hardware.map((h) => ({ id: h.id, label: h.name + tag(h.status) })), cfg.hw, (v) => { cfg.hw = v; update(); });
 select("wdtype", WEIGHT_DTYPES.map((w) => ({ id: w.id, label: w.label })), cfg.wdtype, (v) => { cfg.wdtype = v; update(); });
 select("kv", VLLM_KV.map((k) => ({ id: k, label: k })), cfg.kv, (v) => { cfg.kv = v as KvDtype; update(); });
@@ -101,6 +101,7 @@ function syncUrl() {
 }
 
 async function update() {
+  renderWarning(data, cfg.model);
   applyTheme(theme, document.documentElement);
   $("unit").textContent = `Đơn vị: ${unit}`;
   $("theme").textContent = theme === "dark" ? "Giao diện sáng" : "Giao diện tối";

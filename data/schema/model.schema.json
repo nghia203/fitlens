@@ -39,7 +39,8 @@
       },
       "additionalProperties": { "$ref": "common.schema.json#/$defs/sourced" }
     },
-    "notes": { "type": "array", "items": { "type": "string" } }
+    "notes": { "type": "array", "items": { "type": "string" } },
+    "warning": { "type": "string", "minLength": 1, "description": "Cảnh báo cho người dùng về lỗi dữ liệu đã biết, chưa sửa. Không phải giá trị đo. Mọi view đều hiện." }
   },
   "allOf": [
     {

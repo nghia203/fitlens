@@ -6,7 +6,7 @@ import type { Part } from "./theme.ts";
 
 export interface Source { url: string; title?: string; retrieved_at: string; excerpt?: string }
 export interface Sourced { value: unknown; unit?: string; method: string; status: string; sources?: Source[]; note?: string }
-export interface ModelRec { id: string; status: string; revision?: string; attention: ModelShape["attention"]; fields: Record<string, Sourced> }
+export interface ModelRec { id: string; status: string; revision?: string; attention: ModelShape["attention"]; fields: Record<string, Sourced>; warning?: string }
 export interface HardwareRec { id: string; name: string; status: string; fields: Record<string, Sourced> }
 export interface QuantRec { id: string; format?: string; measured_on?: string; entry: Sourced }
 // value: one error for every part, or one per part (weights / kv / recurrent).
@@ -35,6 +35,22 @@ export interface View {
 
 export const TITLE = "Có vừa không?";
 export const UNVERIFIED = "chưa xác minh";
+
+// Record-level warning: a known data problem still under review, shown on every view until it is fixed.
+export const warnTag = (m: ModelRec) => (m.warning ? " ⚠ có cảnh báo" : "");
+export function renderWarning(d: UiData, modelId: string): void {
+  const text = d.models.find((m) => m.id === modelId)?.warning;
+  let p = document.getElementById("model-warning");
+  if (!p) {
+    p = document.createElement("p");
+    p.id = "model-warning";
+    p.className = "unv";
+    p.setAttribute("role", "alert");
+    document.querySelector("form")?.after(p);
+  }
+  p.hidden = !text;
+  p.textContent = text ? `⚠ Cảnh báo: ${text}` : "";
+}
 
 const VERDICT_TEXT: Record<Verdict, string> = {
   fits: "Vừa — cả cận trên vẫn dưới dung lượng (chưa tính overhead)",
