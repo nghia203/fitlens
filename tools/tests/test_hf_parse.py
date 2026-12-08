@@ -180,6 +180,7 @@ class ParseTests(unittest.TestCase):
 class CheckTaskTest(unittest.TestCase):
     def test_rejects_embedding_and_reranker(self):
         check_task("org/llm", {"pipeline_tag": "text-generation"})
+        check_task("org/vlm", {"pipeline_tag": "image-text-to-text"})  # decoder LLM with vision, e.g. Qwen3.5
         for tag in ("feature-extraction", "text-ranking", "sentence-similarity", None):
             with self.assertRaises(SystemExit):
                 check_task("org/x", {"pipeline_tag": tag})
