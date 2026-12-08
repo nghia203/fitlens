@@ -357,8 +357,16 @@ def build_profile(repo: str, sha: str, cfg: dict, headers: list[dict], api_total
 
 # ---------------------------------------------------------------- network commands
 
+def check_task(repo: str, info: dict) -> None:
+    """Scope: only text-generation LLMs. Embedding/reranker repos share CausalLM architectures, so the Hub tag decides."""
+    tag = load_policy()["datasets"]["models"]["discovery"].get("pipeline_tag", "text-generation")
+    if info.get("pipeline_tag") != tag:
+        raise SystemExit(f"{repo}: pipeline_tag={info.get('pipeline_tag')!r}, out of scope (only {tag!r})")
+
+
 def profile(repo: str) -> dict:
     info = get_json(f"{HUB}/api/models/{urllib.parse.quote(repo, safe='/')}")
+    check_task(repo, info)
     sha = info["sha"]
     cfg = get_json(f"{HUB}/{repo}/resolve/{sha}/config.json")
     files = [s["rfilename"] for s in info.get("siblings", [])]
