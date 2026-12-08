@@ -142,6 +142,13 @@ export function memoryDetails(d: UiData, c: Omit<Config, "hw">, hasRecurrent: bo
   };
 }
 
+export const OVERHEAD: Detail = {
+  title: "Overhead / activation",
+  formula: "chưa mô hình hoá",
+  inputs: [],
+  note: "Engine chưa có công thức cho buffer tính toán (compute buffer) và activation của runtime. Phần này KHÔNG có trong thanh; dung lượng thực còn lại sẽ ít hơn. Log llama.cpp công khai cho Qwen3.5/3.6 ghi compute buffer trên GPU từ khoảng 0,15 đến hơn 4 GiB tuỳ n_ubatch, context, backend và cách chia thiết bị.",
+};
+
 export function buildView(d: UiData, c: Config, r: FitResult, unit: Unit): View {
   const m = d.models.find((x) => x.id === c.model)!;
   const h = d.hardware.find((x) => x.id === c.hw)!;
@@ -174,12 +181,7 @@ export function buildView(d: UiData, c: Config, r: FitResult, unit: Unit): View 
     unverified: all.includes("provisional"),
     details: {
       ...memoryDetails(d, c, r.recurrent != null),
-      overhead: {
-        title: "Overhead / activation",
-        formula: "chưa mô hình hoá",
-        inputs: [],
-        note: "Engine chưa có công thức cho buffer tính toán (compute buffer) và activation của runtime. Phần này KHÔNG có trong thanh; dung lượng thực còn lại sẽ ít hơn. Log llama.cpp công khai cho Qwen3.5/3.6 ghi compute buffer trên GPU từ khoảng 0,15 đến hơn 4 GiB tuỳ n_ubatch, context, backend và cách chia thiết bị.",
-      },
+      overhead: OVERHEAD,
       free: {
         title: "Còn trống",
         formula: "capacity = memory_gb × 1e9 × gpu_memory_fraction_default (nếu có); trống = capacity − (trọng số + KV + trạng thái hồi quy)",

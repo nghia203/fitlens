@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>FitLens — Chia nhiều GPU hoặc offload thế nào?</title>
+  <style>
+    /* Colours come from ui/src/theme.ts as --c-* variables; none are written here. */
+    body { font: 15px/1.5 system-ui, sans-serif; margin: 0 auto; max-width: 1100px; padding: 1rem; background: var(--c-bg); color: var(--c-fg); }
+    form { display: flex; flex-wrap: wrap; gap: .75rem; align-items: end; }
+    label { display: flex; flex-direction: column; font-size: .85rem; color: var(--c-muted); }
+    select, input, button { font: inherit; color: var(--c-fg); background: var(--c-bg); border: 1px solid var(--c-muted); border-radius: 4px; padding: .25rem .4rem; }
+    input[type=number] { width: 7rem; }
+    fieldset { border: 1px solid var(--c-muted); border-radius: 4px; display: flex; flex-wrap: wrap; gap: .5rem; align-items: end; }
+    #summary { font-size: 1.2rem; font-weight: 600; }
+    #grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: .75rem; }
+    .cell { border: 1px solid var(--c-muted); border-radius: 6px; padding: .5rem; }
+    .cell h2 { font-size: 1rem; margin: 0 0 .3rem; }
+    .cell svg { width: 100%; height: 28px; display: block; }
+    .cell dl { display: grid; grid-template-columns: auto 1fr; gap: 0 .5rem; margin: .4rem 0 0; font-size: .85rem; }
+    .cell dt { color: var(--c-muted); }
+    .cell dd { margin: 0; }
+    .v { font-weight: 600; font-size: .9rem; }
+    .v-no_fit { color: var(--c-no_fit); } .v-tight { color: var(--c-tight); } .v-fits { color: var(--c-fits); }
+    .v button.part { color: inherit; font-weight: inherit; }
+    button.part { color: var(--c-fg); border: none; background: none; text-align: left; cursor: pointer; padding: 0; text-decoration: underline dotted; }
+    ul#legend { list-style: none; padding: 0; }
+    .sw { display: inline-block; width: 1em; height: 1em; margin-right: .5em; vertical-align: -.15em; border-radius: 2px; }
+    .sw-weights { background: var(--c-weights); } .sw-kv { background: var(--c-kv); }
+    .sw-recurrent { background: var(--c-recurrent); }
+    .sw-overhead { background: var(--c-overhead); } .sw-free { border: 1px dashed var(--c-freeStroke); }
+    table { border-collapse: collapse; width: 100%; font-size: .9rem; }
+    th, td { text-align: left; vertical-align: top; border-bottom: 1px solid var(--c-muted); padding: .3rem; }
+    a { color: var(--c-weights); }
+    .unv { font-weight: 600; color: var(--c-tight); }
+  </style>
+</head>
+<body>
+  <h1 id="title"></h1>
+  <form onsubmit="return false">
+    <label>Model <select id="model"></select></label>
+    <label>Quant trọng số <select id="quant"></select></label>
+    <label>KV dtype <select id="kv"></select></label>
+    <label>Context (token) <input id="ctx" type="number" min="1" step="1"></label>
+    <label>Số sequence <input id="seq" type="number" min="1" step="1"></label>
+    <label>Số layer lên GPU (-ngl) <input id="ngl" type="number" min="0" step="1"></label>
+    <label>Tỉ lệ chia (-ts) <input id="ts" type="text" placeholder="theo dung lượng" size="12"></label>
+    <label>RAM cho offload (GB) <input id="ram" type="number" min="0" step="any" placeholder="chưa nhập"></label>
+    <button id="unit" type="button"></button>
+    <button id="theme" type="button"></button>
+  </form>
+  <fieldset><legend>GPU</legend><span id="gpus"></span><button id="addgpu" type="button">Thêm GPU</button></fieldset>
+  <p id="summary" role="status"></p>
+  <div id="view" hidden>
+    <ul id="legend"></ul>
+    <p><small>Mỗi ô là một thiết bị. Thanh: dung lượng của thiết bị (khung nét đứt); phần tô là trọng số (khi hồ sơ model có kích thước từng layer), KV cache và trạng thái hồi quy của các layer giao cho thiết bị; dải mờ = khoảng sai số. Overhead chưa có nên không vẽ. Bấm vào một mục để xem công thức, đầu vào và nguồn.</small></p>
+    <div id="grid"></div>
+  </div>
+  <section id="details" aria-live="polite"></section>
+  <script type="module" src="dist/gpugrid-main.js"></script>
+</body>
+</html>
