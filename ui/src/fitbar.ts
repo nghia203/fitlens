@@ -11,7 +11,9 @@ export interface HardwareRec { id: string; name: string; status: string; fields:
 export interface QuantRec { id: string; format?: string; measured_on?: string; entry: Sourced }
 // value: one error for every part, or one per part (weights / kv / recurrent).
 export interface RelErr { value: EngineRelErr; label: string; source: string }
-export interface UiData { relErr: RelErr; models: ModelRec[]; hardware: HardwareRec[]; quants: QuantRec[] }
+// vllm: data/runtimes/vllm.json settings + code sources of data/golden/formula-vllm-*.json (view 6).
+export interface VllmRec { version: string; status: string; settings: Record<string, Sourced>; code_sources: Source[] }
+export interface UiData { relErr: RelErr; models: ModelRec[]; hardware: HardwareRec[]; quants: QuantRec[]; vllm?: VllmRec | null }
 
 export interface Config { model: string; hw: string; quant: string; kv: KvDtype; ctx: number; seq: number }
 export type Unit = "GB" | "GiB";

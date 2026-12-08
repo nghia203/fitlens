@@ -75,7 +75,27 @@ def build() -> dict:
             if e.get("value"):
                 quants.append({"id": name, "format": r.get("format"), "measured_on": r.get("measured_on"), "entry": e})
     return {"relErr": rel_err(), "models": sorted(models, key=lambda m: m["id"]),
-            "hardware": sorted(hardware, key=lambda h: h["id"]), "quants": quants}
+            "hardware": sorted(hardware, key=lambda h: h["id"]), "quants": quants, "vllm": vllm()}
+
+
+def vllm_code_sources() -> list:
+    """Sources of the vLLM code engine/src/concurrency.ts follows, from the formula-vllm-* golden cases (deduped by URL)."""
+    out = {}
+    for p in sorted((ROOT / "data" / "golden").glob("formula-vllm-*.json")):
+        for s in load_json(p).get("sources") or []:
+            if "github.com/vllm-project/vllm" in s["url"]:
+                out.setdefault(s["url"], s)
+    return list(out.values())
+
+
+def vllm() -> dict | None:
+    p = ROOT / "data" / "runtimes" / "vllm.json"
+    r = load_json(p) if p.exists() else None
+    if not r or r.get("status") not in SHOWN or not r.get("versions"):
+        return None
+    v = r["versions"][-1]
+    return {"version": v["version"], "status": r["status"], "settings": visible_fields(v.get("settings")),
+            "code_sources": vllm_code_sources()}
 
 
 if __name__ == "__main__":

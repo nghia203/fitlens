@@ -19,10 +19,15 @@ Formulas follow the proposal ("Mô hình tính toán"):
     (tied: + a second copy of the embedding unless the output is on the CPU)
   Gated DeltaNet recurrent state (llama.cpp, f32, one slot per sequence, any context length):
     per linear layer = 4 bytes * [ (conv_kernel - 1) * (v_heads*v_dim + 2*k_heads*k_dim) + k_dim * v_heads*v_dim ]
+  vLLM paged KV pool (e9316b5, full-attention-only models: one KV cache group):
+    pool = ceil(memory * gpu_memory_utilization) - weights   (activations / CUDA graphs not modelled)
+    block bytes = layers * block_size * kv_heads * (head + head_v) * dtype   (MLA: 1 head of 576, head_v = 0)
+    usable blocks = pool // block bytes - 1 (null block); per user cdiv(prompt + output, block_size)
 """
 from __future__ import annotations
 
 import bisect
+import math
 import struct
 
 # Bytes per KV element. q8_0 / q4_0 are llama.cpp block formats:
@@ -264,6 +269,49 @@ def decode_upper_bound_tps(active_weight_bytes: float, kv_bytes_read: float, ban
     return bandwidth_gbs * 1e9 / (active_weight_bytes + kv_bytes_read)
 
 
+VLLM_KV_BYTES = {"f16": 2, "bf16": 2, "fp8": 1}
+
+
+def vllm_concurrency(model: dict, weight_bpw: float, kv_dtype: str, memory_gb: float, gpu_memory_utilization: float,
+                     block_size: int, users: int, prompt_tokens: int, output_tokens: int,
+                     bandwidth_gbs: float | None = None, include_mtp: bool = False) -> dict:
+    """vLLM's paged KV pool for one GPU, typical values only. Hybrid KV cache groups are refused."""
+    if kv_dtype not in VLLM_KV_BYTES:
+        raise EngineError(f"vLLM kv dtype {kv_dtype!r} not modelled")
+    attn = model.get("attention", "gqa")
+    if attn == "mla" and kv_dtype == "fp8":
+        raise EngineError("fp8_ds_mla layout not modelled")
+    if model.get("index_head_dim") is not None or (model.get("num_kv_shared_layers") or 0) > 0:
+        raise EngineError("hybrid KV cache groups not modelled")
+    if any(k != "full" for k in _layer_kinds(model)):
+        raise EngineError("sliding / linear layers: hybrid KV cache groups not modelled")
+    if model.get("linear_conv_kernel_dim") is not None:  # Gated DeltaNet model without layer_types
+        raise EngineError("linear_* fields but no linear_attention layer_types: incomplete profile")
+    layers = int(model["num_hidden_layers"])
+    if attn == "mla":
+        per_token_layer = model["kv_lora_rank"] + model["qk_rope_head_dim"]  # one latent "head", no V
+    else:
+        if model.get("head_dim") is None:
+            raise EngineError("head_dim is required")
+        heads = {"mha": model.get("num_attention_heads"), "mqa": 1}.get(attn, model.get("num_key_value_heads"))
+        per_token_layer = heads * (model["head_dim"] + model["head_dim"])
+    block_bytes = layers * block_size * per_token_layer * VLLM_KV_BYTES[kv_dtype]
+    params = model["params_total"] - (0 if include_mtp else (model.get("params_mtp") or 0))
+    weights = params * weight_bpw / 8
+    requested = math.ceil(memory_gb * 1e9 * gpu_memory_utilization)
+    pool = requested - weights
+    blocks = max(0, int(pool // block_bytes) - 1)
+    tokens = prompt_tokens + output_tokens
+    per_user = -(-tokens // block_size)
+    served = min(users, blocks // per_user)
+    out = {"kv_pool_blocks": blocks, "users_served": served, "users_queued": users - served, "blocks_per_user": per_user}
+    if bandwidth_gbs is not None:
+        active = active_params(model) * weight_bpw / 8
+        kv_user = layers * tokens * per_token_layer * VLLM_KV_BYTES[kv_dtype]
+        out["decode_tokens_per_s_per_user"] = bandwidth_gbs * 1e9 / (active + max(1, served) * kv_user)
+    return out
+
+
 def evaluate(case_input: dict, metric: str, efficiency: float | None = None) -> float:
     """Evaluate one golden-case input for the requested metric."""
     model = case_input["model"]
@@ -298,4 +346,13 @@ def evaluate(case_input: dict, metric: str, efficiency: float | None = None) -> 
         if efficiency is None:
             raise EngineError("no efficiency factor available for this hardware/runtime/quant")
         return upper * efficiency
+    if metric.startswith("vllm_"):
+        r = vllm_concurrency(model, case_input["weight_bpw"], kv_dtype, case_input["memory_gb"],
+                             case_input["gpu_memory_utilization"], case_input.get("block_size", 64), case_input["users"],
+                             case_input["prompt_tokens"], case_input["output_tokens"], case_input.get("bandwidth_gbs"),
+                             case_input.get("include_mtp", False))
+        key = metric.removeprefix("vllm_")
+        if key not in r:
+            raise EngineError(f"metric {metric!r} needs bandwidth_gbs")
+        return float(r[key])
     raise EngineError(f"metric {metric!r} not implemented in reference model")

@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>FitLens — Phục vụ được bao nhiêu người?</title>
+  <style>
+    /* Colours come from ui/src/theme.ts as --c-* variables; none are written here. */
+    body { font: 15px/1.5 system-ui, sans-serif; margin: 0 auto; max-width: 1000px; padding: 1rem; background: var(--c-bg); color: var(--c-fg); }
+    form { display: flex; flex-wrap: wrap; gap: .75rem; align-items: end; }
+    label { display: flex; flex-direction: column; font-size: .85rem; color: var(--c-muted); }
+    select, input, button { font: inherit; color: var(--c-fg); background: var(--c-bg); border: 1px solid var(--c-muted); border-radius: 4px; padding: .25rem .4rem; }
+    input[type=number] { width: 7rem; }
+    #summary { font-size: 1.2rem; font-weight: 600; }
+    #pool { display: block; width: 100%; cursor: pointer; }
+    #pool:focus-visible { outline: 2px solid var(--c-fg); outline-offset: 2px; }
+    #mem, #spark { width: 100%; display: block; }
+    #mem rect, #spark { cursor: pointer; }
+    ul#legend, ul#numbers { list-style: none; padding: 0; }
+    #excluded summary { cursor: pointer; color: var(--c-muted); }
+    button.part { color: var(--c-fg); border: none; background: none; text-align: left; cursor: pointer; padding: 0; text-decoration: underline dotted; font: inherit; }
+    button.legend { color: var(--c-fg); border: none; background: none; text-align: left; cursor: pointer; padding: .15rem 0; }
+    .sw { display: inline-block; width: 1em; height: 1em; margin-right: .5em; vertical-align: -.15em; border-radius: 2px; }
+    .sw-weights { background: var(--c-weights); } .sw-kv { background: var(--c-kv); }
+    .sw-recurrent { background: var(--c-recurrent); }
+    .sw-user0 { background: var(--c-user0); } .sw-user1 { background: var(--c-user1); } .sw-user2 { background: var(--c-user2); }
+    .sw-band { background: var(--c-band); opacity: .25; }
+    .sw-overhead { background: var(--c-overhead); } .sw-free { border: 1px dashed var(--c-freeStroke); }
+    table { border-collapse: collapse; width: 100%; font-size: .9rem; }
+    th, td { text-align: left; vertical-align: top; border-bottom: 1px solid var(--c-muted); padding: .3rem; }
+    a { color: var(--c-weights); }
+    .unv { font-weight: 600; color: var(--c-tight); }
+  </style>
+</head>
+<body>
+  <h1 id="title"></h1>
+  <form onsubmit="return false">
+    <label>Model <select id="model"></select></label>
+    <label>Phần cứng (1 GPU) <select id="hw"></select></label>
+    <label>Trọng số <select id="wdtype"></select></label>
+    <label>KV dtype <select id="kv"></select></label>
+    <label>gpu_memory_utilization <input id="util" type="number" min="0.01" max="1" step="0.01"></label>
+    <label>block_size <input id="block" type="number" min="1" step="1"></label>
+    <label>Số người <input id="users" type="number" min="0" step="1"></label>
+    <label>Prompt TB (token) <input id="prompt" type="number" min="0" step="1"></label>
+    <label>Output TB (token) <input id="output" type="number" min="0" step="1"></label>
+    <button id="unit" type="button"></button>
+    <button id="theme" type="button"></button>
+  </form>
+  <p><small id="wnote"></small></p>
+  <details id="excluded"><summary></summary><ul id="excludedlist"></ul></details>
+  <p id="summary" role="status"></p>
+  <div id="view" hidden>
+    <ul id="numbers"></ul>
+    <svg id="mem" viewBox="0 0 1000 28" preserveAspectRatio="none" height="28" role="img"></svg>
+    <ul id="legend"></ul>
+    <p><small>Mỗi ô là một block của pool KV (PagedAttention). Bấm vào một ô, một đoạn của thanh bộ nhớ hoặc một mục để xem công thức, đầu vào và nguồn. Bàn phím: Tab tới lưới, phím mũi tên / Home / End để chọn người dùng.</small></p>
+    <canvas id="pool" tabindex="0" role="slider" aria-label="Pool KV, mỗi ô một block" aria-valuemin="0"></canvas>
+    <p id="queue"></p>
+    <section id="sparkbox">
+      <h2 id="sparktitle"></h2>
+      <svg id="spark" viewBox="0 0 1000 160" preserveAspectRatio="none" height="160" role="img" tabindex="0"></svg>
+      <p><small id="sparknote"></small></p>
+    </section>
+  </div>
+  <section id="details" aria-live="polite"></section>
+  <script type="module" src="dist/serve-main.js"></script>
+</body>
+</html>

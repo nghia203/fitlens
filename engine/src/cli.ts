@@ -1,5 +1,6 @@
 // Reads a JSON array of {id, input, metric} from stdin and prints {id: value | {error}}.
 // Used by tools/accuracy.py to cross-check the TypeScript engine against tools/refmodel.py.
+import { simulateConcurrency } from "./concurrency.ts";
 import { deviceMemory, deviceWeights, type Device } from "./split.ts";
 import { activeParams, kvCacheBytes, layerMemory, recurrentStateBytes, weightParams, weightsBytes, type IndexerDtype, type KvDtype, type ModelShape } from "./memory.ts";
 
@@ -18,6 +19,13 @@ interface Job {
     n_gpu_layers?: number;
     tensor_split?: number[];
     device?: Device;
+    memory_gb?: number;
+    gpu_memory_utilization?: number;
+    block_size?: number;
+    users?: number;
+    prompt_tokens?: number;
+    output_tokens?: number;
+    bandwidth_gbs?: number;
   };
 }
 
@@ -54,6 +62,15 @@ for (const job of jobs) {
       out[job.id] = d.weights_bytes;
     } else if (job.metric === "active_weights_bytes") {
       out[job.id] = weightsBytes(activeParams(i.model), i.weight_bpw ?? NaN);
+    } else if (job.metric.startsWith("vllm_")) {
+      const r = simulateConcurrency({
+        model: i.model, weightBpw: i.weight_bpw ?? NaN, includeMtp: i.include_mtp, kvDtype: i.kv_dtype ?? "f16",
+        memoryGb: i.memory_gb ?? NaN, gpuMemoryUtilization: i.gpu_memory_utilization ?? NaN, blockSize: i.block_size,
+        users: i.users ?? NaN, promptTokens: i.prompt_tokens ?? NaN, outputTokens: i.output_tokens ?? NaN, bandwidthGBs: i.bandwidth_gbs, relErr: 0,
+      });
+      const v = { vllm_kv_pool_blocks: r.totalBlocks.typical, vllm_users_served: r.usersServed.typical, vllm_decode_tokens_per_s_per_user: r.perUserTps?.typical }[job.metric];
+      if (v == null) throw new Error(`metric ${job.metric} not handled by cli`);
+      out[job.id] = v;
     } else {
       out[job.id] = { error: `metric ${job.metric} not handled by cli` };
     }

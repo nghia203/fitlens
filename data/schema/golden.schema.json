@@ -30,6 +30,13 @@
         "n_gpu_layers": { "description": "device_*: số layer đưa lên GPU như -ngl của llama.cpp (tính cả layer output, nên n_layer + 1 = tất cả).", "type": "integer", "minimum": 0 },
         "tensor_split": { "description": "device_*: tỷ lệ chia layer giữa các GPU như -ts của llama.cpp (mặc định của llama.cpp là bộ nhớ trống của từng GPU).", "type": "array", "items": { "type": "number", "minimum": 0 }, "minItems": 1 },
         "device": { "description": "device_*: thiết bị cần lấy: \"cpu\" hoặc chỉ số GPU (0 = đầu tiên).", "oneOf": [{ "const": "cpu" }, { "type": "integer", "minimum": 0 }] },
+        "memory_gb": { "description": "vllm_*: bộ nhớ một GPU, GB của hãng (1e9 byte).", "type": "number" },
+        "gpu_memory_utilization": { "description": "vllm_*: --gpu-memory-utilization.", "type": "number" },
+        "block_size": { "description": "vllm_*: --block-size (token mỗi block).", "type": "integer", "minimum": 1 },
+        "users": { "description": "vllm_*: số người dùng đồng thời.", "type": "integer", "minimum": 0 },
+        "prompt_tokens": { "description": "vllm_*: độ dài prompt trung bình.", "type": "integer", "minimum": 0 },
+        "output_tokens": { "description": "vllm_*: độ dài output trung bình.", "type": "integer", "minimum": 0 },
+        "bandwidth_gbs": { "description": "Băng thông bộ nhớ GB/s (nếu không lấy từ hardware_id).", "type": "number" },
         "include_mtp": { "description": "weights_bytes: GGUF có chứa đầu MTP (mtp.*) hay không; true thì cộng params_mtp vào params_language.", "type": "boolean" }
       }
     },
@@ -37,7 +44,7 @@
       "type": "object",
       "required": ["metric", "value", "unit"],
       "properties": {
-        "metric": { "enum": ["kv_cache_bytes", "recurrent_state_bytes", "layer_kv_cache_bytes", "layer_recurrent_state_bytes", "device_kv_cache_bytes", "device_weights_bytes", "weights_bytes", "active_weights_bytes", "total_vram_bytes", "decode_tokens_per_s", "prefill_tokens_per_s"] },
+        "metric": { "enum": ["kv_cache_bytes", "recurrent_state_bytes", "layer_kv_cache_bytes", "layer_recurrent_state_bytes", "device_kv_cache_bytes", "device_weights_bytes", "weights_bytes", "active_weights_bytes", "total_vram_bytes", "decode_tokens_per_s", "prefill_tokens_per_s", "vllm_kv_pool_blocks", "vllm_users_served", "vllm_decode_tokens_per_s_per_user"] },
         "value": { "type": "number" },
         "unit": { "type": "string" }
       }

@@ -1,0 +1,72 @@
+{
+  "id": "formula-vllm-qwen3-32b-users-queued-h100",
+  "kind": "formula",
+  "status": "provisional",
+  "note": "Như ca pool-blocks: 480 block dùng được. 10 người, prompt 4000 + output 1000 = 5000 token mỗi người => ceil(5000 / 64) = ceil(78,125) = 79 block mỗi người (cdiv của vLLM). Phục vụ cùng lúc floor(480 / 79) = 6 người (474 block), 4 người phải chờ (pool đầy). requested = ceil(80e9 x 0,92) = 73600000000 byte. Trọng số bf16 = 32762123264 x 16 / 8 = 65524246528 byte. Pool KV = 73600000000 - 65524246528 = 8075753472 byte (KHÔNG trừ activation, bộ nhớ ngoài torch, CUDA graph: engine chưa mô hình hoá). Mọi layer là full attention nên vLLM xếp 64 layer vào 1 KV cache group; byte mỗi block = 64 layer x 64 token x 8 KV head x (128 + 128) x 2 byte = 16777216. num_blocks = floor(8075753472 / 16777216) = floor(481,35) = 481; trừ 1 null block => 480 block dùng được.",
+  "input": {
+    "model": {
+      "attention": "gqa",
+      "num_hidden_layers": 64,
+      "num_attention_heads": 64,
+      "num_key_value_heads": 8,
+      "head_dim": 128,
+      "params_total": 32762123264
+    },
+    "weight_bpw": 16,
+    "kv_dtype": "bf16",
+    "memory_gb": 80,
+    "gpu_memory_utilization": 0.92,
+    "block_size": 64,
+    "users": 10,
+    "prompt_tokens": 4000,
+    "output_tokens": 1000
+  },
+  "expected": {
+    "metric": "vllm_users_served",
+    "value": 6,
+    "unit": "users"
+  },
+  "tolerance_pct": 0.01,
+  "sources": [
+    {
+      "url": "https://huggingface.co/Qwen/Qwen3-32B/raw/main/config.json",
+      "retrieved_at": "2026-12-04",
+      "excerpt": "num_hidden_layers 64, num_key_value_heads 8, head_dim 128 (params_total 32762123264 from verified profile data/models/qwen--qwen3-32b.json)"
+    },
+    {
+      "url": "https://github.com/vllm-project/vllm/blob/e9316b5bd79b270d6fda660a633f4882523effe7/vllm/config/cache.py",
+      "retrieved_at": "2026-12-08",
+      "excerpt": "DEFAULT_BLOCK_SIZE: ClassVar[int] = 64 / DEFAULT_GPU_MEMORY_UTILIZATION: ClassVar[float] = 0.92 ... if self.block_size is None: self.block_size = self.DEFAULT_BLOCK_SIZE ... if self.enable_extensible_kv_cache: return 1.0 / return self.DEFAULT_GPU_MEMORY_UTILIZATION"
+    },
+    {
+      "url": "https://github.com/vllm-project/vllm/blob/e9316b5bd79b270d6fda660a633f4882523effe7/vllm/v1/worker/utils.py",
+      "retrieved_at": "2026-12-08",
+      "excerpt": "requested_memory = math.ceil(init_snapshot.total_memory * gpu_memory_utilization)"
+    },
+    {
+      "url": "https://github.com/vllm-project/vllm/blob/e9316b5bd79b270d6fda660a633f4882523effe7/vllm/v1/worker/gpu_worker.py",
+      "retrieved_at": "2026-12-08",
+      "excerpt": "self.available_kv_cache_memory_bytes = (self.requested_memory - profile_result.non_kv_cache_memory - cudagraph_memory_estimate)  [non_kv_cache_memory = weights + activation peak + non-torch memory; only weights are modelled]"
+    },
+    {
+      "url": "https://github.com/vllm-project/vllm/blob/e9316b5bd79b270d6fda660a633f4882523effe7/vllm/v1/core/kv_cache_planning.py",
+      "retrieved_at": "2026-12-08",
+      "excerpt": "if can_share_block_table(layer_configs): # all layers are full attention ... return [KVCacheGroup.from_layers(layer_configs)] ... num_blocks = (available_memory_one_worker // bytes_per_block ...)"
+    },
+    {
+      "url": "https://github.com/vllm-project/vllm/blob/e9316b5bd79b270d6fda660a633f4882523effe7/vllm/v1/kv_cache_interface.py",
+      "retrieved_at": "2026-12-08",
+      "excerpt": "(head_size + head_size_v) * get_dtype_size(self.dtype) ... unpadded_page_size_bytes = self.num_heads * self.num_states * self.state_content_size_bytes ... KVCacheGroup.page_size_bytes: sum(spec.page_size_bytes for spec in self.kv_cache_specs.values())"
+    },
+    {
+      "url": "https://github.com/vllm-project/vllm/blob/e9316b5bd79b270d6fda660a633f4882523effe7/vllm/v1/core/block_pool.py",
+      "retrieved_at": "2026-12-08",
+      "excerpt": "self.null_block = self.free_block_queue.popleft() ... # Subtract 1 to account for null block. total_gpu_blocks = self.num_gpu_blocks - 1"
+    },
+    {
+      "url": "https://github.com/vllm-project/vllm/blob/e9316b5bd79b270d6fda660a633f4882523effe7/vllm/v1/core/single_type_kv_cache_manager.py",
+      "retrieved_at": "2026-12-08",
+      "excerpt": "num_required_blocks = cdiv(num_tokens, self.block_size)"
+    }
+  ]
+}

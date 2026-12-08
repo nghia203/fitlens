@@ -1,0 +1,82 @@
+// View 6 on configurations from data/golden: formula-vllm-qwen3-32b-users-queued-h100 and
+// formula-vllm-qwen3-32b-decode-per-user-h100 (Qwen3-32B is deprecated, so not in the UI list; read from disk).
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { join, dirname } from "node:path";
+import { fileURLToPath } from "node:url";
+import type { UiData } from "../src/fitbar.ts";
+import { buildServe, errorText, fmtCount, serveDetails, serveInput, summary, TITLE, userDetail, vllmSupport, type ServeConfig } from "../src/serve.ts";
+
+const root = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
+const read = (p: string) => JSON.parse(readFileSync(join(root, p), "utf8"));
+const queued = read("data/golden/formula-vllm-qwen3-32b-users-queued-h100.json");
+const decode = read("data/golden/formula-vllm-qwen3-32b-decode-per-user-h100.json");
+const model = read("data/models/qwen--qwen3-32b.json");
+const hw = read("data/hardware/nvidia-h100-sxm.json");
+const vllm = read("data/runtimes/vllm.json");
+const data: UiData = {
+  relErr: { value: { weights: 0.05, kv: 0, recurrent: 0 }, label: "test", source: "test" },
+  models: [{ id: model.id, status: model.status, attention: model.architecture.attention, fields: model.fields }],
+  hardware: [{ id: hw.id, name: hw.name, status: hw.status, fields: hw.fields }],
+  quants: [],
+  vllm: { version: vllm.versions[0].version, status: vllm.status, settings: vllm.versions[0].settings,
+    code_sources: queued.sources.filter((s: { url: string }) => s.url.includes("vllm-project")) },
+};
+const g = queued.input;
+const cfg: ServeConfig = { model: model.id, hw: hw.id, wdtype: "bf16", kv: g.kv_dtype, util: null, block: g.block_size,
+  users: g.users, prompt: g.prompt_tokens, output: g.output_tokens };
+const s = buildServe(serveInput(data, cfg));
+
+test("view 6 title is the question", () => assert.equal(TITLE, "Phục vụ được bao nhiêu người?"));
+
+test("view 6 inputs come from data: util default from vllm.json, memory and bandwidth from the hardware record", () => {
+  const i = serveInput(data, cfg).main;
+  assert.deepEqual([i.gpuMemoryUtilization, i.memoryGb, i.bandwidthGBs, i.weightBpw, i.model.params_total],
+    [g.gpu_memory_utilization, g.memory_gb, decode.input.bandwidth_gbs, g.weight_bpw, g.model.params_total]);
+});
+
+test("view 6 snapshot: Qwen3-32B on H100 SXM, 10 users x (4000 + 1000) tokens", () => {
+  const r = s.r;
+  assert.equal(r.totalBlocks.typical, 480);
+  assert.equal(r.blocksPerUser, 79);
+  assert.equal(r.usersServed.typical, queued.expected.value);
+  assert.deepEqual([r.usersServed.typical, r.usersQueued.typical, r.poolFull], [6, 4, true]);
+  assert.ok(Math.abs(r.perUserTps!.typical - decode.expected.value) / decode.expected.value < 1e-9);
+  assert.equal(r.perUserTps!.typical.toFixed(4), "45.6474");
+  assert.equal(r.allocation.length, 6);
+  for (const k of ["totalBlocks", "usersServed", "usersQueued", "perUserTps", "aggregateTps"] as const) {
+    assert.ok(r[k]!.low <= r[k]!.typical && r[k]!.typical <= r[k]!.high, k);
+  }
+  // 1 user reads one KV instead of six: faster.
+  assert.ok(s.one.perUserTps!.typical > r.perUserTps!.typical);
+  assert.equal(s.curve[0].users, 1);
+  // Curve runs past the pool-full point of the range's upper end.
+  assert.equal(s.curve.at(-1)!.users, Math.max(10, Math.floor(r.totalBlocks.high / 79) + 1));
+  assert.ok(s.curve.at(-1)!.tps.typical === r.perUserTps!.typical); // flat once the pool is full
+  assert.match(summary(data, cfg, s), /^Pool KV đầy: phục vụ cùng lúc \d+ – \d+ \(điển hình 6\) người, \d+ – \d+ \(điển hình 4\) người phải chờ — dùng dữ liệu chưa xác minh$/);
+  assert.equal(userDetail(cfg, s, 1).title, "Người 2: block 80–158 (79 block)");
+});
+
+test("view 6 details: formula, inputs and sources for the pool and block size", () => {
+  const d = serveDetails(data, cfg, s, "GB");
+  const util = d.requested.inputs.find((i) => i.name.startsWith("gpu_memory_utilization mặc định"))!;
+  assert.equal(util.value, "0.92");
+  assert.equal(util.status, "provisional");
+  assert.ok(util.sources?.[0].url);
+  const block = d.blocks.inputs.find((i) => i.value.startsWith("block_size mặc định 64"))!;
+  assert.ok(block.sources!.some((x) => x.url.endsWith("vllm/config/cache.py")));
+  assert.match(d.blocks.formula, /floor\(kv_pool \/ bytes_per_block\) − 1/);
+  assert.match(d.served.formula, /ceil\(5000 \/ 64\) = 79/);
+  assert.ok(d.tps.inputs.find((i) => i.name === "memory_bandwidth_gbs")?.sources?.length);
+  assert.match(d.pool.note!, /Chưa mô hình hoá: đỉnh activation/);
+});
+
+test("view 6 unsupported models are named with a Vietnamese reason", () => {
+  const swa = read("data/golden/formula-gpt-oss-20b-swa-f16-32k.json").input.model;
+  const d: UiData = { ...data, models: [...data.models, { id: "swa", status: "verified", attention: swa.attention,
+    fields: Object.fromEntries(Object.entries({ ...swa, params_total: 1 }).map(([k, v]) => [k, { value: v, method: "test", status: "verified" }])) }] };
+  assert.deepEqual(vllmSupport(d).map((x) => x.error), [null, "vLLM cấp phát hybrid chưa được mô hình hoá cho model này (có layer sliding-window hoặc linear attention)"]);
+  assert.match(errorText("vLLM KV cache dtype must be one of f16, bf16, fp8"), /không dùng được với vLLM/);
+  assert.equal(fmtCount({ low: 6, typical: 6, high: 6 }), "6");
+});
