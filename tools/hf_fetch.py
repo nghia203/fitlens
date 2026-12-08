@@ -74,6 +74,22 @@ def text_config(cfg: dict) -> dict:
     return cfg
 
 
+QWEN3_NEXT_CONFIG_URL = ("https://github.com/huggingface/transformers/blob/71365fe1/"
+                         "src/transformers/models/qwen3_next/configuration_qwen3_next.py")
+QWEN3_NEXT_EXCERPT = ('interval_pattern = kwargs.pop("full_attention_interval", 4)\n'
+                      'self.layer_types = ["linear_attention" if bool((i + 1) % interval_pattern) else "full_attention" '
+                      'for i in range(self.num_hidden_layers)]')
+
+
+QWEN3_NEXT_DERIVED = {"formula": "layer i is full_attention if (i + 1) % full_attention_interval == 0, else linear_attention",
+                      "inputs": ["num_hidden_layers", "full_attention_interval"]}
+
+
+def qwen3_next_layer_types(n_layers: int, interval: int) -> list[str]:
+    """transformers Qwen3NextConfig when config.json has only full_attention_interval (no default assumed here)."""
+    return ["linear_attention" if (i + 1) % interval else "full_attention" for i in range(n_layers)]
+
+
 def detect_attention(tc: dict) -> str:
     if tc.get("kv_lora_rank") is not None:
         return "mla"
@@ -240,6 +256,10 @@ def placement_params(headers: list[dict], n_layers: int) -> tuple[list[int], int
 def build_profile(repo: str, sha: str, cfg: dict, headers: list[dict], api_total: int | None, supported: dict) -> dict:
     tc = text_config(cfg)
     headers = unpack_quantized(cfg, headers)
+    derived_layer_types = False
+    if tc.get("model_type") == "qwen3_next" and not tc.get("layer_types") and tc.get("full_attention_interval"):
+        tc = {**tc, "layer_types": qwen3_next_layer_types(tc["num_hidden_layers"], tc["full_attention_interval"])}
+        derived_layer_types = True
     attention = detect_attention(tc)
     cfg_url = f"{HUB}/{repo}/blob/{sha}/config.json"
     hdr_url = f"{HUB}/{repo}/tree/{sha}"
@@ -299,7 +319,13 @@ def build_profile(repo: str, sha: str, cfg: dict, headers: list[dict], api_total
     else:
         blockers.append("max_position_embeddings missing")
 
-    if tc.get("layer_types"):
+    if derived_layer_types:
+        f = fld(tc["layer_types"], method="derived", excerpt=f"full_attention_interval: {tc['full_attention_interval']}",
+                note="config.json has no layer_types; derived exactly as transformers Qwen3NextConfig does.")
+        f["sources"].append({"url": QWEN3_NEXT_CONFIG_URL, "retrieved_at": TODAY, "excerpt": QWEN3_NEXT_EXCERPT})
+        f["derived_from"] = QWEN3_NEXT_DERIVED
+        fields["layer_types"] = f
+    elif tc.get("layer_types"):
         fields["layer_types"] = fld(tc["layer_types"])
     use_sw = tc.get("use_sliding_window", True)
     if tc.get("sliding_window") and use_sw is not False:
@@ -314,6 +340,8 @@ def build_profile(repo: str, sha: str, cfg: dict, headers: list[dict], api_total
             fields["num_experts_per_tok"] = fld(tc[key], excerpt=f"{key}: {tc[key]}")
             break
 
+    if tc.get("model_type") == "qwen3_next" and not tc.get("layer_types"):
+        blockers.append("qwen3_next: neither layer_types nor full_attention_interval in config (transformers defaults to 4); not guessing")
     # Byte-level models (Bolmo): local xLSTM encoder/decoder layers keep recurrent state the engine does not model,
     # and the global attention layers run on patches, not on the bytes context is counted in (modeling_bolmo.py).
     if tc.get("num_local_encoder_layers") or tc.get("num_local_decoder_layers"):

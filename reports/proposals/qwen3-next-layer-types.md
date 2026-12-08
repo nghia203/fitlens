@@ -1,5 +1,7 @@
 # Đề xuất: thêm `layer_types` cho 3 hồ sơ `qwen3_next` (Qwen3-Coder-Next)
 
+> **Trạng thái (2026-12-08): đã xử lý** trên nhánh `engine/qwen3-next`: `hf_fetch.py` và `verify_hf.py` suy ra `layer_types` từ `full_attention_interval`, golden `formula-qwen3-next-kv-f16-262k` + `formula-qwen3-next-recurrent-state-1seq`, `qwen3_next` vào `engine/supported.json`, 3 hồ sơ có `layer_types` (verified qua `verify_hf` + `promote.py`), `attention = hybrid`, đã gỡ `warning`.
+
 Ngày: 2026-12-08 · Cần người duyệt (needs-human-review) · Chưa sửa dữ liệu nào.
 
 ## Vấn đề

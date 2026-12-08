@@ -154,6 +154,10 @@ def classify_attention(tc: dict) -> str:
 def extract(cfg: dict, headers: list[dict]) -> tuple[dict, dict, list[str]]:
     """Return (field values, architecture, issues) recomputed from config + headers."""
     tc = language_config(cfg)
+    if tc.get("model_type") == "qwen3_next" and not tc.get("layer_types") and tc.get("full_attention_interval"):
+        # Qwen3NextConfig: every interval-th layer (1-based) is full attention, the rest Gated DeltaNet.
+        k = tc["full_attention_interval"]
+        tc = {**tc, "layer_types": ["full_attention" if i % k == k - 1 else "linear_attention" for i in range(tc["num_hidden_layers"])]}
     issues: list[str] = []
     v: dict = {}
     for key in ("num_hidden_layers", "hidden_size", "num_attention_heads", "vocab_size", "torch_dtype",

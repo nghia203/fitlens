@@ -1,0 +1,96 @@
+{
+  "id": "formula-qwen3-next-kv-f16-262k",
+  "kind": "formula",
+  "status": "provisional",
+  "note": "KV cache của Qwen/Qwen3-Coder-Next (model_type qwen3_next). config.json không có layer_types, chỉ có full_attention_interval = 4; transformers Qwen3NextConfig và llama.cpp conversion/qwen.py đều suy ra: layer i là full_attention khi (i+1) % 4 == 0, còn lại linear_attention (Gated DeltaNet). 48 layer = 12 full (3, 7, ..., 47) + 36 linear. Chỉ layer full giữ K/V theo token: 2 x 2 KV head x 256 x 2 byte = 2048 byte/token/layer. 12 x 2048 x 262144 = 6442450944 byte (f16, 1 sequence). Nếu coi cả 48 layer là full (lỗi trước đây): 25769803776, gấp 4.",
+  "input": {
+    "model": {
+      "attention": "hybrid",
+      "num_hidden_layers": 48,
+      "num_attention_heads": 16,
+      "num_key_value_heads": 2,
+      "head_dim": 256,
+      "layer_types": [
+        "linear_attention",
+        "linear_attention",
+        "linear_attention",
+        "full_attention",
+        "linear_attention",
+        "linear_attention",
+        "linear_attention",
+        "full_attention",
+        "linear_attention",
+        "linear_attention",
+        "linear_attention",
+        "full_attention",
+        "linear_attention",
+        "linear_attention",
+        "linear_attention",
+        "full_attention",
+        "linear_attention",
+        "linear_attention",
+        "linear_attention",
+        "full_attention",
+        "linear_attention",
+        "linear_attention",
+        "linear_attention",
+        "full_attention",
+        "linear_attention",
+        "linear_attention",
+        "linear_attention",
+        "full_attention",
+        "linear_attention",
+        "linear_attention",
+        "linear_attention",
+        "full_attention",
+        "linear_attention",
+        "linear_attention",
+        "linear_attention",
+        "full_attention",
+        "linear_attention",
+        "linear_attention",
+        "linear_attention",
+        "full_attention",
+        "linear_attention",
+        "linear_attention",
+        "linear_attention",
+        "full_attention",
+        "linear_attention",
+        "linear_attention",
+        "linear_attention",
+        "full_attention"
+      ],
+      "linear_conv_kernel_dim": 4,
+      "linear_num_key_heads": 16,
+      "linear_key_head_dim": 128,
+      "linear_num_value_heads": 32,
+      "linear_value_head_dim": 128
+    },
+    "kv_dtype": "f16",
+    "context_tokens": 262144,
+    "sequences": 1
+  },
+  "expected": {
+    "metric": "kv_cache_bytes",
+    "value": 6442450944,
+    "unit": "bytes"
+  },
+  "tolerance_pct": 0.01,
+  "sources": [
+    {
+      "url": "https://huggingface.co/Qwen/Qwen3-Coder-Next/blob/a7fbcb5c0e12d62a448eaa0e260346bf5dcc0feb/config.json",
+      "retrieved_at": "2026-12-08",
+      "excerpt": "\"full_attention_interval\": 4, \"head_dim\": 256, \"linear_conv_kernel_dim\": 4, \"linear_key_head_dim\": 128, \"linear_num_key_heads\": 16, \"linear_num_value_heads\": 32, \"linear_value_head_dim\": 128, \"num_hidden_layers\": 48, \"num_key_value_heads\": 2"
+    },
+    {
+      "url": "https://github.com/huggingface/transformers/blob/71365fe1/src/transformers/models/qwen3_next/configuration_qwen3_next.py",
+      "retrieved_at": "2026-12-08",
+      "excerpt": "interval_pattern = kwargs.pop(\"full_attention_interval\", 4)\n            self.layer_types = [\"linear_attention\" if bool((i + 1) % interval_pattern) else \"full_attention\" for i in range(self.num_hidden_layers)]"
+    },
+    {
+      "url": "https://github.com/ggml-org/llama.cpp/blob/230c2d5d65d04fcd95dcc2f8b389a2cdd60b137d/conversion/qwen.py",
+      "retrieved_at": "2026-12-08",
+      "excerpt": "is_linear = bid < self.hparams[\"num_hidden_layers\"] and (bid + 1) % self.hparams.get(\"full_attention_interval\", 4) != 0 ... class Qwen3_5TextModel(_Qwen35MRopeMixin, _LinearAttentionVReorderBase)  # _LinearAttentionVReorderBase(Qwen3NextModel)"
+    }
+  ]
+}
