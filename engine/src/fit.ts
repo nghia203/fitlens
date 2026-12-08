@@ -1,8 +1,8 @@
 // "Does it fit?" — combines existing formulas into one result for the stacked VRAM bar.
 // No new memory formula here. Runtime compute buffers / activations are not modelled yet and are NOT included.
 import {
-  asRange, EngineError, kvCacheBytes, recurrentStateBytes, weightParams, weightsBytes,
-  type KvDtype, type ModelShape, type Range,
+  asRange, checkRelErr, EngineError, errFor, kvCacheBytes, recurrentStateBytes, sumRanges, weightParams, weightsBytes,
+  type KvDtype, type ModelShape, type Range, type RelErr,
 } from "./memory.ts";
 
 export interface FitInput {
@@ -14,7 +14,7 @@ export interface FitInput {
   sequences: number;
   memoryGb: number; // vendor GB (1e9 bytes)
   gpuMemoryFraction?: number; // e.g. unified memory usable by the GPU by default
-  relErr: number;
+  relErr: RelErr;
 }
 
 export type Verdict = "fits" | "tight" | "no_fit";
@@ -32,7 +32,7 @@ export interface FitResult {
 
 export function fitMemory(i: FitInput): FitResult {
   if (!(i.memoryGb > 0)) throw new EngineError("memory_gb must be positive");
-  if (!(i.relErr >= 0 && i.relErr < 1)) throw new EngineError("relErr must be in [0, 1)");
+  checkRelErr(i.relErr);
   const capacityBytes = i.memoryGb * 1e9 * (i.gpuMemoryFraction ?? 1);
   const w = weightsBytes(weightParams(i.model, i.includeMtp ?? false), i.weightBpw);
   const kv = kvCacheBytes(i.model, i.contextTokens, i.sequences, i.kvDtype); // validates layer_types first
@@ -42,13 +42,16 @@ export function fitMemory(i: FitInput): FitResult {
   } catch (e) {
     if (!(e instanceof EngineError)) throw e; // only reason left: linear_* sizes missing from the profile
   }
-  const used = asRange(w + kv + (rec ?? 0), i.relErr);
+  const weights = asRange(w, errFor(i.relErr, "weights"));
+  const kvR = asRange(kv, errFor(i.relErr, "kv"));
+  const recurrent = rec == null ? null : asRange(rec, errFor(i.relErr, "recurrent"));
+  const used = sumRanges(recurrent ? [weights, kvR, recurrent] : [weights, kvR]);
   const verdict: Verdict = used.high <= capacityBytes ? "fits" : used.low > capacityBytes ? "no_fit" : "tight";
   return {
     capacityBytes,
-    weights: asRange(w, i.relErr),
-    kv: asRange(kv, i.relErr),
-    recurrent: rec == null ? null : asRange(rec, i.relErr),
+    weights,
+    kv: kvR,
+    recurrent,
     used,
     free: { low: capacityBytes - used.high, typical: capacityBytes - used.typical, high: capacityBytes - used.low },
     verdict,

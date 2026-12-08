@@ -214,3 +214,18 @@ export interface Range {
 export function asRange(value: number, relErr: number): Range {
   return { low: value * (1 - relErr), typical: value, high: value * (1 + relErr) };
 }
+
+// Measured error differs per component (KV follows runtime code exactly, weights depend on an average bpw),
+// so callers may give one number for all parts or one per part.
+export type Part = "weights" | "kv" | "recurrent";
+export type RelErr = number | Record<Part, number>;
+export const errFor = (r: RelErr, part: Part): number => (typeof r === "number" ? r : r[part]);
+export function checkRelErr(r: RelErr): void {
+  for (const e of typeof r === "number" ? [r] : Object.values(r)) {
+    if (!(e >= 0 && e < 1)) throw new EngineError("relErr must be in [0, 1)");
+  }
+}
+// Worst case: errors of the parts add up (low with low, high with high).
+export function sumRanges(rs: Range[]): Range {
+  return rs.reduce((a, r) => ({ low: a.low + r.low, typical: a.typical + r.typical, high: a.high + r.high }), { low: 0, typical: 0, high: 0 });
+}

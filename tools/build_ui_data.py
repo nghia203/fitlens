@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Build ui/dist/data.json: the only data the UI sees. Drops candidate records and candidate fields.
 
-relErr comes from reports/accuracy-latest.json (median memory error over verified cases);
-if that is missing or null, falls back to the policy gate and labels it as unmeasured.
+relErr: per part (weights / kv / recurrent), the policy percentile of |error| over verified memory golden cases
+in reports/accuracy-latest.json; a part with no measured case falls back to the policy gate, labelled unmeasured.
 """
 import json
 import sys
@@ -19,21 +19,35 @@ def visible_fields(fields: dict) -> dict:
     return {k: v for k, v in (fields or {}).items() if v.get("status") in SHOWN}
 
 
+PART_METRIC = {"weights": "weights_bytes", "kv": "kv_cache_bytes", "recurrent": "recurrent_state_bytes"}
+
+
+def percentile(xs: list[float], p: float) -> float:
+    """Nearest-rank percentile of a non-empty list."""
+    xs = sorted(xs)
+    return xs[max(0, -(-len(xs) * p // 100) - 1)]
+
+
 def rel_err() -> dict:
+    gates = load_policy()["accuracy_gates"]
+    p = gates["ui_range_error_percentile"]
+    errs: dict[str, list[float]] = {k: [] for k in PART_METRIC}
     latest = ROOT / "reports" / "accuracy-latest.json"
-    if latest.exists():
-        s = load_json(latest).get("summary") or {}
-        if s.get("memory_median_error_pct") is not None:
-            return {
-                "value": s["memory_median_error_pct"] / 100,
-                "label": f"sai số trung vị đo trên {s.get('memory_cases_verified')} ca golden verified",
-                "source": "reports/accuracy-latest.json#summary.memory_median_error_pct",
-            }
-    gate = load_policy()["accuracy_gates"]["memory_case_abs_error_pct_max"]
+    for c in (load_json(latest).get("cases") or []) if latest.exists() else []:
+        golden = ROOT / "data" / "golden" / f"{c['id']}.json"
+        if c.get("kind") != "memory" or c.get("status") != "verified" or c.get("error_pct") is None or not golden.exists():
+            continue
+        metric = load_json(golden)["expected"]["metric"]
+        part = next((k for k, m in PART_METRIC.items() if m == metric), None)
+        if part:
+            errs[part].append(abs(c["error_pct"]))
+    gate = gates["memory_case_abs_error_pct_max"]
+    value = {k: (percentile(v, p) if v else gate) / 100 for k, v in errs.items()}
+    counts = ", ".join(f"{k} {len(v)}" if v else f"{k}: chưa đo, lấy cổng {gate}%" for k, v in errs.items())
     return {
-        "value": gate / 100,
-        "label": "sai số theo cổng, chưa đo",
-        "source": "data/policy/freshness.yaml#accuracy_gates.memory_case_abs_error_pct_max",
+        "value": value,
+        "label": f"phân vị {p} của |sai số| các ca golden memory verified, theo từng phần ({counts})",
+        "source": "reports/accuracy-latest.json#cases; data/policy/freshness.yaml#accuracy_gates.ui_range_error_percentile",
     }
 
 
