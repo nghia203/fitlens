@@ -17,3 +17,4 @@ Trạng thái hồ sơ: `candidate`. Ghim revision `3b0b0a4a3b31b5556516329227fb
 
 1. Quyết định có liệt kê model assistant như một model riêng không, hay gắn vào model chính làm tuỳ chọn speculative decoding (cần thay đổi schema/engine).
 2. `/add-architecture gemma4_unified_text`, rồi chạy lại `profile --write`.
+- (2026-12-08) Hub hiện gắn `pipeline_tag = any-to-any` cho repo này, nên `hf_fetch.py profile` từ chối (ngoài phạm vi `text-generation` / `image-text-to-text`). Bản ghi cũ trong `data/models/` vẫn để nguyên.

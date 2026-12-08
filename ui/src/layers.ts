@@ -73,14 +73,24 @@ export function layerDetails(d: UiData, c: LayerConfig, r: LayersResult, index: 
   const fields = (...names: string[]) => names.map((n) => field(m, n)).filter((x): x is Input => !!x);
   const type = fields("layer_types").map((x) => ({ ...x, name: `layer_types[${index}]`, value: kinds![index] }));
   const run: Input[] = [{ name: "sequences", value: String(c.seq) }, relErrInput(d)];
-  const heads = m.attention === "mla" ? ["kv_lora_rank", "qk_rope_head_dim"]
-    : [m.attention === "mha" ? "num_attention_heads" : "num_key_value_heads", "head_dim"];
+  // Gemma 4 full layers: own head_dim, and global KV heads when attention_k_eq_v (engine kvElemsPerTokenPerLayer).
+  const full = l.kind === "full";
+  const dim = full && m.fields.global_head_dim ? "global_head_dim" : "head_dim";
+  const nKv = full && m.fields.attention_k_eq_v?.value && m.fields.num_global_key_value_heads?.value != null
+    ? "num_global_key_value_heads" : m.attention === "mha" ? "num_attention_heads" : "num_key_value_heads";
+  const heads = m.attention === "mla" ? ["kv_lora_rank", "qk_rope_head_dim"] : [nKv, dim];
   const perToken = m.attention === "mla" ? "(kv_lora_rank + qk_rope_head_dim)"
-    : m.attention === "mqa" ? "2 × 1 × head_dim" : `2 × ${heads[0]} × head_dim`;
+    : m.attention === "mqa" ? `2 × 1 × ${dim}` : `2 × ${nKv} × ${dim}`;
+  const nShared = Number(m.fields.num_kv_shared_layers?.value ?? 0);
+  const shared = nShared > 0 && index >= r.layers.length - nShared;
 
   const kv: Detail = l.kind === "linear"
     ? { title: `KV cache của layer ${index}: ${fmtSpan(l.kv, unit)}`, formula: "layer linear_attention không giữ K/V theo token: KV = 0",
         inputs: type }
+    : shared
+    ? { title: `KV cache của layer ${index}: ${fmtSpan(l.kv, unit)}`,
+        formula: "layer nằm trong num_kv_shared_layers layer cuối, dùng lại K/V của layer cùng loại phía trước: KV = 0",
+        inputs: [...type, ...fields("num_kv_shared_layers", "num_hidden_layers")] }
     : { title: `KV cache của layer ${index}: ${fmtSpan(l.kv, unit)}`,
         formula: `kv = ${perToken} × bytes(kv_dtype) × tokens × sequences; tokens = ${l.kind === "sliding" ? "min(context, sliding_window)" : "context"} = ${l.tokens}`,
         inputs: [...type, ...fields(...heads, ...(l.kind === "sliding" ? ["sliding_window"] : []), "index_head_dim"),

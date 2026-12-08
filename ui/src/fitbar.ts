@@ -91,7 +91,8 @@ export function field(rec: { fields: Record<string, Sourced> }, name: string): I
 const KV_FIELDS: Record<string, string[]> = {
   mla: ["num_hidden_layers", "kv_lora_rank", "qk_rope_head_dim"],
   mha: ["num_hidden_layers", "num_attention_heads", "head_dim", "sliding_window", "layer_types"],
-  other: ["num_hidden_layers", "num_key_value_heads", "head_dim", "sliding_window", "layer_types"],
+  other: ["num_hidden_layers", "num_key_value_heads", "head_dim", "sliding_window", "layer_types",
+    "global_head_dim", "num_global_key_value_heads", "attention_k_eq_v", "num_kv_shared_layers"],
 };
 
 export const relErrInput = (d: UiData): Input =>
@@ -120,7 +121,9 @@ export function memoryDetails(d: UiData, c: Omit<Config, "hw">, hasRecurrent: bo
       title: "KV cache",
       formula: m.attention === "mla"
         ? "kvCacheBytes = Σ_layer (kv_lora_rank + qk_rope_head_dim) × bytes(kv_dtype) × tokens × sequences"
-        : "kvCacheBytes = Σ_layer 2 × n_kv_heads × head_dim × bytes(kv_dtype) × tokens_layer × sequences; tokens_layer = min(context, sliding_window) với layer sliding",
+        : "kvCacheBytes = Σ_layer 2 × n_kv_heads × head_dim × bytes(kv_dtype) × tokens_layer × sequences; tokens_layer = min(context, sliding_window) với layer sliding"
+          + (m.fields.global_head_dim ? "; layer full dùng head_dim = global_head_dim, n_kv_heads = num_global_key_value_heads khi attention_k_eq_v" : "")
+          + (m.fields.num_kv_shared_layers?.value ? "; num_kv_shared_layers layer cuối dùng lại KV của layer trước: 0" : ""),
       inputs: [
         ...kvFields.map((k) => field(m, k)).filter((x): x is Input => !!x),
         { name: "kv_dtype", value: c.kv, note: "byte/phần tử theo engine KV_BYTES (định dạng khối llama.cpp)" },

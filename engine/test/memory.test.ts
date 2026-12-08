@@ -103,3 +103,13 @@ test("layerMemory: per-layer sums equal kvCacheBytes and recurrentStateBytes", (
   assert.equal(partial[2].recurrent_state_bytes, 0);
   assert.equal(partial[2].kv_cache_bytes, 3145728);
 });
+
+test("gemma4: full layers use global head size / heads, KV-shared layers cache nothing", () => {
+  const m: ModelShape = { attention: "hybrid", num_hidden_layers: 4, num_key_value_heads: 4, head_dim: 2, global_head_dim: 8,
+    num_global_key_value_heads: 1, attention_k_eq_v: true, num_kv_shared_layers: 2, sliding_window: 3,
+    layer_types: ["sliding_attention", "full_attention", "sliding_attention", "full_attention"] };
+  // f16, 10 tokens: sliding 2*4*2*2 bytes * 3 tokens = 96; full 2*1*8*2 * 10 = 320; layers 2, 3 shared = 0
+  assert.deepEqual(layerMemory(m, 10).map((l) => l.kv_cache_bytes), [96, 320, 0, 0]);
+  assert.equal(kvCacheBytes({ ...m, attention_k_eq_v: false }, 10), 96 + 2 * 4 * 8 * 2 * 10);
+  assert.throws(() => kvCacheBytes({ ...m, num_kv_shared_layers: 4 }, 10), EngineError);
+});

@@ -139,9 +139,10 @@ def count_params(headers: list[dict]) -> tuple[int, dict[str, int]]:
     return sum(by_dtype.values()), by_dtype
 
 
-# Tensors a llama.cpp GGUF of the language model leaves out (vision tower ships as a separate mmproj file)
+# Tensors a llama.cpp GGUF of the language model leaves out (vision/audio towers ship as a separate mmproj file;
+# Gemma 4 also keeps embed_vision / embed_audio projections there: conversion/base.py TextModel.filter_tensors)
 # and the multi-token-prediction head (kept by default by recent convert_hf_to_gguf.py, absent from older GGUFs).
-VISION_TENSOR = re.compile(r"(^|\.)(visual|vision_tower|vision_model|multi_modal_projector)\.")
+VISION_TENSOR = re.compile(r"(^|\.)(visual|vision_tower|vision_model|multi_modal_projector|audio_tower|embed_vision|embed_audio)\.")
 MTP_TENSOR = re.compile(r"^(model\.)?mtp\.")
 
 
@@ -235,7 +236,10 @@ def build_profile(repo: str, sha: str, cfg: dict, headers: list[dict], api_total
                      # Gated DeltaNet (linear_attention layers): sizes of the fixed per-sequence recurrent state.
                      ("linear_conv_kernel_dim", "linear_conv_kernel_dim"), ("linear_num_key_heads", "linear_num_key_heads"),
                      ("linear_key_head_dim", "linear_key_head_dim"), ("linear_num_value_heads", "linear_num_value_heads"),
-                     ("linear_value_head_dim", "linear_value_head_dim")):
+                     ("linear_value_head_dim", "linear_value_head_dim"),
+                     # Gemma 4: per-layer-type attention shape and KV sharing (engine/src/memory.ts).
+                     ("global_head_dim", "global_head_dim"), ("num_global_key_value_heads", "num_global_key_value_heads"),
+                     ("attention_k_eq_v", "attention_k_eq_v"), ("num_kv_shared_layers", "num_kv_shared_layers")):
         if tc.get(key) is not None:
             fields[out] = fld(tc[key], excerpt=f"{key}: {tc[key]}")
 
@@ -275,8 +279,22 @@ def build_profile(repo: str, sha: str, cfg: dict, headers: list[dict], api_total
         if tc.get(key):
             fields["num_experts"] = fld(tc[key], excerpt=f"{key}: {tc[key]}")
             break
-    if tc.get("num_experts_per_tok"):
-        fields["num_experts_per_tok"] = fld(tc["num_experts_per_tok"], excerpt=f"num_experts_per_tok: {tc['num_experts_per_tok']}")
+    for key in ("num_experts_per_tok", "top_k_experts"):  # Gemma 4 names it top_k_experts
+        if tc.get(key):
+            fields["num_experts_per_tok"] = fld(tc[key], excerpt=f"{key}: {tc[key]}")
+            break
+
+    # Gemma 4 cases the engine does not model; transformers would silently fill global_head_dim=512 if absent.
+    if str(tc.get("model_type", "")).startswith("gemma4"):
+        if tc.get("global_head_dim") is None:
+            blockers.append("gemma4: global_head_dim missing (transformers defaults it to 512); not guessing")
+        if not tc.get("layer_types"):
+            blockers.append("gemma4: layer_types missing (transformers fills a 5:1 sliding/full pattern); not guessing")
+        if tc.get("use_bidirectional_attention") == "all":
+            blockers.append("gemma4: use_bidirectional_attention='all' changes the sliding window to window//2+1; not modelled")
+    n_layers = tc.get("num_hidden_layers") or 0
+    if n_layers and (tc.get("num_kv_shared_layers") or 0) >= n_layers:
+        blockers.append("every layer reuses KV (assistant/drafter model): its cache belongs to the target model, not standalone")
 
     total, by_dtype = count_params(headers)
     if total:
