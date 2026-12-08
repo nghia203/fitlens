@@ -1,0 +1,67 @@
+{
+  "id": "formula-aion-instruct-swa-f16-32k",
+  "kind": "formula",
+  "status": "provisional",
+  "note": "KV cache của microsoft/Aion-1.0-Instruct-2.3B (model_type aion_instruct, mã remote modeling_aion_instruct.py): GQA thường, 28 layer theo layer_types = 21 sliding_attention + 7 full_attention (không theo chu kỳ cố định), sliding_window 2048, num_key_value_heads 8, head_dim 128 cho mọi layer, không chia sẻ KV. Mỗi layer: 2 x 8 x 128 x 2 byte = 4096 byte/token. Full: 7 x 4096 x 32768 = 939524096. Sliding giữ min(32768, 2048) = 2048 token: 21 x 4096 x 2048 = 176160768. Tổng 1115684864 byte (f16, 1 sequence). llama.cpp chưa hỗ trợ aion_instruct; công thức theo transformers remote code, cùng cách tính với gpt_oss.",
+  "input": {
+    "model": {
+      "attention": "hybrid",
+      "num_hidden_layers": 28,
+      "num_attention_heads": 24,
+      "num_key_value_heads": 8,
+      "head_dim": 128,
+      "sliding_window": 2048,
+      "layer_types": [
+        "sliding_attention",
+        "sliding_attention",
+        "full_attention",
+        "full_attention",
+        "full_attention",
+        "sliding_attention",
+        "sliding_attention",
+        "sliding_attention",
+        "sliding_attention",
+        "full_attention",
+        "sliding_attention",
+        "sliding_attention",
+        "sliding_attention",
+        "full_attention",
+        "sliding_attention",
+        "full_attention",
+        "full_attention",
+        "sliding_attention",
+        "sliding_attention",
+        "sliding_attention",
+        "sliding_attention",
+        "sliding_attention",
+        "sliding_attention",
+        "sliding_attention",
+        "sliding_attention",
+        "sliding_attention",
+        "sliding_attention",
+        "sliding_attention"
+      ]
+    },
+    "kv_dtype": "f16",
+    "context_tokens": 32768,
+    "sequences": 1
+  },
+  "expected": {
+    "metric": "kv_cache_bytes",
+    "value": 1115684864,
+    "unit": "bytes"
+  },
+  "tolerance_pct": 0.01,
+  "sources": [
+    {
+      "url": "https://huggingface.co/microsoft/Aion-1.0-Instruct-2.3B/blob/c29e95f3e7ad3df7f539aba7c362d3f654091563/config.json",
+      "retrieved_at": "2026-12-08",
+      "excerpt": "\"num_hidden_layers\": 28, \"num_attention_heads\": 24, \"num_key_value_heads\": 8, \"head_dim\": 128, \"sliding_window\": 2048"
+    },
+    {
+      "url": "https://huggingface.co/microsoft/Aion-1.0-Instruct-2.3B/blob/c29e95f3e7ad3df7f539aba7c362d3f654091563/modeling_aion_instruct.py",
+      "retrieved_at": "2026-12-08",
+      "excerpt": "self.k_proj = nn.Linear(\n            config.hidden_size, config.num_key_value_heads * self.head_dim, bias=config.attention_bias ... self.sliding_window = config.sliding_window if self.layer_type == \"sliding_attention\" else None"
+    }
+  ]
+}

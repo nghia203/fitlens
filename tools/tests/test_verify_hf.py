@@ -80,6 +80,13 @@ class Extract(unittest.TestCase):
         self.assertEqual(count_parameters(awq, ("awq", 4))[0], 128 + 5)
         self.assertEqual(len(count_parameters(awq, ("gptq", 4))[2]), 2)  # other formats stay unknown
 
+    def test_head_dim_ignores_linear_attention_k_proj(self):
+        # olmicro layer 0 is linear_attention: its k_proj is key_dim (16 x 128), not kv heads x head_dim.
+        cfg = {**CFG, "num_experts": None, "head_dim": 16}
+        values, _, issues = extract(cfg, [{"model.layers.0.linear_attn.k_proj.weight": t("BF16", 64, 64)}])
+        self.assertEqual(values["head_dim"], 16)
+        self.assertFalse([i for i in issues if "head_dim" in i])
+
     def test_unknown_packing_is_not_guessed(self):
         values, _, issues = extract(CFG, [{"model.layers.0.q.qweight": t("I32", 4, 4)}])
         self.assertNotIn("params_total", values)

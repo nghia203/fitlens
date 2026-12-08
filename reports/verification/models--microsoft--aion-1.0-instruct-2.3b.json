@@ -1,0 +1,209 @@
+{
+  "record": "data/models/microsoft--aion-1.0-instruct-2.3b.json",
+  "verifier": "tools/verify_hf.py",
+  "date": "2026-12-08",
+  "verdict": "agree",
+  "fields": {
+    "num_hidden_layers": {
+      "file_value": 28,
+      "extracted": 28,
+      "match": true,
+      "source_url": "https://huggingface.co/microsoft/Aion-1.0-Instruct-2.3B/tree/c29e95f3e7ad3df7f539aba7c362d3f654091563"
+    },
+    "hidden_size": {
+      "file_value": 2048,
+      "extracted": 2048,
+      "match": true,
+      "source_url": "https://huggingface.co/microsoft/Aion-1.0-Instruct-2.3B/tree/c29e95f3e7ad3df7f539aba7c362d3f654091563"
+    },
+    "num_attention_heads": {
+      "file_value": 24,
+      "extracted": 24,
+      "match": true,
+      "source_url": "https://huggingface.co/microsoft/Aion-1.0-Instruct-2.3B/tree/c29e95f3e7ad3df7f539aba7c362d3f654091563"
+    },
+    "vocab_size": {
+      "file_value": 200029,
+      "extracted": 200029,
+      "match": true,
+      "source_url": "https://huggingface.co/microsoft/Aion-1.0-Instruct-2.3B/tree/c29e95f3e7ad3df7f539aba7c362d3f654091563"
+    },
+    "tie_word_embeddings": {
+      "file_value": true,
+      "extracted": true,
+      "match": true,
+      "source_url": "https://huggingface.co/microsoft/Aion-1.0-Instruct-2.3B/tree/c29e95f3e7ad3df7f539aba7c362d3f654091563"
+    },
+    "num_key_value_heads": {
+      "file_value": 8,
+      "extracted": 8,
+      "match": true,
+      "source_url": "https://huggingface.co/microsoft/Aion-1.0-Instruct-2.3B/tree/c29e95f3e7ad3df7f539aba7c362d3f654091563"
+    },
+    "head_dim": {
+      "file_value": 128,
+      "extracted": 128,
+      "match": true,
+      "source_url": "https://huggingface.co/microsoft/Aion-1.0-Instruct-2.3B/tree/c29e95f3e7ad3df7f539aba7c362d3f654091563"
+    },
+    "max_context": {
+      "file_value": 32768,
+      "extracted": 32768,
+      "match": true,
+      "source_url": "https://huggingface.co/microsoft/Aion-1.0-Instruct-2.3B/tree/c29e95f3e7ad3df7f539aba7c362d3f654091563"
+    },
+    "layer_types": {
+      "file_value": [
+        "sliding_attention",
+        "sliding_attention",
+        "full_attention",
+        "full_attention",
+        "full_attention",
+        "sliding_attention",
+        "sliding_attention",
+        "sliding_attention",
+        "sliding_attention",
+        "full_attention",
+        "sliding_attention",
+        "sliding_attention",
+        "sliding_attention",
+        "full_attention",
+        "sliding_attention",
+        "full_attention",
+        "full_attention",
+        "sliding_attention",
+        "sliding_attention",
+        "sliding_attention",
+        "sliding_attention",
+        "sliding_attention",
+        "sliding_attention",
+        "sliding_attention",
+        "sliding_attention",
+        "sliding_attention",
+        "sliding_attention",
+        "sliding_attention"
+      ],
+      "extracted": [
+        "sliding_attention",
+        "sliding_attention",
+        "full_attention",
+        "full_attention",
+        "full_attention",
+        "sliding_attention",
+        "sliding_attention",
+        "sliding_attention",
+        "sliding_attention",
+        "full_attention",
+        "sliding_attention",
+        "sliding_attention",
+        "sliding_attention",
+        "full_attention",
+        "sliding_attention",
+        "full_attention",
+        "full_attention",
+        "sliding_attention",
+        "sliding_attention",
+        "sliding_attention",
+        "sliding_attention",
+        "sliding_attention",
+        "sliding_attention",
+        "sliding_attention",
+        "sliding_attention",
+        "sliding_attention",
+        "sliding_attention",
+        "sliding_attention"
+      ],
+      "match": true,
+      "source_url": "https://huggingface.co/microsoft/Aion-1.0-Instruct-2.3B/tree/c29e95f3e7ad3df7f539aba7c362d3f654091563"
+    },
+    "sliding_window": {
+      "file_value": 2048,
+      "extracted": 2048,
+      "match": true,
+      "source_url": "https://huggingface.co/microsoft/Aion-1.0-Instruct-2.3B/tree/c29e95f3e7ad3df7f539aba7c362d3f654091563"
+    },
+    "params_total": {
+      "file_value": 2288831488,
+      "extracted": 2288831488,
+      "match": true,
+      "source_url": "https://huggingface.co/microsoft/Aion-1.0-Instruct-2.3B/tree/c29e95f3e7ad3df7f539aba7c362d3f654091563"
+    },
+    "params_per_layer": {
+      "file_value": [
+        67113216,
+        67113216,
+        67113216,
+        67113216,
+        67113216,
+        67113216,
+        67113216,
+        67113216,
+        67113216,
+        67113216,
+        67113216,
+        67113216,
+        67113216,
+        67113216,
+        67113216,
+        67113216,
+        67113216,
+        67113216,
+        67113216,
+        67113216,
+        67113216,
+        67113216,
+        67113216,
+        67113216,
+        67113216,
+        67113216,
+        67113216,
+        67113216
+      ],
+      "extracted": [
+        67113216,
+        67113216,
+        67113216,
+        67113216,
+        67113216,
+        67113216,
+        67113216,
+        67113216,
+        67113216,
+        67113216,
+        67113216,
+        67113216,
+        67113216,
+        67113216,
+        67113216,
+        67113216,
+        67113216,
+        67113216,
+        67113216,
+        67113216,
+        67113216,
+        67113216,
+        67113216,
+        67113216,
+        67113216,
+        67113216,
+        67113216,
+        67113216
+      ],
+      "match": true,
+      "source_url": "https://huggingface.co/microsoft/Aion-1.0-Instruct-2.3B/tree/c29e95f3e7ad3df7f539aba7c362d3f654091563"
+    },
+    "params_embedding": {
+      "file_value": 409659392,
+      "extracted": 409659392,
+      "match": true,
+      "source_url": "https://huggingface.co/microsoft/Aion-1.0-Instruct-2.3B/tree/c29e95f3e7ad3df7f539aba7c362d3f654091563"
+    },
+    "params_output": {
+      "file_value": 2048,
+      "extracted": 2048,
+      "match": true,
+      "source_url": "https://huggingface.co/microsoft/Aion-1.0-Instruct-2.3B/tree/c29e95f3e7ad3df7f539aba7c362d3f654091563"
+    }
+  },
+  "issues": []
+}
