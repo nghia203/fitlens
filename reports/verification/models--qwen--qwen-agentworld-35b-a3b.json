@@ -293,6 +293,18 @@
       "extracted": 508561408,
       "match": true,
       "source_url": "https://huggingface.co/Qwen/Qwen-AgentWorld-35B-A3B/tree/60d2b0434a53d2e62a7c00a489586815d94ebffb"
+    },
+    "torch_dtype": {
+      "file_value": "bfloat16",
+      "extracted": "bfloat16",
+      "match": true,
+      "source_url": "https://huggingface.co/Qwen/Qwen-AgentWorld-35B-A3B/tree/60d2b0434a53d2e62a7c00a489586815d94ebffb"
+    },
+    "mamba_ssm_dtype": {
+      "file_value": "float32",
+      "extracted": "float32",
+      "match": true,
+      "source_url": "https://huggingface.co/Qwen/Qwen-AgentWorld-35B-A3B/tree/60d2b0434a53d2e62a7c00a489586815d94ebffb"
     }
   },
   "issues": []

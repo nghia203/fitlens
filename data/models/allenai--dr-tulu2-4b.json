@@ -345,6 +345,34 @@
       "note": "Final norm.weight + lm_head.weight (no lm_head when tied).",
       "verified_by": "verify_hf",
       "verified_at": "2026-12-08"
+    },
+    "torch_dtype": {
+      "value": "bfloat16",
+      "method": "file_metadata",
+      "status": "verified",
+      "sources": [
+        {
+          "url": "https://huggingface.co/allenai/DR-Tulu2-4B/blob/bde87918a2252548660c1ed7cdb46bc87fc341d9/config.json",
+          "retrieved_at": "2026-12-08",
+          "excerpt": "dtype: bfloat16"
+        }
+      ],
+      "verified_by": "verify_hf",
+      "verified_at": "2026-12-08"
+    },
+    "mamba_ssm_dtype": {
+      "value": "float32",
+      "method": "file_metadata",
+      "status": "verified",
+      "sources": [
+        {
+          "url": "https://huggingface.co/allenai/DR-Tulu2-4B/blob/bde87918a2252548660c1ed7cdb46bc87fc341d9/config.json",
+          "retrieved_at": "2026-12-08",
+          "excerpt": "mamba_ssm_dtype: float32"
+        }
+      ],
+      "verified_by": "verify_hf",
+      "verified_at": "2026-12-08"
     }
   },
   "notes": [
