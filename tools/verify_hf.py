@@ -80,6 +80,29 @@ def count_parameters(headers: list[dict]) -> tuple[int, int, list[str], dict[str
     return total, routed, unknown, groups
 
 
+def placement_counts(headers: list[dict], n_layers: int) -> tuple[list[int], int, int] | None:
+    """Language params by llama.cpp placement: (per layer, embed_tokens, final norm + lm_head); None if any tensor fits none."""
+    layers, embed, output = [0] * n_layers, 0, 0
+    for header in headers:
+        for name, info in header.items():
+            if name == "__metadata__" or tensor_group(name) != "language":
+                continue
+            n = tensor_param_count(name, info["dtype"], info["shape"])
+            parts = name.split(".")
+            idx = next((int(parts[i + 1]) for i, p in enumerate(parts[:-1]) if p == "layers" and parts[i + 1].isdigit()), None)
+            if n is None:
+                return None
+            if idx is not None and idx < n_layers:
+                layers[idx] += n
+            elif parts[-2:] == ["embed_tokens", "weight"]:
+                embed += n
+            elif name in ("lm_head.weight", "norm.weight", "model.norm.weight", "model.language_model.norm.weight"):
+                output += n
+            else:
+                return None
+    return layers, embed, output
+
+
 def measured_head_dim(headers: list[dict], heads: int | None, kv: int | None) -> int | None:
     """head_dim from layer-0 attention weights: k_proj rows / kv, or fused qkv rows / (heads + 2 kv)."""
     for header in headers:
@@ -118,6 +141,8 @@ def extract(cfg: dict, headers: list[dict]) -> tuple[dict, dict, list[str]]:
                 "linear_num_value_heads", "linear_value_head_dim"):
         if tc.get(key) is not None:
             v[key] = tc[key]
+    if "tie_word_embeddings" not in v and cfg.get("tie_word_embeddings") is not None:
+        v["tie_word_embeddings"] = cfg["tie_word_embeddings"]
     heads = tc.get("num_attention_heads")
     v["num_key_value_heads"] = tc.get("num_key_value_heads", heads)
     if tc.get("max_position_embeddings") is not None:
@@ -145,6 +170,9 @@ def extract(cfg: dict, headers: list[dict]) -> tuple[dict, dict, list[str]]:
             v["params_language"] = groups["language"]
         if groups["mtp"]:
             v["params_mtp"] = groups["mtp"]
+        placed = placement_counts(headers, v.get("num_hidden_layers") or 0)
+        if placed:
+            v["params_per_layer"], v["params_embedding"], v["params_output"] = placed
         k = v.get("num_experts_per_tok")
         if experts and experts > 1 and k and routed:
             v["params_active"] = round(total - routed * (1 - k / experts))

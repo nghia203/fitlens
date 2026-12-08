@@ -1,6 +1,6 @@
 // Reads a JSON array of {id, input, metric} from stdin and prints {id: value | {error}}.
 // Used by tools/accuracy.py to cross-check the TypeScript engine against tools/refmodel.py.
-import { deviceMemory, type Device } from "./split.ts";
+import { deviceMemory, deviceWeights, type Device } from "./split.ts";
 import { activeParams, kvCacheBytes, layerMemory, recurrentStateBytes, weightParams, weightsBytes, type IndexerDtype, type KvDtype, type ModelShape } from "./memory.ts";
 
 interface Job {
@@ -46,6 +46,12 @@ for (const job of jobs) {
         .find((x) => x.device === i.device);
       if (!d) throw new Error(`device ${i.device} not in tensor_split`);
       out[job.id] = d.kv_cache_bytes;
+    } else if (job.metric === "device_weights_bytes") {
+      const all = deviceWeights(i.model, i.n_gpu_layers ?? NaN, i.tensor_split ?? [], i.weight_bpw ?? NaN);
+      if (!all) throw new Error("profile lacks params_per_layer / params_embedding / params_output / tie_word_embeddings");
+      const d = all.find((x) => x.device === i.device);
+      if (!d) throw new Error(`device ${i.device} not in tensor_split`);
+      out[job.id] = d.weights_bytes;
     } else if (job.metric === "active_weights_bytes") {
       out[job.id] = weightsBytes(activeParams(i.model), i.weight_bpw ?? NaN);
     } else {

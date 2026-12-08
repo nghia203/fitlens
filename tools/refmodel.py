@@ -13,6 +13,8 @@ Formulas follow the proposal ("Mô hình tính toán"):
   sliding-window layers keep min(T, window) tokens; linear-attention layers keep no per-token KV
   decode upper bound = bandwidth / (active weight bytes + KV bytes read per token)
   GGUF weights use params_language (no vision tower, no MTP head) when known, + params_mtp if the GGUF kept MTP
+  llama.cpp per-device weights: CPU = embedding + its layers; output device += final norm + lm_head
+    (tied: + a second copy of the embedding unless the output is on the CPU)
   Gated DeltaNet recurrent state (llama.cpp, f32, one slot per sequence, any context length):
     per linear layer = 4 bytes * [ (conv_kernel - 1) * (v_heads*v_dim + 2*k_heads*k_dim) + k_dim * v_heads*v_dim ]
 """
@@ -214,6 +216,34 @@ def device_kv_cache_bytes(model: dict, device, n_gpu_layers: int, tensor_split: 
                if layer_device(l["index"], n, n_gpu_layers, tensor_split) == device)
 
 
+def device_weights_bytes(model: dict, device, n_gpu_layers: int, tensor_split: list[float], bpw: float) -> float:
+    """Weight bytes on one device under llama.cpp --split-mode layer.
+    CPU always holds the input embedding; layer il goes to layer_device(il); the output layer (final norm + lm_head)
+    goes to layer_device(n_layer). A tied model has no lm_head, so llama.cpp loads the embedding a second time
+    on the output device (no copy when that device is the CPU). bpw is the whole-model average, used for every layer."""
+    keys = ("params_per_layer", "params_embedding", "params_output", "tie_word_embeddings")
+    missing = [k for k in keys if model.get(k) is None]
+    if missing:
+        raise EngineError(f"per-device weights need {', '.join(missing)} (refusing to split evenly)")
+    if bpw <= 0:
+        raise EngineError("bpw must be positive")
+    if device != "cpu" and not (0 <= device < len(tensor_split)):
+        raise EngineError(f"device {device!r} not in tensor_split")
+    n = int(model["num_hidden_layers"])
+    per_layer = model["params_per_layer"]
+    if len(per_layer) != n:
+        raise EngineError("params_per_layer length must equal num_hidden_layers")
+    if sum(per_layer) + model["params_embedding"] + model["params_output"] != gguf_params(model):
+        raise EngineError("per-layer + embedding + output params must equal params_language (or params_total)")
+    params = model["params_embedding"] if device == "cpu" else 0
+    params += sum(p for il, p in enumerate(per_layer) if layer_device(il, n, n_gpu_layers, tensor_split) == device)
+    if layer_device(n, n, n_gpu_layers, tensor_split) == device:
+        params += model["params_output"]
+        if model["tie_word_embeddings"] and device != "cpu":
+            params += model["params_embedding"]
+    return params * bpw / 8
+
+
 def decode_upper_bound_tps(active_weight_bytes: float, kv_bytes_read: float, bandwidth_gbs: float) -> float:
     """Memory-bandwidth roofline for batch-1 decode (tokens/s)."""
     if bandwidth_gbs <= 0:
@@ -243,6 +273,9 @@ def evaluate(case_input: dict, metric: str, efficiency: float | None = None) -> 
     if metric == "device_kv_cache_bytes":
         return device_kv_cache_bytes(model, case_input["device"], case_input["n_gpu_layers"], case_input["tensor_split"],
                                      ctx, seqs, kv_dtype, idx_dtype)
+    if metric == "device_weights_bytes":
+        return device_weights_bytes(model, case_input["device"], case_input["n_gpu_layers"], case_input["tensor_split"],
+                                    case_input["weight_bpw"])
     if metric == "active_weights_bytes":
         return weights_bytes(active_params(model), case_input["weight_bpw"])
     if metric == "decode_tokens_per_s":

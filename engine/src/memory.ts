@@ -22,6 +22,13 @@ export interface ModelShape {
   params_language?: number;
   params_mtp?: number;
   params_active?: number;
+  // Language-model parameters by llama.cpp placement: one entry per repeating layer, the input embedding
+  // (always on the CPU) and the output layer (final norm + lm_head). They sum to params_language ?? params_total.
+  params_per_layer?: number[];
+  params_embedding?: number;
+  params_output?: number;
+  // Tied: no lm_head tensor; llama.cpp loads a second copy of the embedding as the output.
+  tie_word_embeddings?: boolean;
   // Gated DeltaNet (linear_attention layers): sizes of the fixed per-sequence recurrent state.
   linear_conv_kernel_dim?: number;
   linear_num_key_heads?: number;

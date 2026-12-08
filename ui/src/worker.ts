@@ -2,14 +2,15 @@
 import { fitMemory, type FitInput } from "../../engine/src/fit.ts";
 import { KV_BYTES } from "../../engine/src/memory.ts";
 import { buildCurve } from "./curve.ts";
+import { buildGrid, type GridInput } from "./gpugrid.ts";
 import { buildLayers, type LayersInput } from "./layers.ts";
 
-type Msg = { id: number; input?: FitInput; curve?: { input: FitInput; modelMax: number }; layers?: LayersInput };
+type Msg = { id: number; input?: FitInput; curve?: { input: FitInput; modelMax: number }; layers?: LayersInput; grid?: GridInput };
 self.onmessage = (e: MessageEvent<Msg>) => {
-  const { id, input, curve, layers } = e.data;
+  const { id, input, curve, layers, grid } = e.data;
   try {
     // No input = handshake: tell the UI which KV dtypes the engine knows.
-    self.postMessage(layers ? { id, layers: buildLayers(layers) } : curve ? { id, curve: buildCurve(curve.input, curve.modelMax) }
+    self.postMessage(grid ? { id, grid: buildGrid(grid) } : layers ? { id, layers: buildLayers(layers) } : curve ? { id, curve: buildCurve(curve.input, curve.modelMax) }
       : input ? { id, result: fitMemory(input) } : { id, kvDtypes: Object.keys(KV_BYTES) });
   } catch (err) {
     self.postMessage({ id, error: (err as Error).message });

@@ -1,7 +1,7 @@
 // Multi-GPU layer split and CPU offload, as llama.cpp does it (--split-mode layer, -ngl, -ts).
 // Source: llama.cpp 1579b02 src/llama-model.cpp L1894-1953 (layer -> device) and
 // src/llama-kv-cache.cpp L214-218 (a layer's KV cache lives on that layer's device when offloaded).
-import { EngineError, layerMemory, type IndexerDtype, type KvDtype, type LayerMemory, type ModelShape } from "./memory.ts";
+import { EngineError, layerMemory, weightParams, type IndexerDtype, type KvDtype, type LayerMemory, type ModelShape } from "./memory.ts";
 
 export type Device = "cpu" | number; // number = GPU index
 
@@ -42,7 +42,7 @@ export interface DeviceMemory {
   recurrent_state_bytes: number | null;
 }
 
-// KV and recurrent state per device. Weights per device need per-layer parameter counts, which model profiles do not have yet.
+// KV and recurrent state per device. Weights per device: deviceWeights.
 export function deviceMemory(
   m: ModelShape,
   nGpuLayers: number,
@@ -64,5 +64,38 @@ export function deviceMemory(
       kv_cache_bytes: own.reduce((s, l) => s + l.kv_cache_bytes, 0),
       recurrent_state_bytes: own.some((l) => l.recurrent_state_bytes == null) ? null : own.reduce((s, l) => s + (l.recurrent_state_bytes ?? 0), 0),
     };
+  });
+}
+
+export interface DeviceWeights {
+  device: Device;
+  weights_bytes: number;
+}
+
+// Weight bytes per device, in the same device order as deviceMemory. null when the profile lacks
+// params_per_layer / params_embedding / params_output / tie_word_embeddings: never split evenly.
+// Placement (llama.cpp 1579b02): llama-model.cpp L1926-1953 (input layer on CPU, output = layer n_layer),
+// llama-arch.cpp L987-1017 (token_embd = input; output, output_norm = output layer),
+// llama-model-loader.cpp L1258-1264 and L1528-1534 (tied: token_embd loaded again on the output device,
+// shared only within the same buffer type, i.e. when the output is on the CPU).
+// shortcut: weightBpw is the whole-model average applied to every layer; mixed quants (Q4_K_M keeps some tensors
+// at Q6_K) shift bytes between devices, upgrade with per-tensor GGUF types. MTP layers are not counted (see splitLayers).
+export function deviceWeights(m: ModelShape, nGpuLayers: number, tensorSplit: number[], weightBpw: number): DeviceWeights[] | null {
+  const { params_per_layer: per, params_embedding: emb, params_output: out, tie_word_embeddings: tied } = m;
+  if (per == null || emb == null || out == null || tied == null) return null;
+  if (!(weightBpw > 0)) throw new EngineError("bpw must be positive");
+  if (per.length !== m.num_hidden_layers) throw new EngineError("params_per_layer length must equal num_hidden_layers");
+  if (per.reduce((s, x) => s + x, 0) + emb + out !== weightParams(m)) {
+    throw new EngineError("params_per_layer + params_embedding + params_output must equal params_language (or params_total)");
+  }
+  const split = splitLayers(m.num_hidden_layers, nGpuLayers, tensorSplit);
+  const devices: Device[] = ["cpu", ...tensorSplit.map((_, i) => i)];
+  return devices.map((device) => {
+    let p = device === "cpu" ? emb : 0;
+    per.forEach((x, il) => {
+      if (split.layers[il] === device) p += x;
+    });
+    if (split.output === device) p += out + (tied && device !== "cpu" ? emb : 0);
+    return { device, weights_bytes: (p * weightBpw) / 8 };
   });
 }

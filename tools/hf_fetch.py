@@ -174,6 +174,39 @@ def routed_expert_params(headers: list[dict]) -> int:
     )
 
 
+LAYER_TENSOR = re.compile(r"(^|\.)layers\.(\d+)\.")
+EMBED_TENSOR = re.compile(r"(^|\.)embed_tokens\.weight$")
+OUTPUT_TENSOR = re.compile(r"^(model\.)?(language_model\.)?norm\.weight$|(^|\.)lm_head\.weight$")
+
+
+def placement_params(headers: list[dict], n_layers: int) -> tuple[list[int], int, int, bool]:
+    """Language-model params grouped as llama.cpp places them: (per repeating layer, input embedding,
+    output layer = final norm + lm_head, lm_head present). Raises ValueError rather than guess at a tensor."""
+    per = [0] * n_layers
+    emb = out = 0
+    has_head = False
+    for header in headers:
+        for name, info in header.items():
+            if name == "__metadata__" or VISION_TENSOR.search(name) or MTP_TENSOR.search(name):
+                continue
+            n = tensor_params(name, info)
+            m = LAYER_TENSOR.search(name)
+            if m:
+                if int(m.group(2)) >= n_layers:
+                    raise ValueError(f"tensor {name} beyond num_hidden_layers={n_layers}")
+                per[int(m.group(2))] += n
+            elif EMBED_TENSOR.search(name):
+                emb += n
+            elif OUTPUT_TENSOR.search(name):
+                out += n
+                has_head = has_head or name.endswith("lm_head.weight")
+            else:
+                raise ValueError(f"tensor {name} is not a layer, embedding or output tensor")
+    if not emb or not all(per):
+        raise ValueError("embedding or some layer has no tensors")
+    return per, emb, out, has_head
+
+
 def build_profile(repo: str, sha: str, cfg: dict, headers: list[dict], api_total: int | None, supported: dict) -> dict:
     tc = text_config(cfg)
     attention = detect_attention(tc)
@@ -205,6 +238,10 @@ def build_profile(repo: str, sha: str, cfg: dict, headers: list[dict], api_total
                      ("linear_value_head_dim", "linear_value_head_dim")):
         if tc.get(key) is not None:
             fields[out] = fld(tc[key], excerpt=f"{key}: {tc[key]}")
+
+    # Multimodal configs keep tie_word_embeddings at the top level (the lm_head belongs to the outer model).
+    if "tie_word_embeddings" not in fields and cfg.get("tie_word_embeddings") is not None:
+        fields["tie_word_embeddings"] = fld(cfg["tie_word_embeddings"], excerpt=f"tie_word_embeddings: {cfg['tie_word_embeddings']}")
 
     heads = tc.get("num_attention_heads")
     if tc.get("num_key_value_heads") is not None:
@@ -255,6 +292,19 @@ def build_profile(repo: str, sha: str, cfg: dict, headers: list[dict], api_total
                 "what a llama.cpp GGUF of the language model holds."))
         if mtp:
             fields["params_mtp"] = fld(mtp, src=hdr_url, note="MTP head tensors (mtp.*); recent GGUF conversions include them.")
+        tie = fields.get("tie_word_embeddings", {}).get("value")
+        try:
+            per, emb, out, has_head = placement_params(headers, tc.get("num_hidden_layers") or 0)
+            if tie is None or has_head == bool(tie):
+                raise ValueError(f"tie_word_embeddings={tie} but lm_head.weight {'present' if has_head else 'absent'}")
+            if sum(per) + emb + out != (lang if (vis or mtp) else total):
+                raise ValueError("layer + embedding + output params do not add up to the language params")
+            place = "llama.cpp placement: embedding on CPU, layers.N on layer N's device, final norm + lm_head on the output layer's device."
+            fields["params_per_layer"] = fld(per, src=hdr_url, unit="params", note=f"Sum of tensors named *layers.N.* per N (vision and mtp.* excluded). {place}")
+            fields["params_embedding"] = fld(emb, src=hdr_url, unit="params", note="Tensor *embed_tokens.weight.")
+            fields["params_output"] = fld(out, src=hdr_url, unit="params", note="Final norm.weight + lm_head.weight (no lm_head when tied).")
+        except ValueError as exc:
+            notes.append(f"No per-layer params (per-device weights unavailable): {exc}")
         if packed:
             blockers.append(f"packed dtypes {sorted(packed)} in headers: element count is not the parameter count")
         if api_total:
