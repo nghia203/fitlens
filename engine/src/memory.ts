@@ -224,6 +224,17 @@ export function decodeUpperBoundTps(activeWeightBytes: number, kvBytesRead: numb
   return (bandwidthGBs * 1e9) / (activeWeightBytes + kvBytesRead);
 }
 
+// Fitted per (runtime build, hardware kind, quant) from benchmarks by tools/accuracy.py.
+export interface DecodeFit {
+  a: number;
+  b_s: number;
+}
+
+// Batch-1 decode: seconds/token = a * roofline seconds + b_s (a fixed per-token overhead on top of bandwidth).
+export function decodeTps(activeWeightBytes: number, kvBytesRead: number, bandwidthGBs: number, fit: DecodeFit): number {
+  return 1 / (fit.a / decodeUpperBoundTps(activeWeightBytes, kvBytesRead, bandwidthGBs) + fit.b_s);
+}
+
 export interface Range {
   low: number;
   typical: number;

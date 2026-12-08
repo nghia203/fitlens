@@ -1,0 +1,73 @@
+{
+  "id": "apple-m3-max-30c",
+  "vendor": "apple",
+  "name": "Apple M3 Max (GPU 30 nhân)",
+  "kind": "apple_silicon",
+  "status": "provisional",
+  "notes": [
+    "Hồ sơ phục vụ fit mô hình tốc độ decode (llama.cpp #4167). Mỗi biến thể số nhân GPU một hồ sơ; memory_gb là cấu hình tối đa của biến thể."
+  ],
+  "fields": {
+    "memory_gb": {
+      "value": 96,
+      "unit": "GB",
+      "method": "vendor_spec",
+      "status": "provisional",
+      "sources": [
+        {
+          "url": "https://support.apple.com/en-us/117736",
+          "title": "MacBook Pro (14-inch, M3 Pro or M3 Max, Nov 2023) - Tech Specs",
+          "retrieved_at": "2026-12-08",
+          "excerpt": "96GB (M3 Max with 14-core CPU) or 48GB, 64GB, or 128GB (M3 Max with 16-core CPU)"
+        }
+      ],
+      "note": "Bản 14 nhân CPU (30 nhân GPU) tối đa 96GB."
+    },
+    "memory_bandwidth_gbs": {
+      "value": 300,
+      "unit": "GB/s",
+      "method": "vendor_spec",
+      "status": "provisional",
+      "sources": [
+        {
+          "url": "https://support.apple.com/en-us/117736",
+          "title": "MacBook Pro (14-inch, M3 Pro or M3 Max, Nov 2023) - Tech Specs",
+          "retrieved_at": "2026-12-08",
+          "excerpt": "M3 Max with 14-core CPU and 30-core GPU (300GB/s memory bandwidth)"
+        }
+      ],
+      "note": "Bản 14 nhân CPU / 30 nhân GPU: 300GB/s. Bản 40 nhân GPU là 400GB/s (hồ sơ riêng)."
+    },
+    "gpu_cores": {
+      "value": 30,
+      "method": "vendor_spec",
+      "status": "provisional",
+      "sources": [
+        {
+          "url": "https://support.apple.com/en-us/117736",
+          "title": "MacBook Pro (14-inch, M3 Pro or M3 Max, Nov 2023) - Tech Specs",
+          "retrieved_at": "2026-12-08",
+          "excerpt": "M3 Max with 14-core CPU and 30-core GPU (300GB/s memory bandwidth)"
+        }
+      ]
+    },
+    "gpu_memory_fraction_default": {
+      "value": 0.75,
+      "method": "secondary_source",
+      "status": "candidate",
+      "note": "Áp cho cấu hình bộ nhớ tối đa (> 32 GiB): macOS giữ lại 25% khi RAM > 32 GiB và khoảng 1/3 khi RAM <= 32 GiB, nên cấu hình nhỏ hơn của chip này có thể khác. Apple không công bố số này; nâng được bằng sysctl iogpu.wired_limit_mb. Cách làm chép từ apple-m4-max; cả hai nguồn không chính thức.",
+      "sources": [
+        {
+          "url": "https://llmconfigurator.com/en/guides/troubleshooting/increase-metal-vram-limit-apple-silicon",
+          "title": "Increase Metal VRAM limit on Apple Silicon",
+          "retrieved_at": "2026-12-08",
+          "excerpt": "commonly around 75% of installed memory"
+        },
+        {
+          "url": "https://github.com/ggml-org/llama.cpp/discussions/2182",
+          "retrieved_at": "2026-12-08"
+        }
+      ]
+    }
+  }
+}

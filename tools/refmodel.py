@@ -14,6 +14,8 @@ Formulas follow the proposal ("Mô hình tính toán"):
   Gemma 4: full_attention layers cache global_head_dim-wide heads, and num_global_key_value_heads of them when
     attention_k_eq_v (no v_proj, but K and V are both cached); the last num_kv_shared_layers layers cache nothing
   decode upper bound = bandwidth / (active weight bytes + KV bytes read per token)
+  decode (batch 1) seconds/token = a * (bytes read per token / bandwidth) + b_s, with (a, b_s) fitted per
+    (runtime build, hardware kind, quant) from benchmarks: a fixed per-token overhead on top of the roofline
   GGUF weights use params_language (no vision tower, no MTP head) when known, + params_mtp if the GGUF kept MTP
   llama.cpp per-device weights: CPU = embedding + its layers; output device += final norm + lm_head
     (tied: + a second copy of the embedding unless the output is on the CPU)
@@ -269,6 +271,11 @@ def decode_upper_bound_tps(active_weight_bytes: float, kv_bytes_read: float, ban
     return bandwidth_gbs * 1e9 / (active_weight_bytes + kv_bytes_read)
 
 
+def decode_tps(active_weight_bytes: float, kv_bytes_read: float, bandwidth_gbs: float, a: float, b_s: float) -> float:
+    """Batch-1 decode: seconds/token = a * roofline seconds + b_s."""
+    return 1 / (a / decode_upper_bound_tps(active_weight_bytes, kv_bytes_read, bandwidth_gbs) + b_s)
+
+
 VLLM_KV_BYTES = {"f16": 2, "bf16": 2, "fp8": 1}
 TORCH_DTYPE_BYTES = {"bfloat16": 2, "float16": 2, "float32": 4}
 
@@ -376,7 +383,7 @@ def vllm_concurrency(model: dict, weight_bpw: float, kv_dtype: str, memory_gb: f
     return out
 
 
-def evaluate(case_input: dict, metric: str, efficiency: float | None = None) -> float:
+def evaluate(case_input: dict, metric: str) -> float:
     """Evaluate one golden-case input for the requested metric."""
     model = case_input["model"]
     ctx = case_input.get("context_tokens", 4096)
@@ -406,10 +413,10 @@ def evaluate(case_input: dict, metric: str, efficiency: float | None = None) -> 
     if metric == "decode_tokens_per_s":
         w = weights_bytes(active_params(model), case_input["weight_bpw"])
         kv = kv_cache_bytes(model, ctx, seqs, kv_dtype, idx_dtype)
-        upper = decode_upper_bound_tps(w, kv, case_input["bandwidth_gbs"])
-        if efficiency is None:
-            raise EngineError("no efficiency factor available for this hardware/runtime/quant")
-        return upper * efficiency
+        fit = case_input.get("decode_fit")
+        if fit is None:
+            raise EngineError("no decode fit available for this runtime/hardware/quant")
+        return decode_tps(w, kv, case_input["bandwidth_gbs"], fit["a"], fit["b_s"])
     if metric.startswith("vllm_"):
         r = vllm_concurrency(model, case_input["weight_bpw"], kv_dtype, case_input["memory_gb"],
                              case_input["gpu_memory_utilization"], case_input.get("block_size", 64), case_input["users"],

@@ -1,0 +1,61 @@
+{
+  "id": "apple-m2-pro-16c",
+  "vendor": "apple",
+  "name": "Apple M2 Pro (GPU 16 nhân)",
+  "kind": "apple_silicon",
+  "status": "provisional",
+  "notes": [
+    "Hồ sơ phục vụ fit mô hình tốc độ decode (llama.cpp #4167). Mỗi biến thể số nhân GPU một hồ sơ; memory_gb là cấu hình tối đa của biến thể."
+  ],
+  "fields": {
+    "memory_gb": {
+      "value": 32,
+      "unit": "GB",
+      "method": "vendor_spec",
+      "status": "provisional",
+      "sources": [
+        {
+          "url": "https://support.apple.com/en-us/111340",
+          "title": "MacBook Pro (14-inch, 2023) - Tech Specs",
+          "retrieved_at": "2026-12-08",
+          "excerpt": "32GB (M2 Pro or M2 Max), 64GB (M2 Max), or 96GB (M2 Max with 38‑core GPU)"
+        }
+      ],
+      "note": "Cấu hình tối đa của M2 Pro."
+    },
+    "memory_bandwidth_gbs": {
+      "value": 200,
+      "unit": "GB/s",
+      "method": "vendor_spec",
+      "status": "provisional",
+      "sources": [
+        {
+          "url": "https://www.apple.com/newsroom/2023/01/apple-unveils-m2-pro-and-m2-max-next-generation-chips-for-next-level-workflows/",
+          "title": "Apple unveils M2 Pro and M2 Max: next-generation chips for next-level workflows",
+          "retrieved_at": "2026-12-08",
+          "excerpt": "It features 200GB/s of unified memory bandwidth — twice that of M2 — and up to 32GB of low-latency unified memory."
+        },
+        {
+          "url": "https://support.apple.com/en-us/111340",
+          "title": "MacBook Pro (14-inch, 2023) - Tech Specs",
+          "retrieved_at": "2026-12-08",
+          "excerpt": "200GB/s memory bandwidth"
+        }
+      ],
+      "note": "Apple ghi 200GB/s cho M2 Pro, không tách theo số nhân GPU."
+    },
+    "gpu_cores": {
+      "value": 16,
+      "method": "vendor_spec",
+      "status": "provisional",
+      "sources": [
+        {
+          "url": "https://support.apple.com/en-us/111340",
+          "title": "MacBook Pro (14-inch, 2023) - Tech Specs",
+          "retrieved_at": "2026-12-08",
+          "excerpt": "16-core GPU,19-core GPU"
+        }
+      ]
+    }
+  }
+}

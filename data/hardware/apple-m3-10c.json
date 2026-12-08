@@ -1,0 +1,67 @@
+{
+  "id": "apple-m3-10c",
+  "vendor": "apple",
+  "name": "Apple M3 (GPU 10 nhân)",
+  "kind": "apple_silicon",
+  "status": "provisional",
+  "notes": [
+    "Hồ sơ phục vụ fit mô hình tốc độ decode (llama.cpp #4167). Mỗi biến thể số nhân GPU một hồ sơ; memory_gb là cấu hình tối đa của biến thể."
+  ],
+  "fields": {
+    "memory_gb": {
+      "value": 24,
+      "unit": "GB",
+      "method": "vendor_spec",
+      "status": "provisional",
+      "sources": [
+        {
+          "url": "https://www.apple.com/newsroom/2023/10/apple-unveils-m3-m3-pro-and-m3-max-the-most-advanced-chips-for-a-personal-computer/",
+          "title": "Apple unveils M3, M3 Pro, and M3 Max",
+          "retrieved_at": "2026-12-08",
+          "excerpt": "And it supports up to 24GB of unified memory."
+        },
+        {
+          "url": "https://support.apple.com/en-us/117735",
+          "title": "MacBook Pro (14-inch, M3, Nov 2023) - Tech Specs",
+          "retrieved_at": "2026-12-08",
+          "excerpt": "16GB or 24GB"
+        }
+      ],
+      "note": "Cấu hình tối đa của M3."
+    },
+    "memory_bandwidth_gbs": {
+      "value": 100,
+      "unit": "GB/s",
+      "method": "vendor_spec",
+      "status": "provisional",
+      "sources": [
+        {
+          "url": "https://support.apple.com/en-us/117735",
+          "title": "MacBook Pro (14-inch, M3, Nov 2023) - Tech Specs",
+          "retrieved_at": "2026-12-08",
+          "excerpt": "100GB/s memory bandwidth"
+        }
+      ],
+      "note": "Newsroom M3 không ghi băng thông; số lấy từ tech specs MacBook Pro 14 (M3, Nov 2023)."
+    },
+    "gpu_cores": {
+      "value": 10,
+      "method": "vendor_spec",
+      "status": "provisional",
+      "sources": [
+        {
+          "url": "https://www.apple.com/newsroom/2023/10/apple-unveils-m3-m3-pro-and-m3-max-the-most-advanced-chips-for-a-personal-computer/",
+          "title": "Apple unveils M3, M3 Pro, and M3 Max",
+          "retrieved_at": "2026-12-08",
+          "excerpt": "It has a 10-core GPU featuring the next-generation architecture"
+        },
+        {
+          "url": "https://support.apple.com/en-us/117735",
+          "title": "MacBook Pro (14-inch, M3, Nov 2023) - Tech Specs",
+          "retrieved_at": "2026-12-08",
+          "excerpt": "10-core GPU"
+        }
+      ]
+    }
+  }
+}

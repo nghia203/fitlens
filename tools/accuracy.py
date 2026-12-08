@@ -24,7 +24,7 @@ import refmodel  # noqa: E402
 from common import ROOT, iter_data_files, load_json, load_policy  # noqa: E402
 
 REPORTS = ROOT / "reports"
-TS_METRICS = {"kv_cache_bytes", "recurrent_state_bytes", "layer_kv_cache_bytes", "layer_recurrent_state_bytes", "device_kv_cache_bytes", "device_weights_bytes", "weights_bytes", "active_weights_bytes", "vllm_kv_pool_blocks", "vllm_users_served", "vllm_decode_tokens_per_s_per_user"}
+TS_METRICS = {"kv_cache_bytes", "recurrent_state_bytes", "layer_kv_cache_bytes", "layer_recurrent_state_bytes", "device_kv_cache_bytes", "device_weights_bytes", "weights_bytes", "active_weights_bytes", "vllm_kv_pool_blocks", "vllm_users_served", "vllm_decode_tokens_per_s_per_user", "decode_tokens_per_s"}
 GATE1_MIN_MEMORY_CASES = 30
 
 
@@ -80,53 +80,73 @@ def resolve_bpw(quant: str) -> float:
     raise refmodel.EngineError(f"no bpw entry for quant {quant}")
 
 
-def efficiency_leave_one_out(case: dict, policy: dict) -> float | None:
-    """Median (measured / roofline upper bound) from OTHER benchmarks on the same hardware+runtime+quant.
+def hardware_kind(hardware_id: str) -> str:
+    from common import DATA
+    path = DATA / "hardware" / f"{hardware_id}.json"
+    if not path.exists():
+        raise refmodel.EngineError(f"no hardware profile {hardware_id}")
+    return load_json(path)["kind"]
 
-    Grouped by quant because the ratio differs per quant family (llama.cpp Metal, M2 Ultra 76c:
-    F16 ~0.69, Q8_0 ~0.60, Q4_0 ~0.45), so pooling quants would breach max_spread_pct anyway.
 
-    The case's own measurement is excluded so a speed case can never be fitted to itself.
-    Returns None unless the policy's min_samples and max_spread_pct are met.
+def decode_fit_leave_one_out(case: dict, policy: dict) -> dict | None:
+    """Least-squares fit of  seconds/token = a * roofline seconds + b_s  over OTHER benchmarks.
+
+    Grouped by (runtime, runtime version, hardware kind, quant): one flat efficiency factor per chip does not
+    hold (llama.cpp 8e672ef, Apple Q4_0: measured/roofline ~0.80 at 68 GB/s, ~0.40 at 800 GB/s), while a fixed
+    per-token overhead on top of the roofline fits across chips. Newer builds are faster, so builds are not pooled.
+
+    The case's own benchmark is excluded so a speed case is never fitted to itself.
+    Returns None unless the policy's min_samples and min_distinct_bandwidths are met and a > 0, b_s >= 0.
     """
-    rules = policy["datasets"]["benchmarks"]["use_in_efficiency_factor_when"]
-    inp = case["input"]
-    ratios = []
-    for path in iter_data_files("benchmarks"):
-        b = load_json(path)
-        if b["status"] == "candidate" or b["hardware_id"] != inp.get("hardware_id"):
+    rules = policy["datasets"]["benchmarks"]["use_in_decode_fit_when"]
+    benches = [load_json(p) for p in iter_data_files("benchmarks")]
+    own = next((b for b in benches if b["id"] == case["input"].get("benchmark_id")), None)
+    if own is None:
+        return None
+    try:
+        own_kind = hardware_kind(own["hardware_id"])
+    except refmodel.EngineError:
+        return None
+    xs, ys, bandwidths = [], [], set()
+    for b in benches:
+        if b["status"] == "candidate" or b["id"] == own["id"] or b["quant"] != own["quant"]:
             continue
-        if b["runtime"]["name"].replace(".", "-").lower() != str(inp.get("runtime", "")).lower():
+        if (b["runtime"]["name"], b["runtime"].get("version")) != (own["runtime"]["name"], own["runtime"].get("version")):
             continue
-        if b["quant"] != inp.get("quant"):
-            continue
-        if b["id"] == inp["benchmark_id"]:
-            continue  # leave one out: never fit a speed case to its own measurement
         measured = b["metrics"].get("decode_tokens_per_s")
         if measured is None:
             continue
         try:
+            if hardware_kind(b["hardware_id"]) != own_kind:
+                continue
             model = resolve_model(b["model_ref"])
-            w = refmodel.weights_bytes(refmodel.active_params(model), resolve_bpw(b["quant"]))
-            upper = refmodel.decode_upper_bound_tps(w, 0.0, resolve_bandwidth(b["hardware_id"]))
+            bw = resolve_bandwidth(b["hardware_id"])
+            ctx = (b.get("settings") or {}).get("gen_tokens", 0) // 2  # llama-bench tg starts from an empty cache
+            read = (refmodel.weights_bytes(refmodel.active_params(model), resolve_bpw(b["quant"]))
+                    + refmodel.kv_cache_bytes(model, ctx, 1, "f16"))
         except refmodel.EngineError:
             continue
-        ratios.append(measured / upper)
-    if len(ratios) < rules["min_samples"]:
+        xs.append(read / (bw * 1e9))
+        ys.append(1 / measured)
+        bandwidths.add(bw)
+    if len(xs) < rules["min_samples"] or len(bandwidths) < rules["min_distinct_bandwidths"]:
         return None
-    med = statistics.median(ratios)
-    if (max(ratios) - min(ratios)) / med * 100 > rules["max_spread_pct"]:
-        return None
-    return med
+    a, b_s = statistics.linear_regression(xs, ys)
+    return {"a": a, "b_s": b_s} if a > 0 and b_s >= 0 else None
 
 
-def resolve_case_input(case: dict) -> dict:
+def resolve_case_input(case: dict, policy: dict) -> dict:
     """Fill model shape, bandwidth and bpw from data/ when the case references profiles."""
     inp = dict(case["input"])
     if "ref" in inp.get("model", {}):
         inp["model"] = resolve_model(inp["model"]["ref"])
     if case["expected"]["metric"].endswith("_per_s"):
-        inp.setdefault("bandwidth_gbs", resolve_bandwidth(inp["hardware_id"]))
+        if "bandwidth_gbs" not in inp:
+            inp["bandwidth_gbs"] = resolve_bandwidth(inp["hardware_id"])
+    if case["expected"]["metric"] == "decode_tokens_per_s" and "decode_fit" not in inp:
+        fit = decode_fit_leave_one_out(case, policy)
+        if fit:
+            inp["decode_fit"] = fit
     if "weight_bpw" not in inp and (case["expected"]["metric"].endswith("_per_s") or "weights" in case["expected"]["metric"]):
         inp["weight_bpw"] = resolve_bpw(inp["quant"])
     return inp
@@ -155,7 +175,7 @@ def main() -> int:
     resolved: dict[str, dict | Exception] = {}
     for c in cases:
         try:
-            resolved[c["id"]] = resolve_case_input(c)
+            resolved[c["id"]] = resolve_case_input(c, policy)
         except (refmodel.EngineError, KeyError) as exc:
             resolved[c["id"]] = exc
     ts = run_ts([
@@ -172,8 +192,7 @@ def main() -> int:
             inp = resolved[c["id"]]
             if isinstance(inp, Exception):
                 raise inp
-            eff = efficiency_leave_one_out(c, policy) if metric.endswith("_per_s") else None
-            py = refmodel.evaluate(inp, metric, efficiency=eff)
+            py = refmodel.evaluate(inp, metric)
             row["python"] = py
             row["error_pct"] = pct_err(py, want)
         except (refmodel.EngineError, KeyError) as exc:

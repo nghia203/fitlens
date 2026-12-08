@@ -1,0 +1,85 @@
+{
+  "id": "apple-m1-max-24c",
+  "vendor": "apple",
+  "name": "Apple M1 Max (GPU 24 nhân)",
+  "kind": "apple_silicon",
+  "status": "provisional",
+  "notes": [
+    "Hồ sơ phục vụ fit mô hình tốc độ decode (llama.cpp #4167). Mỗi biến thể số nhân GPU một hồ sơ; memory_gb là cấu hình tối đa của biến thể."
+  ],
+  "fields": {
+    "memory_gb": {
+      "value": 64,
+      "unit": "GB",
+      "method": "vendor_spec",
+      "status": "provisional",
+      "sources": [
+        {
+          "url": "https://www.apple.com/newsroom/2021/10/introducing-m1-pro-and-m1-max-the-most-powerful-chips-apple-has-ever-built/",
+          "title": "Introducing M1 Pro and M1 Max: the most powerful chips Apple has ever built",
+          "retrieved_at": "2026-12-08",
+          "excerpt": "This allows M1 Max to be configured with up to 64GB of fast unified memory."
+        },
+        {
+          "url": "https://support.apple.com/en-us/111900",
+          "title": "Mac Studio (2022) - Tech Specs",
+          "retrieved_at": "2026-12-08",
+          "excerpt": "32GB unified memory, Configurable to: 64GB"
+        }
+      ],
+      "note": "Cấu hình tối đa của M1 Max (cả bản 24 và 32 nhân GPU trên Mac Studio 2022)."
+    },
+    "memory_bandwidth_gbs": {
+      "value": 400,
+      "unit": "GB/s",
+      "method": "vendor_spec",
+      "status": "provisional",
+      "sources": [
+        {
+          "url": "https://www.apple.com/newsroom/2021/10/introducing-m1-pro-and-m1-max-the-most-powerful-chips-apple-has-ever-built/",
+          "title": "Introducing M1 Pro and M1 Max: the most powerful chips Apple has ever built",
+          "retrieved_at": "2026-12-08",
+          "excerpt": "M1 Max delivers up to 400GB/s of memory bandwidth"
+        },
+        {
+          "url": "https://support.apple.com/en-us/111900",
+          "title": "Mac Studio (2022) - Tech Specs",
+          "retrieved_at": "2026-12-08",
+          "excerpt": "400GB/s memory bandwidth"
+        }
+      ],
+      "note": "Newsroom ghi 'up to 400GB/s'; tech specs Mac Studio (2022) ghi '400GB/s memory bandwidth' cho M1 Max (bản cơ sở 24 nhân GPU, tuỳ chọn 32 nhân), không tách theo số nhân GPU."
+    },
+    "gpu_cores": {
+      "value": 24,
+      "method": "vendor_spec",
+      "status": "provisional",
+      "sources": [
+        {
+          "url": "https://support.apple.com/en-us/111900",
+          "title": "Mac Studio (2022) - Tech Specs",
+          "retrieved_at": "2026-12-08",
+          "excerpt": "24-core GPU"
+        }
+      ]
+    },
+    "gpu_memory_fraction_default": {
+      "value": 0.75,
+      "method": "secondary_source",
+      "status": "candidate",
+      "note": "Áp cho cấu hình bộ nhớ tối đa (> 32 GiB): macOS giữ lại 25% khi RAM > 32 GiB và khoảng 1/3 khi RAM <= 32 GiB, nên cấu hình nhỏ hơn của chip này có thể khác. Apple không công bố số này; nâng được bằng sysctl iogpu.wired_limit_mb. Cách làm chép từ apple-m4-max; cả hai nguồn không chính thức.",
+      "sources": [
+        {
+          "url": "https://llmconfigurator.com/en/guides/troubleshooting/increase-metal-vram-limit-apple-silicon",
+          "title": "Increase Metal VRAM limit on Apple Silicon",
+          "retrieved_at": "2026-12-08",
+          "excerpt": "commonly around 75% of installed memory"
+        },
+        {
+          "url": "https://github.com/ggml-org/llama.cpp/discussions/2182",
+          "retrieved_at": "2026-12-08"
+        }
+      ]
+    }
+  }
+}

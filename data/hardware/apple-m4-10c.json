@@ -1,0 +1,55 @@
+{
+  "id": "apple-m4-10c",
+  "vendor": "apple",
+  "name": "Apple M4 (GPU 10 nhân)",
+  "kind": "apple_silicon",
+  "status": "provisional",
+  "notes": [
+    "Hồ sơ phục vụ fit mô hình tốc độ decode (llama.cpp #4167). Mỗi biến thể số nhân GPU một hồ sơ; memory_gb là cấu hình tối đa của biến thể."
+  ],
+  "fields": {
+    "memory_gb": {
+      "value": 32,
+      "unit": "GB",
+      "method": "vendor_spec",
+      "status": "provisional",
+      "sources": [
+        {
+          "url": "https://support.apple.com/en-us/121555",
+          "title": "Mac mini (2024) - Tech Specs",
+          "retrieved_at": "2026-12-08",
+          "excerpt": "16GB unified memory, Configurable to: 24GB or 32GB"
+        }
+      ],
+      "note": "Cấu hình tối đa của M4 trên Mac mini (2024)."
+    },
+    "memory_bandwidth_gbs": {
+      "value": 120,
+      "unit": "GB/s",
+      "method": "vendor_spec",
+      "status": "provisional",
+      "sources": [
+        {
+          "url": "https://support.apple.com/en-us/121555",
+          "title": "Mac mini (2024) - Tech Specs",
+          "retrieved_at": "2026-12-08",
+          "excerpt": "120GB/s memory bandwidth"
+        }
+      ],
+      "note": "Newsroom M4 (05/2024) không ghi số GB/s; số lấy từ tech specs Mac mini (2024)."
+    },
+    "gpu_cores": {
+      "value": 10,
+      "method": "vendor_spec",
+      "status": "provisional",
+      "sources": [
+        {
+          "url": "https://support.apple.com/en-us/121555",
+          "title": "Mac mini (2024) - Tech Specs",
+          "retrieved_at": "2026-12-08",
+          "excerpt": "10-core GPU"
+        }
+      ]
+    }
+  }
+}

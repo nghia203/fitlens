@@ -1,0 +1,31 @@
+{
+  "id": "m1-ultra-48c-llama2-7b-f16",
+  "status": "provisional",
+  "origin": "community_thread",
+  "hardware_id": "apple-m1-ultra-48c",
+  "model_ref": "NousResearch/Llama-2-7b-hf (GGUF F16, cùng kiến trúc với ggml-org/Llama-2-7B-GGUF)",
+  "quant": "F16",
+  "runtime": {
+    "name": "llama.cpp",
+    "version": "commit 8e672ef",
+    "flags": "llama-bench -p 512 -n 128 -ngl 99"
+  },
+  "settings": {
+    "prompt_tokens": 512,
+    "gen_tokens": 128,
+    "batch": 1,
+    "gpu_layers": 99
+  },
+  "metrics": {
+    "prefill_tokens_per_s": 875.81,
+    "decode_tokens_per_s": 33.92
+  },
+  "sources": [
+    {
+      "url": "https://github.com/ggml-org/llama.cpp/discussions/4167",
+      "title": "Performance of llama.cpp on Apple Silicon M-series",
+      "retrieved_at": "2026-12-08",
+      "excerpt": "Bảng Summary (cột Chip | BW | GPU Cores | F16 PP | F16 TG | Q8_0 PP | Q8_0 TG | Q4_0 PP | Q4_0 TG | commit): ✅ M1 Ultra [^1] | 800 | 48 | 875.81 | 33.92 | 783.45 | 55.69 | 772.24 | 74.93 | 8e672ef"
+    }
+  ]
+}
