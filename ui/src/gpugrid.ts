@@ -59,7 +59,7 @@ export function gridInput(d: UiData, c: GridConfig): GridInput {
   const hw = c.gpus.map((id) => d.hardware.find((h) => h.id === id));
   if (!m || !q || !hw.length || hw.some((h) => !h)) throw new Error("cấu hình không có trong dữ liệu");
   return {
-    fit: { model: shapeOf(m), weightBpw: q.entry.value as number, kvDtype: c.kv, contextTokens: c.ctx, sequences: c.seq, nUbatch: LLAMA_DEFAULT_N_UBATCH, relErr: d.relErr.value }, // shortcut: llama.cpp default -ub, see fitInput
+    fit: { model: shapeOf(m), weightBpw: q.entry.value as number, kvDtype: c.kv, contextTokens: c.ctx, sequences: c.seq, nUbatch: c.ub ?? LLAMA_DEFAULT_N_UBATCH, relErr: d.relErr.value },
     gpus: hw.map((h) => ({ memoryGb: h!.fields.memory_gb.value as number, gpuMemoryFraction: h!.fields.gpu_memory_fraction_default?.value as number | undefined })),
     ramGb: c.ram, nGpuLayers: c.ngl, tensorSplit: tensorSplit(d, c),
   };

@@ -94,6 +94,7 @@ test("view 4 DeepSeek-V4: per-layer compressed formula, totals match formula-dee
   const c: LayerConfig = { model: m.id, quant: "Q8_0", kv: g.input.kv_dtype, ctx: g.input.context_tokens, seq: g.input.sequences };
   const res = buildLayers(layersInput(d, c));
   assert.equal(res.kv.typical, g.expected.value);
+  assert.equal(summary(res, "GB", false), "43 layer: 21 nén 4 + indexer (CSA), 20 nén 128 (HCA), 2 chỉ cửa sổ trượt (không nén)");
   const [csa] = layerDetails(d, c, res, 2, "GB");
   assert.match(csa.formula, /index_head_dim/);
   assert.match(csa.formula, /compress_ratios\[2\] = 4/);
@@ -117,4 +118,15 @@ test("view 4 nemotron_h: Mamba2 layers show their state formula, MoE layers cach
   assert.match(kv.formula, /layer mamba không giữ K\/V/);
   assert.match(rec.formula, /mamba_num_heads × mamba_head_dim/);
   assert.match(layerDetails(d, c, lr, 1, "GB")[0].formula, /MoE\/MLP/);
+});
+
+test("view 4 -ub control: Gemma-4-31B at -ub 1024 reproduces the real llama.cpp log (#21690), the default 512 does not", () => {
+  const g = read("data/golden/formula-gemma4-31b-swa-llamacpp-ub1024-q4-0-128k.json");
+  const m = read("data/models/google--gemma-4-31b-it.json");
+  const d: UiData = { ...data, models: [{ id: m.id, status: m.status, attention: m.architecture.attention, fields: m.fields }] };
+  const c: LayerConfig = { model: m.id, quant: "Q8_0", kv: g.input.kv_dtype, ctx: g.input.context_tokens, seq: g.input.sequences };
+  assert.equal(buildLayers(layersInput(d, { ...c, ub: 1024 })).kv.typical, g.expected.value);
+  assert.ok(buildLayers(layersInput(d, c)).kv.typical < g.expected.value); // default 512: SWA window 1536 cells, not 2048
+  const sliding = layerDetails(d, { ...c, ub: 1024 }, buildLayers(layersInput(d, { ...c, ub: 1024 })), 0, "GB")[0];
+  assert.match(sliding.formula, /n_ubatch 1024/);
 });

@@ -28,6 +28,7 @@ FitLens không chọn một trong hai. Nó **tách dữ liệu thành các trạ
 Cấu hình trong `discovery` của [`data/policy/freshness.yaml`](../data/policy/freshness.yaml).
 
 - **Model**: chỉ nhận model **open weight** (file trọng số tải được công khai, kể cả repo gated chỉ cần đồng ý license) và **ra đời từ 2026-01-01 trở đi** (tính theo ngày tạo repo gốc trên Hugging Face; bản quant/fine-tune tính theo model gốc). Model cũ hơn đã có hồ sơ không xoá mà chuyển dần sang `deprecated`. Chỉ nhận **LLM decoder** (`pipeline_tag` trên Hugging Face thuộc `allowed_pipeline_tags`: `text-generation`, `image-text-to-text` cho LLM có vision như Qwen3.5, hoặc `any-to-any` cho LLM đa phương thức nhỏ như Gemma 4 E2B/E4B/12B; `discover` truy vấn từng tag); model embedding, reranker và các tác vụ khác bị `hf_fetch.py profile` từ chối, kể cả khi `config.json` ghi kiến trúc `...ForCausalLM`.
+- **Model drafter**: repo "assistant" của Gemma 4 (4 layer, `num_kv_shared_layers` = số layer, dùng chung KV với model chính để speculative decoding) **không được liệt kê** như model riêng; `hf_fetch.py` từ chối model có `num_kv_shared_layers == num_hidden_layers`. Quyết định của nghia203, 2026-12-09. Nếu sau này cần hỗ trợ speculative decoding, thiết kế riêng: trọng số drafter cộng vào model chính, không cộng KV (cần đổi schema, engine, UI).
 - **Phần cứng**: danh sách GPU cần có hồ sơ lấy từ các GPU đang cho thuê trên **vast.ai**. vast.ai chỉ dùng để chọn GPU nào; thông số (VRAM, băng thông, TFLOPS) vẫn lấy từ trang của hãng như mục dưới.
 
 ## Mỗi loại dữ liệu một nhịp

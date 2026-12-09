@@ -1,4 +1,4 @@
-import { clampContext, UNVERIFIED, renderWarning, warnTag, type Detail, type UiData, type Unit } from "./fitbar.ts";
+import { parseUb, clampContext, UNVERIFIED, renderWarning, warnTag, type Detail, type UiData, type Unit } from "./fitbar.ts";
 import {
   caveats, fmtMsRange, fmtTps, PART_LABEL, rooflineDetails, rooflineInput, summary, TITLE,
   type DetailKey, type Roofline, type RooflineConfig, type TimePart,
@@ -56,6 +56,7 @@ const cfg: RooflineConfig = {
   hw: pick("hw", data.hardware.map((h) => h.id)),
   quant: pick("quant", data.quants.map((x) => x.id)),
   ctx: Number(q.get("ctx")) > 0 ? Math.floor(Number(q.get("ctx"))) : 4096,
+  ub: parseUb(q),
 };
 let unit: Unit = q.get("unit") === "GiB" ? "GiB" : "GB";
 let theme: ThemeName = q.get("theme") === "dark" || (!q.get("theme") && matchMedia("(prefers-color-scheme: dark)").matches) ? "dark" : "light";
@@ -75,12 +76,15 @@ select("model", data.models.map((m) => ({ id: m.id, label: m.id + tag(m.status) 
 select("hw", data.hardware.map((h) => ({ id: h.id, label: h.name + tag(h.status) })), cfg.hw, (v) => { cfg.hw = v; update(); });
 select("quant", data.quants.map((x) => ({ id: x.id, label: `${x.id} (${x.entry.value} bpw)` + tag(x.entry.status) })), cfg.quant, (v) => { cfg.quant = v; update(); });
 const ctxIn = $("ctx") as HTMLInputElement;
+const ubIn = $("ub") as HTMLInputElement;
+ubIn.value = String(cfg.ub);
+ubIn.onchange = () => { if (Number(ubIn.value) >= 1) { cfg.ub = Math.floor(Number(ubIn.value)); update(); } };
 ctxIn.onchange = () => { if (Number(ctxIn.value) >= 1) { cfg.ctx = Math.floor(Number(ctxIn.value)); update(); } };
 $("unit").onclick = () => { unit = unit === "GB" ? "GiB" : "GB"; update(); };
 $("theme").onclick = () => { theme = theme === "dark" ? "light" : "dark"; update(); };
 
 function syncUrl() {
-  const p = new URLSearchParams({ ...cfg, ctx: String(cfg.ctx), unit, theme });
+  const p = new URLSearchParams({ ...cfg, ctx: String(cfg.ctx), ub: String(cfg.ub), unit, theme });
   if (selected) p.set("part", selected);
   history.replaceState(null, "", `?${p}`);
 }

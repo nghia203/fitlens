@@ -12,9 +12,9 @@ export const TITLE = "Nhanh tới đâu, nghẽn ở đâu?";
 export const KV_DTYPE: KvDtype = "f16";
 export const NO_FIT = "Chỉ là trần lý thuyết — chưa có số đo để ước tốc độ thực cho phần cứng/quant này";
 
-export interface RooflineConfig { model: string; hw: string; quant: string; ctx: number }
+export interface RooflineConfig { model: string; hw: string; quant: string; ctx: number; ub?: number }
 export interface RooflineInput {
-  model: ModelShape; weightBpw: number; bandwidthGBs: number; contextTokens: number; xMax: number;
+  model: ModelShape; weightBpw: number; bandwidthGBs: number; contextTokens: number; xMax: number; nUbatch?: number;
   relErr: RelErr; fit: DecodeFit | null; speedRelErr: number | null;
 }
 export type TimePart = "weights" | "kv" | "overhead";
@@ -45,7 +45,7 @@ export function rooflineInput(d: UiData, c: RooflineConfig): RooflineInput {
   if (!xMax) throw new Error("hồ sơ model chưa có max_context");
   const f = findFit(d, c);
   return {
-    model: shapeOf(m), weightBpw: q.entry.value as number, bandwidthGBs: bw, contextTokens: c.ctx, xMax,
+    model: shapeOf(m), weightBpw: q.entry.value as number, bandwidthGBs: bw, contextTokens: c.ctx, xMax, nUbatch: c.ub ?? LLAMA_DEFAULT_N_UBATCH,
     relErr: d.relErr.value, fit: f && { a: f.a, b_s: f.b_s }, speedRelErr: d.speedRelErr?.value ?? null,
   };
 }
@@ -53,7 +53,7 @@ export function rooflineInput(d: UiData, c: RooflineConfig): RooflineInput {
 export function buildRoofline(i: RooflineInput, samples = 64): Roofline {
   const fit = i.fit ?? { a: 1, b_s: 0 };
   const w = asRange(weightsBytes(activeParams(i.model), i.weightBpw), errFor(i.relErr, "weights"));
-  const kvAt = (ctx: number) => asRange(kvCacheBytes(i.model, ctx, 1, KV_DTYPE, KV_DTYPE, LLAMA_DEFAULT_N_UBATCH) /* shortcut: llama.cpp default -ub, see fitInput */, errFor(i.relErr, "kv"));
+  const kvAt = (ctx: number) => asRange(kvCacheBytes(i.model, ctx, 1, KV_DTYPE, KV_DTYPE, i.nUbatch ?? LLAMA_DEFAULT_N_UBATCH), errFor(i.relErr, "kv"));
   // More bytes = lower ceiling: the ceiling's low end uses the high end of the byte ranges.
   const upperAt = (kv: Range): Range => ({
     low: decodeUpperBoundTps(w.high, kv.high, i.bandwidthGBs),
