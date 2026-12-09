@@ -13,8 +13,9 @@ Repo này là bộ khung để Claude Code phát triển FitLens (website trực
 | Quyền | `.claude/settings.json` | Cho phép tool và domain nguồn chính thức; cấm TechPowerUp, proxy, force push |
 | MCP | `.mcp.json` | Hugging Face MCP server (cần `HF_TOKEN`) |
 | Chính sách dữ liệu | `data/policy/freshness.yaml`, `docs/data-policy.md` | Nhịp cập nhật, SLO, điều kiện auto-merge, ngưỡng cổng |
-| Công cụ | `tools/` | `validate_data`, `accuracy`, `freshness_report`, `diff_guard`, `hf_fetch`, `promote`, `refmodel` |
+| Công cụ | `tools/` | `validate_data`, `accuracy`, `freshness_report`, `diff_guard`, `hf_fetch`, `verify_hf`, `promote`, `refmodel`, `build_ui_data`, `import_llama_bench` |
 | Engine | `engine/` | Công thức TypeScript + test; Python `tools/refmodel.py` là bản đối chiếu |
+| Giao diện | `ui/` | 8 trang view dùng chung thanh nav `ui/src/site.ts`; build bằng `npm run ui:build`, deploy GitHub Pages khi merge vào `main` |
 | Workflow | `.github/workflows/` | CI + cập nhật theo lịch bằng `anthropics/claude-code-action@v1` |
 
 ## Luồng cập nhật dữ liệu
@@ -74,12 +75,21 @@ Lịch mặc định (UTC): model 02:17 hằng ngày; phần cứng thứ Hai 03
 
 ## Trạng thái hiện tại và việc tiếp theo
 
-Đã chạy và xanh: validator (14 file), 4 golden case `formula` khớp giữa TypeScript và Python, 7 test engine, 6 test parser, các hook (giả lập sự kiện), diff guard (giả lập PR).
+Cập nhật 2026-12-09. Số liệu lấy từ `freshness_report.py`, `accuracy.py` và các lệnh test.
 
-Chưa làm hoặc chưa kiểm được ở đây:
+Đã chạy và xanh:
 
-- `tools/hf_fetch.py` chưa chạy với Hugging Face thật (môi trường dựng harness không có mạng). Tham số `sort`/`filter` của API liệt kê model cần đối chiếu với https://huggingface.co/.well-known/openapi.md ở lần chạy đầu.
-- `excerpt` trong dữ liệu mẫu được ghi từ bản tóm tắt trang nguồn; lần chạy `/verify-data` đầu tiên phải trích lại nguyên văn.
-- Chưa có ca đo bộ nhớ thật nào (cổng 1 của lộ trình cần 30). Nguồn tốt nhất: log `llama_kv_cache: size = …` của llama.cpp và log khởi động của vLLM.
-- Hệ số hiệu suất tốc độ cần ≥ 3 benchmark cùng phần cứng + runtime; ca tốc độ M2 Ultra đang `candidate` vì thiếu hồ sơ Llama-2-7B.
-- Chưa có thư mục `ui/`, dữ liệu giá (`data/prices`), và `npm run typecheck` cần `npm i -D typescript @types/node`.
+- `validate_data`: 482 file, 0 lỗi. 65 test Python và 95 test TypeScript (engine + UI) qua. Cổng độ chính xác qua.
+- Dữ liệu model: 38 `verified`, 6 `provisional`, 15 `candidate`. Model chạy qua `hf_fetch.py` + `verify_hf.py` + `promote.py` (không cần LLM cho hồ sơ model).
+- Golden case: 64 ca đo bộ nhớ thật `verified` (log `llama_kv_cache` của llama.cpp; vượt cổng 1 của lộ trình, cần 30), 96 ca tốc độ `verified` (Apple Silicon, NVIDIA CUDA, AMD ROCm), 8 ca `formula` `verified`. Sai số trung vị: bộ nhớ 0,0%, tốc độ khoảng 4%.
+- Kiến trúc engine hỗ trợ (`engine/supported.json`): qwen3, qwen3_next, qwen3_5 (dense + MoE), deepseek_v3, deepseek_v32, deepseek_v4, gpt_oss, gemma4_text, olmo3, olmicro, aion_instruct. DeepSeek-V4 (attention `compressed`) và cache sliding window có đệm `n_ubatch` của llama.cpp đã có.
+- Giao diện: 8 view, build được và deploy lên GitHub Pages.
+
+Chưa làm hoặc còn hạn chế:
+
+- Model bị chặn vì engine chưa hỗ trợ (xem `reports/needs/`, 17 file): `nemotron_h` (Nemotron 3 Super/Ultra/Nano/Lightning), `gemma4_unified_text` (Gemma 4 12B), `deepseek_v41` (V4.1), `qwen4_*`, `granite`, `mistral_large4`, kiến trúc byte-level của allenai (Bolmo, Bwen, Blama). Các bản "assistant" của Gemma 4 là drafter dùng chung KV với model chính, cần quyết định thiết kế trước.
+- Chưa có số đo thật cho DeepSeek-V4; 3 golden `formula` V4 ở `provisional`.
+- Ca tốc độ AMD RX 7800 XT và RX 9070 vẫn `candidate`: hai build llama.cpp cách nhau 152, vượt `pool_builds_within` 150. Ca NVIDIA RTX 2060 SUPER lệch khoảng 42%, còn trong ngưỡng nhưng gần sát.
+- Chưa mô hình hoá: `-ub` do người dùng chọn (UI mặc định 512), `--swa-full`, `--no-kv-unified` nhiều chuỗi, speculative decoding, lớp MTP trong GGUF, vLLM cho attention `compressed`.
+- `data/prices` mới có hai bản ghi Azure H100.
+- `engine/supported.json` chỉ nhận kiến trúc có golden case; thêm kiến trúc mới theo `/add-architecture`.
