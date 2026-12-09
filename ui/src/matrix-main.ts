@@ -1,6 +1,6 @@
 import type { FitResult } from "../../engine/src/fit.ts";
 import type { KvDtype } from "../../engine/src/memory.ts";
-import { UNVERIFIED, type Config, type Detail, type UiData, type Unit, renderWarning, warnTag } from "./fitbar.ts";
+import { parseUb, UNVERIFIED, type Config, type Detail, type UiData, type Unit, renderWarning, warnTag } from "./fitbar.ts";
 import { buildMatrix, gridInputs, SYMBOL, TITLE, VERDICT_LABEL, type Cell, type Matrix } from "./matrix.ts";
 import { applyTheme, type ThemeName } from "./theme.ts";
 
@@ -47,6 +47,7 @@ const cfg: Config = {
   kv: pick("kv", ["f16", ...kvDtypes]) as KvDtype,
   ctx: 0, // unused: columns are contexts
   seq: Number(q.get("seq")) > 0 ? Math.floor(Number(q.get("seq"))) : 1,
+  ub: parseUb(q),
 };
 let unit: Unit = q.get("unit") === "GiB" ? "GiB" : "GB";
 let theme: ThemeName = q.get("theme") === "dark" || (!q.get("theme") && matchMedia("(prefers-color-scheme: dark)").matches) ? "dark" : "light";
@@ -68,11 +69,14 @@ select("kv", kvDtypes.map((k) => ({ id: k, label: k })), cfg.kv, (v) => { cfg.kv
 const seq = $("seq") as HTMLInputElement;
 seq.value = String(cfg.seq);
 seq.onchange = () => { if (Number(seq.value) >= 1) { cfg.seq = Math.floor(Number(seq.value)); update(); } };
+const ub = $("ub") as HTMLInputElement;
+ub.value = String(cfg.ub);
+ub.onchange = () => { if (Number(ub.value) >= 1) { cfg.ub = Math.floor(Number(ub.value)); update(); } };
 $("unit").onclick = () => { unit = unit === "GB" ? "GiB" : "GB"; update(); };
 $("theme").onclick = () => { theme = theme === "dark" ? "light" : "dark"; update(); };
 
 function syncUrl() {
-  const p = new URLSearchParams({ model: cfg.model, hw: cfg.hw, kv: cfg.kv, seq: String(cfg.seq), unit, theme });
+  const p = new URLSearchParams({ model: cfg.model, hw: cfg.hw, kv: cfg.kv, seq: String(cfg.seq), ub: String(cfg.ub), unit, theme });
   if (sel) p.set("cell", sel);
   history.replaceState(null, "", `?${p}`);
 }

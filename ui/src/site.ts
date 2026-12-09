@@ -14,7 +14,7 @@ export const PAGES = [
   ["matrix.html", matrix], ["serve.html", serve], ["roofline.html", roofline], ["compare.html", compare],
 ] as const;
 
-const SHARED = ["model", "hw", "quant", "kv", "ctx", "seq", "unit", "theme"];
+const SHARED = ["model", "hw", "quant", "kv", "ctx", "seq", "ub", "unit", "theme"];
 
 // Query string for `page`, built from the current one. Compare packs model,hw,quant,ctx into `c`; the GPU grid lists `gpus`.
 export function carry(from: URLSearchParams, page: string): URLSearchParams {

@@ -1,6 +1,6 @@
 import type { FitResult } from "../../engine/src/fit.ts";
 import type { KvDtype } from "../../engine/src/memory.ts";
-import { clampContext, buildView, fitInput, fmt, TITLE, UNVERIFIED, type Config, type Detail, type UiData, type Unit, type View, renderWarning, warnTag } from "./fitbar.ts";
+import { parseUb, clampContext, buildView, fitInput, fmt, TITLE, UNVERIFIED, type Config, type Detail, type UiData, type Unit, type View, renderWarning, warnTag } from "./fitbar.ts";
 import { applyTheme, type Part, type ThemeName } from "./theme.ts";
 
 const SVG = "http://www.w3.org/2000/svg";
@@ -46,6 +46,7 @@ const cfg: Config = {
   kv: pick("kv", ["f16", ...kvDtypes]) as KvDtype,
   ctx: Number(q.get("ctx")) > 0 ? Math.floor(Number(q.get("ctx"))) : 8192,
   seq: Number(q.get("seq")) > 0 ? Math.floor(Number(q.get("seq"))) : 1,
+  ub: parseUb(q),
 };
 let unit: Unit = q.get("unit") === "GiB" ? "GiB" : "GB";
 let ctxNote = "";
@@ -66,7 +67,7 @@ select("model", data.models.map((m) => ({ id: m.id, label: m.id + tag(m.status) 
 select("hw", data.hardware.map((h) => ({ id: h.id, label: h.name + tag(h.status) })), cfg.hw, (v) => { cfg.hw = v; update(); });
 select("quant", data.quants.map((x) => ({ id: x.id, label: `${x.id} (${x.entry.value} bpw)` + tag(x.entry.status) })), cfg.quant, (v) => { cfg.quant = v; update(); });
 select("kv", kvDtypes.map((k) => ({ id: k, label: k })), cfg.kv, (v) => { cfg.kv = v as KvDtype; update(); });
-for (const k of ["ctx", "seq"] as const) {
+for (const k of ["ctx", "seq", "ub"] as const) {
   const i = $(k) as HTMLInputElement;
   i.value = String(cfg[k]);
   i.onchange = () => { if (Number(i.value) >= 1) { cfg[k] = Math.floor(Number(i.value)); update(); } };
@@ -75,7 +76,7 @@ $("unit").onclick = () => { unit = unit === "GB" ? "GiB" : "GB"; update(); };
 $("theme").onclick = () => { theme = theme === "dark" ? "light" : "dark"; update(); };
 
 function syncUrl() {
-  const p = new URLSearchParams({ ...cfg, ctx: String(cfg.ctx), seq: String(cfg.seq), unit, theme });
+  const p = new URLSearchParams({ ...cfg, ctx: String(cfg.ctx), seq: String(cfg.seq), ub: String(cfg.ub), unit, theme });
   if (selected) p.set("part", selected);
   history.replaceState(null, "", `?${p}`);
 }
