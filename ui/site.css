@@ -108,3 +108,5 @@ ul#legend, ul#splitlegend, ul.legend { display: flex; flex-wrap: wrap; align-ite
 .pick-item[aria-current] { font-weight: 600; box-shadow: inset 3px 0 0 var(--c-weights); }
 /* "Sao chép liên kết" sits at the end of the nav rail. */
 body > nav .copy-link { margin: .75rem 0 0 .75rem; align-self: flex-start; font-size: .82rem; color: var(--c-muted); }
+.pick-list.right { left: auto; right: 0; }
+@media (max-width: 900px) { .pick-list { position: fixed; left: .75rem; right: .75rem; width: auto; max-width: none; } }
