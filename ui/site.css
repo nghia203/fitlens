@@ -131,7 +131,13 @@ ul#legend, ul#splitlegend, ul.legend { display: flex; flex-wrap: wrap; align-ite
 .pick-item:hover { background: var(--c-panel); }
 .pick-item[aria-current] { font-weight: 600; box-shadow: inset 3px 0 0 var(--c-accent); }
 .pick-list.right { left: auto; right: 0; }
-@media (max-width: 900px) { .pick-list { position: fixed; left: .75rem; right: .75rem; width: auto; max-width: none; } }
+/* Phones: the list is a sheet at the bottom of the screen (a fixed list keeps the desktop top: 100% offset, which lies below the screen), with 44px rows. */
+@media (max-width: 900px) {
+  .pick-list, .pick-list.right { position: fixed; top: auto; left: .75rem; right: .75rem; bottom: .75rem; width: auto; min-width: 0; max-width: none; max-height: 65vh; z-index: 20;
+    box-shadow: 0 -12px 40px rgb(0 0 0 / .45); }
+  .pick-group > summary { padding: .7rem .55rem; }
+  .pick-item { padding: .7rem .55rem .7rem 1.4rem; }
+}
 
 /* Shared across home and views: buttons, numerals. */
 .btn { display: inline-flex; align-items: center; gap: .5rem; padding: .7rem 1.2rem; border-radius: 8px; border: 1px solid var(--c-rule); color: var(--c-fg);
@@ -147,4 +153,8 @@ body > nav .copy-link { margin: .75rem 0 0 .75rem; align-self: flex-start; font-
   body.nav-collapsed > nav .lbl { display: inline; } body.nav-collapsed > nav a { padding: .4rem .75rem; justify-content: flex-start; }
   body.nav-collapsed > nav .copy-link { display: inline-block; }
   body > nav .brand .name { flex: none; }
+  /* The strip scrolls to the current page; the brand stays pinned at the left so it is never cut in half, and nothing in it shrinks. */
+  body > nav > * { flex: none; }
+  body > nav .brand { position: sticky; left: 0; z-index: 2; margin: 0 .25rem 0 0; padding-right: .75rem; align-self: center; background: var(--c-bg); }
+  body > nav .copy-link { margin: 0 0 0 .5rem; align-self: center; white-space: nowrap; }
 }
