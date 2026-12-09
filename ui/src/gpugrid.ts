@@ -1,7 +1,7 @@
 // View 5 "Chia nhiều GPU hoặc offload thế nào?": pure view-model. Layer placement and per-device KV come from
 // engine/src/split.ts, capacity from engine/src/fit.ts; buildGrid runs in the worker, the rest only formats.
 import { fitMemory, type FitInput } from "../../engine/src/fit.ts";
-import { asRange, errFor, sumRanges, weightParams, weightsBytes, type Part, type Range } from "../../engine/src/memory.ts";
+import { asRange, errFor, LLAMA_DEFAULT_N_UBATCH, sumRanges, weightParams, weightsBytes, type Part, type Range } from "../../engine/src/memory.ts";
 import { deviceMemory, deviceWeights, type Device } from "../../engine/src/split.ts";
 import { field, fmt, memoryDetails, OVERHEAD, relErrInput, shapeOf, UNVERIFIED, type Detail, type Input, type Source, type UiData, type Unit } from "./fitbar.ts";
 import { fmtSpan, type LayerConfig } from "./layers.ts";
@@ -34,7 +34,7 @@ export function buildGrid(i: GridInput): GridResult {
   const range = (v: number, part: Part) => asRange(v, errFor(i.fit.relErr, part));
   const capacity = (memoryGb: number, gpuMemoryFraction?: number) => fitMemory({ ...i.fit, memoryGb, gpuMemoryFraction }).capacityBytes;
   const w = deviceWeights(i.fit.model, i.nGpuLayers, i.tensorSplit, i.fit.weightBpw);
-  const cells = deviceMemory(i.fit.model, i.nGpuLayers, i.tensorSplit, i.fit.contextTokens, i.fit.sequences, i.fit.kvDtype).map((d, k): Cell => {
+  const cells = deviceMemory(i.fit.model, i.nGpuLayers, i.tensorSplit, i.fit.contextTokens, i.fit.sequences, i.fit.kvDtype, i.fit.kvDtype, i.fit.nUbatch).map((d, k): Cell => {
     const cap = d.device === "cpu" ? (i.ramGb ? capacity(i.ramGb) : null) : capacity(i.gpus[d.device].memoryGb, i.gpus[d.device].gpuMemoryFraction);
     const wb = w ? w[k].weights_bytes : null; // same device order as deviceMemory
     const weights = wb == null ? null : range(wb, "weights");
@@ -59,7 +59,7 @@ export function gridInput(d: UiData, c: GridConfig): GridInput {
   const hw = c.gpus.map((id) => d.hardware.find((h) => h.id === id));
   if (!m || !q || !hw.length || hw.some((h) => !h)) throw new Error("cấu hình không có trong dữ liệu");
   return {
-    fit: { model: shapeOf(m), weightBpw: q.entry.value as number, kvDtype: c.kv, contextTokens: c.ctx, sequences: c.seq, relErr: d.relErr.value },
+    fit: { model: shapeOf(m), weightBpw: q.entry.value as number, kvDtype: c.kv, contextTokens: c.ctx, sequences: c.seq, nUbatch: LLAMA_DEFAULT_N_UBATCH, relErr: d.relErr.value }, // shortcut: llama.cpp default -ub, see fitInput
     gpus: hw.map((h) => ({ memoryGb: h!.fields.memory_gb.value as number, gpuMemoryFraction: h!.fields.gpu_memory_fraction_default?.value as number | undefined })),
     ramGb: c.ram, nGpuLayers: c.ngl, tensorSplit: tensorSplit(d, c),
   };

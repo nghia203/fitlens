@@ -30,12 +30,12 @@ class LayerMemory(unittest.TestCase):
 class CompressedAttention(unittest.TestCase):
     def test_deepseek_v4_layers_sum_and_refusals(self):
         model = json.loads((CASE.parent / "formula-layer-kv-compressed-csa.json").read_text())["input"]["model"]
-        layers = refmodel.layer_memory(model, 300, 2)
+        layers = refmodel.layer_memory(model, 300, 2, "f16", None, 512)
         self.assertEqual([l["kind"] for l in layers], ["sliding", "full", "full", "full"])
-        self.assertEqual(sum(l["kv_cache_bytes"] for l in layers), refmodel.kv_cache_bytes(model, 300, 2))
+        self.assertEqual(sum(l["kv_cache_bytes"] for l in layers), refmodel.kv_cache_bytes(model, 300, 2, "f16", None, 512))
         self.assertEqual(sum(l["recurrent_state_bytes"] for l in layers), refmodel.recurrent_state_bytes(model, 2))
         with self.assertRaises(refmodel.EngineError):
-            refmodel.kv_cache_bytes({**model, "compress_ratios": [0, 4, 64, 4]}, 300)
+            refmodel.kv_cache_bytes({**model, "compress_ratios": [0, 4, 64, 4]}, 300, 1, "f16", None, 512)
         with self.assertRaises(refmodel.EngineError):
             refmodel.vllm_concurrency(model, 16, "bf16", 80, 0.9, 16, 1, 10, 10)
 
@@ -57,3 +57,30 @@ class DeviceWeights(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class SwaPadding(unittest.TestCase):
+    """llama.cpp llama_kv_cache_iswa: with n_ubatch, sliding layers hold GGML_PAD(min(T*S, W*S + n_ubatch), 256) cells."""
+
+    def test_golden_measured_cells(self):
+        golden = CASE.parent
+        for name, cells in (("formula-gpt-oss-20b-swa-llamacpp-ub512-f16-4k", 768),
+                            ("formula-gpt-oss-20b-swa-llamacpp-ub512-f16-4k-x4-unified", 1024),
+                            ("formula-gpt-oss-120b-swa-llamacpp-ub2048-f16-128k", 2304),
+                            ("formula-gemma4-31b-swa-llamacpp-ub1024-q4-0-128k", 2048)):
+            inp = json.loads((golden / f"{name}.json").read_text())["input"]
+            layers = refmodel.layer_memory(inp["model"], inp["context_tokens"], inp["sequences"], inp["kv_dtype"], None, inp["n_ubatch"])
+            sliding = [l for l in layers if l["kind"] == "sliding"]
+            self.assertEqual({l["tokens_cached"] * inp["sequences"] for l in sliding}, {cells}, name)
+
+    def test_absent_n_ubatch_keeps_idealised_window(self):
+        model = json.loads((CASE.parent / "formula-gpt-oss-20b-swa-f16-32k.json").read_text())["input"]["model"]
+        self.assertEqual(refmodel.kv_cache_bytes(model, 32768), 808452096)
+        self.assertEqual(refmodel.layer_memory(model, 100, 1, "f16", None, 512)[0]["tokens_cached"], 256)
+        with self.assertRaises(refmodel.EngineError):
+            refmodel.kv_cache_bytes(model, 4096, 1, "f16", None, 0)
+
+    def test_compressed_needs_n_ubatch(self):
+        model = json.loads((CASE.parent / "formula-layer-kv-compressed-csa.json").read_text())["input"]["model"]
+        with self.assertRaises(refmodel.EngineError):
+            refmodel.kv_cache_bytes(model, 300, 2)

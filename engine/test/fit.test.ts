@@ -56,3 +56,9 @@ test("fitMemory takes a relErr per part; used adds the parts' bounds", () => {
   assert.equal(r.used.high, r.weights.high + r.kv.high);
   assert.throws(() => fitMemory({ ...base, relErr: { weights: 1, kv: 0, recurrent: 0 } }), EngineError);
 });
+
+test("fitMemory passes nUbatch to sliding layers (llama.cpp padded SWA cache)", () => {
+  const m = { ...base.model, sliding_window: 128 }; // every layer sliding, 256 bytes/token/layer
+  assert.equal(fitMemory({ ...base, model: m }).kv.typical, 2 * 256 * 128);
+  assert.equal(fitMemory({ ...base, model: m, nUbatch: 512 }).kv.typical, 2 * 256 * 768); // pad256(min(1000, 640))
+});

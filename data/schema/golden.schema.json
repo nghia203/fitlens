@@ -26,6 +26,7 @@
         "indexer_dtype": { "description": "Kiểu dữ liệu cache key của DSA lightning indexer; bỏ trống = kv_dtype (llama.cpp). fp8_block128 = fp8 + scale fp32 mỗi 128 phần tử (vLLM).", "enum": ["f32", "f16", "bf16", "fp8", "q8_0", "q4_0", "fp8_block128"] },
         "context_tokens": { "type": "integer", "minimum": 1 },
         "sequences": { "type": "integer", "minimum": 1 },
+        "n_ubatch": { "description": "llama.cpp -ub (mặc định 512). Có thì layer sliding giữ GGML_PAD(min(context x sequences, sliding_window x sequences + n_ubatch), 256) ô như llama_kv_cache_iswa (unified); bỏ trống = công thức lý tưởng min(context, sliding_window) mỗi chuỗi. Bắt buộc với attention compressed (DeepSeek-V4).", "type": "integer", "minimum": 1 },
         "layer_index": { "description": "layer_kv_cache_bytes / layer_recurrent_state_bytes: chỉ số layer (0 = đầu tiên).", "type": "integer", "minimum": 0 },
         "n_gpu_layers": { "description": "device_*: số layer đưa lên GPU như -ngl của llama.cpp (tính cả layer output, nên n_layer + 1 = tất cả).", "type": "integer", "minimum": 0 },
         "tensor_split": { "description": "device_*: tỷ lệ chia layer giữa các GPU như -ts của llama.cpp (mặc định của llama.cpp là bộ nhớ trống của từng GPU).", "type": "array", "items": { "type": "number", "minimum": 0 }, "minItems": 1 },

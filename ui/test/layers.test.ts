@@ -79,7 +79,9 @@ test("view 4 Gemma 4: full layers show global_head_dim, KV-shared layers say the
   const d: UiData = { ...data, models: [{ id: g.id, status: g.status, attention: g.architecture.attention, fields: g.fields }] };
   const c: LayerConfig = { ...cfg, model: g.id, ctx: 32768, seq: 1, kv: "f16" };
   const lr = buildLayers(layersInput(d, c));
-  assert.equal(lr.kv.typical, 557842432); // formula-gemma4-e4b-kv-shared-f16-32k
+  // formula-gemma4-e4b-kv-shared-f16-32k (idealised, 557842432) + llama.cpp SWA padding at n_ubatch 512:
+  // the 20 sliding layers that own KV hold pad256(512 + 512) = 1024 cells, not 512: + 20 x 2048 x 512.
+  assert.equal(lr.kv.typical, 557842432 + 20 * 2048 * 512);
   assert.match(layerDetails(d, c, lr, 5, "GB")[0].formula, /2 × num_key_value_heads × global_head_dim/);
   assert.match(layerDetails(d, c, lr, 0, "GB")[0].formula, /2 × num_key_value_heads × head_dim/);
   assert.match(layerDetails(d, c, lr, 30, "GB")[0].formula, /dùng lại K\/V/);

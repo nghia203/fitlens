@@ -1,7 +1,7 @@
 // View 4 "Bộ nhớ nằm ở đâu trong model?": pure view-model. Every byte comes from engine/src/memory.ts;
 // buildLayers runs in the worker, the rest only formats.
 import {
-  asRange, EngineError, errFor, kvCacheBytes, layerMemory, recurrentStateBytes, weightParams, weightsBytes,
+  asRange, EngineError, errFor, kvCacheBytes, layerMemory, LLAMA_DEFAULT_N_UBATCH, recurrentStateBytes, weightParams, weightsBytes,
   type KvDtype, type LayerMemory, type ModelShape, type Part, type Range, type RelErr,
 } from "../../engine/src/memory.ts";
 import { field, memoryDetails, rangeText, relErrInput, shapeOf, UNVERIFIED, type Config, type Detail, type Input, type UiData, type Unit } from "./fitbar.ts";
@@ -15,14 +15,14 @@ export const KIND_LABEL: Record<LayerKind, string> = { full: "full (toàn cục)
 export const KIND_LETTER: Record<LayerKind, string> = { full: "F", sliding: "S", linear: "L" };
 
 export type LayerConfig = Omit<Config, "hw">;
-export interface LayersInput { model: ModelShape; weightBpw: number; kvDtype: KvDtype; contextTokens: number; sequences: number; relErr: RelErr }
+export interface LayersInput { model: ModelShape; weightBpw: number; kvDtype: KvDtype; contextTokens: number; sequences: number; nUbatch?: number; relErr: RelErr }
 export interface Layer { index: number; kind: LayerKind; tokens: number; kv: Range; recurrent: Range | null }
 export interface LayersResult { layers: Layer[]; weights: Range; kv: Range; recurrent: Range | null; max: number }
 
 // Indexer dtype is left at the engine default (= kv dtype), as in engine/src/fit.ts used by the other views.
 export function buildLayers(i: LayersInput): LayersResult {
   const range = (v: number, part: Part) => asRange(v, errFor(i.relErr, part));
-  const layers = layerMemory(i.model, i.contextTokens, i.sequences, i.kvDtype).map((l) => ({
+  const layers = layerMemory(i.model, i.contextTokens, i.sequences, i.kvDtype, i.kvDtype, i.nUbatch).map((l) => ({
     index: l.index, kind: l.kind, tokens: l.tokens_cached, kv: range(l.kv_cache_bytes, "kv"),
     recurrent: l.recurrent_state_bytes == null ? null : range(l.recurrent_state_bytes, "recurrent"),
   }));
@@ -35,7 +35,7 @@ export function buildLayers(i: LayersInput): LayersResult {
   return {
     layers,
     weights: range(weightsBytes(weightParams(i.model), i.weightBpw), "weights"),
-    kv: range(kvCacheBytes(i.model, i.contextTokens, i.sequences, i.kvDtype), "kv"),
+    kv: range(kvCacheBytes(i.model, i.contextTokens, i.sequences, i.kvDtype, i.kvDtype, i.nUbatch), "kv"),
     recurrent: rec,
     max: Math.max(...layers.map((l) => Math.max(l.kv.high, l.recurrent?.high ?? 0))), // bar scale
   };
@@ -45,7 +45,8 @@ export function layersInput(d: UiData, c: LayerConfig): LayersInput {
   const m = d.models.find((x) => x.id === c.model);
   const q = d.quants.find((x) => x.id === c.quant);
   if (!m || !q) throw new Error("cấu hình không có trong dữ liệu");
-  return { model: shapeOf(m), weightBpw: q.entry.value as number, kvDtype: c.kv, contextTokens: c.ctx, sequences: c.seq, relErr: d.relErr.value };
+  // shortcut: llama.cpp default -ub, see fitInput.
+  return { model: shapeOf(m), weightBpw: q.entry.value as number, kvDtype: c.kv, contextTokens: c.ctx, sequences: c.seq, nUbatch: LLAMA_DEFAULT_N_UBATCH, relErr: d.relErr.value };
 }
 
 // One layer is orders of magnitude below the model total, so the prefix follows the size.
@@ -107,7 +108,7 @@ export function layerDetails(d: UiData, c: LayerConfig, r: LayersResult, index: 
         formula: "layer nằm trong num_kv_shared_layers layer cuối, dùng lại K/V của layer cùng loại phía trước: KV = 0",
         inputs: [...type, ...fields("num_kv_shared_layers", "num_hidden_layers")] }
     : { title: `KV cache của layer ${index}: ${fmtSpan(l.kv, unit)}`,
-        formula: `kv = ${perToken} × bytes(kv_dtype) × tokens × sequences; tokens = ${l.kind === "sliding" ? "min(context, sliding_window)" : "context"} = ${l.tokens}`,
+        formula: `kv = ${perToken} × bytes(kv_dtype) × tokens × sequences; tokens = ${l.kind === "sliding" ? "pad256(min(context × sequences, sliding_window × sequences + n_ubatch 512)) / sequences (llama.cpp)" : "context"} = ${l.tokens}`,
         inputs: [...type, ...fields(...heads, ...(l.kind === "sliding" ? ["sliding_window"] : []), "index_head_dim"),
           { name: "kv_dtype", value: c.kv, note: "byte/phần tử theo engine KV_BYTES (định dạng khối llama.cpp)" },
           { name: "context_tokens", value: String(c.ctx) }, ...run],

@@ -1,0 +1,140 @@
+{
+  "id": "formula-gemma4-31b-swa-llamacpp-ub1024-q4-0-128k",
+  "kind": "formula",
+  "status": "provisional",
+  "note": "Bằng chứng ĐO THẬT (log khởi tạo llama.cpp), giá trị kỳ vọng = đúng số MiB trong log; viết dạng formula để khoá công thức cửa sổ trượt có đệm của llama_kv_cache_iswa: ô SWA = GGML_PAD(min(n_ctx, n_swa x n_seq + n_ubatch), 256) (unified; n_seq = 1 thì như nhau). Gemma-4-31B-it IQ4_XS, llama.cpp b8864 (ff6b1062a; log đính kèm trong #21690, issue mở với b8724), --ctx-size 131072 --cache-type-k q4_0 --cache-type-v q4_0, --batch-size 4096, n_ubatch 1024, n_seq_max 1, kv_unified false. Hình google/gemma-4-31B-it (config.json @842da37): 60 layer, mẫu 5 sliding + 1 full = 50 sliding + 10 full, sliding_window 1024. q4_0 = 18 byte / 32 giá trị. Full: attention_k_eq_v true nên 4 KV head (num_global_key_value_heads) x global_head_dim 512, K và V đều lưu: 2 x 4 x 512 = 4096 phần tử x 18/32 = 2304 byte/token/layer; 10 x 2304 x 131072 = 3019898880 (2880.00 MiB, log: 10 layers, n_embd_head_k_all = 512). Sliding: 16 KV head x head_dim 256: 2 x 16 x 256 = 8192 phần tử x 18/32 = 4608 byte/token/layer; ô = GGML_PAD(min(131072, 1024 + 1024), 256) = 2048 (log: 2048 cells); 50 x 4608 x 2048 = 471859200 (450.00 MiB, log: 50 layers, n_embd_head_k_all = 256). Tổng (2880 + 450) MiB = 3491758080 byte. Khớp log xác nhận các trường Gemma 4 sẵn có của engine (global_head_dim, num_global_key_value_heads khi attention_k_eq_v).",
+  "input": {
+    "model": {
+      "attention": "hybrid",
+      "num_hidden_layers": 60,
+      "num_attention_heads": 32,
+      "num_key_value_heads": 16,
+      "head_dim": 256,
+      "global_head_dim": 512,
+      "num_global_key_value_heads": 4,
+      "attention_k_eq_v": true,
+      "num_kv_shared_layers": 0,
+      "sliding_window": 1024,
+      "layer_types": [
+        "sliding_attention",
+        "sliding_attention",
+        "sliding_attention",
+        "sliding_attention",
+        "sliding_attention",
+        "full_attention",
+        "sliding_attention",
+        "sliding_attention",
+        "sliding_attention",
+        "sliding_attention",
+        "sliding_attention",
+        "full_attention",
+        "sliding_attention",
+        "sliding_attention",
+        "sliding_attention",
+        "sliding_attention",
+        "sliding_attention",
+        "full_attention",
+        "sliding_attention",
+        "sliding_attention",
+        "sliding_attention",
+        "sliding_attention",
+        "sliding_attention",
+        "full_attention",
+        "sliding_attention",
+        "sliding_attention",
+        "sliding_attention",
+        "sliding_attention",
+        "sliding_attention",
+        "full_attention",
+        "sliding_attention",
+        "sliding_attention",
+        "sliding_attention",
+        "sliding_attention",
+        "sliding_attention",
+        "full_attention",
+        "sliding_attention",
+        "sliding_attention",
+        "sliding_attention",
+        "sliding_attention",
+        "sliding_attention",
+        "full_attention",
+        "sliding_attention",
+        "sliding_attention",
+        "sliding_attention",
+        "sliding_attention",
+        "sliding_attention",
+        "full_attention",
+        "sliding_attention",
+        "sliding_attention",
+        "sliding_attention",
+        "sliding_attention",
+        "sliding_attention",
+        "full_attention",
+        "sliding_attention",
+        "sliding_attention",
+        "sliding_attention",
+        "sliding_attention",
+        "sliding_attention",
+        "full_attention"
+      ]
+    },
+    "runtime": "llama-cpp",
+    "kv_dtype": "q4_0",
+    "context_tokens": 131072,
+    "sequences": 1,
+    "n_ubatch": 1024
+  },
+  "expected": {
+    "metric": "kv_cache_bytes",
+    "value": 3491758080,
+    "unit": "bytes"
+  },
+  "tolerance_pct": 0.01,
+  "sources": [
+    {
+      "url": "https://github.com/ggml-org/llama.cpp/issues/21690",
+      "retrieved_at": "2026-12-09",
+      "excerpt": "[47017] llama_context: n_ctx         = 131072"
+    },
+    {
+      "url": "https://github.com/ggml-org/llama.cpp/issues/21690",
+      "retrieved_at": "2026-12-09",
+      "excerpt": "[47017] llama_context: n_ubatch      = 1024"
+    },
+    {
+      "url": "https://github.com/ggml-org/llama.cpp/issues/21690",
+      "retrieved_at": "2026-12-09",
+      "excerpt": "[47017] llama_context: kv_unified    = false"
+    },
+    {
+      "url": "https://github.com/ggml-org/llama.cpp/issues/21690",
+      "retrieved_at": "2026-12-09",
+      "excerpt": "[47017] llama_kv_cache: size = 2880.00 MiB (131072 cells,  10 layers,  1/1 seqs), K (q4_0): 1440.00 MiB, V (q4_0): 1440.00 MiB"
+    },
+    {
+      "url": "https://github.com/ggml-org/llama.cpp/issues/21690",
+      "retrieved_at": "2026-12-09",
+      "excerpt": "[47017] llama_kv_cache: attn_rot_k = 1, n_embd_head_k_all = 512"
+    },
+    {
+      "url": "https://github.com/ggml-org/llama.cpp/issues/21690",
+      "retrieved_at": "2026-12-09",
+      "excerpt": "[47017] llama_kv_cache_iswa: creating     SWA KV cache, size = 2048 cells"
+    },
+    {
+      "url": "https://github.com/ggml-org/llama.cpp/issues/21690",
+      "retrieved_at": "2026-12-09",
+      "excerpt": "[47017] llama_kv_cache: size =  450.00 MiB (  2048 cells,  50 layers,  1/1 seqs), K (q4_0):  225.00 MiB, V (q4_0):  225.00 MiB"
+    },
+    {
+      "url": "https://huggingface.co/google/gemma-4-31B-it/blob/842da3794eaa0b77d5f08bae87a17459d91ff475/config.json",
+      "retrieved_at": "2026-12-09",
+      "excerpt": "\"attention_k_eq_v\": true, \"global_head_dim\": 512, \"head_dim\": 256, \"num_global_key_value_heads\": 4, \"num_hidden_layers\": 60, \"num_key_value_heads\": 16, \"num_kv_shared_layers\": 0, \"sliding_window\": 1024"
+    },
+    {
+      "url": "https://github.com/ggml-org/llama.cpp/blob/d2640767401fd480bd939b18209b460b57a648a4/src/llama-kv-cache-iswa.cpp",
+      "retrieved_at": "2026-12-09",
+      "excerpt": "L73 uint32_t size_swa = GGML_PAD(std::min(size_base, hparams.n_swa*(unified ? n_seq_max : 1) + n_ubatch), 256);"
+    }
+  ]
+}
