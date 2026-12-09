@@ -13,14 +13,6 @@
     /* Colours come from ui/src/theme.ts as --c-* variables; none are written here. Shared chrome: site.css. */
     body { --content: 68rem; }
     h2.s { font-size: 1.5rem; margin: 4rem 0 1.1rem; }
-    .btn { display: inline-flex; align-items: center; gap: .5rem; padding: .7rem 1.2rem; border-radius: 8px; border: 1px solid var(--c-rule); color: var(--c-fg);
-      text-decoration: none; font-weight: 600; font-size: .95rem; transition: transform .12s, background-color .15s, border-color .15s; }
-    .btn:hover { background: var(--c-panel); border-color: var(--c-muted); }
-    .btn:active { transform: translateY(1px); }
-    .btn.primary { background: var(--c-weights); border-color: var(--c-weights); color: var(--c-onWeights); }
-    .btn.primary:hover { filter: brightness(1.1); background: var(--c-weights); }
-    .btn .arr { transition: transform .15s; } .btn:hover .arr { transform: translateX(3px); }
-
     /* Hero: the pitch on the left, the real tool on the right. */
     .hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr); gap: 2.5rem; align-items: center; padding: 2.5rem 0 1rem; }
     .hero h1 { font-size: clamp(2.2rem, 4.4vw, 3.4rem); line-height: 1.06; letter-spacing: -.03em; font-weight: 800; margin: 0 0 1.1rem; }
@@ -28,7 +20,7 @@
     .hero::before { content: ""; position: absolute; inset: -2rem -3rem -1rem; z-index: -1; pointer-events: none;
       background: radial-gradient(circle, var(--c-rule) 1px, transparent 1.4px) 0 0 / 22px 22px;
       -webkit-mask-image: radial-gradient(ellipse at 70% 40%, #000 20%, transparent 72%); mask-image: radial-gradient(ellipse at 70% 40%, #000 20%, transparent 72%); }
-    .hero h1 em { font-style: normal; color: var(--c-weights); }
+    .hero h1 em { font-style: normal; color: var(--c-accent); }
     .lead { font-size: 1.12rem; color: var(--c-muted); margin: 0 0 1.6rem; max-width: 30rem; }
     .cta { display: flex; flex-wrap: wrap; gap: .7rem; }
     .frame { background: var(--c-panel); border: 1px solid var(--c-rule); border-radius: 14px; overflow: hidden; box-shadow: 0 18px 50px rgb(0 0 0 / .10); min-width: 0; }
@@ -81,19 +73,17 @@
     #hwtiles li { max-width: none; }
     #hwtiles button { width: 100%; text-align: left; padding: 1rem 1.1rem; border-radius: 12px; background: var(--c-bg); display: grid; gap: .35rem; transition: transform .15s, border-color .15s; }
     #hwtiles button:hover { transform: translateY(-2px); }
-    #hwtiles button[aria-pressed=true] { border-color: var(--c-weights); box-shadow: inset 0 0 0 1px var(--c-weights); }
+    #hwtiles button[aria-pressed=true] { border-color: var(--c-accent); box-shadow: inset 0 0 0 1px var(--c-accent); }
     #hwtiles .v { font-size: .74rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--c-muted); }
     #hwtiles .n { font-size: .98rem; font-weight: 600; line-height: 1.3; }
-    #hwtiles .gb { font-size: 1.9rem; font-weight: 800; letter-spacing: -.03em; line-height: 1.1; font-variant-numeric: tabular-nums; }
+    #hwtiles .gb { font-family: var(--mono); font-size: 1.9rem; font-weight: 800; letter-spacing: -.03em; line-height: 1.1; font-variant-numeric: tabular-nums; }
     #hwtiles .gb small { font-size: .9rem; font-weight: 500; }
     #hwtiles .m { height: .45rem; background: var(--c-panel); border-radius: 99px; overflow: hidden; }
-    #hwtiles .m i { display: block; height: 100%; background: var(--c-weights); border-radius: 99px; }
+    #hwtiles .m i { display: block; height: 100%; background: var(--c-accent); border-radius: 99px; }
     #hwtiles .bw { font-size: .82rem; color: var(--c-muted); font-variant-numeric: tabular-nums; }
 
-    .closer { margin: 4.5rem 0 0; padding: 2.6rem 2rem; border-radius: 16px; background: var(--c-fg); color: var(--c-bg); display: flex; flex-wrap: wrap; gap: 1.4rem; align-items: center; justify-content: space-between; }
+    .closer { margin: 4.5rem 0 0; padding: 2.6rem 2rem; border-radius: 16px; border: 1px solid var(--c-rule); background: radial-gradient(40rem 14rem at 100% 0, color-mix(in srgb, var(--c-accent) 20%, transparent), transparent), var(--c-panel); color: var(--c-fg); display: flex; flex-wrap: wrap; gap: 1.4rem; align-items: center; justify-content: space-between; }
     .closer h2 { margin: 0; font-size: 1.7rem; letter-spacing: -.02em; max-width: 26rem; }
-    .closer .btn { background: var(--c-bg); color: var(--c-fg); border-color: var(--c-bg); }
-    .closer .btn.ghost { background: none; color: var(--c-bg); border-color: color-mix(in srgb, var(--c-bg) 40%, transparent); }
 
     @media (prefers-reduced-motion: no-preference) {
       @keyframes rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
@@ -140,7 +130,7 @@
   <ul id="hwtiles"></ul>
   <section class="closer">
     <h2>Biết trước mình cần bao nhiêu VRAM, trước khi mua hay thuê.</h2>
-    <div class="cta"><a class="btn" id="cta3" href="fit.html">Kiểm tra cấu hình <span class="arr">→</span></a><a class="btn ghost" href="https://github.com/nghia203/fitlens">Mã nguồn và dữ liệu</a></div>
+    <div class="cta"><a class="btn primary" id="cta3" href="fit.html">Kiểm tra cấu hình <span class="arr">→</span></a><a class="btn" href="https://github.com/nghia203/fitlens">Mã nguồn và dữ liệu</a></div>
   </section>
   <script type="module" src="dist/site.js"></script>
   <script type="module" src="dist/home-main.js"></script>

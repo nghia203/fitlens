@@ -3,7 +3,7 @@ import { fillSelect, familyOf, vendorGroup, type Opt } from "./picker.ts";
 import type { KvDtype } from "../../engine/src/memory.ts";
 import { parseUb, UNVERIFIED, type Config, type Detail, type UiData, type Unit, renderWarning, warnTag } from "./fitbar.ts";
 import { buildMatrix, gridInputs, SYMBOL, TITLE, VERDICT_LABEL, type Cell, type Matrix } from "./matrix.ts";
-import { applyTheme, type ThemeName } from "./theme.ts";
+import { applyTheme, initialTheme, type ThemeName } from "./theme.ts";
 
 const SVG = "http://www.w3.org/2000/svg";
 const $ = (id: string) => document.getElementById(id)!;
@@ -51,7 +51,7 @@ const cfg: Config = {
   ub: parseUb(q),
 };
 let unit: Unit = q.get("unit") === "GiB" ? "GiB" : "GB";
-let theme: ThemeName = q.get("theme") === "dark" || (!q.get("theme") && matchMedia("(prefers-color-scheme: dark)").matches) ? "dark" : "light";
+let theme: ThemeName = initialTheme(q);
 let sel: string | null = q.get("cell"); // "quant@ctx"
 let matrix: Matrix | null = null;
 

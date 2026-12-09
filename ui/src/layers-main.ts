@@ -3,7 +3,7 @@ import { fillSelect, familyOf, vendorGroup, type Opt } from "./picker.ts";
 import { parseUb, clampContext, UNVERIFIED, type Detail, type UiData, type Unit, renderWarning, warnTag } from "./fitbar.ts";
 import { experts, fmtSpan, isUnverified, KIND_LABEL, KIND_LETTER, layerDetails, layersInput, NO_RECURRENT, rowText, summary, TITLE, totalDetails,
   type Layer, type LayerConfig, type LayerKind, type LayersResult } from "./layers.ts";
-import { applyTheme, themes, type ThemeName } from "./theme.ts";
+import { applyTheme, initialTheme, themes, type ThemeName } from "./theme.ts";
 
 const $ = (id: string) => document.getElementById(id)!;
 function el<K extends keyof HTMLElementTagNameMap>(tag: K, props: Partial<HTMLElementTagNameMap[K]> = {}, ...kids: (Node | string)[]) {
@@ -43,7 +43,7 @@ const cfg: LayerConfig = {
 };
 let unit: Unit = q.get("unit") === "GiB" ? "GiB" : "GB";
 let ctxNote = "";
-let theme: ThemeName = q.get("theme") === "dark" || (!q.get("theme") && matchMedia("(prefers-color-scheme: dark)").matches) ? "dark" : "light";
+let theme: ThemeName = initialTheme(q);
 // A layer index, or "weights" | "kv" | "recurrent" | "experts".
 let sel: string | null = q.get("sel");
 let result: LayersResult | null = null;

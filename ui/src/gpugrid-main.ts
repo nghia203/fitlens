@@ -2,7 +2,7 @@ import type { KvDtype } from "../../engine/src/memory.ts";
 import { fillSelect, familyOf, vendorGroup, type Opt } from "./picker.ts";
 import { parseUb, clampContext, UNVERIFIED, type Detail, type UiData, type Unit, renderWarning, warnTag } from "./fitbar.ts";
 import { cellDetails, cellText, gridInput, summary, TITLE, type GridConfig, type GridResult, type PartKey } from "./gpugrid.ts";
-import { applyTheme, type ThemeName } from "./theme.ts";
+import { applyTheme, initialTheme, type ThemeName } from "./theme.ts";
 
 const SVG = "http://www.w3.org/2000/svg";
 const $ = (id: string) => document.getElementById(id)!;
@@ -59,7 +59,7 @@ const cfg: GridConfig = {
 };
 let unit: Unit = q.get("unit") === "GiB" ? "GiB" : "GB";
 let ctxNote = "";
-let theme: ThemeName = q.get("theme") === "dark" || (!q.get("theme") && matchMedia("(prefers-color-scheme: dark)").matches) ? "dark" : "light";
+let theme: ThemeName = initialTheme(q);
 // "<cell index>.<part>", e.g. "1.kv"
 let sel: string | null = q.get("sel");
 let result: GridResult | null = null;

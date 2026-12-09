@@ -3,6 +3,19 @@
 import { PAGES, carry } from "./nav.ts";
 export { PAGES, carry };
 
+// 18px line icons for the nav rail, one per page (shown alone when the rail is collapsed).
+const ICONS: Record<string, string> = {
+  "index.html": "M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z",
+  "fit.html": "M3 8h18v8H3zM13 8v8",
+  "curve.html": "M3 19l5-5 4 2 9-11",
+  "layers.html": "M12 3l9 5-9 5-9-5zM3 13l9 5 9-5",
+  "gpugrid.html": "M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z",
+  "matrix.html": "M4 4h16v16H4zM4 10h16M4 15h16M10 4v16M15 4v16",
+  "serve.html": "M9 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M17 11a2.5 2.5 0 1 0 0-5M21 19c0-2.4-1.6-4.4-4-5",
+  "roofline.html": "M3 20L10 6h11M10 6v14",
+  "compare.html": "M4 5h6v14H4zM14 9h6v10h-6z",
+};
+
 if (typeof document !== "undefined") {
   const here = location.pathname.split("/").pop() || "index.html";
   // Views keep their state in the query string. Keep it out of the address bar: it goes to sessionStorage (per tab) and links / reloads
@@ -23,11 +36,29 @@ if (typeof document !== "undefined") {
   const nav = document.createElement("nav");
   nav.setAttribute("aria-label", "Các view");
   const links = PAGES.map(([href, title]) => {
-    const a = Object.assign(document.createElement("a"), { href, textContent: title });
+    const a = Object.assign(document.createElement("a"), { href, title });
+    a.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${ICONS[href] ?? ""}"/></svg><span class="lbl"></span>`;
+    a.querySelector(".lbl")!.textContent = title;
     if (href === here) a.setAttribute("aria-current", "page");
     return a;
   });
   nav.append(...links);
+  // Brand row with the collapse button; the state is kept per browser.
+  const brand = document.createElement("div");
+  brand.className = "brand";
+  brand.innerHTML = `<svg class="mark" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5L21 21M8 11h6M11 8v6"/></svg><span class="name">FitLens</span>`;
+  const toggle = Object.assign(document.createElement("button"), { type: "button", className: "nav-toggle" });
+  const setNav = (collapsed: boolean) => {
+    document.body.classList.toggle("nav-collapsed", collapsed);
+    toggle.textContent = collapsed ? "»" : "«";
+    toggle.setAttribute("aria-expanded", String(!collapsed));
+    toggle.setAttribute("aria-label", collapsed ? "Mở rộng thanh điều hướng" : "Thu gọn thanh điều hướng");
+    toggle.title = toggle.getAttribute("aria-label")!;
+  };
+  toggle.onclick = () => { const c = !document.body.classList.contains("nav-collapsed"); localStorage.setItem("fitlens:nav", c ? "collapsed" : "open"); setNav(c); };
+  brand.append(toggle);
+  nav.prepend(brand);
+  setNav(localStorage.getItem("fitlens:nav") === "collapsed");
   // Views rewrite the URL with replaceState, so read it when a link is about to be used.
   const refresh = () => links.forEach((a, i) => { const q = carry(stored(), PAGES[i][0]).toString(); a.href = (PAGES[i][0] === "index.html" ? "./" : PAGES[i][0]) + (q ? `?${q}` : ""); });
   for (const ev of ["pointerover", "focusin", "click"]) nav.addEventListener(ev, refresh, { capture: true });
