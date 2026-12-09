@@ -26,3 +26,14 @@ Engine đã hỗ trợ `deepseek_v41_text` (bộ nhớ KV theo nguồn llama.cpp
 2. `params_language` lẫn vision tower (411,8M), aligner (73,4M) và `image_*`; converter loại các phần này.
 3. Ghi chú `params_mtp` sai cho V4.1: đầu DSpark (14,2B) nằm ở GGUF `--dspark` riêng.
 4. `params_per_layer` chưa sinh được (tensor `aligner.w1.bias` chưa được phân loại).
+
+## Cập nhật 2026-12-09 (sửa cách đếm trọng số)
+
+Hồ sơ lên `provisional`, `tools/verify_hf.py`: `agree`. Cả `tools/hf_fetch.py` và `tools/verify_hf.py` đều đã đổi theo llama.cpp @c09e86b:
+
+1. Bảng engram (`*.engram.embed.weight`, 196 613 849 600 tham số) không còn nằm trong `params_language` và `params_active`. llama.cpp ghi bảng này thành `per_layer_token_embd` với cờ `TENSOR_READ_LAZY`. Ở chế độ mặc định `--lazy auto` (có mmap, tensor > 4 GiB), bảng nằm trên đĩa và được đọc từng hàng (`src/models/deepseek41.cpp`, `src/llama-model-loader.cpp` `lazy_read::add`). Kết quả: `params_language` 551,9B, `params_active` 18,1B (trước đó 214,7B). Hạn chế: nếu chạy `--no-mmap` hoặc `--lazy off`, bảng được nạp vào RAM, và trường hợp này chưa được mô hình hoá.
+2. `vision.*`, `aligner.*` và `image_{start,end,newline}` được tính vào nhóm vision (đi vào mmproj; `conversion/deepseek.py` `filter_tensors`).
+3. Ghi chú `params_mtp` nay nói rõ: DSpark là GGUF `--dspark` riêng (`conversion/deepseek41.py` `supports_mtp_export = False`).
+4. `params_per_layer` / `params_embedding` / `params_output` đã sinh được, vì tool nhận được tên `embed.weight` / `head.weight` ở gốc.
+
+Còn lại: chưa có log llama.cpp đo thật cho V4.1; golden `formula` V4.1 vẫn `provisional`. Kích thước trên đĩa của bảng engram chưa hiện ở UI.
