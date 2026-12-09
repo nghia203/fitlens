@@ -91,5 +91,16 @@ class LeaveOneOut(unittest.TestCase):
                                              {"name": "llama.cpp", "version": "commit y"}, 30))
 
 
+class Regression(unittest.TestCase):
+    def test_memory_and_speed_both_gated(self):
+        base = {"memory_median_error_pct": 1.0, "speed_median_error_pct": 4.0}
+        self.assertEqual(accuracy.regressions({"memory_median_error_pct": 1.5, "speed_median_error_pct": 5.0}, base, 1.0), [])
+        out = accuracy.regressions({"memory_median_error_pct": 2.5, "speed_median_error_pct": 5.5}, base, 1.0)
+        self.assertEqual([m.split()[0] for m in out], ["memory", "speed"])
+
+    def test_empty_baseline_gates_nothing(self):
+        self.assertEqual(accuracy.regressions({"speed_median_error_pct": 50.0}, {"speed_median_error_pct": None}, 1.0), [])
+
+
 if __name__ == "__main__":
     unittest.main()
