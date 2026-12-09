@@ -34,6 +34,14 @@ class Extract(unittest.TestCase):
         self.assertEqual(arch, {"model_type": "qwen3_moe", "attention": "gqa"})
         self.assertEqual(issues, [])
 
+    def test_deepseek_v41_kv_sources_and_attention(self):
+        cfg = {"model_type": "deepseek_v41", "text_config": {"model_type": "deepseek_v41_text", "num_hidden_layers": 1,
+               "num_attention_heads": 4, "num_key_value_heads": 1, "head_dim": 16, "compress_ratios": [2, 0],
+               "kv_source_layer_ids": [0]}}
+        values, arch, _ = extract(cfg, [])
+        self.assertEqual(values["kv_source_layer_ids"], [0])
+        self.assertEqual(arch, {"model_type": "deepseek_v41_text", "attention": "compressed"})
+
     def test_moe_active_params(self):
         values, _, _ = extract(CFG, HEADERS)
         total = 32 * 64 + 4 * 64 + 400 + 1024 * 64

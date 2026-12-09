@@ -33,6 +33,10 @@ Formulas follow the proposal ("Mô hình tính toán"):
     ratio 4 also: the same number of indexer-key cells x index_head_dim
     compressor state (f32, any context): 2 buffers (kv, score) of rows x width;
       r=4: 8 x 2*head_dim and indexer 8 x 2*index_head_dim; r=128: 128 x head_dim
+  DeepSeek-V4.1 (kv_source_layer_ids present, ratios 0 / 2 / 1, same cache @c09e86b): raw window on every layer as above;
+    a compressed layer reads the cache of the nearest kv source at or before it, so only kv sources hold
+    GGML_PAD(max(1, ceil(T / r)), 256) cells x (head_dim + index_head_dim) (index keys live beside the latent);
+    compressor state only on kv sources: 2 buffers of r x head_dim f32
   vLLM paged KV pool (e9316b5, full-attention-only models: one KV cache group):
     pool = ceil(memory * gpu_memory_utilization) - weights   (activations / CUDA graphs not modelled)
     block bytes = layers * block_size * kv_heads * (head + head_v) * dtype   (MLA: 1 head of 576, head_v = 0)
@@ -162,6 +166,8 @@ def _pad256(n: int) -> int:
 def _dsv4_layers(model: dict, context_tokens: int, sequences: int, kv_dtype: str, indexer_dtype: str,
                  n_ubatch: int) -> list[dict]:
     """DeepSeek-V4 per-layer memory (see module docstring); MTP entries past num_hidden_layers are ignored."""
+    if model.get("kv_source_layer_ids") is not None:
+        return _dsv41_layers(model, context_tokens, sequences, kv_dtype, n_ubatch)
     for key in ("head_dim", "sliding_window", "compress_ratios"):
         if model.get(key) is None:
             raise EngineError(f"compressed attention needs {key}")
@@ -187,6 +193,35 @@ def _dsv4_layers(model: dict, context_tokens: int, sequences: int, kv_dtype: str
             state = 2 * 4 * 128 * width
         out.append({"index": i, "kind": "full" if ratio else "sliding", "tokens_cached": window_cells + comp_cells,
                     "kv_cache_bytes": float(per_seq * sequences), "recurrent_state_bytes": float(state * max(1, sequences))})
+    return out
+
+
+def _dsv41_layers(model: dict, context_tokens: int, sequences: int, kv_dtype: str, n_ubatch: int) -> list[dict]:
+    """DeepSeek-V4.1: compressed rows live only in the kv source layers (llama_kv_cache_dsv4 with is_v41)."""
+    for key in ("head_dim", "sliding_window", "compress_ratios", "index_head_dim"):
+        if model.get(key) is None:
+            raise EngineError(f"DeepSeek-V4.1 needs {key}")
+    n = int(model["num_hidden_layers"])
+    ratios = list(model["compress_ratios"])[:n]
+    if len(ratios) < n:
+        raise EngineError("compress_ratios shorter than num_hidden_layers")
+    sources = set(model["kv_source_layer_ids"])
+    head, idx = model["head_dim"], model["index_head_dim"]
+    elem = KV_BYTES[kv_dtype]
+    window_cells = _pad256(min(context_tokens, model["sliding_window"] + n_ubatch))
+    out, source = [], None
+    for i, ratio in enumerate(ratios):
+        if ratio not in (0, 1, 2):
+            raise EngineError(f"compress ratio {ratio} not in llama.cpp's DeepSeek-V4.1 0 / 1 / 2")
+        if i in sources:
+            source = i
+        if ratio and (source is None or ratios[source] != ratio):
+            raise EngineError(f"layer {i}: ratio {ratio} without a kv source of the same ratio")
+        owner = ratio > 0 and source == i
+        cells = _pad256(max(1, -(-context_tokens // ratio))) if owner else 0
+        out.append({"index": i, "kind": "full" if ratio else "sliding", "tokens_cached": window_cells + cells,
+                    "kv_cache_bytes": float((window_cells * head + cells * (head + idx)) * elem * sequences),
+                    "recurrent_state_bytes": float(2 * ratio * head * 4 * max(1, sequences) if owner else 0)})
     return out
 
 

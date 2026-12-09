@@ -39,6 +39,19 @@ class CompressedAttention(unittest.TestCase):
         with self.assertRaises(refmodel.EngineError):
             refmodel.vllm_concurrency(model, 16, "bf16", 80, 0.9, 16, 1, 10, 10)
 
+    def test_deepseek_v41_sources_own_compressed_cells(self):
+        model = json.loads((CASE.parent / "formula-deepseek-v41-flash-llamacpp-f16-32k.json").read_text())["input"]["model"]
+        layers = refmodel.layer_memory(model, 32768, 1, "f16", None, 512)
+        raw = 768 * 512 * 2
+        self.assertEqual(layers[3]["kv_cache_bytes"], raw)  # reads layer 2's cache
+        self.assertEqual(layers[2]["kv_cache_bytes"], raw + 16384 * 640 * 2)
+        self.assertEqual(layers[20]["kv_cache_bytes"], raw + 32768 * 640 * 2)
+        self.assertEqual([l["index"] for l in layers if l["recurrent_state_bytes"]], [2, 8, 14, 20])
+        with self.assertRaises(refmodel.EngineError):
+            refmodel.kv_cache_bytes({**model, "kv_source_layer_ids": [8, 14, 20]}, 300, 1, "f16", None, 512)
+        with self.assertRaises(refmodel.EngineError):
+            refmodel.kv_cache_bytes({**model, "compress_ratios": [0, 0, 4] + model["compress_ratios"][3:]}, 300, 1, "f16", None, 512)
+
 class DeviceWeights(unittest.TestCase):
     def test_devices_sum_to_whole_model(self):
         case = json.loads((CASE.parent / "formula-split-weights-cpu.json").read_text())["input"]
