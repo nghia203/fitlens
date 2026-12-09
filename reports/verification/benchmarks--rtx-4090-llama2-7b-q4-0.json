@@ -1,0 +1,67 @@
+{
+  "record": "data/benchmarks/rtx-4090-llama2-7b-q4-0.json",
+  "verifier": "data-verifier",
+  "date": "2026-12-09",
+  "verdict": "agree",
+  "fields": {
+    "hardware_id": {
+      "file_value": "nvidia-rtx-4090",
+      "extracted": "nvidia-rtx-4090",
+      "match": true,
+      "source_url": "https://github.com/ggml-org/llama.cpp/discussions/15013#discussioncomment-14016393",
+      "found_text": "Device 0: NVIDIA GeForce RTX 4090, compute capability 8.9, VMM: yes",
+      "hardware_record_exists": true
+    },
+    "quant": {
+      "file_value": "Q4_0",
+      "extracted": "Q4_0",
+      "match": true,
+      "source_url": "https://github.com/ggml-org/llama.cpp/discussions/15013#discussioncomment-14016393",
+      "found_text": "llama 7B Q4_0"
+    },
+    "metrics.prefill_tokens_per_s": {
+      "file_value": 11992.7,
+      "extracted": 11992.7,
+      "match": true,
+      "source_url": "https://github.com/ggml-org/llama.cpp/discussions/15013#discussioncomment-14016393",
+      "found_text": "llama 7B Q4_0 | 3.56 GiB | 6.74 B | CUDA | 99 | pp512 | 11992.70 ± 107.99"
+    },
+    "metrics.decode_tokens_per_s": {
+      "file_value": 186.21,
+      "extracted": 186.21,
+      "match": true,
+      "source_url": "https://github.com/ggml-org/llama.cpp/discussions/15013#discussioncomment-14016393",
+      "found_text": "llama 7B Q4_0 | 3.56 GiB | 6.74 B | CUDA | 99 | tg128 | 186.21 ± 0.13"
+    },
+    "runtime.version": {
+      "file_value": "b6098 (commit 224145325)",
+      "extracted": "b6098 (commit 224145325)",
+      "match": true,
+      "source_url": "https://github.com/ggml-org/llama.cpp/discussions/15013#discussioncomment-14016393",
+      "found_text": "build: 224145325 (6098)"
+    },
+    "settings": {
+      "file_value": [
+        512,
+        128,
+        99
+      ],
+      "extracted": [
+        512,
+        128,
+        99
+      ],
+      "match": true,
+      "source_url": "https://github.com/ggml-org/llama.cpp/discussions/15013#discussioncomment-14016393",
+      "found_text": "pp512 / tg128 / ngl 99 (bảng Non-FA không có cột fa)"
+    }
+  },
+  "excerpt_verbatim": false,
+  "issues": [
+    "Nguồn github.com/ggml-org/llama.cpp không thuộc blocked_sources.",
+    "Excerpt gồm 2 dòng, mỗi dòng có nguyên văn trong comment (dòng Device 0 bỏ 2 dấu cách đầu dòng), nhưng không liền nhau trong nguồn (giữa chúng là header bảng và dòng pp512).",
+    "Comment của lhl có 2 bảng: FA (lệnh có '-fa 1', cột fa = 1) và Non-FA (lệnh không có -fa, bảng không có cột fa). File lấy bảng Non-FA. llama-bench ẩn cột khi mọi giá trị bằng mặc định, nên việc mất cột fa khớp với fa = 0 mặc định ở build 6098; flags ghi chú điều này đúng.",
+    "Chỉ có 1 dòng build cho cả hai lần chạy ('build: 224145325 (6098)', nằm sau bảng Non-FA).",
+    "Scoreboard đầu discussion ghi 'RTX 4090 | 24 GB / GDDR6X / 384 bit | 11992.70 ± 107.99 | 186.21 ± 0.13 | 2241453 | @lhl'."
+  ]
+}

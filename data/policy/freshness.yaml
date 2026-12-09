@@ -75,7 +75,7 @@ datasets:
     use_in_decode_fit_when:
       min_samples: 5
       min_distinct_bandwidths: 3
-      pool_builds_within: 30             # build llama.cpp "b<số>" cách nhau <= 30 thì fit chung (b1550–b1575 trong #4167)
+      pool_builds_within: 150            # build llama.cpp "b<số>" cách nhau <= 150 thì fit chung: Apple b1550–b1575 (#4167), CUDA b6060–b6195 (#15013). Cùng GPU cách ~500 build chỉ lệch ~4% (RTX 3060, b5688 vs b6195, cùng người đo)
       log_required: true
 
   prices:

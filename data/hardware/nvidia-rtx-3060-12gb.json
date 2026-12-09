@@ -1,0 +1,102 @@
+{
+  "id": "nvidia-rtx-3060-12gb",
+  "vendor": "nvidia",
+  "name": "NVIDIA GeForce RTX 3060 12 GB",
+  "kind": "discrete_gpu",
+  "status": "provisional",
+  "fields": {
+    "memory_gb": {
+      "value": 12,
+      "unit": "GB",
+      "method": "vendor_spec",
+      "status": "provisional",
+      "note": "Hồ sơ này chỉ cho bản 12 GB (192-bit). Bản 8 GB (128-bit) là hồ sơ riêng.",
+      "sources": [
+        {
+          "url": "https://www.nvidia.com/en-us/geforce/graphics-cards/30-series/rtx-3060-3060ti/",
+          "title": "GeForce RTX 3060 Family",
+          "retrieved_at": "2026-12-09",
+          "excerpt": "GeForce RTX 3060 ... Standard Memory Config 12 GB GDDR6 / 8 GB GDDR6"
+        },
+        {
+          "url": "https://www.nvidia.com/en-us/geforce/news/geforce-rtx-3060/",
+          "title": "NVIDIA Ampere Architecture for Every Gamer: GeForce RTX 3060",
+          "retrieved_at": "2026-12-09",
+          "excerpt": "The GeForce RTX 3060 is built with a 192-bit bus, which allows us to equip this latest addition to the 3060 family with 12 GB of fast GDDR6 memory."
+        }
+      ]
+    },
+    "memory_type": {
+      "value": "GDDR6",
+      "method": "vendor_spec",
+      "status": "provisional",
+      "sources": [
+        {
+          "url": "https://www.nvidia.com/en-us/geforce/graphics-cards/30-series/rtx-3060-3060ti/",
+          "retrieved_at": "2026-12-09",
+          "excerpt": "Standard Memory Config 12 GB GDDR6 / 8 GB GDDR6"
+        }
+      ]
+    },
+    "memory_bus_bits": {
+      "value": 192,
+      "unit": "bit",
+      "method": "vendor_spec",
+      "status": "provisional",
+      "note": "Trang hãng ghi '192-bit / 128-bit' cho 12 GB / 8 GB; bản 12 GB là 192-bit.",
+      "sources": [
+        {
+          "url": "https://www.nvidia.com/en-us/geforce/graphics-cards/30-series/rtx-3060-3060ti/",
+          "retrieved_at": "2026-12-09",
+          "excerpt": "Memory Interface Width 256-bit 192-bit / 128-bit"
+        },
+        {
+          "url": "https://www.nvidia.com/en-us/geforce/news/geforce-rtx-3060/",
+          "retrieved_at": "2026-12-09",
+          "excerpt": "The GeForce RTX 3060 is built with a 192-bit bus"
+        }
+      ]
+    },
+    "memory_bandwidth_gbs": {
+      "value": null,
+      "unit": "GB/s",
+      "method": "vendor_spec",
+      "status": "candidate",
+      "note": "NVIDIA không công bố băng thông hay tốc độ bộ nhớ (Gbps) của RTX 3060 12 GB trên trang sản phẩm, trang tin ra mắt, hay whitepaper (GA102 không gồm GA106). Cần nguồn NVIDIA ghi tốc độ GDDR6 hoặc băng thông. Đầu mối chưa dùng: trang thông số của hãng card (vd. MSI ghi 15 Gbps) - bên thứ ba, chưa duyệt.",
+      "sources": [
+        {
+          "url": "https://www.nvidia.com/en-us/geforce/graphics-cards/30-series/rtx-3060-3060ti/",
+          "title": "GeForce RTX 3060 Family (trang đã kiểm, không có dòng băng thông)",
+          "retrieved_at": "2026-12-09",
+          "excerpt": "Memory Specs: Standard Memory Config 8 GB GDDR6 / 8 GB GDDR6X 12 GB GDDR6 / 8 GB GDDR6 Memory Interface Width 256-bit 192-bit / 128-bit Technology Support:"
+        }
+      ]
+    },
+    "nvlink_supported": {
+      "value": false,
+      "method": "vendor_spec",
+      "status": "provisional",
+      "sources": [
+        {
+          "url": "https://www.nvidia.com/en-us/geforce/graphics-cards/30-series/rtx-3060-3060ti/",
+          "retrieved_at": "2026-12-09",
+          "excerpt": "NVIDIA NVLink (SLI-Ready) - -"
+        }
+      ]
+    },
+    "tdp_w": {
+      "value": 170,
+      "unit": "W",
+      "method": "vendor_spec",
+      "status": "provisional",
+      "note": "Cột RTX 3060 (cột 1 là 3060 Ti = 200 W). Đây là Graphics Card Power do NVIDIA công bố.",
+      "sources": [
+        {
+          "url": "https://www.nvidia.com/en-us/geforce/graphics-cards/30-series/rtx-3060-3060ti/",
+          "retrieved_at": "2026-12-09",
+          "excerpt": "Graphics Card Power (W) 200 170"
+        }
+      ]
+    }
+  }
+}

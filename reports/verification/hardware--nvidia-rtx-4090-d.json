@@ -1,0 +1,73 @@
+{
+  "record": "data/hardware/nvidia-rtx-4090-d.json",
+  "verifier": "data-verifier",
+  "date": "2026-12-09",
+  "verdict": "agree",
+  "fields": {
+    "memory_gb": {
+      "file_value": 24,
+      "file_unit": "GB",
+      "extracted": 24,
+      "match": true,
+      "source_url": "https://www.nvidia.cn/geforce/graphics-cards/40-series/rtx-4090-d/",
+      "found_text": "标准显存配置 | 24 GB GDDR6X; '配备 24 GB 的 G6X 显存'",
+      "method": "vendor_spec"
+    },
+    "memory_type": {
+      "file_value": "GDDR6X",
+      "file_unit": null,
+      "extracted": "GDDR6X",
+      "match": true,
+      "source_url": "https://www.nvidia.cn/geforce/graphics-cards/40-series/rtx-4090-d/",
+      "found_text": "标准显存配置 | 24 GB GDDR6X",
+      "method": "vendor_spec"
+    },
+    "memory_bus_bits": {
+      "file_value": 384,
+      "file_unit": "bit",
+      "extracted": 384,
+      "match": true,
+      "source_url": "https://www.nvidia.cn/geforce/graphics-cards/40-series/rtx-4090-d/",
+      "found_text": "显存位宽 | 384 位",
+      "method": "vendor_spec"
+    },
+    "memory_bandwidth_gbs": {
+      "file_value": null,
+      "status": "candidate",
+      "skipped": true
+    },
+    "ai_tops_vendor": {
+      "file_value": 1177,
+      "file_unit": "AI TOPS",
+      "extracted": 1177,
+      "match": true,
+      "source_url": "https://www.nvidia.cn/geforce/graphics-cards/40-series/rtx-4090-d/",
+      "found_text": "Tensor Core | 第 4 代 1177 TOPS",
+      "method": "vendor_spec"
+    },
+    "nvlink_supported": {
+      "file_value": false,
+      "file_unit": null,
+      "extracted": false,
+      "match": true,
+      "source_url": "https://www.nvidia.cn/geforce/graphics-cards/40-series/rtx-4090-d/",
+      "found_text": "支持 NVIDIA NVLink™ (SLI-Ready) | 否",
+      "method": "vendor_spec"
+    },
+    "tdp_w": {
+      "file_value": 425,
+      "file_unit": "W",
+      "extracted": 425,
+      "match": true,
+      "source_url": "https://www.nvidia.cn/geforce/graphics-cards/40-series/rtx-4090-d/",
+      "found_text": "显卡总功耗 (W) | 425",
+      "method": "vendor_spec"
+    }
+  },
+  "issues": [
+    "Không nguồn nào thuộc blocked_sources (techpowerup.com, corsproxy.io).",
+    "memory_bandwidth_gbs là candidate (null), không kiểm. Tự xác nhận: trang nvidia.cn không ghi GB/s hay Gbps.",
+    "ai_tops_vendor = 1177: trang không ghi điều kiện (sparsity/FP4/FP8); hồ sơ đã ghi chú là số marketing, không dùng thay FLOPS dense. Hợp lý.",
+    "tdp_w = 425 W là 显卡总功耗 (total graphics power); trang còn ghi 常规游戏功耗 302 W, 闲置 19 W."
+  ]
+}

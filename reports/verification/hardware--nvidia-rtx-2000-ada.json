@@ -1,0 +1,68 @@
+{
+  "record": "data/hardware/nvidia-rtx-2000-ada.json",
+  "verifier": "data-verifier",
+  "date": "2026-12-09",
+  "verdict": "agree",
+  "fields": {
+    "memory_gb": {
+      "file_value": 16,
+      "file_unit": "GB",
+      "extracted": 16,
+      "match": true,
+      "source_url": "https://valuehub.hp.com/static/nvidia/docs/NVIDIA%20RTX%202000%20Ada%20Generation%20Datasheet.pdf",
+      "found_text": "Specifications / GPU memory 16GB GDDR6; trang sản phẩm: '16GB GDDR6 with error-correcting code (ECC)'",
+      "method": "vendor_spec"
+    },
+    "memory_type": {
+      "file_value": "GDDR6",
+      "file_unit": null,
+      "extracted": "GDDR6",
+      "match": true,
+      "source_url": "https://www.nvidia.com/en-us/products/workstations/rtx-2000/",
+      "found_text": "16GB GDDR6 with error-correcting code (ECC)",
+      "method": "vendor_spec"
+    },
+    "memory_bus_bits": {
+      "file_value": 128,
+      "file_unit": "bit",
+      "extracted": 128,
+      "match": true,
+      "source_url": "https://valuehub.hp.com/static/nvidia/docs/NVIDIA%20RTX%202000%20Ada%20Generation%20Datasheet.pdf",
+      "found_text": "Memory interface 128-bit",
+      "method": "vendor_spec"
+    },
+    "memory_bandwidth_gbs": {
+      "file_value": 224,
+      "file_unit": "GB/s",
+      "extracted": 224,
+      "match": true,
+      "source_url": "https://valuehub.hp.com/static/nvidia/docs/NVIDIA%20RTX%202000%20Ada%20Generation%20Datasheet.pdf",
+      "found_text": "Memory bandwidth 224 GB/s",
+      "method": "vendor_spec"
+    },
+    "fp8_tflops_sparse": {
+      "file_value": 191.9,
+      "file_unit": "TFLOPS",
+      "extracted": 191.9,
+      "match": true,
+      "source_url": "https://www.nvidia.com/en-us/products/workstations/rtx-2000/",
+      "found_text": "191.9 | TFLOPS² ... 2 Effective FP8 teraFLOPS (TFLOPS) using the sparsity feature.",
+      "method": "vendor_spec"
+    },
+    "tdp_w": {
+      "file_value": 70,
+      "file_unit": "W",
+      "extracted": 70,
+      "match": true,
+      "source_url": "https://valuehub.hp.com/static/nvidia/docs/NVIDIA%20RTX%202000%20Ada%20Generation%20Datasheet.pdf",
+      "found_text": "Power consumption Total board power: 70 W; trang sản phẩm: Max Power Consumption 70 W",
+      "method": "vendor_spec"
+    }
+  },
+  "issues": [
+    "Không nguồn nào thuộc blocked_sources (techpowerup.com, corsproxy.io).",
+    "Datasheet (© 2024 NVIDIA, mã 2999417. Jan24) lưu trên valuehub.hp.com; là tài liệu của NVIDIA nhưng host bên thứ ba (không phải proxy, không thuộc blocked_sources). Tự tải được, nội dung khớp.",
+    "fp8_tflops_sparse là số có điều kiện sparsity, ghi đúng trường _sparse.",
+    "Người đăng benchmark 14033569 ghi '75W', NVIDIA ghi 70 W; hồ sơ theo NVIDIA là đúng."
+  ]
+}

@@ -1,0 +1,31 @@
+{
+  "id": "rtx-a4000-llama2-7b-q4-0",
+  "status": "provisional",
+  "origin": "community_thread",
+  "hardware_id": "nvidia-rtx-a4000",
+  "model_ref": "NousResearch/Llama-2-7b-hf (GGUF TheBloke/Llama-2-7B-GGUF llama-2-7b.Q4_0.gguf, theo hướng dẫn của discussion 15013)",
+  "quant": "Q4_0",
+  "runtime": {
+    "name": "llama.cpp",
+    "version": "b6183 (commit 65349f26)",
+    "flags": "llama-bench -ngl 99, fa 0"
+  },
+  "settings": {
+    "prompt_tokens": 512,
+    "gen_tokens": 128,
+    "batch": 1,
+    "gpu_layers": 99
+  },
+  "metrics": {
+    "prefill_tokens_per_s": 2684.06,
+    "decode_tokens_per_s": 83.77
+  },
+  "sources": [
+    {
+      "url": "https://github.com/ggml-org/llama.cpp/discussions/15013#discussioncomment-14130794",
+      "title": "Performance of llama.cpp on Nvidia CUDA (comment)",
+      "retrieved_at": "2026-12-09",
+      "excerpt": "Device 0: NVIDIA RTX A4000, compute capability 8.6, VMM: yes\n| llama 7B Q4_0                  |   3.56 GiB |     6.74 B | CUDA       |  99 |  0 |           tg128 |         83.77 ± 0.37 |"
+    }
+  ]
+}

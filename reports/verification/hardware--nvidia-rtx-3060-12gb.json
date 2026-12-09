@@ -1,0 +1,63 @@
+{
+  "record": "data/hardware/nvidia-rtx-3060-12gb.json",
+  "verifier": "data-verifier",
+  "date": "2026-12-09",
+  "verdict": "agree",
+  "fields": {
+    "memory_gb": {
+      "file_value": 12,
+      "file_unit": "GB",
+      "extracted": 12,
+      "match": true,
+      "source_url": "https://www.nvidia.com/en-us/geforce/graphics-cards/30-series/rtx-3060-3060ti/",
+      "found_text": "Standard Memory Config | 8 GB GDDR6 / 8 GB GDDR6X | 12 GB GDDR6 / 8 GB GDDR6 (cột RTX 3060); tin ra mắt: 'The GeForce RTX 3060 is built with a 192-bit bus, which allows us to equip this latest addition to the 3060 family with 12 GB of fast GDDR6 memory.'",
+      "method": "vendor_spec"
+    },
+    "memory_type": {
+      "file_value": "GDDR6",
+      "file_unit": null,
+      "extracted": "GDDR6",
+      "match": true,
+      "source_url": "https://www.nvidia.com/en-us/geforce/graphics-cards/30-series/rtx-3060-3060ti/",
+      "found_text": "12 GB GDDR6 / 8 GB GDDR6",
+      "method": "vendor_spec"
+    },
+    "memory_bus_bits": {
+      "file_value": 192,
+      "file_unit": "bit",
+      "extracted": 192,
+      "match": true,
+      "source_url": "https://www.nvidia.com/en-us/geforce/news/geforce-rtx-3060/",
+      "found_text": "The GeForce RTX 3060 is built with a 192-bit bus ... 12 GB of fast GDDR6 memory; trang sản phẩm: Memory Interface Width | 256-bit | 192-bit / 128-bit",
+      "method": "vendor_spec"
+    },
+    "memory_bandwidth_gbs": {
+      "file_value": null,
+      "status": "candidate",
+      "skipped": true
+    },
+    "nvlink_supported": {
+      "file_value": false,
+      "file_unit": null,
+      "extracted": false,
+      "match": true,
+      "source_url": "https://www.nvidia.com/en-us/geforce/graphics-cards/30-series/rtx-3060-3060ti/",
+      "found_text": "NVIDIA NVLink™ (SLI-Ready) | - | -",
+      "method": "vendor_spec"
+    },
+    "tdp_w": {
+      "file_value": 170,
+      "file_unit": "W",
+      "extracted": 170,
+      "match": true,
+      "source_url": "https://www.nvidia.com/en-us/geforce/graphics-cards/30-series/rtx-3060-3060ti/",
+      "found_text": "Graphics Card Power (W) | 200 | 170 (cột 2 = RTX 3060)",
+      "method": "vendor_spec"
+    }
+  },
+  "issues": [
+    "Không nguồn nào thuộc blocked_sources (techpowerup.com, corsproxy.io).",
+    "memory_bandwidth_gbs là candidate (null), không kiểm. Tự xác nhận: trang sản phẩm và tin ra mắt không có số GB/s hay Gbps.",
+    "tdp_w = 170 W là số chung của cột RTX 3060 trên trang hãng (không tách bản 12 GB / 8 GB)."
+  ]
+}

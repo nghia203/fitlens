@@ -1,0 +1,104 @@
+{
+  "id": "nvidia-rtx-4090-d",
+  "vendor": "nvidia",
+  "name": "NVIDIA GeForce RTX 4090 D",
+  "kind": "discrete_gpu",
+  "status": "provisional",
+  "fields": {
+    "memory_gb": {
+      "value": 24,
+      "unit": "GB",
+      "method": "vendor_spec",
+      "status": "provisional",
+      "note": "Bản chỉ bán ở Trung Quốc; NVIDIA chỉ đăng thông số trên nvidia.cn. Trang cũng ghi '配备 24 GB 的 G6X 显存'. Chưa có nguồn NVIDIA độc lập thứ hai (whitepaper Ada không gồm 4090 D).",
+      "sources": [
+        {
+          "url": "https://www.nvidia.cn/geforce/graphics-cards/40-series/rtx-4090-d/",
+          "title": "GeForce RTX 4090 D (NVIDIA 中国)",
+          "retrieved_at": "2026-12-09",
+          "excerpt": "标准显存配置 24 GB GDDR6X"
+        }
+      ]
+    },
+    "memory_type": {
+      "value": "GDDR6X",
+      "method": "vendor_spec",
+      "status": "provisional",
+      "sources": [
+        {
+          "url": "https://www.nvidia.cn/geforce/graphics-cards/40-series/rtx-4090-d/",
+          "retrieved_at": "2026-12-09",
+          "excerpt": "显存容量 24 GB 显存类型 GDDR6X"
+        }
+      ]
+    },
+    "memory_bus_bits": {
+      "value": 384,
+      "unit": "bit",
+      "method": "vendor_spec",
+      "status": "provisional",
+      "sources": [
+        {
+          "url": "https://www.nvidia.cn/geforce/graphics-cards/40-series/rtx-4090-d/",
+          "retrieved_at": "2026-12-09",
+          "excerpt": "显存位宽 384 位"
+        }
+      ]
+    },
+    "memory_bandwidth_gbs": {
+      "value": null,
+      "unit": "GB/s",
+      "method": "vendor_spec",
+      "status": "candidate",
+      "note": "Trang nvidia.cn của RTX 4090 D không ghi băng thông hay tốc độ bộ nhớ (Gbps); whitepaper Ada không gồm 4090 D. Cần nguồn NVIDIA ghi tốc độ GDDR6X hoặc băng thông. Đầu mối chưa dùng: trang thông số của hãng card (vd. ASUS ghi 21 Gbps) - bên thứ ba, chưa duyệt. Không chép số của RTX 4090.",
+      "sources": [
+        {
+          "url": "https://www.nvidia.cn/geforce/graphics-cards/40-series/rtx-4090-d/",
+          "title": "GeForce RTX 4090 D (trang đã kiểm, không có dòng băng thông)",
+          "retrieved_at": "2026-12-09",
+          "excerpt": "显存规格： 标准显存配置 24 GB GDDR6X 显存位宽 384 位 技术支持："
+        }
+      ]
+    },
+    "ai_tops_vendor": {
+      "value": 1177,
+      "unit": "AI TOPS",
+      "method": "vendor_spec",
+      "status": "provisional",
+      "note": "Số marketing của hãng, nhiều khả năng là số có sparsity (như 1321 AI TOPS của RTX 4090), nhưng trang không ghi điều kiện. Không dùng thay FLOPS dense.",
+      "sources": [
+        {
+          "url": "https://www.nvidia.cn/geforce/graphics-cards/40-series/rtx-4090-d/",
+          "retrieved_at": "2026-12-09",
+          "excerpt": "Tensor Core 第 4 代 1177 TOPS"
+        }
+      ]
+    },
+    "nvlink_supported": {
+      "value": false,
+      "method": "vendor_spec",
+      "status": "provisional",
+      "sources": [
+        {
+          "url": "https://www.nvidia.cn/geforce/graphics-cards/40-series/rtx-4090-d/",
+          "retrieved_at": "2026-12-09",
+          "excerpt": "支持 NVIDIA NVLink (SLI-Ready) 否"
+        }
+      ]
+    },
+    "tdp_w": {
+      "value": 425,
+      "unit": "W",
+      "method": "vendor_spec",
+      "status": "provisional",
+      "note": "Total Graphics Power (显卡总功耗) do NVIDIA công bố.",
+      "sources": [
+        {
+          "url": "https://www.nvidia.cn/geforce/graphics-cards/40-series/rtx-4090-d/",
+          "retrieved_at": "2026-12-09",
+          "excerpt": "显卡总功耗 (W) 425"
+        }
+      ]
+    }
+  }
+}

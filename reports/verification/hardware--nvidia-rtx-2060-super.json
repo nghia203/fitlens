@@ -1,0 +1,66 @@
+{
+  "record": "data/hardware/nvidia-rtx-2060-super.json",
+  "verifier": "data-verifier",
+  "date": "2026-12-09",
+  "verdict": "agree",
+  "fields": {
+    "memory_gb": {
+      "file_value": 8,
+      "file_unit": "GB",
+      "extracted": 8,
+      "match": true,
+      "source_url": "https://www.nvidia.com/en-us/geforce/graphics-cards/compare/",
+      "found_text": "Compare 20 Series Specs: cột 2080 Ti | 2080 Super | 2080 | 2070 Super | 2070 | 2060 Super | 2060 / Standard Memory Config | 11 GB GDDR6 | 8 GB GDDR6 | 8 GB GDDR6 | 8 GB GDDR6 | 8 GB GDDR6 | 8 GB GDDR6 | 12 GB GDDR6 / 6 GB GDDR6 (cột 6 = 8 GB GDDR6)",
+      "method": "vendor_spec"
+    },
+    "memory_type": {
+      "file_value": "GDDR6",
+      "file_unit": null,
+      "extracted": "GDDR6",
+      "match": true,
+      "source_url": "https://www.nvidia.com/en-us/geforce/graphics-cards/compare/",
+      "found_text": "cột 6: 8 GB GDDR6; tin SUPER: 'an extra 2 GB of 14 Gbps GDDR6 VRAM'",
+      "method": "vendor_spec"
+    },
+    "memory_bus_bits": {
+      "file_value": 256,
+      "file_unit": "bit",
+      "extracted": 256,
+      "match": true,
+      "source_url": "https://www.nvidia.com/en-us/geforce/graphics-cards/compare/",
+      "found_text": "Memory Interface Width | 352-bit | 256-bit | 256-bit | 256-bit | 256-bit | 256-bit | 192-bit (cột 6 = 256-bit)",
+      "method": "vendor_spec"
+    },
+    "memory_bandwidth_gbs": {
+      "file_value": 448,
+      "file_unit": "GB/s",
+      "extracted": 448,
+      "match": true,
+      "source_url": "https://www.nvidia.com/en-us/geforce/news/geforce-rtx-20-series-super-gpus/",
+      "found_text": "derived: 'an extra 2 GB of 14 Gbps GDDR6 VRAM, a Memory Bandwidth increase of 33.2%' (14 Gbps) x 256-bit (trang compare, cột 6) / 8 = 448 GB/s",
+      "method": "derived",
+      "derived_from": {
+        "formula": "memory_data_rate_gbps * memory_bus_bits / 8 = 14 * 256 / 8",
+        "inputs": [
+          "memory_data_rate_gbps=14 (NVIDIA GeForce news, SUPER launch)",
+          "memory_bus_bits=256 (NVIDIA compare page)"
+        ]
+      }
+    },
+    "nvlink_supported": {
+      "file_value": false,
+      "file_unit": null,
+      "extracted": false,
+      "match": true,
+      "source_url": "https://www.nvidia.com/en-us/geforce/graphics-cards/compare/",
+      "found_text": "NVIDIA NVLink™ (SLI-Ready) | Yes | Yes | Yes | Yes | - | - | - (cột 6 = '-')",
+      "method": "vendor_spec"
+    }
+  },
+  "issues": [
+    "Không nguồn nào thuộc blocked_sources (techpowerup.com, corsproxy.io).",
+    "Băng thông là derived (method derived, policy human_review_when: derived_value_used): đầu vào 14 Gbps (tin ra mắt SUPER) và 256-bit (trang compare) đều tự trích được; 14 x 256 / 8 = 448 đúng. NVIDIA không ghi thẳng số GB/s cho 2060 SUPER ở cả hai trang.",
+    "Kiểm chéo trong note hơi lỏng: 448/336 = +33.3%, NVIDIA ghi '33.2%' (336 x 1.332 = 447.6). Lệch do làm tròn của hãng, không ảnh hưởng giá trị; số 336 GB/s của RTX 2060 không có trong hai nguồn được dẫn.",
+    "Trang compare liệt kê cột theo thứ tự trong header; ánh xạ cột 6 = RTX 2060 Super đã tự kiểm."
+  ]
+}

@@ -1,0 +1,88 @@
+{
+  "id": "nvidia-rtx-a4000",
+  "vendor": "nvidia",
+  "name": "NVIDIA RTX A4000",
+  "kind": "discrete_gpu",
+  "status": "provisional",
+  "fields": {
+    "memory_gb": {
+      "value": 16,
+      "unit": "GB",
+      "method": "vendor_spec",
+      "status": "provisional",
+      "sources": [
+        {
+          "url": "https://www.nvidia.com/en-us/products/workstations/rtx-a4000/",
+          "title": "NVIDIA RTX A4000",
+          "retrieved_at": "2026-12-09",
+          "excerpt": "GPU Memory 16GB GDDR6 with error-correction code (ECC)"
+        },
+        {
+          "url": "https://www.nvidia.com/content/dam/en-zz/Solutions/products/workstations/nvidia-rtx-a4000-datasheet.pdf",
+          "title": "NVIDIA RTX A4000 Datasheet",
+          "retrieved_at": "2026-12-09",
+          "excerpt": "GPU memory 16GB GDDR6"
+        }
+      ]
+    },
+    "memory_type": {
+      "value": "GDDR6",
+      "method": "vendor_spec",
+      "status": "provisional",
+      "sources": [
+        {
+          "url": "https://www.nvidia.com/en-us/products/workstations/rtx-a4000/",
+          "retrieved_at": "2026-12-09",
+          "excerpt": "Drive graphics and compute intensive workflows with 16 GB of GDDR6 memory with ECC"
+        }
+      ]
+    },
+    "memory_bus_bits": {
+      "value": 256,
+      "unit": "bit",
+      "method": "vendor_spec",
+      "status": "provisional",
+      "sources": [
+        {
+          "url": "https://www.nvidia.com/content/dam/en-zz/Solutions/products/workstations/nvidia-rtx-a4000-datasheet.pdf",
+          "retrieved_at": "2026-12-09",
+          "excerpt": "Memory interface 256-bit"
+        }
+      ]
+    },
+    "memory_bandwidth_gbs": {
+      "value": 448,
+      "unit": "GB/s",
+      "method": "vendor_spec",
+      "status": "provisional",
+      "note": "Trang sản phẩm không ghi băng thông; số lấy từ datasheet NVIDIA (MAY22). PDF là bản quét, lớp chữ OCR bị lỗi ('4'8GB/s') nên số đã được đối chiếu bằng mắt trên ảnh trang. Chưa có nguồn NVIDIA thứ hai.",
+      "sources": [
+        {
+          "url": "https://www.nvidia.com/content/dam/en-zz/Solutions/products/workstations/nvidia-rtx-a4000-datasheet.pdf",
+          "title": "NVIDIA RTX A4000 Datasheet",
+          "retrieved_at": "2026-12-09",
+          "excerpt": "Memory interface 256-bit Memory bandwidth 448 GB/s"
+        }
+      ]
+    },
+    "tdp_w": {
+      "value": 140,
+      "unit": "W",
+      "method": "vendor_spec",
+      "status": "provisional",
+      "note": "Total board power do NVIDIA công bố.",
+      "sources": [
+        {
+          "url": "https://www.nvidia.com/en-us/products/workstations/rtx-a4000/",
+          "retrieved_at": "2026-12-09",
+          "excerpt": "Max Power Consumption 140 W"
+        },
+        {
+          "url": "https://www.nvidia.com/content/dam/en-zz/Solutions/products/workstations/nvidia-rtx-a4000-datasheet.pdf",
+          "retrieved_at": "2026-12-09",
+          "excerpt": "Power consumption Total board power: 140 W"
+        }
+      ]
+    }
+  }
+}

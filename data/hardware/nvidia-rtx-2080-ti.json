@@ -1,0 +1,135 @@
+{
+  "id": "nvidia-rtx-2080-ti",
+  "vendor": "nvidia",
+  "name": "NVIDIA GeForce RTX 2080 Ti",
+  "kind": "discrete_gpu",
+  "status": "provisional",
+  "fields": {
+    "memory_gb": {
+      "value": 11,
+      "unit": "GB",
+      "method": "vendor_spec",
+      "status": "provisional",
+      "note": "Whitepaper ghi 11264 MB (= 11 GiB); trang so sánh của NVIDIA ghi 11 GB. Trang sản phẩm riêng của RTX 2080 Ti đã bị gỡ. Bản tham chiếu và Founders Edition có cùng bộ nhớ (11264 MB GDDR6, 352-bit, 14 Gbps, 616 GB/s); chỉ khác xung boost (1545 vs 1635 MHz) nên khác TFLOPS và TDP.",
+      "sources": [
+        {
+          "url": "https://www.nvidia.com/en-us/geforce/graphics-cards/compare/",
+          "title": "Compare GeForce Graphics Cards",
+          "retrieved_at": "2026-12-09",
+          "excerpt": "GeForce RTX 2080 Ti ... Standard Memory Config 11 GB GDDR6"
+        },
+        {
+          "url": "https://images.nvidia.com/aem-dam/en-zz/Solutions/design-visualization/technologies/turing-architecture/NVIDIA-Turing-Architecture-Whitepaper.pdf",
+          "title": "NVIDIA Turing GPU Architecture whitepaper (WP-09183-001_v01)",
+          "retrieved_at": "2026-12-09",
+          "excerpt": "Frame Buffer Memory Size and Type 11264 MB GDDR5X / 11264 MB GDDR6 (columns: GTX 1080Ti, RTX 2080 Ti)"
+        }
+      ]
+    },
+    "memory_type": {
+      "value": "GDDR6",
+      "method": "vendor_spec",
+      "status": "provisional",
+      "sources": [
+        {
+          "url": "https://www.nvidia.com/en-us/geforce/graphics-cards/compare/",
+          "retrieved_at": "2026-12-09",
+          "excerpt": "Standard Memory Config 11 GB GDDR6"
+        },
+        {
+          "url": "https://images.nvidia.com/aem-dam/en-zz/Solutions/design-visualization/technologies/turing-architecture/NVIDIA-Turing-Architecture-Whitepaper.pdf",
+          "retrieved_at": "2026-12-09",
+          "excerpt": "Frame Buffer Memory Size and Type ... 11264 MB GDDR6"
+        }
+      ]
+    },
+    "memory_bus_bits": {
+      "value": 352,
+      "unit": "bit",
+      "method": "vendor_spec",
+      "status": "provisional",
+      "sources": [
+        {
+          "url": "https://www.nvidia.com/en-us/geforce/graphics-cards/compare/",
+          "retrieved_at": "2026-12-09",
+          "excerpt": "Memory Interface Width 352-bit"
+        },
+        {
+          "url": "https://images.nvidia.com/aem-dam/en-zz/Solutions/design-visualization/technologies/turing-architecture/NVIDIA-Turing-Architecture-Whitepaper.pdf",
+          "retrieved_at": "2026-12-09",
+          "excerpt": "Memory Interface 352-bit 352-bit 384-bit 384-bit"
+        }
+      ]
+    },
+    "memory_bandwidth_gbs": {
+      "value": 616,
+      "unit": "GB/s",
+      "method": "vendor_spec",
+      "status": "provisional",
+      "note": "Whitepaper Turing, bảng GTX 1080Ti / RTX 2080 Ti / Quadro P6000 / Quadro RTX 6000; cột RTX 2080 Ti, áp dụng cho cả bản tham chiếu và FE. Chưa có nguồn NVIDIA thứ hai ghi thẳng 616 (trang 2080 Ti cũ đã bị gỡ).",
+      "sources": [
+        {
+          "url": "https://images.nvidia.com/aem-dam/en-zz/Solutions/design-visualization/technologies/turing-architecture/NVIDIA-Turing-Architecture-Whitepaper.pdf",
+          "title": "NVIDIA Turing GPU Architecture whitepaper (WP-09183-001_v01)",
+          "retrieved_at": "2026-12-09",
+          "excerpt": "Memory Clock (Data Rate) 11 Gbps 14 Gbps 9 Gbps 14 Gbps / Memory Bandwidth (GB/sec) 484 616 432 672"
+        }
+      ]
+    },
+    "fp16_tflops_dense": {
+      "value": 107.6,
+      "unit": "TFLOPS",
+      "method": "vendor_spec",
+      "status": "provisional",
+      "note": "FP16 Tensor với FP16 accumulate (dense) của bản tham chiếu (boost 1545 MHz). Founders Edition: 113.8. Với FP32 accumulate: 53.8 (tham chiếu) / 56.9 (FE). Turing không có sparsity.",
+      "sources": [
+        {
+          "url": "https://images.nvidia.com/aem-dam/en-zz/Solutions/design-visualization/technologies/turing-architecture/NVIDIA-Turing-Architecture-Whitepaper.pdf",
+          "retrieved_at": "2026-12-09",
+          "excerpt": "Peak FP16 Tensor TFLOPS with FP16 Accumulate (Reference/Founders Edition) NA 107.6 / 113.8"
+        }
+      ]
+    },
+    "int8_tops": {
+      "value": 215.2,
+      "unit": "TOPS",
+      "method": "vendor_spec",
+      "status": "provisional",
+      "note": "Bản tham chiếu; Founders Edition: 227.7. Không có sparsity.",
+      "sources": [
+        {
+          "url": "https://images.nvidia.com/aem-dam/en-zz/Solutions/design-visualization/technologies/turing-architecture/NVIDIA-Turing-Architecture-Whitepaper.pdf",
+          "retrieved_at": "2026-12-09",
+          "excerpt": "Peak INT8 Tensor TOPS (Reference/Founders Edition) NA 215.2 / 227.7"
+        }
+      ]
+    },
+    "nvlink_supported": {
+      "value": true,
+      "method": "vendor_spec",
+      "status": "provisional",
+      "note": "Cột đầu (RTX 2080 Ti) là Yes.",
+      "sources": [
+        {
+          "url": "https://www.nvidia.com/en-us/geforce/graphics-cards/compare/",
+          "retrieved_at": "2026-12-09",
+          "excerpt": "NVIDIA NVLink (SLI-Ready) Yes | Yes | Yes | Yes | - | - | -"
+        }
+      ]
+    },
+    "tdp_w": {
+      "value": 250,
+      "unit": "W",
+      "method": "vendor_spec",
+      "status": "provisional",
+      "note": "Bản tham chiếu 250 W; Founders Edition 260 W. Whitepaper: 'Power figure represents Graphics Card TDP only' (không tính 35 W cho cổng VirtualLink).",
+      "sources": [
+        {
+          "url": "https://images.nvidia.com/aem-dam/en-zz/Solutions/design-visualization/technologies/turing-architecture/NVIDIA-Turing-Architecture-Whitepaper.pdf",
+          "retrieved_at": "2026-12-09",
+          "excerpt": "TDP (Reference/Founders Edition) 250 / 250 W 250 / 260 W 250 W 260 W"
+        }
+      ]
+    }
+  }
+}

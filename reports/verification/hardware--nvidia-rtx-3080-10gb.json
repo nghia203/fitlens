@@ -1,0 +1,94 @@
+{
+  "record": "data/hardware/nvidia-rtx-3080-10gb.json",
+  "verifier": "data-verifier",
+  "date": "2026-12-09",
+  "verdict": "agree",
+  "fields": {
+    "memory_gb": {
+      "file_value": 10,
+      "file_unit": "GB",
+      "extracted": 10,
+      "match": true,
+      "source_url": "https://images.nvidia.com/aem-dam/en-zz/Solutions/geforce/ampere/pdf/NVIDIA-ampere-GA102-GPU-Architecture-Whitepaper-V1.pdf",
+      "found_text": "Table 2 cột 'GeForce RTX 3080 10 GB' Founders Edition: Frame Buffer Memory Size and Type 10240 MB GDDR6X; trang sản phẩm: '12 GB GDDR6X / 10 GB GDDR6X'",
+      "method": "vendor_spec"
+    },
+    "memory_type": {
+      "file_value": "GDDR6X",
+      "file_unit": null,
+      "extracted": "GDDR6X",
+      "match": true,
+      "source_url": "https://www.nvidia.com/en-us/geforce/graphics-cards/30-series/rtx-3080/",
+      "found_text": "Standard Memory Config | 12 GB GDDR6X | 12 GB GDDR6X / 10 GB GDDR6X",
+      "method": "vendor_spec"
+    },
+    "memory_bus_bits": {
+      "file_value": 320,
+      "file_unit": "bit",
+      "extracted": 320,
+      "match": true,
+      "source_url": "https://images.nvidia.com/aem-dam/en-zz/Solutions/geforce/ampere/pdf/NVIDIA-ampere-GA102-GPU-Architecture-Whitepaper-V1.pdf",
+      "found_text": "Table 2: Memory Interface 256-bit 256-bit 320-bit; trang sản phẩm: '384-bit / 320-bit'",
+      "method": "vendor_spec"
+    },
+    "memory_bandwidth_gbs": {
+      "file_value": 760,
+      "file_unit": "GB/s",
+      "extracted": 760,
+      "match": true,
+      "source_url": "https://images.nvidia.com/aem-dam/en-zz/Solutions/geforce/ampere/pdf/NVIDIA-ampere-GA102-GPU-Architecture-Whitepaper-V1.pdf",
+      "found_text": "Table 2: Memory Clock (Data Rate) 14 Gbps 15.5 Gbps 19 Gbps / Memory Bandwidth 448 GB/sec 496 GB/sec 760 GB/sec",
+      "method": "vendor_spec"
+    },
+    "fp16_tflops_dense": {
+      "file_value": 119,
+      "file_unit": "TFLOPS",
+      "extracted": 119,
+      "match": true,
+      "source_url": "https://images.nvidia.com/aem-dam/en-zz/Solutions/geforce/ampere/pdf/NVIDIA-ampere-GA102-GPU-Architecture-Whitepaper-V1.pdf",
+      "found_text": "Peak FP16 Tensor TFLOPS with FP16 Accumulate 84.8 89.2 119/238 (chú thích 2: 'Effective TOPS / TFLOPS using the new Sparsity Feature')",
+      "method": "vendor_spec"
+    },
+    "fp16_tflops_sparse": {
+      "file_value": 238,
+      "file_unit": "TFLOPS",
+      "extracted": 238,
+      "match": true,
+      "source_url": "https://images.nvidia.com/aem-dam/en-zz/Solutions/geforce/ampere/pdf/NVIDIA-ampere-GA102-GPU-Architecture-Whitepaper-V1.pdf",
+      "found_text": "'with Sparsity enabled, 238 peak FP16 Tensor TFLOPS with FP16 accumulate'",
+      "method": "vendor_spec"
+    },
+    "int8_tops": {
+      "file_value": 238,
+      "file_unit": "TOPS",
+      "extracted": 238,
+      "match": true,
+      "source_url": "https://images.nvidia.com/aem-dam/en-zz/Solutions/geforce/ampere/pdf/NVIDIA-ampere-GA102-GPU-Architecture-Whitepaper-V1.pdf",
+      "found_text": "Peak INT8 Tensor TOPS 169.6 178.4 238/476; 'RTX 3080 delivers 238 peak INT8 Tensor TOPS'",
+      "method": "vendor_spec"
+    },
+    "nvlink_supported": {
+      "file_value": false,
+      "file_unit": null,
+      "extracted": false,
+      "match": true,
+      "source_url": "https://www.nvidia.com/en-us/geforce/graphics-cards/30-series/rtx-3080/",
+      "found_text": "NVIDIA NVLink™ (SLI-Ready) | - | -",
+      "method": "vendor_spec"
+    },
+    "tdp_w": {
+      "file_value": 320,
+      "file_unit": "W",
+      "extracted": 320,
+      "match": true,
+      "source_url": "https://images.nvidia.com/aem-dam/en-zz/Solutions/geforce/ampere/pdf/NVIDIA-ampere-GA102-GPU-Architecture-Whitepaper-V1.pdf",
+      "found_text": "TGP (Total Graphics Power) 225 W 250 W 320W; trang sản phẩm: Graphics Card Power (W) | 350 | 350 / 320",
+      "method": "vendor_spec"
+    }
+  },
+  "issues": [
+    "Không nguồn nào thuộc blocked_sources (techpowerup.com, corsproxy.io).",
+    "Số sparsity (238 FP16, 476 INT8) được tách đúng trường: fp16_tflops_sparse = 238 có điều kiện sparsity; int8_tops = 238 là số dense.",
+    "Trang sản phẩm gộp 3080 12 GB / 10 GB trong một cột ('12 GB GDDR6X / 10 GB GDDR6X', '384-bit / 320-bit', '350 / 320'); whitepaper Table 2 ghi rõ 'GeForce RTX 3080 10 GB'."
+  ]
+}
