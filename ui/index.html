@@ -3,33 +3,145 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>FitLens — Model nào chạy vừa phần cứng nào?</title>
+  <title>FitLens — Model LLM nào chạy vừa GPU của bạn?</title>
+  <meta name="description" content="Chọn model và phần cứng, xem VRAM chia thế nào giữa trọng số, KV cache và trạng thái, và đổi ra sao theo context, batch và độ chính xác.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap">
   <link rel="stylesheet" href="site.css">
   <style>
     /* Colours come from ui/src/theme.ts as --c-* variables; none are written here. Shared chrome: site.css. */
-    .lead { font-size: 1.15rem; color: var(--c-muted); margin: 0 0 1.5rem; max-width: 40rem; }
-    #stats { margin: .75rem 0 0; }
-    ul#cards { list-style: none; padding: 0; margin: 2rem 0 0; max-width: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); gap: .9rem; }
+    body { --content: 68rem; }
+    h2.s { font-size: 1.5rem; margin: 4rem 0 1.1rem; }
+    .btn { display: inline-flex; align-items: center; gap: .5rem; padding: .7rem 1.2rem; border-radius: 8px; border: 1px solid var(--c-rule); color: var(--c-fg);
+      text-decoration: none; font-weight: 600; font-size: .95rem; transition: transform .12s, background-color .15s, border-color .15s; }
+    .btn:hover { background: var(--c-panel); border-color: var(--c-muted); }
+    .btn:active { transform: translateY(1px); }
+    .btn.primary { background: var(--c-weights); border-color: var(--c-weights); color: var(--c-onWeights); }
+    .btn.primary:hover { filter: brightness(1.1); background: var(--c-weights); }
+    .btn .arr { transition: transform .15s; } .btn:hover .arr { transform: translateX(3px); }
+
+    /* Hero: the pitch on the left, the real tool on the right. */
+    .hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr); gap: 2.5rem; align-items: center; padding: 2.5rem 0 1rem; }
+    .hero h1 { font-size: clamp(2.2rem, 4.4vw, 3.4rem); line-height: 1.06; letter-spacing: -.03em; font-weight: 800; margin: 0 0 1.1rem; }
+    .hero { position: relative; }
+    .hero::before { content: ""; position: absolute; inset: -2rem -3rem -1rem; z-index: -1; pointer-events: none;
+      background: radial-gradient(circle, var(--c-rule) 1px, transparent 1.4px) 0 0 / 22px 22px;
+      -webkit-mask-image: radial-gradient(ellipse at 70% 40%, #000 20%, transparent 72%); mask-image: radial-gradient(ellipse at 70% 40%, #000 20%, transparent 72%); }
+    .hero h1 em { font-style: normal; color: var(--c-weights); }
+    .lead { font-size: 1.12rem; color: var(--c-muted); margin: 0 0 1.6rem; max-width: 30rem; }
+    .cta { display: flex; flex-wrap: wrap; gap: .7rem; }
+    .frame { background: var(--c-panel); border: 1px solid var(--c-rule); border-radius: 14px; overflow: hidden; box-shadow: 0 18px 50px rgb(0 0 0 / .10); min-width: 0; }
+    .frame .chrome { display: flex; align-items: center; gap: .4rem; padding: .6rem .85rem; border-bottom: 1px solid var(--c-rule); font-size: .8rem; color: var(--c-muted); }
+    .frame .chrome i { width: .6rem; height: .6rem; border-radius: 50%; background: var(--c-rule); }
+    .frame .chrome b { margin-left: .5rem; font-weight: 600; }
+    .frame form { background: none; border-radius: 0; padding: 1rem 1rem .4rem; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .chips { display: flex; flex-wrap: wrap; gap: .4rem; padding: .5rem 1rem 0; align-items: center; font-size: .8rem; color: var(--c-muted); }
+    .chips button { padding: .2rem .6rem; border-radius: 999px; font-size: .8rem; }
+    .chips button[aria-pressed=true] { background: var(--c-fg); color: var(--c-bg); border-color: var(--c-fg); }
+    .vz { padding: 1.3rem 1rem 1.1rem; }
+    .vz .verdict { display: flex; align-items: center; gap: .6rem; font-size: 1.35rem; font-weight: 700; letter-spacing: -.01em; margin: 0 0 1rem; }
+    .vz .verdict[data-v=fits] { color: var(--c-fits); } .vz .verdict[data-v=tight] { color: var(--c-tight); } .vz .verdict[data-v=no_fit] { color: var(--c-no_fit); }
+    .vz .verdict small { font-weight: 500; font-size: .85rem; }
+    .bar { position: relative; height: 3.2rem; border-radius: 8px; background: var(--c-bg); border: 1px solid var(--c-rule); overflow: hidden; }
+    .bar .seg { position: absolute; top: 0; bottom: 0; transition: left .5s cubic-bezier(.3,.7,.2,1), width .5s cubic-bezier(.3,.7,.2,1); }
+    .bar .seg-free { background: repeating-linear-gradient(135deg, transparent 0 6px, var(--c-rule) 6px 7px); }
+    .bar .cap { position: absolute; top: 0; bottom: 0; width: 2px; background: var(--c-capacity); transition: left .5s cubic-bezier(.3,.7,.2,1); }
+    .capnote { display: flex; justify-content: flex-end; font-size: .78rem; color: var(--c-muted); margin: .35rem 0 .6rem; }
+    .vz ul.legend { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .45rem 1rem; margin: 0; padding: 0; list-style: none; max-width: none; }
+    .legend li { display: flex; align-items: baseline; gap: .5rem; font-size: .84rem; max-width: none; }
+    .legend .sw { width: .8rem; height: .8rem; border-radius: 3px; flex: none; align-self: center; }
+    .legend b { font-weight: 600; } .legend span.t { color: var(--c-muted); margin-left: auto; font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+    /* Numbers that carry the pitch. */
+    ul#stats { list-style: none; padding: 0; margin: 2.2rem 0 0; max-width: none; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0; border-block: 1px solid var(--c-rule); }
+    #stats li { max-width: none; padding: 1.3rem 1.2rem; border-left: 1px solid var(--c-rule); }
+    #stats li:first-child { border-left: none; padding-left: 0; }
+    #stats b { display: block; font-size: 2.2rem; line-height: 1; font-weight: 800; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
+    #stats span { display: block; margin-top: .5rem; color: var(--c-muted); font-size: .85rem; line-height: 1.4; }
+
+    /* The eight views, each with its own small picture. */
+    ul#cards { list-style: none; padding: 0; margin: 0; max-width: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr)); gap: 1rem; }
     #cards li { max-width: none; }
-    #cards a { display: block; height: 100%; box-sizing: border-box; padding: 1rem 1.1rem; border: 1px solid var(--c-rule); border-radius: 10px;
-      color: var(--c-fg); text-decoration: none; }
-    #cards a:hover { background: var(--c-panel); border-color: var(--c-muted); }
-    #cards b { display: block; font-size: 1.02rem; line-height: 1.3; margin-bottom: .3rem; }
-    #cards span { color: var(--c-muted); font-size: .88rem; line-height: 1.45; }
+    #cards a { display: flex; flex-direction: column; gap: .9rem; height: 100%; box-sizing: border-box; padding: 1rem; border: 1px solid var(--c-rule); border-radius: 12px;
+      color: var(--c-fg); text-decoration: none; transition: transform .15s, border-color .15s, box-shadow .15s; }
+    #cards a:hover { transform: translateY(-2px); border-color: var(--c-muted); box-shadow: 0 10px 28px rgb(0 0 0 / .08); }
+    #cards .pic { display: block; background: var(--c-panel); border-radius: 8px; padding: .6rem; }
+    #cards .pic svg { display: block; width: 100%; height: auto; overflow: visible; }
+    #cards .pic .g { transition: transform .3s; transform-origin: bottom; } #cards a:hover .pic .g { transform: scaleY(1.12); }
+    #cards b { font-size: 1rem; line-height: 1.3; }
+    #cards span.d { color: var(--c-muted); font-size: .87rem; line-height: 1.45; margin-top: -.55rem; }
+    .pic .w { fill: var(--c-weights); } .pic .k { fill: var(--c-kv); } .pic .r { fill: var(--c-recurrent); } .pic .o { fill: var(--c-overhead); }
+    .pic .ln { fill: none; stroke: var(--c-kv); stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+    .pic .cp { fill: none; stroke: var(--c-fg); stroke-width: 1.5; stroke-dasharray: 4 3; }
+    .pic .ol { fill: none; stroke: var(--c-muted); stroke-width: 1; }
+
+    /* Hardware tiles: click one to try it in the tool above. */
+    ul#hwtiles { list-style: none; padding: 0; margin: 0; max-width: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); gap: 1rem; }
+    #hwtiles li { max-width: none; }
+    #hwtiles button { width: 100%; text-align: left; padding: 1rem 1.1rem; border-radius: 12px; background: var(--c-bg); display: grid; gap: .35rem; transition: transform .15s, border-color .15s; }
+    #hwtiles button:hover { transform: translateY(-2px); }
+    #hwtiles button[aria-pressed=true] { border-color: var(--c-weights); box-shadow: inset 0 0 0 1px var(--c-weights); }
+    #hwtiles .v { font-size: .74rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--c-muted); }
+    #hwtiles .n { font-size: .98rem; font-weight: 600; line-height: 1.3; }
+    #hwtiles .gb { font-size: 1.9rem; font-weight: 800; letter-spacing: -.03em; line-height: 1.1; font-variant-numeric: tabular-nums; }
+    #hwtiles .gb small { font-size: .9rem; font-weight: 500; }
+    #hwtiles .m { height: .45rem; background: var(--c-panel); border-radius: 99px; overflow: hidden; }
+    #hwtiles .m i { display: block; height: 100%; background: var(--c-weights); border-radius: 99px; }
+    #hwtiles .bw { font-size: .82rem; color: var(--c-muted); font-variant-numeric: tabular-nums; }
+
+    .closer { margin: 4.5rem 0 0; padding: 2.6rem 2rem; border-radius: 16px; background: var(--c-fg); color: var(--c-bg); display: flex; flex-wrap: wrap; gap: 1.4rem; align-items: center; justify-content: space-between; }
+    .closer h2 { margin: 0; font-size: 1.7rem; letter-spacing: -.02em; max-width: 26rem; }
+    .closer .btn { background: var(--c-bg); color: var(--c-fg); border-color: var(--c-bg); }
+    .closer .btn.ghost { background: none; color: var(--c-bg); border-color: color-mix(in srgb, var(--c-bg) 40%, transparent); }
+
+    @media (prefers-reduced-motion: no-preference) {
+      @keyframes rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+      .hero > * { animation: rise .6s cubic-bezier(.2,.7,.2,1) both; } .hero > .frame { animation-delay: .12s; }
+    }
+    @media (max-width: 900px) {
+      .hero { grid-template-columns: minmax(0, 1fr); gap: 1.8rem; }
+      .hero::before { inset: -1rem 0 0; }
+      ul#stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      #stats li:nth-child(3) { border-left: none; padding-left: 0; } #stats li:nth-child(n+3) { border-top: 1px solid var(--c-rule); }
+      .btn { min-height: 44px; }
+    }
   </style>
 </head>
 <body>
-  <h1>Model nào chạy vừa phần cứng nào?</h1>
-  <p class="lead">Chọn model và phần cứng, rồi xem VRAM chia thế nào và đổi ra sao theo context, batch và độ chính xác. Mỗi con số có nguồn và dải sai số.</p>
-  <form onsubmit="return false">
-    <label>Model <select id="model"></select></label>
-    <label>Phần cứng <select id="hw"></select></label>
-  </form>
-  <p id="stats"><small></small></p>
+  <section class="hero">
+    <div>
+      <h1>Model LLM nào chạy vừa <em>GPU của bạn</em>?</h1>
+      <p class="lead">Chọn model và phần cứng, xem VRAM chia thế nào giữa trọng số, KV cache và trạng thái, rồi đổi context, batch hay quant để thấy nó dịch chuyển. Mỗi con số có nguồn và dải sai số.</p>
+      <div class="cta">
+        <a class="btn primary" id="cta1" href="fit.html">Kiểm tra cấu hình <span class="arr">→</span></a>
+        <a class="btn" id="cta2" href="compare.html">So sánh nhiều cấu hình</a>
+      </div>
+    </div>
+    <div class="frame" aria-label="Công cụ kiểm tra trực tiếp">
+      <div class="chrome"><i></i><i></i><i></i><b>Có vừa không?</b></div>
+      <form onsubmit="return false">
+        <label>Model <select id="model"></select></label>
+        <label>Phần cứng <select id="hw"></select></label>
+      </form>
+      <div class="chips" id="ctx" role="group" aria-label="Context">Context</div>
+      <div class="vz" role="status">
+        <p class="verdict" id="verdict"></p>
+        <div class="bar" id="bar" role="img" aria-label="Thanh bộ nhớ xếp chồng"></div>
+        <div class="capnote" id="capnote"></div>
+        <ul class="legend" id="legend"></ul>
+      </div>
+    </div>
+  </section>
+  <ul id="stats"></ul>
+  <h2 class="s">Tám câu hỏi về cùng một cấu hình</h2>
   <ul id="cards"></ul>
+  <h2 class="s">Thử nhanh với phần cứng phổ biến</h2>
+  <ul id="hwtiles"></ul>
+  <section class="closer">
+    <h2>Biết trước mình cần bao nhiêu VRAM, trước khi mua hay thuê.</h2>
+    <div class="cta"><a class="btn" id="cta3" href="fit.html">Kiểm tra cấu hình <span class="arr">→</span></a><a class="btn ghost" href="https://github.com/nghia203/fitlens">Mã nguồn và dữ liệu</a></div>
+  </section>
   <script type="module" src="dist/site.js"></script>
   <script type="module" src="dist/home-main.js"></script>
 </body>

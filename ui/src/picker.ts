@@ -51,6 +51,8 @@ export function fillSelect(s: HTMLSelectElement, opts: Opt[], value: string, onC
     list.append(box);
   }
   root.append(list);
+  // Open towards the side that has room (the right-hand control would run off the screen).
+  root.addEventListener("toggle", () => { if (root.open) { list.classList.remove("right"); list.classList.toggle("right", list.getBoundingClientRect().right > innerWidth - 8); } });
   s.after(root);
   if (!closer) {
     closer = true;
