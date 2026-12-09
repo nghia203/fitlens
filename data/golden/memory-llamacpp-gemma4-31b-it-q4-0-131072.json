@@ -1,0 +1,59 @@
+{
+  "id": "memory-llamacpp-gemma4-31b-it-q4-0-131072",
+  "kind": "memory",
+  "status": "provisional",
+  "note": "Số đo thật: hai dòng kích thước KV cache của llama_kv_cache_iswa khi khởi tạo (không-SWA 2880.00 MiB + SWA 450.00 MiB = 3330 MiB = 3491758080 byte). Gemma-4-31B-it, llama.cpp b8864 (ff6b1062a), --ctx-size 131072, -ctk q4_0 -ctv q4_0, n_ubatch 1024, 1 chuỗi, kv_unified false. context_tokens = n_ctx; số ô SWA (2048) do engine tính từ n_ubatch. Chỉ đo KV cache, không đo tổng VRAM. Công thức cùng ca formula-gemma4-31b-swa-llamacpp-ub1024-q4-0-128k. Cần người duyệt để lên verified.",
+  "input": {
+    "model": {
+      "ref": "google/gemma-4-31B-it"
+    },
+    "runtime": "llama-cpp",
+    "kv_dtype": "q4_0",
+    "context_tokens": 131072,
+    "sequences": 1,
+    "n_ubatch": 1024
+  },
+  "expected": {
+    "metric": "kv_cache_bytes",
+    "value": 3491758080,
+    "unit": "bytes"
+  },
+  "tolerance_pct": 25,
+  "sources": [
+    {
+      "url": "https://github.com/ggml-org/llama.cpp/issues/21690",
+      "retrieved_at": "2026-12-09",
+      "excerpt": "[47017] llama_context: n_ctx         = 131072"
+    },
+    {
+      "url": "https://github.com/ggml-org/llama.cpp/issues/21690",
+      "retrieved_at": "2026-12-09",
+      "excerpt": "[47017] llama_context: n_ubatch      = 1024"
+    },
+    {
+      "url": "https://github.com/ggml-org/llama.cpp/issues/21690",
+      "retrieved_at": "2026-12-09",
+      "excerpt": "[47017] llama_context: kv_unified    = false"
+    },
+    {
+      "url": "https://github.com/ggml-org/llama.cpp/issues/21690",
+      "retrieved_at": "2026-12-09",
+      "excerpt": "[47017] llama_kv_cache: size = 2880.00 MiB (131072 cells,  10 layers,  1/1 seqs), K (q4_0): 1440.00 MiB, V (q4_0): 1440.00 MiB"
+    },
+    {
+      "url": "https://github.com/ggml-org/llama.cpp/issues/21690",
+      "retrieved_at": "2026-12-09",
+      "excerpt": "[47017] llama_kv_cache: attn_rot_k = 1, n_embd_head_k_all = 512"
+    },
+    {
+      "url": "https://github.com/ggml-org/llama.cpp/issues/21690",
+      "retrieved_at": "2026-12-09",
+      "excerpt": "[47017] llama_kv_cache_iswa: creating     SWA KV cache, size = 2048 cells"
+    },
+    {
+      "url": "https://github.com/ggml-org/llama.cpp/issues/21690",
+      "retrieved_at": "2026-12-09",
+      "excerpt": "[47017] llama_kv_cache: size =  450.00 MiB (  2048 cells,  50 layers,  1/1 seqs), K (q4_0):  225.00 MiB, V (q4_0):  225.00 MiB"
+    }
+  ]
+}
