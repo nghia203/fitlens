@@ -47,14 +47,14 @@ class TypeScriptSeesReferencedModels(unittest.TestCase):
 
 
 class LeaveOneOut(unittest.TestCase):
-    def fit(self, benches: list[dict], own: dict) -> dict | None:
+    def fit(self, benches: list[dict], own: dict, group=lambda hw: ("apple", "apple_silicon")) -> dict | None:
         case = {"input": {"benchmark_id": own["id"]}, "expected": {"value": own["metrics"]["decode_tokens_per_s"]}}
         with tempfile.TemporaryDirectory() as d:
             paths = [write(Path(d), b) for b in benches + [own]]
             with mock.patch.object(accuracy, "iter_data_files", lambda ds=None: paths), \
                  mock.patch.object(accuracy, "resolve_model", lambda ref: dict(MODEL)), \
                  mock.patch.object(accuracy, "resolve_bpw", lambda q: 8.0), \
-                 mock.patch.object(accuracy, "hardware_kind", lambda hw: "apple_silicon"), \
+                 mock.patch.object(accuracy, "hardware_group", group), \
                  mock.patch.object(accuracy, "resolve_bandwidth", float):
                 return accuracy.decode_fit_leave_one_out(case, RULES)
 
@@ -72,6 +72,13 @@ class LeaveOneOut(unittest.TestCase):
         fit = self.fit(others, own=bench("own", 800, tps(800)))
         self.assertAlmostEqual(fit["a"], 1.2)
         self.assertAlmostEqual(fit["b_s"], 0.005)
+
+    def test_other_vendor_excluded(self):
+        # Same kind, other vendor (odd bandwidths here): another backend (ROCm vs CUDA), not pooled.
+        noise = [bench(f"amd{bw}", bw, tps(bw, a=2)) for bw in (51, 101, 301)]
+        group = lambda hw: ("amd" if float(hw) % 2 else "nvidia", "discrete_gpu")
+        fit = self.fit(self.others() + noise, own=bench("own", 800, tps(800)), group=group)
+        self.assertAlmostEqual(fit["a"], 1.2)
 
     def test_needs_enough_samples_and_bandwidths(self):
         self.assertIsNone(self.fit(self.others((50, 100, 200)), own=bench("own", 800, tps(800))))

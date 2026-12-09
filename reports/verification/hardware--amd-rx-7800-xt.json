@@ -1,0 +1,76 @@
+{
+  "record": "data/hardware/amd-rx-7800-xt.json",
+  "verifier": "data-verifier",
+  "date": "2026-12-09",
+  "verdict": "agree",
+  "fields": {
+    "memory_gb": {
+      "file_value": 16,
+      "file_unit": "GB",
+      "extracted": 16,
+      "match": true,
+      "source_url": "https://www.amd.com/en/products/graphics/desktops/radeon/7000-series/amd-radeon-rx-7800-xt.html",
+      "found_text": "Max Memory Size | 16 GB",
+      "method": "vendor_spec"
+    },
+    "memory_type": {
+      "file_value": "GDDR6",
+      "file_unit": null,
+      "extracted": "GDDR6",
+      "match": true,
+      "source_url": "https://www.amd.com/en/products/graphics/desktops/radeon/7000-series/amd-radeon-rx-7800-xt.html",
+      "found_text": "Memory Type | GDDR6",
+      "method": "vendor_spec"
+    },
+    "memory_bus_bits": {
+      "file_value": 256,
+      "file_unit": "bit",
+      "extracted": 256,
+      "match": true,
+      "source_url": "https://www.amd.com/en/products/graphics/desktops/radeon/7000-series/amd-radeon-rx-7800-xt.html",
+      "found_text": "Memory Interface | 256-bit",
+      "method": "vendor_spec"
+    },
+    "memory_bandwidth_gbs": {
+      "file_value": 624,
+      "file_unit": "GB/s",
+      "extracted": 624,
+      "match": true,
+      "source_url": "https://www.amd.com/en/products/graphics/desktops/radeon/7000-series/amd-radeon-rx-7800-xt.html",
+      "found_text": "Memory Bandwidth | Up to 624 GB/s; Effective Memory Bandwidth | Up to 2708 GB/s",
+      "method": "vendor_spec"
+    },
+    "fp16_tflops_dense": {
+      "file_value": 74.6,
+      "file_unit": "TFLOPS",
+      "extracted": 74.6,
+      "match": true,
+      "source_url": "https://www.amd.com/en/products/graphics/desktops/radeon/7000-series/amd-radeon-rx-7800-xt.html",
+      "found_text": "Peak Half Precision (FP16 Vector) Performance | 37.3 TFLOPs; Peak Half Precision (FP16 Matrix) Performance | 74.6 TFLOPs",
+      "method": "vendor_spec"
+    },
+    "int8_tops": {
+      "file_value": 74.6,
+      "file_unit": "TOPS",
+      "extracted": 74.6,
+      "match": true,
+      "source_url": "https://www.amd.com/en/products/graphics/desktops/radeon/7000-series/amd-radeon-rx-7800-xt.html",
+      "found_text": "Peak 8-bit Precision (INT8 Matrix) Performance | 74.6 TOPs",
+      "method": "vendor_spec"
+    },
+    "tdp_w": {
+      "file_value": 263,
+      "file_unit": "W",
+      "extracted": 263,
+      "match": true,
+      "source_url": "https://www.amd.com/en/products/graphics/desktops/radeon/7000-series/amd-radeon-rx-7800-xt.html",
+      "found_text": "Typical Board Power (Desktop) | 263 W",
+      "method": "vendor_spec"
+    }
+  },
+  "issues": [
+    "Không nguồn nào thuộc blocked_sources (techpowerup.com, corsproxy.io); nguồn là amd.com (lấy bằng curl + UA trình duyệt).",
+    "memory_bandwidth_gbs = 624 là băng thông thô, không phải 'Effective Memory Bandwidth' 2708 GB/s.",
+    "fp16_tflops_dense = FP16 Matrix (dense), note ghi đúng."
+  ]
+}

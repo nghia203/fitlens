@@ -7,15 +7,15 @@ import type { Part } from "./theme.ts";
 export interface Source { url: string; title?: string; retrieved_at: string; excerpt?: string }
 export interface Sourced { value: unknown; unit?: string; method: string; status: string; sources?: Source[]; note?: string }
 export interface ModelRec { id: string; status: string; revision?: string; attention: ModelShape["attention"]; fields: Record<string, Sourced>; warning?: string }
-export interface HardwareRec { id: string; name: string; kind?: string; status: string; fields: Record<string, Sourced> }
+export interface HardwareRec { id: string; name: string; vendor?: string; kind?: string; status: string; fields: Record<string, Sourced> }
 export interface QuantRec { id: string; format?: string; measured_on?: string; entry: Sourced }
 // value: one error for every part, or one per part (weights / kv / recurrent).
 export interface RelErr { value: EngineRelErr; label: string; source: string }
 // vllm: data/runtimes/vllm.json settings + code sources of data/golden/formula-vllm-*.json (view 6).
 export interface VllmRec { version: string; status: string; settings: Record<string, Sourced>; code_sources: Source[] }
-// decodeFits: seconds/token = a × roofline seconds + b_s, fitted by tools/accuracy.py per (runtime builds, hardware kind, quant) (view 7).
+// decodeFits: seconds/token = a × roofline seconds + b_s, fitted by tools/accuracy.py per (runtime builds, hardware vendor + kind, quant) (view 7).
 export interface DecodeFitRec {
-  runtime: string; versions: string[]; hardware_kind: string; quant: string; a: number; b_s: number; samples: number;
+  runtime: string; versions: string[]; vendor: string; hardware_kind: string; quant: string; a: number; b_s: number; samples: number;
   bandwidth_gbs: [number, number]; models: string[]; batches: number[]; gen_tokens: number[]; status: string; sources: Source[];
 }
 export interface SpeedRelErr { value: number; label: string; source: string }

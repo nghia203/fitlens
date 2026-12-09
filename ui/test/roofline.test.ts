@@ -7,7 +7,7 @@ import { readFileSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import type { DecodeFitRec, UiData } from "../src/fitbar.ts";
-import { buildRoofline, caveats, NO_FIT, rooflineDetails, rooflineInput, summary, TITLE, type RooflineConfig } from "../src/roofline.ts";
+import { buildRoofline, caveats, findFit, NO_FIT, rooflineDetails, rooflineInput, summary, TITLE, type RooflineConfig } from "../src/roofline.ts";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
 const read = (p: string) => JSON.parse(readFileSync(join(root, p), "utf8"));
@@ -19,7 +19,7 @@ const m4 = read("data/hardware/apple-m4-max-32c.json");
 const gi = golden.input;
 const v = (value: unknown) => ({ value, method: "test", status: "verified" });
 const fit: DecodeFitRec = {
-  runtime: "llama.cpp", versions: ["b1550"], hardware_kind: "apple_silicon", quant: "F16", ...gi.decode_fit, samples: 25,
+  runtime: "llama.cpp", versions: ["b1550"], vendor: "apple", hardware_kind: "apple_silicon", quant: "F16", ...gi.decode_fit, samples: 25,
   bandwidth_gbs: [100, 819], models: [llama.id], batches: [1], gen_tokens: [128], status: "provisional", sources: golden.sources,
 };
 const data: UiData = {
@@ -31,8 +31,8 @@ const data: UiData = {
     { id: llama.id, status: llama.status, attention: llama.architecture.attention, fields: llama.fields },
   ],
   hardware: [
-    { id: "bw400", name: "bw400", kind: "apple_silicon", status: "verified", fields: { memory_gb: v(64), memory_bandwidth_gbs: v(gi.bandwidth_gbs) } },
-    { id: m4.id, name: m4.name, kind: m4.kind, status: m4.status, fields: m4.fields },
+    { id: "bw400", name: "bw400", vendor: "apple", kind: "apple_silicon", status: "verified", fields: { memory_gb: v(64), memory_bandwidth_gbs: v(gi.bandwidth_gbs) } },
+    { id: m4.id, name: m4.name, vendor: m4.vendor, kind: m4.kind, status: m4.status, fields: m4.fields },
   ],
   quants: [{ id: "F16", entry: { ...v(gi.weight_bpw), unit: "bpw" } }, { id: "Q4_0", entry: { ...v(4.5), unit: "bpw" } }],
   decodeFits: [fit],
@@ -75,4 +75,11 @@ test("view 7 Llama-2-7B Q4_0 on M4 Max 32c (speed golden case): no fit for Q4_0 
   // The same case with the F16 fit present and the model in the fit: not flagged as another model.
   const cv = caveats(data, { ...c, quant: "F16" });
   assert.ok(!cv.some((x) => x.startsWith("Model đang chọn không nằm")));
+});
+
+test("view 7: a fit of another vendor with the same kind is not used", () => {
+  const gpu = (id: string, vendor: string) => ({ id, name: id, vendor, kind: "discrete_gpu", status: "verified", fields: { memory_gb: v(24), memory_bandwidth_gbs: v(960) } });
+  const d: UiData = { ...data, hardware: [gpu("nv", "nvidia"), gpu("rx", "amd")], decodeFits: [{ ...fit, vendor: "nvidia", hardware_kind: "discrete_gpu", quant: "Q4_0" }] };
+  assert.equal(findFit(d, { model: llama.id, hw: "nv", quant: "Q4_0", ctx: 64 })?.vendor, "nvidia");
+  assert.equal(findFit(d, { model: llama.id, hw: "rx", quant: "Q4_0", ctx: 64 }), null);
 });

@@ -30,8 +30,8 @@ export interface Roofline {
 
 // Newest build group wins when several fits match (data.json sorts by first build).
 export function findFit(d: UiData, c: RooflineConfig): DecodeFitRec | null {
-  const kind = d.hardware.find((h) => h.id === c.hw)?.kind;
-  return (d.decodeFits ?? []).filter((f) => f.hardware_kind === kind && f.quant === c.quant).at(-1) ?? null;
+  const h = d.hardware.find((x) => x.id === c.hw);
+  return (d.decodeFits ?? []).filter((f) => f.vendor === h?.vendor && f.hardware_kind === h?.kind && f.quant === c.quant).at(-1) ?? null;
 }
 
 export function rooflineInput(d: UiData, c: RooflineConfig): RooflineInput {
@@ -108,7 +108,7 @@ export function caveats(d: UiData, c: RooflineConfig): string[] {
   const out: string[] = [];
   const linear = (m.fields.layer_types?.value as string[] | undefined)?.some((t) => t.includes("linear")) ?? false;
   if (!f) {
-    const have = (d.decodeFits ?? []).map((x) => `${x.hardware_kind} + ${x.quant}`).join(", ");
+    const have = (d.decodeFits ?? []).map((x) => `${x.vendor} ${x.hardware_kind} + ${x.quant}`).join(", ");
     out.push(`${NO_FIT}. Hiện chỉ có fit cho: ${have || "không có"}.`);
   } else {
     const ctx = f.gen_tokens.map((g) => g / 2).join(", ");
@@ -140,7 +140,7 @@ export function rooflineDetails(d: UiData, c: RooflineConfig, r: Roofline, unit:
     { name: `kvCacheBytes (${KV_DTYPE}, ${c.ctx} token)`, value: fmtRange(r.kv, unit) },
   ];
   const fitInputs: Input[] = f ? [
-    { name: "a", value: f.a.toFixed(4), status: f.status, sources: f.sources, note: `fit bình phương tối thiểu bằng tools/accuracy.py trên ${f.samples} benchmark (${f.runtime} ${f.versions.join(", ")}, ${f.hardware_kind}, ${f.quant})` },
+    { name: "a", value: f.a.toFixed(4), status: f.status, sources: f.sources, note: `fit Theil-Sen (trung vị độ dốc, ít bị một benchmark lạ kéo lệch) bằng tools/accuracy.py trên ${f.samples} benchmark (${f.runtime} ${f.versions.join(", ")}, ${f.vendor} ${f.hardware_kind}, ${f.quant})` },
     { name: "b_s", value: `${(f.b_s * 1000).toFixed(3)} ms`, status: f.status, sources: f.sources },
   ] : [];
   const noFit = f ? undefined : `${NO_FIT}. Không có hệ số a, b_s: phần này chỉ là thời gian đọc tối thiểu (a = 1, b_s = 0).`;

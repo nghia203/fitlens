@@ -1,7 +1,7 @@
 {
   "summary": {
     "memory_cases_verified": 64,
-    "speed_cases_verified": 92,
+    "speed_cases_verified": 96,
     "memory_median_error_pct": 0.0,
     "speed_median_error_pct": 4.090047085324738,
     "not_gated": [
@@ -52,7 +52,9 @@
       "memory-llamacpp-qwen3-coder-30b-a3b-f16-32k-ollama",
       "memory-llamacpp-qwen3-coder-30b-a3b-q8-0-131072",
       "speed-rtx-2000-ada-llama2-7b-q4-0-tg",
-      "speed-rtx-3060-12gb-llama2-7b-q4-0-tg"
+      "speed-rtx-3060-12gb-llama2-7b-q4-0-tg",
+      "speed-rx-7800-xt-llama2-7b-q4-0-tg",
+      "speed-rx-9070-llama2-7b-q4-0-tg"
     ]
   },
   "cases": [
@@ -2172,6 +2174,62 @@
       "error_pct": 8.44729357446049,
       "typescript": 141.05739475230075,
       "crosscheck_diff_pct": 0.0
+    },
+    {
+      "id": "speed-rx-6800-llama2-7b-q4-0-tg",
+      "kind": "speed",
+      "status": "verified",
+      "expected": 83.92,
+      "python": 84.66797490817483,
+      "error_pct": 0.8912951718003161,
+      "typescript": 84.66797490817483,
+      "crosscheck_diff_pct": 0.0
+    },
+    {
+      "id": "speed-rx-7600-xt-llama2-7b-q4-0-tg",
+      "kind": "speed",
+      "status": "verified",
+      "expected": 48.58,
+      "python": 53.97468059232001,
+      "error_pct": 11.104735677892167,
+      "typescript": 53.97468059232001,
+      "crosscheck_diff_pct": 0.0
+    },
+    {
+      "id": "speed-rx-7800-xt-llama2-7b-q4-0-tg",
+      "kind": "speed",
+      "status": "candidate",
+      "expected": 100.94,
+      "not_evaluable": "no decode fit available for this runtime/hardware/quant",
+      "typescript_error": "no decode fit available for this runtime/hardware/quant"
+    },
+    {
+      "id": "speed-rx-7900-xt-llama2-7b-q4-0-tg",
+      "kind": "speed",
+      "status": "verified",
+      "expected": 116.0,
+      "python": 117.68254151498145,
+      "error_pct": 1.450466823259872,
+      "typescript": 117.68254151498145,
+      "crosscheck_diff_pct": 0.0
+    },
+    {
+      "id": "speed-rx-7900-xtx-llama2-7b-q4-0-tg",
+      "kind": "speed",
+      "status": "verified",
+      "expected": 128.25,
+      "python": 134.71891697630284,
+      "error_pct": 5.0439898450704375,
+      "typescript": 134.71891697630284,
+      "crosscheck_diff_pct": 0.0
+    },
+    {
+      "id": "speed-rx-9070-llama2-7b-q4-0-tg",
+      "kind": "speed",
+      "status": "candidate",
+      "expected": 99.39,
+      "not_evaluable": "no decode fit available for this runtime/hardware/quant",
+      "typescript_error": "no decode fit available for this runtime/hardware/quant"
     }
   ],
   "failures": []

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Build ui/dist/data.json: the only data the UI sees. Drops candidate records and candidate fields.
 
-decodeFits: seconds/token = a * roofline seconds + b_s per (runtime build, hardware kind, quant), fitted on all
+decodeFits: seconds/token = a * roofline seconds + b_s per (runtime build, hardware vendor and kind, quant), fitted on all
 non-candidate benchmarks by tools/accuracy.py; speedRelErr: the policy percentile of |error| over verified speed cases.
 
 relErr: per part (weights / kv / recurrent), the policy percentile of |error| over verified memory golden cases
@@ -75,10 +75,10 @@ def decode_fits() -> list:
         if b["status"] not in SHOWN or b["metrics"].get("decode_tokens_per_s") is None:
             continue
         try:
-            kind = accuracy.hardware_kind(b["hardware_id"])
+            vendor, kind = accuracy.hardware_group(b["hardware_id"])
         except accuracy.refmodel.EngineError:
             continue
-        key = (b["runtime"]["name"], b["runtime"].get("version"), kind, b["quant"])
+        key = (b["runtime"]["name"], b["runtime"].get("version"), vendor, kind, b["quant"])
         m = meta.setdefault(key, {"models": set(), "settings": set(), "sources": {}, "status": set()})
         m["status"].add(b["status"])
         m["models"].add(b["model_ref"].split(" (")[0])
@@ -86,13 +86,13 @@ def decode_fits() -> list:
         m["settings"].add((st.get("batch"), st.get("gen_tokens")))
         m["sources"].update({s["url"]: s for s in b["sources"]})
         if key not in out:
-            fit = accuracy.decode_fit(b["runtime"], kind, b["quant"], policy)
-            out[key] = fit and {"runtime": key[0], "version": key[1], "hardware_kind": kind, "quant": key[3], **fit}
+            fit = accuracy.decode_fit(b["runtime"], (vendor, kind), b["quant"], policy)
+            out[key] = fit and {"runtime": key[0], "version": key[1], "vendor": vendor, "hardware_kind": kind, "quant": b["quant"], **fit}
     merged, mmeta = {}, {}  # nearby builds pool into the same fit: one entry, every build listed
     for key, f in out.items():
         if not f:
             continue
-        k = (f["runtime"], f["hardware_kind"], f["quant"], f["a"], f["b_s"])
+        k = (f["runtime"], f["vendor"], f["hardware_kind"], f["quant"], f["a"], f["b_s"])
         merged.setdefault(k, {**{x: y for x, y in f.items() if x != "version"}, "versions": []})["versions"].append(f["version"])
         mm = mmeta.setdefault(k, {"models": set(), "settings": set(), "sources": {}, "status": set()})
         for x in ("models", "settings", "sources", "status"):
@@ -123,7 +123,7 @@ def build() -> dict:
         f = visible_fields(r.get("fields"))
         if r.get("status") not in SHOWN or not (f.get("memory_gb") or {}).get("value"):
             continue
-        hardware.append({"id": r["id"], "name": r.get("name", r["id"]), "kind": r.get("kind"), "status": r["status"], "fields": f})
+        hardware.append({"id": r["id"], "name": r.get("name", r["id"]), "vendor": r.get("vendor"), "kind": r.get("kind"), "status": r["status"], "fields": f})
     quants = []
     for p in iter_data_files("quant"):
         r = load_json(p)

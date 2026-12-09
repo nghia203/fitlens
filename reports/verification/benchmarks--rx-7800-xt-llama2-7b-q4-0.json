@@ -1,0 +1,66 @@
+{
+  "record": "data/benchmarks/rx-7800-xt-llama2-7b-q4-0.json",
+  "verifier": "data-verifier",
+  "date": "2026-12-09",
+  "verdict": "agree",
+  "fields": {
+    "hardware_id": {
+      "file_value": "amd-rx-7800-xt",
+      "extracted": "amd-rx-7800-xt",
+      "match": true,
+      "source_url": "https://github.com/ggml-org/llama.cpp/discussions/15021#discussioncomment-13963577",
+      "found_text": "Device 0: AMD Radeon RX 7800 XT ...",
+      "hardware_record_exists": true
+    },
+    "quant": {
+      "file_value": "Q4_0",
+      "extracted": "Q4_0",
+      "match": true,
+      "source_url": "https://github.com/ggml-org/llama.cpp/discussions/15021#discussioncomment-13963577",
+      "found_text": "model = llama 7B Q4_0, 3.56 GiB, 6.74 B"
+    },
+    "metrics.prefill_tokens_per_s": {
+      "file_value": 2151.81,
+      "extracted": 2151.81,
+      "match": true,
+      "source_url": "https://github.com/ggml-org/llama.cpp/discussions/15021#discussioncomment-13963577",
+      "found_text": "| llama 7B Q4_0 | ... | ROCm,RPC | 99 | 0 | pp512 | 2151.81 + 17.94 |"
+    },
+    "metrics.decode_tokens_per_s": {
+      "file_value": 100.94,
+      "extracted": 100.94,
+      "match": true,
+      "source_url": "https://github.com/ggml-org/llama.cpp/discussions/15021#discussioncomment-13963577",
+      "found_text": "| llama 7B Q4_0 | ... | ROCm,RPC | 99 | 0 | tg128 | 100.94 + 0.10 |"
+    },
+    "runtime.version": {
+      "file_value": "b6031 (commit 00131d6e)",
+      "extracted": "b6031 (commit 00131d6e)",
+      "match": true,
+      "source_url": "https://github.com/ggml-org/llama.cpp/discussions/15021#discussioncomment-13963577",
+      "found_text": "build: 00131d6e (6031)"
+    },
+    "settings": {
+      "file_value": [
+        512,
+        128,
+        99
+      ],
+      "extracted": [
+        512,
+        128,
+        99
+      ],
+      "match": true,
+      "source_url": "https://github.com/ggml-org/llama.cpp/discussions/15021#discussioncomment-13963577",
+      "found_text": "test pp512 / tg128, cột ngl = 99"
+    }
+  },
+  "excerpt_verbatim": true,
+  "issues": [
+    "Nguồn github.com/ggml-org/llama.cpp (discussion #15021, đọc qua GitHub GraphQL API) không thuộc blocked_sources.",
+    "Mọi dòng của excerpt có nguyên văn trong comment.",
+    "Card không ở cấu hình gốc: 'Sapphire RX 7800 XT Pulse (Power Limit +15% - 280W)', trong khi TBP AMD là 263 W; Windows 10, driver Radeon Pro. Số đo có thể cao hơn card tham chiếu; nên ghi chú.",
+    "Backend là 'ROCm,RPC' (build có bật RPC), flags ghi đúng. Bảng dùng '+' thay '±' (nguyên văn nguồn)."
+  ]
+}

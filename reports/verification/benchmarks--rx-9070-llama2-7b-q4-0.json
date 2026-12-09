@@ -1,0 +1,65 @@
+{
+  "record": "data/benchmarks/rx-9070-llama2-7b-q4-0.json",
+  "verifier": "data-verifier",
+  "date": "2026-12-09",
+  "verdict": "agree",
+  "fields": {
+    "hardware_id": {
+      "file_value": "amd-rx-9070",
+      "extracted": "amd-rx-9070",
+      "match": true,
+      "source_url": "https://github.com/ggml-org/llama.cpp/discussions/15021#discussioncomment-14130030",
+      "found_text": "Device 0: AMD Radeon RX 9070 ...",
+      "hardware_record_exists": true
+    },
+    "quant": {
+      "file_value": "Q4_0",
+      "extracted": "Q4_0",
+      "match": true,
+      "source_url": "https://github.com/ggml-org/llama.cpp/discussions/15021#discussioncomment-14130030",
+      "found_text": "model = llama 7B Q4_0, 3.56 GiB, 6.74 B"
+    },
+    "metrics.prefill_tokens_per_s": {
+      "file_value": 2361.1,
+      "extracted": 2361.1,
+      "match": true,
+      "source_url": "https://github.com/ggml-org/llama.cpp/discussions/15021#discussioncomment-14130030",
+      "found_text": "| llama 7B Q4_0 | ... | ROCm | 100 | 0 | pp512 | 2361.10 ± 0.88 |"
+    },
+    "metrics.decode_tokens_per_s": {
+      "file_value": 99.39,
+      "extracted": 99.39,
+      "match": true,
+      "source_url": "https://github.com/ggml-org/llama.cpp/discussions/15021#discussioncomment-14130030",
+      "found_text": "| llama 7B Q4_0 | ... | ROCm | 100 | 0 | tg128 | 99.39 ± 0.57 |"
+    },
+    "runtime.version": {
+      "file_value": "b6183 (commit 65349f26)",
+      "extracted": "b6183 (commit 65349f26)",
+      "match": true,
+      "source_url": "https://github.com/ggml-org/llama.cpp/discussions/15021#discussioncomment-14130030",
+      "found_text": "build: 65349f26 (6183)"
+    },
+    "settings": {
+      "file_value": [
+        512,
+        128,
+        100
+      ],
+      "extracted": [
+        512,
+        128,
+        100
+      ],
+      "match": true,
+      "source_url": "https://github.com/ggml-org/llama.cpp/discussions/15021#discussioncomment-14130030",
+      "found_text": "test pp512 / tg128, cột ngl = 100"
+    }
+  },
+  "excerpt_verbatim": true,
+  "issues": [
+    "Nguồn github.com/ggml-org/llama.cpp (discussion #15021, đọc qua GitHub GraphQL API) không thuộc blocked_sources.",
+    "Mọi dòng của excerpt có nguyên văn trong comment.",
+    "ngl = 100 (không phải 99) đúng như nguồn. fa=1 cho pp512 chỉ 1147.66; người đăng thử bật DGGML_HIP_ROCWMMA_FATTN nhưng nghi không có tác dụng. Đã chọn fa=0."
+  ]
+}

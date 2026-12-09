@@ -1,0 +1,103 @@
+{
+  "id": "amd-rx-7800-xt",
+  "vendor": "amd",
+  "name": "AMD Radeon RX 7800 XT",
+  "kind": "discrete_gpu",
+  "status": "provisional",
+  "fields": {
+    "memory_gb": {
+      "value": 16,
+      "unit": "GB",
+      "method": "vendor_spec",
+      "status": "provisional",
+      "sources": [
+        {
+          "url": "https://www.amd.com/en/products/graphics/desktops/radeon/7000-series/amd-radeon-rx-7800-xt.html",
+          "retrieved_at": "2026-12-09",
+          "excerpt": "Max Memory Size 16 GB Memory Type GDDR6"
+        }
+      ]
+    },
+    "memory_type": {
+      "value": "GDDR6",
+      "method": "vendor_spec",
+      "status": "provisional",
+      "sources": [
+        {
+          "url": "https://www.amd.com/en/products/graphics/desktops/radeon/7000-series/amd-radeon-rx-7800-xt.html",
+          "retrieved_at": "2026-12-09",
+          "excerpt": "Memory Type GDDR6"
+        }
+      ]
+    },
+    "memory_bus_bits": {
+      "value": 256,
+      "unit": "bit",
+      "method": "vendor_spec",
+      "status": "provisional",
+      "sources": [
+        {
+          "url": "https://www.amd.com/en/products/graphics/desktops/radeon/7000-series/amd-radeon-rx-7800-xt.html",
+          "retrieved_at": "2026-12-09",
+          "excerpt": "Memory Interface 256-bit"
+        }
+      ]
+    },
+    "memory_bandwidth_gbs": {
+      "value": 624,
+      "unit": "GB/s",
+      "method": "vendor_spec",
+      "status": "provisional",
+      "note": "Băng thông bộ nhớ thô (Memory Bandwidth), khớp 19.5 Gbps x 256-bit / 8 = 624 GB/s. Không dùng 'Effective Memory Bandwidth' (Up to 2708 GB/s, tính cả Infinity Cache).",
+      "sources": [
+        {
+          "url": "https://www.amd.com/en/products/graphics/desktops/radeon/7000-series/amd-radeon-rx-7800-xt.html",
+          "retrieved_at": "2026-12-09",
+          "excerpt": "Memory Speed Up to 19.5 Gbps Max Memory Size 16 GB Memory Type GDDR6 Memory Interface 256-bit Memory Bandwidth Up to 624 GB/s"
+        }
+      ]
+    },
+    "fp16_tflops_dense": {
+      "value": 74.6,
+      "unit": "TFLOPS",
+      "method": "vendor_spec",
+      "status": "provisional",
+      "note": "Số FP16 Matrix (WMMA, dense). Số FP16 Vector là 37.3 TFLOPS.",
+      "sources": [
+        {
+          "url": "https://www.amd.com/en/products/graphics/desktops/radeon/7000-series/amd-radeon-rx-7800-xt.html",
+          "retrieved_at": "2026-12-09",
+          "excerpt": "Peak Half Precision (FP16 Vector) Performance 37.3 TFLOPs Peak Half Precision (FP16 Matrix) Performance 74.6 TFLOPs"
+        }
+      ]
+    },
+    "int8_tops": {
+      "value": 74.6,
+      "unit": "TOPS",
+      "method": "vendor_spec",
+      "status": "provisional",
+      "note": "INT8 Matrix, dense.",
+      "sources": [
+        {
+          "url": "https://www.amd.com/en/products/graphics/desktops/radeon/7000-series/amd-radeon-rx-7800-xt.html",
+          "retrieved_at": "2026-12-09",
+          "excerpt": "Peak 8-bit Precision (INT8 Matrix) Performance 74.6 TOPs"
+        }
+      ]
+    },
+    "tdp_w": {
+      "value": 263,
+      "unit": "W",
+      "method": "vendor_spec",
+      "status": "provisional",
+      "note": "Typical Board Power do AMD công bố.",
+      "sources": [
+        {
+          "url": "https://www.amd.com/en/products/graphics/desktops/radeon/7000-series/amd-radeon-rx-7800-xt.html",
+          "retrieved_at": "2026-12-09",
+          "excerpt": "Typical Board Power (Desktop) 263 W"
+        }
+      ]
+    }
+  }
+}
