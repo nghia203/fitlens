@@ -1,200 +1,155 @@
-import { parseUb, clampContext, UNVERIFIED, renderWarning, warnTag, type Detail, type UiData, type Unit } from "./fitbar.ts";
-import { fillSelect, familyOf, vendorGroup, type Opt } from "./picker.ts";
+// View 7 "Tốc độ · roofline" (design: App · Tốc độ). Numbers: buildRoofline (engine decode formulas + measured fit) in the worker;
+// the "past memory" region is buildCurve's typical max context at the same config (KV f16, like the speed fits).
+import { parseUb, clampContext, fitInput, type UiData } from "./fitbar.ts";
+import type { CurveResult } from "./curve.ts";
+import { caveats, fmtTpsRange, KV_DTYPE, PART_LABEL, rooflineDetails, rooflineInput, TITLE, unverified, type DetailKey, type Roofline, type RooflineConfig, type TimePart } from "./roofline.ts";
+import { mountApp } from "./shell.ts";
 import {
-  caveats, fmtMsRange, fmtTps, PART_LABEL, rooflineDetails, rooflineInput, summary, TITLE,
-  type DetailKey, type Roofline, type RooflineConfig, type TimePart,
-} from "./roofline.ts";
-import { applyTheme, initialTheme, type ThemeName } from "./theme.ts";
-import type { Range } from "../../engine/src/memory.ts";
+  $, btn, ctxLabel, DEFAULTS, el, errorCard, icon, inspectorBody, loadData, makeAsk, modelWarning, onWidth, pickId, posInt, provisionalBadge, shortHw, statCard, svg,
+} from "./kit.ts";
 
-const SVG = "http://www.w3.org/2000/svg";
-const $ = (id: string) => document.getElementById(id)!;
-function el<K extends keyof HTMLElementTagNameMap>(tag: K, props: Partial<HTMLElementTagNameMap[K]> = {}, ...kids: (Node | string)[]) {
-  const e = Object.assign(document.createElement(tag), props);
-  e.append(...kids);
-  return e;
-}
-function svg(tag: string, attrs: Record<string, string | number>, text?: string) {
-  const e = document.createElementNS(SVG, tag);
-  for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, String(v));
-  if (text) e.textContent = text;
-  return e;
-}
-const statusText = (s?: string) => (s === "provisional" ? UNVERIFIED : s === "verified" ? "đã xác minh" : s ?? "");
-const tok = (n: number) => (n >= 1024 ? `${+(n / 1024).toFixed(1)}K` : String(n));
-function clickable(e: Element, key: DetailKey, label: string) {
-  e.setAttribute("tabindex", "0");
-  e.setAttribute("role", "button");
-  e.setAttribute("data-part", key);
-  e.setAttribute("aria-label", label);
-  e.classList.add("seg");
-  e.append(svg("title", {}, label));
-  e.addEventListener("click", () => show(key));
-  e.addEventListener("keydown", (ev) => { if ((ev as KeyboardEvent).key === "Enter") show(key); });
-  return e;
-}
+const app = mountApp("roofline.html");
+const ask = makeAsk("./worker.js");
+const content = $("content");
+let data: UiData;
+try { data = await loadData(); } catch (e) { content.replaceChildren(errorCard(`Không tải được dữ liệu: ${(e as Error).message}`, () => location.reload())); throw e; }
+app.setData(data);
 
-const worker = new Worker(new URL("./worker.js", import.meta.url), { type: "module" });
-let reqId = 0;
-function ask<T>(msg: object): Promise<T> {
-  const id = ++reqId;
-  return new Promise((resolve, reject) => {
-    const on = (e: MessageEvent) => {
-      if (e.data.id !== id) return;
-      worker.removeEventListener("message", on);
-      e.data.error ? reject(new Error(e.data.error)) : resolve(e.data);
-    };
-    worker.addEventListener("message", on);
-    worker.postMessage({ id, ...msg });
-  });
-}
-
-const data: UiData = await (await fetch(new URL("./data.json", import.meta.url))).json();
 const q = new URLSearchParams(location.search);
-const pick = (key: string, ids: string[]) => (ids.includes(q.get(key) ?? "") ? q.get(key)! : ids[0]);
-const cfg: RooflineConfig = {
-  model: pick("model", data.models.map((m) => m.id)),
-  hw: pick("hw", data.hardware.map((h) => h.id)),
-  quant: pick("quant", data.quants.map((x) => x.id)),
-  ctx: Number(q.get("ctx")) > 0 ? Math.floor(Number(q.get("ctx"))) : 4096,
-  ub: parseUb(q),
+const cfg: RooflineConfig & { kv: string } = {
+  model: pickId(q, "model", data.models.map((m) => m.id), DEFAULTS.model),
+  hw: pickId(q, "hw", data.hardware.map((h) => h.id), DEFAULTS.hw),
+  quant: pickId(q, "quant", data.quants.map((x) => x.id), DEFAULTS.quant),
+  ctx: posInt(q, "ctx", DEFAULTS.ctx), ub: parseUb(q), kv: KV_DTYPE,
 };
-let unit: Unit = q.get("unit") === "GiB" ? "GiB" : "GB";
-let theme: ThemeName = initialTheme(q);
-let selected = (q.get("part") as DetailKey) || null;
-let details: Record<DetailKey, Detail> | null = null;
-
+let last: { r: Roofline; memMax: number | null } | null = null;
+let ctxNote = "";
 document.title = `FitLens — ${TITLE}`;
-$("title").textContent = TITLE;
+$("actions").append(btn("Sao chép liên kết", { ic: "copy", onclick: () => app.copyLink() }));
 
-const select = (id: string, opts: Opt[], value: string, onChange: (v: string) => void) => fillSelect($(id) as HTMLSelectElement, opts, value, onChange);
-const tag = (status: string) => (status === "provisional" ? ` (${UNVERIFIED})` : "");
-select("model", data.models.map((m) => ({ id: m.id, label: m.id + tag(m.status) + warnTag(m), group: familyOf(m.id) })), cfg.model, (v) => { cfg.model = v; update(); });
-select("hw", data.hardware.map((h) => ({ id: h.id, label: h.name + tag(h.status), group: vendorGroup(h.vendor) })), cfg.hw, (v) => { cfg.hw = v; update(); });
-select("quant", data.quants.map((x) => ({ id: x.id, label: `${x.id} (${x.entry.value} bpw)` + tag(x.entry.status) })), cfg.quant, (v) => { cfg.quant = v; update(); });
-const ctxIn = $("ctx") as HTMLInputElement;
-const ubIn = $("ub") as HTMLInputElement;
-ubIn.value = String(cfg.ub);
-ubIn.onchange = () => { if (Number(ubIn.value) >= 1) { cfg.ub = Math.floor(Number(ubIn.value)); update(); } };
-ctxIn.onchange = () => { if (Number(ctxIn.value) >= 1) { cfg.ctx = Math.floor(Number(ctxIn.value)); update(); } };
-$("unit").onclick = () => { unit = unit === "GB" ? "GiB" : "GB"; update(); };
-$("theme").onclick = () => { theme = theme === "dark" ? "light" : "dark"; update(); };
+app.config({
+  cfg, fields: ["model", "hw", "quant", "ctx", "kv"], kvFixed: "Số đo tốc độ chạy với KV f16 (mặc định llama-bench), nên view này đọc KV là f16", verdicts: true, onChange: update,
+  advanced: () => [{ label: "-ub (n_ubatch)", value: String(cfg.ub), min: 1, onSet: (v) => { if (Number(v) >= 1) cfg.ub = Math.floor(Number(v)); } }],
+});
+app.onUnit(() => { syncUrl(); if (last) render(); });
 
 function syncUrl() {
-  const p = new URLSearchParams({ ...cfg, ctx: String(cfg.ctx), ub: String(cfg.ub), unit, theme });
-  if (selected) p.set("part", selected);
-  history.replaceState(null, "", `?${p}`);
+  history.replaceState(null, "", `?${new URLSearchParams({ model: cfg.model, hw: cfg.hw, quant: cfg.quant, ctx: String(cfg.ctx), ub: String(cfg.ub), unit: app.unit })}`);
 }
 
 async function update() {
-  renderWarning(data, cfg.model);
-  applyTheme(theme, document.documentElement);
-  $("unit").textContent = `Đơn vị: ${unit}`;
-  $("theme").textContent = theme === "dark" ? "Giao diện sáng" : "Giao diện tối";
-  const note = clampContext(data, cfg);
-  ctxIn.value = String(cfg.ctx);
+  const full = { ...cfg, kv: KV_DTYPE, seq: 1, ub: cfg.ub ?? 512 };
+  ctxNote = clampContext(data, full);
+  cfg.ctx = full.ctx;
+  app.refresh();
   syncUrl();
   try {
-    const { roofline: r } = await ask<{ roofline: Roofline }>({ roofline: rooflineInput(data, cfg) });
-    details = rooflineDetails(data, cfg, r, unit);
-    $("summary").textContent = summary(data, cfg, r) + note;
-    render(r);
+    const modelMax = data.models.find((x) => x.id === cfg.model)!.fields.max_context?.value as number | undefined;
+    const [{ roofline }, curve] = await Promise.all([
+      ask<{ roofline: Roofline }>({ roofline: rooflineInput(data, cfg) }),
+      modelMax ? ask<{ curve: CurveResult }>({ curve: { input: fitInput(data, full), modelMax } }).catch(() => null) : Promise.resolve(null),
+    ]);
+    const m = curve?.curve.max;
+    last = { r: roofline, memMax: m && !m.capped ? m.typical ?? 0 : null };
+    render();
   } catch (e) {
-    $("summary").textContent = `Không tính được: ${(e as Error).message}`;
-    for (const id of ["chart", "split", "legend", "splitlegend", "caveats"]) $(id).replaceChildren();
-    details = null;
+    last = null;
+    content.replaceChildren(errorCard(`Không tính được cấu hình này: ${(e as Error).message}`));
   }
 }
 
-function render(r: Roofline) {
-  const { points, xMax } = r;
-  const W = 800, H = 360, L = 84, R = 16, T = 16, B = 40;
-  const yMax = points[0].upper.high * 1.05;
-  const x = (c: number) => L + (c / xMax) * (W - L - R);
+const h = () => data.hardware.find((x) => x.id === cfg.hw)!;
+const tps = (x: number) => x.toFixed(x < 10 ? 1 : 0);
+
+function render() {
+  const { r } = last!;
+  const total = r.split.weights.typical + r.split.kv.typical + r.split.overhead.typical;
+  const neckPct = Math.round((r.split[r.bottleneck].typical / total) * 100);
+  const bw = h().fields.memory_bandwidth_gbs?.value as number;
+  const stats = el("div", { className: "grid-3" },
+    statCard(`Dự đoán @ ${ctxLabel(cfg.ctx)}`, "activity", r.predicted ? `${tps(r.predicted.typical)} tok/s` : "Chưa có",
+      r.predicted ? `dải ${tps(r.predicted.low)} – ${tps(r.predicted.high)} tok/s` : "chưa có số đo cho phần cứng/quant này", { onclick: () => show("predicted") }),
+    statCard("Trần băng thông", "gauge", `${tps(r.upper.typical)} tok/s`, `${bw} GB/s ÷ byte đọc mỗi token`, { onclick: () => show("upper") }),
+    statCard("Nút thắt", "zap", PART_LABEL[r.bottleneck], `${neckPct}% thời gian mỗi token`, { onclick: () => show(r.bottleneck) }));
+
+  const box = el("div", { className: "chart" });
+  const chart = el("section", { className: "card pad", style: "gap:16px" },
+    el("div", { className: "chart-head" },
+      el("div", { className: "grow" }, el("div", { className: "t-h3" }, r.predicted ? `≈ ${fmtTpsRange(r.predicted)}` : `Tối đa ${fmtTpsRange(r.upper)}`,
+        " ", unverified(data, cfg) ? provisionalBadge() : ""),
+        el("div", { className: "t-small c-secondary", textContent: `Decode batch 1 trên ${shortHw(h())} · KV ${KV_DTYPE}${ctxNote}` })),
+      el("span", { className: "legend" },
+        el("button", { type: "button", onclick: () => show("predicted") }, el("i", { className: "sw sw-weights" }), "Dự đoán"),
+        el("button", { type: "button", onclick: () => show("upper") }, el("i", { className: "sw sw-line" }), "Trần băng thông"),
+        last!.memMax != null ? el("span", { className: "row", style: "gap:6px" }, el("i", { className: "sw", style: "background:var(--status-nofit-subtle);border:1px solid var(--status-nofit-border)" }), "Vượt bộ nhớ") : "")),
+    box);
+  onWidth(box, (w) => draw(box, w));
+
+  // Time per token, stacked: weights / KV / overhead in ms.
+  const parts: [TimePart, string][] = [["weights", "weights"], ["kv", "kv"], ["overhead", "overhead"]];
+  const ms = (s: number) => `${(s * 1000).toFixed(s * 1000 < 10 ? 2 : 1)} ms`;
+  const split = el("section", { className: "card pad", style: "gap:14px" },
+    el("div", { className: "section-head" }, icon("activity"), el("h2", { className: "t-h3", textContent: `Thời gian mỗi token @ ${ctxLabel(cfg.ctx)}` }),
+      el("span", { className: "end t-mono", textContent: `${ms(total)} ≈ ${tps(1 / total)} tok/s` })),
+    el("div", { style: "display:flex;height:40px;border-radius:8px;overflow:hidden;gap:2px" }, ...parts.filter(([p]) => r.split[p].typical > 0).map(([p, sw]) => {
+      const w = (r.split[p].typical / total) * 100;
+      return el("button", { type: "button", className: `fb-seg ${sw}`, style: `position:relative;width:${w}%;height:100%`, title: `${PART_LABEL[p]}: ${ms(r.split[p].typical)}`, onclick: () => show(p), "data-inspect": "1" },
+        w > 12 ? el("span", { className: "fb-seg-val", textContent: ms(r.split[p].typical) }) : "");
+    })),
+    el("div", { className: "legend" }, ...parts.map(([p, sw]) => el("button", { type: "button", onclick: () => show(p), "data-inspect": "1" },
+      el("i", { className: `sw sw-${sw}` }), PART_LABEL[p], el("b", { textContent: ms(r.split[p].typical) })))),
+    el("p", { className: "t-mono-s c-tertiary", textContent: r.predicted ? "giây/token = a × (byte trọng số + byte KV) / băng thông + b_s" : "Chưa có hệ số fit: chỉ là thời gian đọc tối thiểu (a = 1, b_s = 0)" }));
+
+  const cav = caveats(data, cfg);
+  content.replaceChildren(...[modelWarning(data, cfg.model), stats, chart, split,
+    cav.length ? el("div", { className: "alert info", role: "note" }, icon("info"), el("ul", { style: "margin:0;padding-left:18px" }, ...cav.map((c) => el("li", { textContent: c })))) : null].filter(Boolean) as Node[]);
+}
+
+// Token/s over context on a log2 axis: predicted line with its band, dashed ceiling, red region past the memory limit.
+function draw(box: HTMLElement, W: number) {
+  const { r, memMax } = last!;
+  const pts = r.points.filter((p) => p.ctx >= 1024);
+  if (pts.length < 2) return;
+  const H = 320, L = 48, R = 16, T = 20, B = 32;
+  const x0 = 10, x1 = Math.log2(r.xMax);
+  const top = Math.max(...pts.map((p) => Math.max(p.upper.high, p.predicted?.high ?? 0)));
+  const step = [1, 2, 5, 10, 20, 25, 50, 100, 200, 250, 500].find((s) => top / s <= 6) ?? 1000;
+  const yMax = Math.ceil((top * 1.05) / step) * step;
+  const x = (n: number) => L + ((Math.log2(n) - x0) / (x1 - x0)) * (W - L - R);
   const y = (v: number) => H - B - (v / yMax) * (H - T - B);
-  const s = $("chart");
-  s.setAttribute("viewBox", `0 0 ${W} ${H}`);
-  s.replaceChildren(
-    svg("line", { x1: L, x2: W - R, y1: H - B, y2: H - B, stroke: "var(--c-rule)" }),
-    svg("line", { x1: L, x2: L, y1: T, y2: H - B, stroke: "var(--c-rule)" }));
-  for (let k = 0; k <= 4; k++) {
-    s.append(svg("text", { x: x((xMax * k) / 4), y: H - B + 16, "text-anchor": "middle" }, tok(Math.round((xMax * k) / 4))),
-      svg("text", { x: L - 6, y: y((yMax * k) / 4) + 4, "text-anchor": "end" }, ((yMax * k) / 4).toFixed(0)));
+  const s = svg("svg", { viewBox: `0 0 ${W} ${H}`, height: H, role: "img", "aria-label": "Tốc độ decode theo context" });
+  if (memMax != null && memMax < r.xMax) {
+    const mx = Math.max(L, x(Math.max(1024, memMax)));
+    s.append(svg("rect", { x: mx, y: T, width: W - R - mx, height: H - T - B, fill: "var(--status-nofit-subtle)" }),
+      svg("line", { x1: mx, x2: mx, y1: T, y2: H - B, stroke: "var(--status-nofit-border)" }),
+      svg("text", { x: Math.min(mx + 8, W - R - 150), y: T + 14, style: "fill:var(--status-nofit)" }, `vượt bộ nhớ sau ~${ctxLabel(memMax)}`));
   }
-  s.append(svg("text", { x: (L + W - R) / 2, y: H - 6, "text-anchor": "middle" }, "Context (token)"),
-    svg("text", { x: 12, y: (T + H - B) / 2, transform: `rotate(-90 12 ${(T + H - B) / 2})`, "text-anchor": "middle" }, "token/s"));
-
-  const band = (get: (p: (typeof points)[0]) => Range) => points.map((p) => `${x(p.ctx)},${y(get(p).high)}`)
-    .concat([...points].reverse().map((p) => `${x(p.ctx)},${y(get(p).low)}`)).join(" ");
-  const line = (get: (p: (typeof points)[0]) => number) => points.map((p) => `${x(p.ctx)},${y(get(p))}`).join(" ");
-  s.append(svg("polygon", { points: band((p) => p.upper), fill: "var(--c-band)", opacity: 0.1, "pointer-events": "none" }));
-  s.append(clickable(svg("polyline", { points: line((p) => p.upper.typical), fill: "none", stroke: "var(--c-capacity)", "stroke-width": 3, "stroke-dasharray": "8 4" }),
-    "upper", `Trần băng thông: ${fmtTps(r.upper.typical)} tại ${cfg.ctx} token`));
-  if (r.predicted) {
-    s.append(svg("polygon", { points: band((p) => p.predicted!), fill: "var(--c-band)", opacity: 0.2, "pointer-events": "none" }));
-    s.append(clickable(svg("polyline", { points: line((p) => p.predicted!.typical), fill: "none", stroke: "var(--c-fg)", "stroke-width": 3 }),
-      "predicted", `Dự đoán: ${fmtTps(r.predicted.typical)} tại ${cfg.ctx} token`));
+  for (let v = 0; v <= yMax; v += step) s.append(svg("line", { x1: L, x2: W - R, y1: y(v), y2: y(v), class: "grid" }), svg("text", { x: L - 8, y: y(v) + 4, "text-anchor": "end" }, String(v)));
+  s.append(svg("text", { x: L - 8, y: T - 8, "text-anchor": "end" }, "tok/s"));
+  for (let e = x0; e <= Math.floor(x1); e++) if ((e - x0) % (W < 600 ? 2 : 1) === 0) s.append(svg("text", { x: x(2 ** e), y: H - B + 18, "text-anchor": "middle" }, ctxLabel(2 ** e)));
+  const line = (f: (p: (typeof pts)[0]) => number) => pts.map((p) => `${x(p.ctx).toFixed(1)},${y(f(p)).toFixed(1)}`).join(" ");
+  const ceil = svg("polyline", { points: line((p) => p.upper.typical), fill: "none", stroke: "var(--text-primary)", "stroke-width": 1.5, "stroke-dasharray": "6 4", role: "button", tabindex: 0, "aria-label": "Trần băng thông" });
+  ceil.addEventListener("click", () => show("upper"));
+  s.append(ceil);
+  if (pts[0].predicted) {
+    const band = pts.map((p) => `${x(p.ctx).toFixed(1)},${y(p.predicted!.high).toFixed(1)}`).concat([...pts].reverse().map((p) => `${x(p.ctx).toFixed(1)},${y(p.predicted!.low).toFixed(1)}`)).join(" ");
+    const pl = svg("polyline", { points: line((p) => p.predicted!.typical), fill: "none", stroke: "var(--data-weights)", "stroke-width": 2.5, role: "button", tabindex: 0, "aria-label": "Tốc độ dự đoán" });
+    pl.addEventListener("click", () => show("predicted"));
+    s.append(svg("polygon", { points: band, fill: "var(--data-weights)", "fill-opacity": 0.15, "pointer-events": "none" }), pl);
   }
-  // Selected context.
-  const cx = x(Math.min(cfg.ctx, xMax));
-  s.append(svg("line", { x1: cx, x2: cx, y1: T, y2: H - B, stroke: "var(--c-muted)", "stroke-dasharray": "2 3", "pointer-events": "none" }),
-    svg("text", { x: cx + 6, y: T + 12 }, `${tok(cfg.ctx)} token`));
-  for (const v of [r.upper.typical, r.predicted?.typical]) {
-    if (v != null) s.append(svg("circle", { cx, cy: y(v), r: 5, fill: "var(--c-bg)", stroke: "var(--c-fg)", "stroke-width": 2, "pointer-events": "none" }));
+  const cur = r.predicted ?? r.upper;
+  if (cfg.ctx >= 1024 && cfg.ctx <= r.xMax) {
+    const cx = x(cfg.ctx), cy = y(cur.typical);
+    s.append(svg("circle", { cx, cy, r: 5, fill: "var(--bg-canvas)", stroke: "var(--text-primary)", "stroke-width": 2 }),
+      svg("text", { x: cx + (cx > W - 160 ? -10 : 10), y: cy - 10, "text-anchor": cx > W - 160 ? "end" : "start", class: "lbl" }, `${ctxLabel(cfg.ctx)} · ${tps(cur.typical)} tok/s`));
   }
-  const legendItem = (key: DetailKey, sw: string, text: string) =>
-    el("li", {}, el("button", { className: "legend", onclick: () => show(key) }, el("span", { className: `sw sw-${sw}` }), text));
-  $("legend").replaceChildren(
-    legendItem("upper", "upper", "Trần băng thông (lý thuyết)"),
-    ...(r.predicted ? [legendItem("predicted", "predicted", "Dự đoán (fit từ số đo)")] : []),
-    el("li", {}, el("span", { className: "sw sw-band" }), "Khoảng sai số"),
-    el("li", { className: "tip" }, "Trần băng thông: đọc hết trọng số + KV mỗi token ở đúng băng thông của phần cứng. Dải mờ: khoảng low–high. Vòng tròn: giá trị tại context đang xét."));
-
-  // Time per token, split by what it is spent on.
-  const parts: TimePart[] = ["weights", "kv", "overhead"];
-  const total = parts.reduce((a, p) => a + r.split[p].typical, 0);
-  const SW = 800, SH = 44;
-  const sp = $("split");
-  sp.setAttribute("viewBox", `0 0 ${SW} ${SH}`);
-  sp.replaceChildren();
-  let at = 0;
-  for (const p of parts) {
-    const w = (r.split[p].typical / total) * SW;
-    if (w <= 0) continue;
-    sp.append(clickable(svg("rect", { x: at, y: 0, width: w, height: SH, fill: `var(--c-${p})` }), p, `${PART_LABEL[p]}: ${fmtMsRange(r.split[p])}`));
-    const pct = Math.round((r.split[p].typical / total) * 100);
-    if (w > 60) sp.append(svg("text", { x: at + 6, y: SH / 2 + 5, class: `lbl-${p}`, "pointer-events": "none" }, `${pct}%${p === r.bottleneck ? " — nghẽn" : ""}`));
-    at += w;
-  }
-  $("splitlegend").replaceChildren(...parts.map((p) => el("li", {},
-    el("button", { className: "legend", onclick: () => show(p) }, el("span", { className: `sw sw-${p}` }),
-      `${PART_LABEL[p]}: ${fmtMsRange(r.split[p])} (${Math.round((r.split[p].typical / total) * 100)}%)${p === r.bottleneck ? " — chỗ nghẽn" : ""}`))),
-    el("li", { className: "tip" }, r.predicted || r.split.overhead.typical > 0 ? `Tổng ≈ ${(total * 1000).toFixed(2)} ms/token (điển hình).`
-      : "Chưa có fit: đây là thời gian đọc tối thiểu, chưa có overhead; tốc độ thực chậm hơn."));
-  $("caveats").replaceChildren(...caveats(data, cfg).map((c) => el("li", { textContent: c })));
-  if (selected && details?.[selected]) show(selected);
+  box.replaceChildren(s);
 }
 
 function show(key: DetailKey) {
-  selected = key;
-  syncUrl();
-  const d = details![key];
-  const rows = d.inputs.map((i) => el("tr", {},
-    el("td", {}, el("code", { textContent: i.name })),
-    el("td", { textContent: i.value }),
-    el("td", { className: i.status === "provisional" ? "unv" : "", textContent: statusText(i.status) }),
-    el("td", {}, ...(i.sources ?? []).flatMap((src) => [
-      el("a", { href: src.url, target: "_blank", rel: "noopener", textContent: src.title ?? src.url }),
-      ` (lấy ngày ${src.retrieved_at})`, el("br")]),
-      i.note ? el("small", { textContent: i.note }) : "")));
-  $("details").replaceChildren(
-    el("h2", { textContent: d.title }),
-    el("p", {}, "Công thức: ", el("code", { textContent: d.formula })),
-    ...(d.note ? [el("p", { textContent: d.note })] : []),
-    ...(rows.length ? [el("table", {}, el("thead", {}, el("tr", {}, ...["Đầu vào", "Giá trị", "Trạng thái", "Nguồn"].map((h) => el("th", { textContent: h })))),
-      el("tbody", {}, ...rows))] : []),
-  );
-  for (const e of document.querySelectorAll(".seg")) e.classList.toggle("sel", e.getAttribute("data-part") === key);
+  if (!last) return;
+  const d = rooflineDetails(data, cfg, last.r, app.unit)[key];
+  app.inspect({ title: d.title, body: inspectorBody([d]) });
 }
 
 update();

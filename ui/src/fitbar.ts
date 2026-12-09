@@ -55,21 +55,6 @@ export function recurrentLayers(m: ModelRec): "linear" | "mamba" | null {
 }
 export const MAMBA_FIELDS = ["mamba_num_heads", "mamba_head_dim", "ssm_state_size", "conv_kernel", "n_groups"];
 
-export const warnTag = (m: ModelRec) => (m.warning ? " ⚠ có cảnh báo" : "");
-export function renderWarning(d: UiData, modelId: string): void {
-  const text = d.models.find((m) => m.id === modelId)?.warning;
-  let p = document.getElementById("model-warning");
-  if (!p) {
-    p = document.createElement("p");
-    p.id = "model-warning";
-    p.className = "unv";
-    p.setAttribute("role", "alert");
-    document.querySelector("form")?.after(p);
-  }
-  p.hidden = !text;
-  p.textContent = text ? `⚠ Cảnh báo: ${text}` : "";
-}
-
 const VERDICT_TEXT: Record<Verdict, string> = {
   fits: "Vừa",
   tight: "Sát ngưỡng: tuỳ sai số",

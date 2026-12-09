@@ -9,7 +9,7 @@ Website trực quan hoá yêu cầu phần cứng khi self-host LLM: chọn mode
 - `data/` — dữ liệu có nguồn: `hardware/`, `models/`, `runtimes/`, `quant/`, `benchmarks/`, `golden/`. Schema ở `data/schema/`, chính sách ở `data/policy/freshness.yaml`.
 - `tools/` — validator, báo cáo độ tươi, diff guard, lấy dữ liệu Hugging Face, golden test, promote.
 - `reports/` — `verification/` (kết quả data-verifier, commit cùng PR), `runs/`, `needs/`, `proposals/`.
-- `ui/` — giao diện: 8 trang view, thanh nav chung `ui/src/site.ts` mang cấu hình sang view khác. Deploy lên GitHub Pages khi merge vào `main` (`.github/workflows/pages.yml`).
+- `ui/` — giao diện: trang chủ + 8 trang view. Khung chung `ui/src/shell.ts` (nav, thanh cấu hình, Inspector, ⌘K), thành phần `ui/src/kit.ts`, token màu trong `ui/site.css`; `ui/src/nav.ts` mang cấu hình sang view khác. Deploy lên GitHub Pages khi merge vào `main` (`.github/workflows/pages.yml`).
 
 ## Lệnh
 

@@ -1,0 +1,64 @@
+// ⌘K "hỏi bằng câu": parses a sentence such as "qwen 35b 4090 32k" into a configuration, on the device (nothing is sent anywhere).
+// Pure: takes the id/name lists, returns ranked matches. The palette in shell.ts turns them into results and verdicts.
+
+export interface AskModel { id: string }
+export interface AskHw { id: string; name: string }
+export interface Parsed {
+  models: string[]; // best first
+  hw: string[];
+  quant: string | null;
+  ctx: number | null;
+  gpus: number | null; // "2x3090"
+  rest: string[]; // words that matched nothing (used to filter view names)
+}
+
+const STOP = new Set(["trên", "tren", "với", "voi", "có", "co", "chạy", "chay", "được", "duoc", "không", "khong", "vừa", "vua", "context", "ctx", "gpu", "card",
+  "và", "va", "the", "on", "with", "in", "of", "for", "run", "fit", "fits", "can", "bằng", "dùng", "cho", "token", "?", "-", "·"]);
+// Segments of an id or name: "google/gemma-4-31B-it" → google, gemma, 4, 31b, it.
+const segs = (s: string) => s.toLowerCase().replace(/\(.*?\)/g, " ").split(/[\s/_\-,()]+/).filter(Boolean);
+const hasDigit = (t: string) => /\d/.test(t);
+// A word matches a segment when it is the segment, or (words with letters) a prefix of it: "qwen" ⊂ "qwen3.6", "4090" = "4090".
+const hit = (w: string, seg: string) => seg === w || (/[a-z]/.test(w) && w.length >= 2 && seg.startsWith(w));
+
+export function parseAsk(text: string, models: AskModel[], hardware: AskHw[], quants: string[], featured: string[] = []): Parsed {
+  let words = text.toLowerCase().replace(/[“”"?!,]/g, " ").split(/\s+/).filter((w) => w && !STOP.has(w));
+  let ctx: number | null = null, quant: string | null = null, gpus: number | null = null;
+
+  words = words.flatMap((w) => {
+    const m = /^(\d+(?:\.\d+)?)k$/.exec(w);
+    if (m && ctx == null) { ctx = Math.round(Number(m[1]) * 1024); return []; }
+    if (/^\d{4,7}$/.test(w) && Number(w) >= 2048 && Number(w) % 1024 === 0 && ctx == null && !hardware.some((h) => segs(h.name).includes(w))) { ctx = Number(w); return []; }
+    const g = /^(\d)x(.*)$/.exec(w);
+    if (g) { gpus = Number(g[1]); return g[2] ? [g[2]] : []; }
+    return [w];
+  });
+
+  // Quant: exact id, else the family prefix ("q4" → Q4_K_M before Q4_0, the order of `quants`).
+  const norm = (s: string) => s.toLowerCase().replace(/[_-]/g, "");
+  words = words.filter((w) => {
+    if (quant || !/^(q\d|f16|bf16|fp16|f32)/.test(w)) return true;
+    const n = norm(w);
+    quant = quants.find((q) => norm(q) === n) ?? quants.find((q) => norm(q).startsWith(n)) ?? null;
+    return quant == null;
+  });
+
+  // Hardware: needs a word with a digit (4090, h100, m4) to match; more matched words first, then the featured list, then the shorter name.
+  const hwScore = (h: AskHw) => {
+    const s = segs(`${h.name} ${h.id}`);
+    const m = words.filter((w) => s.some((x) => hit(w, x)));
+    return m.some(hasDigit) ? m.length : 0;
+  };
+  const rank = (a: number, b: number) => (a === -1 ? 99 : a) - (b === -1 ? 99 : b);
+  const hw = hardware.map((h) => ({ h, s: hwScore(h) })).filter((x) => x.s > 0)
+    .sort((a, b) => b.s - a.s || rank(featured.indexOf(a.h.id), featured.indexOf(b.h.id)) || a.h.name.length - b.h.name.length).map((x) => x.h.id);
+  const hwWords = new Set(hw.length ? words.filter((w) => segs(hardware.find((h) => h.id === hw[0])!.name + " " + hw[0]).some((x) => hit(w, x))) : []);
+  // Generic words also present in model names stay for the model ("max" is not a model word, "pro" can be).
+  const left = words.filter((w) => !hwWords.has(w));
+
+  const mScore = (m: AskModel) => { const s = segs(m.id); return left.filter((w) => s.some((x) => hit(w, x))).length; };
+  const ms = models.map((m) => ({ id: m.id, s: mScore(m) })).filter((x) => x.s > 0)
+    .sort((a, b) => b.s - a.s || a.id.length - b.id.length || b.id.localeCompare(a.id)).map((x) => x.id);
+  const best = ms.length ? mScore(models.find((m) => m.id === ms[0])!) : 0;
+  const used = new Set(ms.length ? left.filter((w) => segs(ms[0]).some((x) => hit(w, x))) : []);
+  return { models: ms.filter((id) => mScore(models.find((m) => m.id === id)!) >= Math.max(1, best - 1)), hw, quant, ctx, gpus, rest: left.filter((w) => !used.has(w)) };
+}

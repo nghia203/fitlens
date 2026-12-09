@@ -4,50 +4,26 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>FitLens — Bộ nhớ nằm ở đâu trong model?</title>
+  <meta name="description" content="Từng layer giữ bao nhiêu trọng số, KV cache hoặc trạng thái.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400..700&family=JetBrains+Mono:wght@400;500;600&display=swap">
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
   <link rel="stylesheet" href="site.css">
-  <style>
-    /* Colours come from ui/src/theme.ts as --c-* variables; none are written here. Shared chrome: site.css. */
-    #scroll { max-height: 60vh; overflow: auto; padding: 3px; }
-    #layers, #experts { display: block; width: 100%; cursor: pointer; }
-    #layers:focus-visible, #experts:focus-visible { outline: 2px solid var(--c-fg); outline-offset: 2px; }
-    #legend canvas { vertical-align: -.15em; }
-    ul#legend, ul#totals { list-style: none; padding: 0; }
-    button.legend { color: var(--c-fg); border: none; background: none; text-align: left; cursor: pointer; padding: .15rem 0; }
-    .sw { display: inline-block; width: 1em; height: 1em; margin-right: .5em; vertical-align: -.15em; border-radius: 2px; }
-    .sw-weights { background: var(--c-weights); } .sw-kv { background: var(--c-kv); }
-    .sw-recurrent { background: var(--c-recurrent); }
-    .sw-overhead { background: var(--c-overhead); } .sw-free { border: 1px dashed var(--c-freeStroke); }
-  </style>
 </head>
 <body>
-  <h1 id="title"></h1>
-  <form onsubmit="return false">
-    <label>Model <select id="model"></select></label>
-    <label>Quant trọng số <select id="quant"></select></label>
-    <label>KV dtype <select id="kv"></select></label>
-    <label>Context (token) <input id="ctx" type="number" min="1" step="1"></label>
-    <label>Số sequence <input id="seq" type="number" min="1" step="1"></label>
-    <label>-ub (n_ubatch) <input id="ub" type="number" min="1" step="1"></label>
-    <button id="unit" type="button"></button>
-    <button id="theme" type="button"></button>
-  </form>
-  <p id="summary" role="status"></p>
-  <div id="view" hidden>
-    <ul id="totals"></ul>
-    <ul id="legend"></ul>
-    <p class="tip page"><small>Bấm vào một layer, lưới expert hoặc một mục để xem công thức, đầu vào và nguồn. Bàn phím: Tab tới biểu đồ, phím mũi tên / Home / End để chọn layer.</small></p>
-    <section id="moe">
-      <div class="row"><p id="moetext"></p><p class="tip"><small>Ô đặc: số expert dùng cho mỗi token (vị trí chỉ minh hoạ). Ô rỗng: expert còn lại, vẫn nằm trong bộ nhớ.</small></p></div>
-      <canvas id="experts" tabindex="0" role="button" aria-labelledby="moetext"></canvas>
-    </section>
-    <div id="scroll"><canvas id="layers" tabindex="0" role="slider" aria-label="Các layer của model, từ trên xuống" aria-orientation="vertical" aria-valuemin="0"></canvas></div>
-  </div>
-  <section id="details" aria-live="polite"></section>
-  <script type="module" src="dist/site.js"></script>
+  <main class="main">
+    <div class="configbar" id="configbar" role="group" aria-label="Cấu hình"></div>
+    <div class="body">
+      <div class="view" id="view">
+        <div class="view-head">
+          <div><h1 class="t-h2" id="title">Bộ nhớ nằm ở đâu trong model?</h1><p>Từng layer giữ bao nhiêu trọng số, KV cache hoặc trạng thái.</p></div>
+          <div class="actions" id="actions"></div>
+        </div>
+        <div id="content" style="display:contents"><div class="skel" style="height:220px"></div><div class="skel" style="height:140px"></div></div>
+      </div>
+    </div>
+  </main>
   <script type="module" src="dist/layers-main.js"></script>
 </body>
 </html>

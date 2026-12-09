@@ -4,66 +4,26 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>FitLens — Chọn cấu hình nào?</title>
+  <meta name="description" content="Đặt tối đa 3 cấu hình cạnh nhau trên cùng một thang đo. Thông số khác cấu hình ghim có viền đứt.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400..700&family=JetBrains+Mono:wght@400;500;600&display=swap">
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
   <link rel="stylesheet" href="site.css">
-  <style>
-    :root { --content: 1280px; }
-    /* Colours come from ui/src/theme.ts as --c-* variables; none are written here. Shared chrome: site.css. */
-    .col select { width: 100%; box-sizing: border-box; }
-    #cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1rem; margin-top: 1rem; }
-    body > form { display: flex; flex-wrap: wrap; }
-    .col { border: 1px solid var(--c-rule); border-radius: 10px; padding: 1rem; min-width: 0; }
-    .col.pinned { border: 2px solid var(--c-fg); }
-    .col form { grid-template-columns: 1fr 1fr; gap: .6rem; background: none; padding: 0; }
-    .col label.diff { color: var(--c-fg); font-weight: 600; }
-    .col label.diff select, .col label.diff input { border: 2px dashed var(--c-fg); }
-    .verdict { font-weight: 600; }
-    .verdict[data-verdict=fits] { color: var(--c-fits); }
-    .verdict[data-verdict=tight] { color: var(--c-tight); }
-    .verdict[data-verdict=no_fit] { color: var(--c-no_fit); }
-    .col svg { width: 100%; height: auto; }
-    .seg { cursor: pointer; }
-    .seg:focus, .seg.sel { outline: none; stroke: var(--c-fg); stroke-width: 3; }
-    svg text { fill: var(--c-fg); font-size: 13px; }
-    dl { margin: .5rem 0; }
-    dt { margin-top: .4rem; }
-    dd { margin: 0; }
-    dt button { color: var(--c-muted); border: none; background: none; padding: 0; cursor: pointer; text-decoration: underline dotted; font-size: .85rem; }
-    .delta { font-weight: 600; margin-left: .4em; }
-    ul.legend { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: 1rem; }
-    .sw { display: inline-block; width: 1em; height: 1em; margin-right: .5em; vertical-align: -.15em; border-radius: 2px; }
-    .sw-weights { background: var(--c-weights); } .sw-kv { background: var(--c-kv); }
-    .sw-recurrent { background: var(--c-recurrent); }
-    .sw-overhead { background: var(--c-overhead); } .sw-free { border: 1px dashed var(--c-freeStroke); }
-    .sw-upper { border-top: 3px dashed var(--c-capacity); height: 0; } .sw-predicted { background: var(--c-fg); }
-    .sw-band { background: var(--c-band); opacity: .25; }
-    details small { display: block; }
-  </style>
 </head>
 <body>
-  <h1 id="title"></h1>
-  <form onsubmit="return false">
-    <button id="add" type="button"></button>
-    <button id="unit" type="button"></button>
-    <button id="theme" type="button"></button>
-  </form>
-  <p class="tip page"><small>Tối đa 3 cấu hình, cùng một thang đo. Ghim một cấu hình, bấm "Thêm cấu hình" để có bản sao rồi đổi một thông số: thông số khác cấu hình ghim có viền đứt, mọi con số kèm chênh lệch so với cấu hình ghim (theo giá trị điển hình). Batch 1, KV cache f16 (như lúc đo llama-bench); chưa tính overhead / activation.</small></p>
-  <ul class="legend">
-    <li><span class="sw sw-weights"></span>Trọng số</li>
-    <li><span class="sw sw-kv"></span>KV cache</li>
-    <li><span class="sw sw-recurrent"></span>Trạng thái hồi quy</li>
-    <li><span class="sw sw-free"></span>Còn trống</li>
-    <li><span class="sw sw-band"></span>Dải mờ: low–high</li>
-    <li><span class="sw sw-predicted"></span>Tốc độ dự đoán</li>
-    <li><span class="sw sw-upper"></span>Trần băng thông</li>
-  </ul>
-  <div id="cols"></div>
-  <p class="tip page"><small>Bấm vào một đoạn thanh, một thanh tốc độ hoặc tên một dòng để xem công thức, đầu vào và nguồn.</small></p>
-  <section id="details" aria-live="polite"></section>
-  <script type="module" src="dist/site.js"></script>
+  <main class="main">
+    <div class="configbar" id="configbar" role="group" aria-label="Cấu hình"></div>
+    <div class="body">
+      <div class="view" id="view">
+        <div class="view-head">
+          <div><h1 class="t-h2" id="title">Chọn cấu hình nào?</h1><p>Đặt tối đa 3 cấu hình cạnh nhau trên cùng một thang đo. Thông số khác cấu hình ghim có viền đứt.</p></div>
+          <div class="actions" id="actions"></div>
+        </div>
+        <div id="content" style="display:contents"><div class="skel" style="height:220px"></div><div class="skel" style="height:140px"></div></div>
+      </div>
+    </div>
+  </main>
   <script type="module" src="dist/compare-main.js"></script>
 </body>
 </html>

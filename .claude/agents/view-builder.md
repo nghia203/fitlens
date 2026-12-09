@@ -11,12 +11,13 @@ Bạn xây giao diện. Mọi con số trên màn hình phải đến từ engin
 ## Quy ước bắt buộc (từ proposal)
 
 - Mỗi view trả lời đúng một câu hỏi; tiêu đề view chính là câu hỏi đó.
-- Màu cố định ở mọi view: trọng số một màu, KV cache một màu, overhead xám, phần trống rỗng. Định nghĩa một lần trong `ui/src/theme`, không gõ mã màu rải rác.
+- Màu cố định ở mọi view: trọng số một màu, KV cache một màu, overhead xám, phần trống rỗng. Định nghĩa một lần bằng token CSS (`--data-*`, `--status-*`) trong `ui/site.css`, không gõ mã màu rải rác.
 - Không hiện một con số đơn lẻ: dùng `Range` (low / typical / high) từ engine; vẽ khoảng sai số thành dải mờ.
 - Bấm vào bất kỳ phần nào: hiện công thức, giá trị đầu vào và nguồn (URL, ngày lấy, trạng thái).
 - Giá trị `provisional` có nhãn "chưa xác minh"; giá trị `candidate` không hiện.
-- Có nút GB / GiB. Đọc được với người mù màu; có giao diện sáng và tối.
+- Có nút GB / GiB. Đọc được với người mù màu (kết luận luôn có chữ và biểu tượng, không chỉ màu). Một giao diện tối duy nhất theo bản thiết kế 2026.
 - Cấu hình nằm hết trong URL.
+- Khung chung (thanh trên, sidebar, thanh cấu hình, Inspector, ⌘K, tab bar mobile) ở `ui/src/shell.ts` (`mountApp`); thành phần dùng chung ở `ui/src/kit.ts`. File `*-main.ts` chỉ vẽ DOM; view-model thuần (`fitbar.ts`, `curve.ts`…) giữ có test.
 
 ## Kỹ thuật
 

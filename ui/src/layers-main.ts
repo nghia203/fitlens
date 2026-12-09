@@ -1,253 +1,167 @@
+// View 3 "Theo từng layer" (design: App · Theo từng layer). Numbers: buildLayers (engine per-layer memory) in the worker.
 import type { KvDtype, Range } from "../../engine/src/memory.ts";
-import { fillSelect, familyOf, vendorGroup, type Opt } from "./picker.ts";
-import { parseUb, clampContext, UNVERIFIED, type Detail, type UiData, type Unit, renderWarning, warnTag } from "./fitbar.ts";
-import { experts, fmtSpan, isUnverified, KIND_LABEL, KIND_LETTER, layerDetails, layersInput, NO_RECURRENT, rowText, summary, TITLE, totalDetails,
-  type Layer, type LayerConfig, type LayerKind, type LayersResult } from "./layers.ts";
-import { applyTheme, initialTheme, themes, type ThemeName } from "./theme.ts";
+import { parseUb, clampContext, type Config, type UiData } from "./fitbar.ts";
+import { TITLE, KIND_LABEL, NO_LAYER_WEIGHTS, experts, isUnverified, layerDetails, layersInput, summary, totalDetails, type Layer, type LayersResult } from "./layers.ts";
+import { mountApp } from "./shell.ts";
+import {
+  $, btn, ctxLabel, DEFAULTS, el, errorCard, icon, inspectorBody, loadData, makeAsk, modelWarning, num1, onWidth, pickId, posInt, provisionalBadge, statCard, svg,
+} from "./kit.ts";
 
-const $ = (id: string) => document.getElementById(id)!;
-function el<K extends keyof HTMLElementTagNameMap>(tag: K, props: Partial<HTMLElementTagNameMap[K]> = {}, ...kids: (Node | string)[]) {
-  const e = Object.assign(document.createElement(tag), props);
-  e.append(...kids);
-  return e;
-}
-const statusText = (s?: string) => (s === "provisional" ? UNVERIFIED : s === "verified" ? "đã xác minh" : s ?? "");
-
-const worker = new Worker(new URL("./worker.js", import.meta.url), { type: "module" });
-let reqId = 0;
-function ask<T>(msg?: object): Promise<T> {
-  const id = ++reqId;
-  return new Promise((resolve, reject) => {
-    const on = (e: MessageEvent) => {
-      if (e.data.id !== id) return;
-      worker.removeEventListener("message", on);
-      e.data.error ? reject(new Error(e.data.error)) : resolve(e.data);
-    };
-    worker.addEventListener("message", on);
-    worker.postMessage({ id, ...msg });
-  });
-}
-
-const data: UiData = await (await fetch(new URL("./data.json", import.meta.url))).json();
+const app = mountApp("layers.html");
+const ask = makeAsk("./worker.js");
+const content = $("content");
+let data: UiData;
+try { data = await loadData(); } catch (e) { content.replaceChildren(errorCard(`Không tải được dữ liệu: ${(e as Error).message}`, () => location.reload())); throw e; }
+app.setData(data);
 const { kvDtypes } = await ask<{ kvDtypes: KvDtype[] }>();
 
 const q = new URLSearchParams(location.search);
-const pick = (key: string, ids: string[]) => (ids.includes(q.get(key) ?? "") ? q.get(key)! : ids[0]);
-const cfg: LayerConfig = {
-  model: pick("model", data.models.map((m) => m.id)),
-  quant: pick("quant", data.quants.map((x) => x.id)),
-  kv: pick("kv", ["f16", ...kvDtypes]) as KvDtype,
-  ctx: Number(q.get("ctx")) > 0 ? Math.floor(Number(q.get("ctx"))) : 8192,
-  seq: Number(q.get("seq")) > 0 ? Math.floor(Number(q.get("seq"))) : 1,
-  ub: parseUb(q),
+const cfg: Config = {
+  model: pickId(q, "model", data.models.map((m) => m.id), DEFAULTS.model),
+  hw: pickId(q, "hw", data.hardware.map((h) => h.id), DEFAULTS.hw),
+  quant: pickId(q, "quant", data.quants.map((x) => x.id), DEFAULTS.quant),
+  kv: pickId(q, "kv", ["f16", ...kvDtypes], "f16") as KvDtype,
+  ctx: posInt(q, "ctx", DEFAULTS.ctx), seq: posInt(q, "seq", 1), ub: parseUb(q),
 };
-let unit: Unit = q.get("unit") === "GiB" ? "GiB" : "GB";
-let ctxNote = "";
-let theme: ThemeName = initialTheme(q);
-// A layer index, or "weights" | "kv" | "recurrent" | "experts".
-let sel: string | null = q.get("sel");
+let sel: number | null = /^\d+$/.test(q.get("sel") ?? "") ? Number(q.get("sel")) : null;
 let result: LayersResult | null = null;
-
+let ctxNote = "";
 document.title = `FitLens — ${TITLE}`;
-$("title").textContent = TITLE;
+$("actions").append(btn("Sao chép liên kết", { ic: "copy", onclick: () => app.copyLink() }));
 
-const select = (id: string, opts: Opt[], value: string, onChange: (v: string) => void) => fillSelect($(id) as HTMLSelectElement, opts, value, onChange);
-const tag = (status: string) => (status === "provisional" ? ` (${UNVERIFIED})` : "");
-select("model", data.models.map((m) => ({ id: m.id, label: m.id + tag(m.status) + warnTag(m), group: familyOf(m.id) })), cfg.model, (v) => { cfg.model = v; sel = null; update(); });
-select("quant", data.quants.map((x) => ({ id: x.id, label: `${x.id} (${x.entry.value} bpw)` + tag(x.entry.status) })), cfg.quant, (v) => { cfg.quant = v; update(); });
-select("kv", kvDtypes.map((k) => ({ id: k, label: k })), cfg.kv, (v) => { cfg.kv = v as KvDtype; update(); });
-for (const k of ["ctx", "seq", "ub"] as const) {
-  const i = $(k) as HTMLInputElement;
-  i.value = String(cfg[k]);
-  i.onchange = () => { if (Number(i.value) >= 1) { cfg[k] = Math.floor(Number(i.value)); update(); } };
-}
-$("unit").onclick = () => { unit = unit === "GB" ? "GiB" : "GB"; update(); };
-$("theme").onclick = () => { theme = theme === "dark" ? "light" : "dark"; update(); };
+app.config({
+  cfg, fields: ["model", "hw", "quant", "ctx", "kv"], kvs: kvDtypes, verdicts: true, onChange: update,
+  advanced: () => [
+    { label: "Số sequence", value: String(cfg.seq), min: 1, onSet: (v) => { if (Number(v) >= 1) cfg.seq = Math.floor(Number(v)); } },
+    { label: "-ub (n_ubatch)", value: String(cfg.ub), min: 1, onSet: (v) => { if (Number(v) >= 1) cfg.ub = Math.floor(Number(v)); } },
+  ],
+  advancedNote: "-ub quyết định cache của layer sliding.",
+});
+app.onUnit(() => { syncUrl(); if (result) render(); });
 
 function syncUrl() {
-  const p = new URLSearchParams({ ...cfg, ctx: String(cfg.ctx), seq: String(cfg.seq), ub: String(cfg.ub), unit, theme });
-  if (sel != null) p.set("sel", sel);
+  const p = new URLSearchParams({ model: cfg.model, hw: cfg.hw, quant: cfg.quant, kv: cfg.kv, ctx: String(cfg.ctx), seq: String(cfg.seq), ub: String(cfg.ub), unit: app.unit });
+  if (sel != null) p.set("sel", String(sel));
   history.replaceState(null, "", `?${p}`);
 }
 
 async function update() {
-  renderWarning(data, cfg.model);
-  applyTheme(theme, document.documentElement);
-  $("unit").textContent = `Đơn vị: ${unit}`;
-  $("theme").textContent = theme === "dark" ? "Giao diện sáng" : "Giao diện tối";
   ctxNote = clampContext(data, cfg);
-  ($("ctx") as HTMLInputElement).value = String(cfg.ctx);
+  app.refresh();
   syncUrl();
   try {
     result = (await ask<{ layers: LayersResult }>({ layers: layersInput(data, cfg) })).layers;
-    $("summary").textContent = summary(result, unit, isUnverified(data, cfg)) + ctxNote;
+    if (sel != null && sel >= result.layers.length) sel = null;
     render();
   } catch (e) {
     result = null;
-    $("summary").textContent = `Không tính được: ${(e as Error).message}`;
-    $("view").hidden = true;
-    $("details").replaceChildren();
+    content.replaceChildren(errorCard(`Không tính được cấu hình này: ${(e as Error).message}`));
   }
 }
 
-const ROW = 20;
-const KIND_COLOR = { full: "kv", sliding: "sliding", linear: "recurrent", ffn: "weights" } as const;
-
-function context(id: string, height: (w: number) => number) {
-  const c = $(id) as HTMLCanvasElement;
-  const w = c.clientWidth, h = height(w), r = devicePixelRatio || 1;
-  c.style.height = `${h}px`;
-  c.width = Math.round(w * r);
-  c.height = Math.round(h * r);
-  const g = c.getContext("2d")!;
-  g.scale(r, r);
-  return { g, w };
-}
-
-// Colour plus pattern plus letter: sliding is hatched, linear is dotted.
-function marker(g: CanvasRenderingContext2D, kind: LayerKind, x: number, y: number, w: number, h: number) {
-  const t = themes[theme];
-  g.save();
-  g.beginPath();
-  g.rect(x, y, w, h);
-  g.clip();
-  g.fillStyle = t[KIND_COLOR[kind]];
-  g.fillRect(x, y, w, h);
-  g.strokeStyle = g.fillStyle = t.bg;
-  g.lineWidth = 2;
-  if (kind === "sliding") for (let k = -h; k < w; k += 7) { g.beginPath(); g.moveTo(x + k, y + h); g.lineTo(x + k + h, y); g.stroke(); }
-  if (kind === "linear") for (let k = 3; k < w; k += 7) for (let j = 3; j < h; j += 7) g.fillRect(x + k, y + j, 2, 2);
-  g.restore();
-}
-
-function drawLayers(layers: Layer[]) {
-  const t = themes[theme];
-  const { g, w } = context("layers", () => layers.length * ROW);
-  const bx = 100, bw = Math.max(40, w - bx - 330);
-  g.font = "12px system-ui, sans-serif";
-  g.textBaseline = "middle";
-  for (const l of layers) {
-    const y = l.index * ROW, mid = y + ROW / 2;
-    g.fillStyle = t.fg;
-    g.fillText(`L${l.index}`, 4, mid);
-    marker(g, l.kind, 36, y + 2, 56, ROW - 4);
-    g.fillStyle = t.bg;
-    g.fillRect(56, y + 3, 16, ROW - 6);
-    g.fillStyle = t.fg;
-    g.fillText(KIND_LETTER[l.kind], 60, mid);
-    const v: Range | null = l.kind === "linear" ? l.recurrent : l.kv;
-    if (v) {
-      const px = (b: number) => (b / result!.max) * bw;
-      g.fillStyle = l.kind === "linear" ? t.recurrent : t.kv;
-      g.fillRect(bx, y + 4, Math.max(1, px(v.typical)), ROW - 8);
-      // Faded error band from low to high.
-      g.globalAlpha = 0.25;
-      g.fillStyle = t.band;
-      g.fillRect(bx + px(v.low), y + 2, px(v.high) - px(v.low), ROW - 4);
-      g.globalAlpha = 1;
-    }
-    g.fillStyle = t.fg;
-    g.fillText(rowText(l, unit), bx + bw + 8, mid, w - bx - bw - 10);
-    if (sel === String(l.index)) {
-      g.strokeStyle = t.fg;
-      g.lineWidth = 2;
-      g.strokeRect(1, y + 1, w - 2, ROW - 2);
-    }
-  }
-}
-
-function drawExperts(total: number, perToken: number | null) {
-  const t = themes[theme], cell = 14;
-  const { g, w } = context("experts", (w) => Math.ceil(total / Math.floor(w / cell)) * cell);
-  const cols = Math.floor(w / cell);
-  g.strokeStyle = g.fillStyle = t.weights;
-  for (let k = 0; k < total; k++) {
-    const x = (k % cols) * cell + 2, y = Math.floor(k / cols) * cell + 2;
-    if (k < (perToken ?? 0)) g.fillRect(x, y, cell - 4, cell - 4);
-    else g.strokeRect(x + 0.5, y + 0.5, cell - 5, cell - 5);
-  }
-}
+const COLOR: Record<Layer["kind"], string> = { full: "kv", sliding: "sliding", linear: "recurrent", ffn: "overhead" };
+const mem = (l: Layer): Range | null => (l.kind === "linear" ? l.recurrent : l.kv);
 
 function render() {
-  const r = result!;
-  $("view").hidden = false;
-  if (sel != null && /^\d+$/.test(sel) && Number(sel) >= r.layers.length) sel = null;
-  const totals = [["weights", "Trọng số (tổng model)", r.weights], ["kv", "KV cache (tổng)", r.kv], ["recurrent", "Trạng thái hồi quy (tổng)", r.recurrent]] as const;
-  $("totals").replaceChildren(...totals.map(([key, label, v]) => el("li", {},
-    el("button", { className: "legend", onclick: () => show(key) }, el("span", { className: `sw sw-${key}` }), `${label}: ${v ? fmtSpan(v, unit) : NO_RECURRENT}`))));
+  const r = result!, unit = app.unit;
+  const full = r.layers.filter((l) => l.kind === "full").reduce((a, l) => a + l.kv.typical, 0);
+  const sliding = r.layers.filter((l) => l.kind === "sliding");
+  const stats = el("div", { className: "grid-4" },
+    statCard("Layer", "layers", String(r.layers.length), kindCount(r), { onclick: () => show("kv") }),
+    statCard("KV ở layer full", "memory-stick", r.kv.typical > 0 ? `${Math.round((full / r.kv.typical) * 100)}%` : "—", `${num1(full, unit)} / ${num1(r.kv.typical, unit)} ${unit}`, { onclick: () => show("kv") }),
+    statCard("KV mỗi layer sliding", "scan-search", sliding.length ? `${(num1(sliding[0].kv.typical * 1000, unit))} M${unit === "GB" ? "B" : "iB"}` : "—",
+      sliding.length ? `cửa sổ ${ctxLabel(sliding[0].tokens)} token · không tăng theo context` : "model không có layer sliding", { onclick: () => sliding.length && pick(sliding[0].index) }),
+    statCard("Trọng số", "box", `${num1(r.weights.typical, unit)} ${unit}`, "tổng model · chưa có số theo từng layer", { onclick: () => show("weights") }));
+
+  const box = el("div", { className: "chart", tabIndex: 0, role: "slider", "aria-label": "Chọn layer", "aria-valuemin": "0", "aria-valuemax": String(r.layers.length - 1) });
+  box.onkeydown = (e) => {
+    const lastI = r.layers.length - 1, cur = sel ?? -1;
+    const next = e.key === "ArrowRight" ? cur + 1 : e.key === "ArrowLeft" ? cur - 1 : e.key === "Home" ? 0 : e.key === "End" ? lastI : null;
+    if (next == null) return;
+    e.preventDefault();
+    pick(Math.min(lastI, Math.max(0, next)));
+  };
   const kinds = [...new Set(r.layers.map((l) => l.kind))];
-  $("legend").replaceChildren(...kinds.map((k) => {
-    const c = el("canvas", { width: 28, height: 14 });
-    marker(c.getContext("2d")!, k, 0, 0, 28, 14);
-    return el("li", {}, el("button", { className: "legend", onclick: () => show(String(r.layers.find((l) => l.kind === k)!.index)) },
-      c, ` ${KIND_LETTER[k]} = ${KIND_LABEL[k]}`));
-  }), el("li", { className: "tip" }, "Mỗi dải là một layer, từ trên xuống. Thanh: bộ nhớ riêng của layer (KV cache hoặc trạng thái hồi quy, chung một thang), dải mờ = khoảng sai số. Trọng số theo layer chưa có."));
+  const card = el("section", { className: "card pad", style: "gap:16px" },
+    el("div", { className: "chart-head" },
+      el("span", { className: "legend" }, ...kinds.map((k) => el("span", { className: "row", style: "gap:6px" }, el("i", { className: `sw sw-${COLOR[k]}`, "aria-hidden": "true" }), KIND_LABEL[k]))),
+      el("span", { className: "end" }, el("span", { className: "kbd", textContent: "←" }), " ", el("span", { className: "kbd", textContent: "→" }), " chọn layer")),
+    box,
+    el("p", { className: "t-small c-tertiary" }, icon("info", 14), ` ${NO_LAYER_WEIGHTS}`));
+  onWidth(box, (w) => draw(box, w));
+
   const ex = experts(data, cfg);
-  $("moe").hidden = !ex;
-  drawLayers(r.layers);
-  if (ex) {
-    $("moetext").textContent = ex.detail.title;
-    drawExperts(ex.total, ex.perToken);
+  const exCard = ex ? el("button", { type: "button", className: "card pad", style: "gap:12px", onclick: () => app.inspect({ title: ex.detail.title, body: inspectorBody([ex.detail]) }) },
+    el("div", { className: "section-head" }, icon("grid-3x3"), el("span", { className: "t-h3", textContent: ex.detail.title })),
+    el("div", { style: "display:flex;flex-wrap:wrap;gap:3px" }, ...Array.from({ length: ex.total }, (_, k) =>
+      el("i", { style: `width:10px;height:10px;border-radius:2px;${k < (ex.perToken ?? 0) ? "background:var(--data-weights)" : "border:1px solid var(--border-strong)"}` })))) : null;
+
+  content.replaceChildren(...[modelWarning(data, cfg.model),
+    el("p", { className: "t-body c-secondary" }, summary(r, unit, false) + ctxNote, " ", isUnverified(data, cfg) ? provisionalBadge() : ""),
+    stats, card, exCard].filter(Boolean) as Node[]);
+  if (sel != null) pick(sel, false);
+}
+
+function kindCount(r: LayersResult) {
+  const n = new Map<string, number>();
+  for (const l of r.layers) n.set(l.kind, (n.get(l.kind) ?? 0) + 1);
+  return [...n].map(([k, c]) => `${c} ${k}`).join(" · ");
+}
+
+// One vertical bar per layer (KV or recurrent state, shared scale), lo–hi tick, kind strip below.
+function draw(box: HTMLElement, W: number) {
+  const r = result!, unit = app.unit, n = r.layers.length;
+  const H = 268, L = 48, R = 8, T = 26, B = 40, strip = 8;
+  const top = Math.max(...r.layers.map((l) => mem(l)?.high ?? 0)) || 1;
+  const slot = (W - L - R) / n, bw = Math.max(1, slot * 0.7);
+  const y = (b: number) => H - B - (b / top) * (H - T - B);
+  const s = svg("svg", { viewBox: `0 0 ${W} ${H}`, height: H, role: "img", "aria-label": `${n} layer` });
+  for (let k = 0; k <= 4; k++) {
+    const v = (top * k) / 4;
+    s.append(svg("line", { x1: L, x2: W - R, y1: y(v), y2: y(v), class: "grid" }), svg("text", { x: L - 6, y: y(v) + 4, "text-anchor": "end" }, `${(Number(num1(v * 1000, unit))).toFixed(0)}`));
   }
-  if (sel != null) show(sel); else $("details").replaceChildren();
+  s.append(svg("text", { x: L - 6, y: T - 8, "text-anchor": "end" }, `M${unit === "GB" ? "B" : "iB"}`));
+  for (const l of r.layers) {
+    const x = L + l.index * slot + (slot - bw) / 2, v = mem(l);
+    const g = svg("g", { role: "button", "aria-label": `Layer ${l.index}, ${KIND_LABEL[l.kind]}` });
+    g.append(svg("rect", { x: L + l.index * slot, y: T, width: slot, height: H - T - B + strip + 6, fill: "transparent" }));
+    if (v && v.typical > 0) {
+      g.append(svg("rect", { x, y: y(v.typical), width: bw, height: y(0) - y(v.typical), rx: Math.min(2, bw / 3), fill: `var(--data-${COLOR[l.kind]})` }));
+      if (bw >= 4) g.append(svg("line", { x1: x + bw / 2, x2: x + bw / 2, y1: y(v.high), y2: y(v.low), stroke: "var(--text-tertiary)", "stroke-width": 1 }));
+    }
+    g.append(svg("rect", { x, y: H - B + 6, width: bw, height: strip, rx: 1, fill: `var(--data-${COLOR[l.kind]})`, "fill-opacity": 0.7 }));
+    if (sel === l.index) g.append(svg("rect", { x: x - 2, y: T - 4, width: bw + 4, height: H - T - B + strip + 14, rx: 3, fill: "none", stroke: "var(--accent)", "stroke-width": 2 }));
+    g.addEventListener("click", () => pick(l.index));
+    s.append(g);
+  }
+  const every = Math.max(1, Math.ceil(n / Math.floor((W - L - R) / 28)));
+  for (let i = 0; i < n; i += every) s.append(svg("text", { x: L + i * slot + slot / 2, y: H - 6, "text-anchor": "middle" }, String(i)));
+  box.replaceChildren(s);
 }
 
-function section(d: Detail): Node[] {
-  const rows = d.inputs.map((i) => el("tr", {},
-    el("td", {}, el("code", { textContent: i.name })),
-    el("td", { textContent: i.value }),
-    el("td", { className: i.status === "provisional" ? "unv" : "", textContent: statusText(i.status) }),
-    el("td", {}, ...(i.sources ?? []).flatMap((src) => [
-      el("a", { href: src.url, target: "_blank", rel: "noopener", textContent: src.title ?? src.url }),
-      ` (lấy ngày ${src.retrieved_at})`, el("br")]),
-      i.note ? el("small", { textContent: i.note }) : "")));
-  return [el("h2", { textContent: d.title }), el("p", {}, "Công thức: ", el("code", { textContent: d.formula })),
-    ...(d.note ? [el("p", { textContent: d.note })] : []),
-    el("table", {}, el("thead", {}, el("tr", {}, ...["Đầu vào", "Giá trị", "Trạng thái", "Nguồn"].map((h) => el("th", { textContent: h })))),
-      el("tbody", {}, ...rows))];
-}
-
-function show(key: string) {
+function pick(i: number, redraw = true) {
   const r = result!;
-  const layer = /^\d+$/.test(key) ? r.layers[Number(key)] : undefined;
-  const totals = totalDetails(data, cfg, r, unit);
-  const ex = experts(data, cfg);
-  const details = layer ? layerDetails(data, cfg, r, layer.index, unit)
-    : key === "experts" ? (ex ? [ex.detail] : [])
-    : key in totals ? [totals[key as keyof typeof totals]] : [];
-  sel = details.length ? key : null;
+  sel = i;
   syncUrl();
-  drawLayers(r.layers);
-  const c = $("layers");
-  const at = layer?.index ?? 0;
-  c.setAttribute("aria-valuemax", String(r.layers.length - 1));
-  c.setAttribute("aria-valuenow", String(at));
-  c.setAttribute("aria-valuetext", `Layer ${at}, ${KIND_LABEL[r.layers[at].kind]}, ${rowText(r.layers[at], unit)}`);
-  $("details").replaceChildren(...(layer ? [el("p", { textContent: `Layer ${layer.index}: ${KIND_LABEL[layer.kind]}` })] : []), ...details.flatMap(section));
+  const l = r.layers[i];
+  const box = document.querySelector<HTMLElement>(".chart[role=slider]");
+  if (box) {
+    box.setAttribute("aria-valuenow", String(i));
+    box.setAttribute("aria-valuetext", `Layer ${i}, ${KIND_LABEL[l.kind]}`);
+    if (redraw) draw(box, Math.round(box.clientWidth));
+  }
+  const v = mem(l), unit = app.unit;
+  app.inspect({
+    title: `Layer ${i}`,
+    body: inspectorBody(layerDetails(data, cfg, r, i, unit),
+      v ? { label: `${KIND_LABEL[l.kind]} · ${ctxLabel(l.tokens)} token`, value: (Number(num1(v.typical * 1000, unit))).toFixed(0), unit: `M${unit === "GB" ? "B" : "iB"}`, sub: `dải ${num1(v.low * 1000, unit)} – ${num1(v.high * 1000, unit)} M${unit === "GB" ? "B" : "iB"}` } : undefined),
+    onClose: () => { sel = null; syncUrl(); const b = document.querySelector<HTMLElement>(".chart[role=slider]"); if (b) draw(b, Math.round(b.clientWidth)); },
+  });
 }
 
-const layerCanvas = $("layers");
-layerCanvas.onclick = (e) => {
-  const i = Math.floor((e as MouseEvent).offsetY / ROW);
-  if (result?.layers[i]) show(String(i));
-};
-layerCanvas.onkeydown = (e) => {
-  if (!result) return;
-  const last = result.layers.length - 1;
-  const cur = sel != null && /^\d+$/.test(sel) ? Number(sel) : null;
-  const next = e.key === "ArrowDown" || e.key === "ArrowRight" ? (cur == null ? 0 : cur + 1)
-    : e.key === "ArrowUp" || e.key === "ArrowLeft" ? (cur ?? 0) - 1
-    : e.key === "Home" ? 0 : e.key === "End" ? last : e.key === "Enter" || e.key === " " ? cur ?? 0 : null;
-  if (next == null) return;
-  e.preventDefault();
-  const i = Math.min(last, Math.max(0, next));
-  show(String(i));
-  const box = $("scroll");
-  if (i * ROW < box.scrollTop) box.scrollTop = i * ROW;
-  else if ((i + 1) * ROW > box.scrollTop + box.clientHeight) box.scrollTop = (i + 1) * ROW - box.clientHeight;
-};
-$("experts").onclick = () => show("experts");
-$("experts").onkeydown = (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); show("experts"); } };
-addEventListener("resize", () => { if (result) render(); });
+function show(part: "weights" | "kv" | "recurrent") {
+  const t = totalDetails(data, cfg, result!, app.unit)[part];
+  app.inspect({ title: t.title, body: inspectorBody([t]) });
+}
 
 update();

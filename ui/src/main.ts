@@ -1,163 +1,216 @@
-import type { FitResult } from "../../engine/src/fit.ts";
-import { fillSelect, familyOf, vendorGroup, type Opt } from "./picker.ts";
+// View 1 "Kiểm tra cấu hình" (design: App · Kiểm tra cấu hình / Mobile · Kiểm tra). Numbers: engine fitMemory in the worker → buildView (fitbar.ts).
+import type { FitResult, Verdict } from "../../engine/src/fit.ts";
 import type { KvDtype } from "../../engine/src/memory.ts";
-import { parseUb, clampContext, buildView, fitInput, fmt, TITLE, UNVERIFIED, type Config, type Detail, type UiData, type Unit, type View, renderWarning, warnTag } from "./fitbar.ts";
-import { applyTheme, initialTheme, type Part, type ThemeName } from "./theme.ts";
+import { parseUb, clampContext, buildView, fitInput, fmt, TITLE, type Config, type UiData, type View } from "./fitbar.ts";
+import { buildLayers, layersInput } from "./layers.ts";
+import { familyOf } from "./picker.ts";
+import { hrefFor, mountApp } from "./shell.ts";
+import {
+  $, badge, btn, ctxLabel, DEFAULTS, el, errorCard, fitBar, hwMeta, icon, inspectorBody, loadData, makeAsk, modelMeta, modelName, modelWarning, num1, pickId, posInt,
+  provisionalBadge, quickFit, rangeGB, shortHw, swatch, tween, vcls, verdictIcon,
+} from "./kit.ts";
+import type { Part } from "./theme.ts";
 
-const SVG = "http://www.w3.org/2000/svg";
-const $ = (id: string) => document.getElementById(id)!;
-
-function el<K extends keyof HTMLElementTagNameMap>(tag: K, props: Partial<HTMLElementTagNameMap[K]> = {}, ...kids: (Node | string)[]) {
-  const e = Object.assign(document.createElement(tag), props);
-  e.append(...kids);
-  return e;
-}
-function svg(tag: string, attrs: Record<string, string | number>, text?: string) {
-  const e = document.createElementNS(SVG, tag);
-  for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, String(v));
-  if (text) e.textContent = text;
-  return e;
-}
-const statusText = (s?: string) => (s === "provisional" ? UNVERIFIED : s === "verified" ? "đã xác minh" : s ?? "");
-
-const worker = new Worker(new URL("./worker.js", import.meta.url), { type: "module" });
-let reqId = 0;
-function ask<T>(input?: unknown): Promise<T> {
-  const id = ++reqId;
-  return new Promise((resolve, reject) => {
-    const on = (e: MessageEvent) => {
-      if (e.data.id !== id) return;
-      worker.removeEventListener("message", on);
-      e.data.error ? reject(new Error(e.data.error)) : resolve(e.data);
-    };
-    worker.addEventListener("message", on);
-    worker.postMessage({ id, input });
-  });
-}
-
-const data: UiData = await (await fetch(new URL("./data.json", import.meta.url))).json();
+const app = mountApp("fit.html");
+const ask = makeAsk("./worker.js");
+const content = $("content");
+let data: UiData;
+try { data = await loadData(); } catch (e) { content.replaceChildren(errorCard(`Không tải được dữ liệu: ${(e as Error).message}`, () => location.reload())); throw e; }
+app.setData(data);
 const { kvDtypes } = await ask<{ kvDtypes: KvDtype[] }>();
 
 const q = new URLSearchParams(location.search);
-const pick = (key: string, ids: string[]) => (ids.includes(q.get(key) ?? "") ? q.get(key)! : ids[0]);
 const cfg: Config = {
-  model: pick("model", data.models.map((m) => m.id)),
-  hw: pick("hw", data.hardware.map((h) => h.id)),
-  quant: pick("quant", data.quants.map((x) => x.id)),
-  kv: pick("kv", ["f16", ...kvDtypes]) as KvDtype,
-  ctx: Number(q.get("ctx")) > 0 ? Math.floor(Number(q.get("ctx"))) : 8192,
-  seq: Number(q.get("seq")) > 0 ? Math.floor(Number(q.get("seq"))) : 1,
-  ub: parseUb(q),
+  model: pickId(q, "model", data.models.map((m) => m.id), DEFAULTS.model),
+  hw: pickId(q, "hw", data.hardware.map((h) => h.id), DEFAULTS.hw),
+  quant: pickId(q, "quant", data.quants.map((x) => x.id), DEFAULTS.quant),
+  kv: pickId(q, "kv", ["f16", ...kvDtypes], "f16") as KvDtype,
+  ctx: posInt(q, "ctx", DEFAULTS.ctx), seq: posInt(q, "seq", 1), ub: parseUb(q),
 };
-let unit: Unit = q.get("unit") === "GiB" ? "GiB" : "GB";
-let ctxNote = "";
-let theme: ThemeName = initialTheme(q);
 let selected: Part | null = (q.get("part") as Part) || null;
-let last: { view: View } | null = null;
-
+let last: { view: View; r: FitResult } | null = null;
+let ctxNote = "";
 document.title = `FitLens — ${TITLE}`;
-$("title").textContent = TITLE;
 
-const select = (id: string, opts: Opt[], value: string, onChange: (v: string) => void) => fillSelect($(id) as HTMLSelectElement, opts, value, onChange);
-const tag = (status: string) => (status === "provisional" ? ` (${UNVERIFIED})` : "");
-select("model", data.models.map((m) => ({ id: m.id, label: m.id + tag(m.status) + warnTag(m), group: familyOf(m.id) })), cfg.model, (v) => { cfg.model = v; update(); });
-select("hw", data.hardware.map((h) => ({ id: h.id, label: h.name + tag(h.status), group: vendorGroup(h.vendor) })), cfg.hw, (v) => { cfg.hw = v; update(); });
-select("quant", data.quants.map((x) => ({ id: x.id, label: `${x.id} (${x.entry.value} bpw)` + tag(x.entry.status) })), cfg.quant, (v) => { cfg.quant = v; update(); });
-select("kv", kvDtypes.map((k) => ({ id: k, label: k })), cfg.kv, (v) => { cfg.kv = v as KvDtype; update(); });
-for (const k of ["ctx", "seq", "ub"] as const) {
-  const i = $(k) as HTMLInputElement;
-  i.value = String(cfg[k]);
-  i.onchange = () => { if (Number(i.value) >= 1) { cfg[k] = Math.floor(Number(i.value)); update(); } };
-}
-$("unit").onclick = () => { unit = unit === "GB" ? "GiB" : "GB"; update(); };
-$("theme").onclick = () => { theme = theme === "dark" ? "light" : "dark"; update(); };
+$("actions").append(
+  btn("Thêm vào so sánh", { ic: "plus", onclick: () => { location.href = hrefFor("compare.html"); } }),
+  btn("Sao chép liên kết", { ic: "copy", onclick: () => app.copyLink() }));
+
+app.config({
+  cfg, fields: ["model", "hw", "quant", "ctx", "kv"], kvs: kvDtypes, verdicts: true, onChange: update,
+  advanced: () => [
+    { label: "Context (token)", value: String(cfg.ctx), min: 1, onSet: (v) => { if (Number(v) >= 1) cfg.ctx = Math.floor(Number(v)); } },
+    { label: "Số sequence", value: String(cfg.seq), min: 1, onSet: (v) => { if (Number(v) >= 1) cfg.seq = Math.floor(Number(v)); } },
+    { label: "-ub (n_ubatch)", value: String(cfg.ub), min: 1, onSet: (v) => { if (Number(v) >= 1) cfg.ub = Math.floor(Number(v)); } },
+  ],
+  advancedNote: "Số sequence: số chuỗi song song (llama.cpp -np). -ub quyết định cache của layer sliding.",
+});
+app.onUnit(() => { syncUrl(); if (last) render(); });
 
 function syncUrl() {
-  const p = new URLSearchParams({ ...cfg, ctx: String(cfg.ctx), seq: String(cfg.seq), ub: String(cfg.ub), unit, theme });
+  const p = new URLSearchParams({ model: cfg.model, hw: cfg.hw, quant: cfg.quant, kv: cfg.kv, ctx: String(cfg.ctx), seq: String(cfg.seq), ub: String(cfg.ub), unit: app.unit });
   if (selected) p.set("part", selected);
   history.replaceState(null, "", `?${p}`);
 }
 
 async function update() {
-  renderWarning(data, cfg.model);
-  applyTheme(theme, document.documentElement);
-  $("unit").textContent = `Đơn vị: ${unit}`;
-  $("theme").textContent = theme === "dark" ? "Giao diện sáng" : "Giao diện tối";
-  const m = data.models.find((x) => x.id === cfg.model)!;
-  ($("ctx") as HTMLInputElement).max = String(m.fields.max_context?.value ?? "");
   ctxNote = clampContext(data, cfg);
-  ($("ctx") as HTMLInputElement).value = String(cfg.ctx);
+  app.refresh();
   syncUrl();
   try {
-    const { result } = await ask<{ result: FitResult }>(fitInput(data, cfg));
-    last = { view: buildView(data, cfg, result, unit) };
-    render(last.view);
+    const { result } = await ask<{ result: FitResult }>({ input: fitInput(data, cfg) });
+    last = { view: buildView(data, cfg, result, app.unit), r: result };
+    render();
   } catch (e) {
-    $("verdict").textContent = `Không tính được: ${(e as Error).message}`;
-    $("verdict").dataset.verdict = "";
-    $("bar").replaceChildren();
+    last = null;
+    content.replaceChildren(errorCard(`Không tính được cấu hình này: ${(e as Error).message}`));
   }
 }
 
-function render(v: View) {
-  $("verdict").textContent = v.verdictText + (v.unverified ? ` — dùng dữ liệu ${UNVERIFIED}` : "") + ctxNote;
-  $("verdict").dataset.verdict = v.verdict;
-  const W = 800, H = 70, top = 22, x = (b: number) => (b / v.scaleMax) * W;
-  const s = $("bar");
-  s.setAttribute("viewBox", `0 0 ${W} ${H + 30}`);
-  s.replaceChildren();
-  for (const seg of v.segments) {
-    const r = svg("rect", { x: x(seg.from), y: top, width: Math.max(0, x(seg.to) - x(seg.from)), height: H - top,
-      fill: `var(--c-${seg.part})`, stroke: seg.part === "free" ? "var(--c-freeStroke)" : "none",
-      "stroke-dasharray": seg.part === "free" ? "4 3" : "", tabindex: 0, role: "button", "data-part": seg.part,
-      "aria-label": `${seg.label}: ${seg.text}`, class: seg.part === selected ? "seg sel" : "seg" });
-    r.append(svg("title", {}, `${seg.label}: ${seg.text}`));
-    r.addEventListener("click", () => show(seg.part));
-    r.addEventListener("keydown", (e) => { if ((e as KeyboardEvent).key === "Enter") show(seg.part); });
-    s.append(r);
-    if (x(seg.to) - x(seg.from) > 70) {
-      s.append(svg("text", { x: x(seg.from) + 6, y: top + 28, class: `lbl lbl-${seg.part}`, "pointer-events": "none" }, seg.label));
+const hw = () => data.hardware.find((h) => h.id === cfg.hw)!;
+const VERDICT_TITLE: Record<string, string> = { fits: "Vừa", tight: "Sát ngưỡng — tuỳ sai số", nofit: "Không vừa" };
+const VERDICT_TAIL: Record<string, string> = {
+  fits: "Cả cận trên của dải sai số vẫn dưới dung lượng.",
+  tight: "Dung lượng nằm trong dải sai số — kết quả tuỳ máy thật.",
+  nofit: "Cả cận dưới của dải sai số đã vượt dung lượng.",
+};
+
+function render() {
+  const { view: v, r } = last!;
+  const unit = app.unit, h = hw(), k = vcls(v.verdict);
+  const frac = h.fields.gpu_memory_fraction_default?.value as number | undefined;
+  const capText = frac ? `${fmt(r.capacityBytes, unit)} (${Math.round(frac * 100)}% của ${h.fields.memory_gb.value} GB)` : fmt(r.capacityBytes, unit);
+
+  const title = el("div", { className: `verdict-title ${k}` }, VERDICT_TITLE[k], v.unverified ? provisionalBadge() : null);
+  const text = el("p", { className: "verdict-text" }, "Cần ", el("b", { textContent: fmt(r.used.typical, unit) }), ` (dải ${rangeGB(r.used, unit)}) trên `,
+    el("b", { textContent: capText }), ` của ${shortHw(h)}. ${VERDICT_TAIL[k]}${ctxNote}`);
+  const bar = fitBar({ segments: v.segments.filter((s) => s.part !== "free") as never, capacity: r.capacityBytes, band: r.used, unit,
+    capLabel: `Dung lượng ${num1(r.capacityBytes, unit)} ${unit} · ${shortHw(h)}`, selected, onPick: (p) => show(p as Part) });
+  bar.style.marginTop = "28px";
+  const parts: [Part, string][] = [["weights", "Trọng số"], ["kv", "KV cache"], ["recurrent", "Trạng thái hồi quy"], ["free", "Còn trống"]];
+  const legend = el("div", { className: "legend", style: "margin-top:12px" },
+    ...parts.map(([p, l]) => el("button", { type: "button", onclick: () => show(p), "data-inspect": "1" }, swatch(p), l)),
+    el("button", { type: "button", className: "end", onclick: () => show("overhead"), "data-inspect": "1" }, icon("info", 14), "Chưa tính overhead / activation"));
+  const verdictCard = el("section", { className: "card pad", "aria-live": "polite" },
+    el("div", { className: "verdict-row" }, verdictIcon(v.verdict, true), el("div", { className: "grow" }, title, text)), bar, legend);
+
+  const cards = el("div", { className: "grid-4" }, ...parts.map(([p, l]) => partCard(p, l)));
+  content.replaceChildren(...[modelWarning(data, cfg.model), verdictCard, cards, suggestions()].filter(Boolean) as Node[]);
+  if (selected) show(selected, false);
+}
+
+// Breakdown card: swatch + label + number + range + note; opens the Inspector.
+function partCard(p: Part, label: string): HTMLElement {
+  const { r } = last!, unit = app.unit;
+  let value = "—", rng = "không áp dụng", note = "";
+  if (p === "weights") {
+    const q = data.quants.find((x) => x.id === cfg.quant)!;
+    value = fmt(r.weights.typical, unit); rng = rangeGB(r.weights, unit);
+    note = `${Math.round((r.weights.typical / r.used.typical) * 100)}% · ${q.id} = ${q.entry.value} bit/trọng số`;
+  } else if (p === "kv") {
+    value = fmt(r.kv.typical, unit); rng = rangeGB(r.kv, unit); note = layerMix();
+  } else if (p === "recurrent") {
+    if (r.recurrent && r.recurrent.typical > 0) { value = fmt(r.recurrent.typical, unit); rng = rangeGB(r.recurrent, unit); note = "Cố định, không tăng theo context"; }
+    else note = r.recurrent === null && /linear|mamba/.test(JSON.stringify(data.models.find((m) => m.id === cfg.model)!.fields.layer_types?.value ?? ""))
+      ? "Hồ sơ model chưa có kích thước trạng thái" : "Model không có layer hồi quy";
+  } else {
+    const free = r.capacityBytes - r.used.typical;
+    value = free >= 0 ? fmt(free, unit) : `−${fmt(-free, unit)}`;
+    rng = `${num1(r.capacityBytes - r.used.high, unit)} – ${num1(r.capacityBytes - r.used.low, unit)} ${unit}`;
+    note = r.capacityBytes - r.used.high < 0 ? (free < 0 ? "Thiếu bộ nhớ ở giá trị điển hình" : "Có thể âm ở cận trên dải sai số") : "Còn dư cả ở cận trên dải sai số";
+  }
+  const num = el("div", { className: "num" });
+  tween(num, value);
+  return el("button", { type: "button", className: `card part-card${selected === p ? " sel" : ""}`, onclick: () => show(p), "data-inspect": "1", "aria-pressed": String(selected === p) },
+    el("div", { className: "head" }, swatch(p), label, icon("chevron-right")), num, el("div", { className: "rng", textContent: rng }), el("div", { className: "note", textContent: note }));
+}
+
+// "10 layer full + 50 sliding": how the model's KV layers split, from the engine's per-layer memory.
+function kvByKind() {
+  try {
+    const L = buildLayers(layersInput(data, cfg)).layers;
+    const by = new Map<string, { n: number; bytes: number }>();
+    for (const l of L) if (l.kind === "full" || l.kind === "sliding") { const x = by.get(l.kind) ?? { n: 0, bytes: 0 }; x.n++; x.bytes += l.kv.typical; by.set(l.kind, x); }
+    return by;
+  } catch { return new Map<string, { n: number; bytes: number }>(); }
+}
+function layerMix(): string {
+  const by = kvByKind();
+  return [...by].map(([k, x]) => `${x.n} layer ${k}`).join(" + ") || "";
+}
+
+// "Để chắc chắn vừa": ways out when the verdict is tight or no fit. Each is a real engine run; clicking applies it.
+function suggestions(): HTMLElement | null {
+  const { r } = last!, unit = app.unit;
+  if (r.verdict === "fits") return null;
+  type S = { ic: string; title: string; sub: string; delta: string; v: Verdict; apply: () => void };
+  const out: S[] = [];
+  const run = (c: Partial<Config>) => quickFit(data, { ...cfg, ...c });
+  const rank = (v: Verdict) => (v === "fits" ? 0 : v === "tight" ? 1 : 2);
+  // Hardware: the smallest that fits, same vendor first.
+  const h = hw();
+  const hwFits = data.hardware.map((x) => ({ x, f: run({ hw: x.id }) })).filter((o) => o.f?.verdict === "fits")
+    .sort((a, b) => Number(a.x.vendor !== h.vendor) - Number(b.x.vendor !== h.vendor) || a.f!.capacityBytes - b.f!.capacityBytes);
+  if (hwFits[0]) { const { x, f } = hwFits[0]; out.push({ ic: "microchip", title: `Đổi sang ${shortHw(x)} · ${x.fields.memory_gb.value} GB`, sub: `${hwMeta(x)} · cùng model, quant, context`,
+    delta: `trống ${num1(f!.free.typical, unit)} ${unit}`, v: f!.verdict, apply: () => { cfg.hw = x.id; } }); }
+  // A smaller model of the same family.
+  const fam = familyOf(cfg.model), size = (id: string) => (data.models.find((m) => m.id === id)!.fields.params_total?.value as number) ?? 0;
+  const small = data.models.filter((m) => m.id !== cfg.model && familyOf(m.id) === fam && size(m.id) < size(cfg.model))
+    .map((m) => ({ m, f: run({ model: m.id }) })).filter((o) => o.f?.verdict === "fits").sort((a, b) => size(b.m.id) - size(a.m.id))[0];
+  if (small) out.push({ ic: "box", title: `Model nhỏ hơn: ${modelName(small.m.id)}`, sub: `${modelMeta(small.m)} · cùng họ ${fam}`, delta: `${num1(small.f!.used.typical, unit)} ${unit}`,
+    v: small.f!.verdict, apply: () => { cfg.model = small.m.id; } });
+  // KV q8_0 in place of a 16-bit cache.
+  if (/^(f16|bf16|f32)$/.test(cfg.kv) && kvDtypes.includes("q8_0" as KvDtype) && r.kv.typical > 0) {
+    const f = run({ kv: "q8_0" as KvDtype });
+    if (f) out.push({ ic: "memory-stick", title: `KV cache q8_0 thay vì ${cfg.kv}`, sub: "Giảm khoảng một nửa KV, chất lượng gần như không đổi",
+      delta: `−${num1(r.used.typical - f.used.typical, unit)} ${unit}`, v: f.verdict, apply: () => { cfg.kv = "q8_0" as KvDtype; } });
+  }
+  // A lower quant.
+  const qs = [...data.quants].sort((a, b) => (b.entry.value as number) - (a.entry.value as number));
+  const lower = qs.slice(qs.findIndex((x) => x.id === cfg.quant) + 1).map((x) => ({ x, f: run({ quant: x.id }) })).find((o) => o.f && rank(o.f.verdict) < rank(r.verdict));
+  if (lower) out.push({ ic: "ruler", title: `Quant ${lower.x.id} thay vì ${cfg.quant}`, sub: `${lower.x.entry.value} bit/trọng số · trọng số còn ${num1(lower.f!.weights.typical, unit)} ${unit}`,
+    delta: `−${num1(r.used.typical - lower.f!.used.typical, unit)} ${unit}`, v: lower.f!.verdict, apply: () => { cfg.quant = lower.x.id; } });
+  // A shorter context: the largest power of two that improves the verdict.
+  for (let c = 2 ** Math.floor(Math.log2(cfg.ctx - 1)); c >= 4096; c /= 2) {
+    const f = run({ ctx: c });
+    if (f && rank(f.verdict) < rank(r.verdict)) {
+      out.push({ ic: "ruler", title: `Giảm context xuống ${ctxLabel(c)}`, sub: layerMix() ? `Chỉ ${layerMix().split(" + ")[0]} tăng theo context` : "KV cache tăng theo context",
+        delta: `−${num1(r.used.typical - f.used.typical, unit)} ${unit}`, v: f.verdict, apply: () => { cfg.ctx = c; } });
+      break;
     }
   }
-  // Uncertainty of total use: faded band from low to high.
-  s.append(svg("rect", { x: x(v.band.low), y: top - 6, width: x(v.band.high) - x(v.band.low), height: H - top + 12,
-    fill: "var(--c-band)", opacity: 0.15, "pointer-events": "none" }));
-  s.append(svg("line", { x1: x(v.capacity), x2: x(v.capacity), y1: 4, y2: H + 6, stroke: "var(--c-capacity)", "stroke-width": 2 }));
-  const anchor = x(v.capacity) > W - 150 ? "end" : "start";
-  s.append(svg("text", { x: x(v.capacity) + (anchor === "end" ? -4 : 4), y: 14, "text-anchor": anchor, class: "cap" },
-    `Dung lượng ${fmt(v.capacity, unit)}`));
-  s.append(svg("text", { x: 0, y: H + 24, class: "cap" }, `Tổng dùng: ${fmt(v.band.low, unit)} – ${fmt(v.band.high, unit)} (dải mờ)`));
-
-  const legend = $("legend");
-  const items: { part: Part; label: string; text: string }[] = [...v.segments];
-  const used = items.filter((it) => it.part !== "free").length;
-  items.splice(used, 0, { part: "overhead", label: "Overhead / activation", text: "chưa mô hình hoá" });
-  legend.replaceChildren(...items.map((it) => el("li", {},
-    el("button", { className: "legend", onclick: () => show(it.part) },
-      el("span", { className: `sw sw-${it.part}` }), `${it.label}: ${it.text}`))));
-  if (selected) show(selected);
+  if (!out.length) return null;
+  out.sort((a, b) => rank(a.v) - rank(b.v));
+  return el("section", { style: "display:flex;flex-direction:column;gap:12px" },
+    el("div", { className: "section-head" }, icon("lightbulb"), el("h2", { className: "t-h3", textContent: "Để chắc chắn vừa" }),
+      el("span", { className: "end", textContent: "Bấm để áp dụng — cấu hình đi theo sang mọi view" })),
+    ...out.slice(0, 4).map((s) => el("button", { type: "button", className: "card sugg",
+      onclick: () => { s.apply(); selected = null; app.closeInspector(true); update(); } },
+      el("span", { className: "picker-logo", style: "width:40px;height:40px;border-radius:10px" }, icon(s.ic, 18)),
+      el("span", { className: "grow" }, el("div", { className: "t-body", style: "font-weight:500", textContent: s.title }), el("div", { className: "t-small c-secondary", textContent: s.sub })),
+      el("span", { className: "t-mono c-secondary", textContent: s.delta }), badge(s.v), icon("arrow-right"))));
 }
 
-function show(part: Part) {
+function show(part: Part, focus = true) {
+  if (!last) return;
   selected = part;
   syncUrl();
-  const d: Detail = last!.view.details[part];
-  const rows = d.inputs.map((i) => el("tr", {},
-    el("td", {}, el("code", { textContent: i.name })),
-    el("td", { textContent: i.value }),
-    el("td", { className: i.status === "provisional" ? "unv" : "", textContent: statusText(i.status) }),
-    el("td", {}, ...(i.sources ?? []).flatMap((src) => [
-      el("a", { href: src.url, target: "_blank", rel: "noopener", textContent: src.title ?? src.url }),
-      ` (lấy ngày ${src.retrieved_at})`, el("br")]),
-      i.note ? el("small", { textContent: i.note }) : "")));
-  $("details").replaceChildren(
-    el("h2", { textContent: d.title }),
-    el("p", {}, "Công thức: ", el("code", { textContent: d.formula })),
-    ...(d.note ? [el("p", { textContent: d.note })] : []),
-    ...(rows.length ? [el("table", {}, el("thead", {}, el("tr", {}, ...["Đầu vào", "Giá trị", "Trạng thái", "Nguồn"].map((h) => el("th", { textContent: h })))),
-      el("tbody", {}, ...rows))] : []),
-  );
-  for (const r of $("bar").querySelectorAll(".seg")) r.classList.toggle("sel", r.getAttribute("data-part") === part);
+  const { view: v, r } = last, unit = app.unit;
+  const d = v.details[part];
+  const range = part === "weights" ? r.weights : part === "kv" ? r.kv : part === "recurrent" ? r.recurrent : part === "free" ? r.free : null;
+  let extra: Node | undefined;
+  if (part === "kv") {
+    const by = [...kvByKind()], tot = by.reduce((a, [, x]) => a + x.bytes, 0);
+    if (by.length > 1) extra = el("div", { style: "display:flex;flex-direction:column;gap:10px;margin-top:10px" },
+      el("div", { style: "display:flex;height:8px;border-radius:4px;overflow:hidden" }, ...by.map(([k, x]) => el("i", { style: `width:${(x.bytes / tot) * 100}%;background:var(--data-${k === "full" ? "kv" : "sliding"})` }))),
+      ...by.map(([k, x]) => el("div", { className: "row", style: "gap:8px;font-size:14px;color:var(--text-secondary)" }, swatch(k === "full" ? "kv" : "sliding"),
+        el("span", { className: "grow", textContent: `${x.n} layer ${k}` }), el("span", { className: "t-mono", style: "color:var(--text-primary)", textContent: fmt(x.bytes, unit) }))));
+  }
+  const head = range ? { label: d.title, value: num1(range.typical, unit), unit, sub: `dải ${num1(range.low, unit)} – ${num1(range.high, unit)} ${unit}`, extra } : undefined;
+  app.inspect({ title: d.title, body: inspectorBody([d], head), onClose: () => { selected = null; syncUrl(); render(); } });
+  document.querySelectorAll(".part-card").forEach((c, i) => { const p = (["weights", "kv", "recurrent", "free"] as Part[])[i]; c.classList.toggle("sel", p === part); c.setAttribute("aria-pressed", String(p === part)); });
+  document.querySelectorAll(".fb-seg").forEach((s) => s.classList.toggle("sel", s.classList.contains(part)));
+  void focus;
 }
 
 update();

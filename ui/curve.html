@@ -4,47 +4,26 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>FitLens — Context tối đa là bao nhiêu?</title>
+  <meta name="description" content="Context dài nhất chạy được trước khi hết bộ nhớ — đọc theo cả dải sai số.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400..700&family=JetBrains+Mono:wght@400;500;600&display=swap">
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
   <link rel="stylesheet" href="site.css">
-  <style>
-    /* Colours come from ui/src/theme.ts as --c-* variables; none are written here. Shared chrome: site.css. */
-    #bar { width: 100%; height: auto; }
-    #bar .seg { cursor: pointer; }
-    #bar .seg:focus, #bar .seg.sel { outline: none; stroke: var(--c-fg); stroke-width: 2; }
-    #bar text { fill: var(--c-fg); font-size: 13px; }
-    #bar .lbl-weights { fill: var(--c-onWeights); }
-    #bar .lbl-kv { fill: var(--c-onKv); }
-    #bar .lbl-recurrent { fill: var(--c-onRecurrent); }
-    ul#legend { list-style: none; padding: 0; }
-    button.legend { border: none; background: none; text-align: left; cursor: pointer; padding: .15rem 0; }
-    .sw { display: inline-block; width: 1em; height: 1em; margin-right: .5em; vertical-align: -.15em; border-radius: 2px; }
-    .sw-weights { background: var(--c-weights); } .sw-kv { background: var(--c-kv); }
-    .sw-recurrent { background: var(--c-recurrent); }
-    .sw-overhead { background: var(--c-overhead); } .sw-free { border: 1px dashed var(--c-freeStroke); }
-  </style>
 </head>
 <body>
-  <h1 id="title"></h1>
-  <form onsubmit="return false">
-    <label>Model <select id="model"></select></label>
-    <label>Phần cứng <select id="hw"></select></label>
-    <label>Quant trọng số <select id="quant"></select></label>
-    <label>KV dtype <select id="kv"></select></label>
-    <label>Context đang xét (token) <input id="ctx" type="number" min="1" step="1"></label>
-    <label>Số sequence <input id="seq" type="number" min="1" step="1"></label>
-    <label>-ub (n_ubatch) <input id="ub" type="number" min="1" step="1"></label>
-    <button id="unit" type="button"></button>
-    <button id="theme" type="button"></button>
-  </form>
-  <p id="verdict" role="status"></p>
-  <svg id="bar" role="img" aria-label="Đường cong VRAM theo context"></svg>
-  <ul id="legend"></ul>
-  <p class="tip page"><small>Bấm vào một vùng màu hoặc mục chú thích để xem công thức, đầu vào và nguồn.</small></p>
-  <section id="details" aria-live="polite"></section>
-  <script type="module" src="dist/site.js"></script>
+  <main class="main">
+    <div class="configbar" id="configbar" role="group" aria-label="Cấu hình"></div>
+    <div class="body">
+      <div class="view" id="view">
+        <div class="view-head">
+          <div><h1 class="t-h2" id="title">Context tối đa là bao nhiêu?</h1><p>Context dài nhất chạy được trước khi hết bộ nhớ — đọc theo cả dải sai số.</p></div>
+          <div class="actions" id="actions"></div>
+        </div>
+        <div id="content" style="display:contents"><div class="skel" style="height:220px"></div><div class="skel" style="height:140px"></div></div>
+      </div>
+    </div>
+  </main>
   <script type="module" src="dist/curve-main.js"></script>
 </body>
 </html>

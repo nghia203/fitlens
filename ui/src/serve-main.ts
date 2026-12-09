@@ -1,305 +1,216 @@
-import { VLLM_DEFAULT_BLOCK_SIZE } from "../../engine/src/concurrency.ts";
-import { fillSelect, familyOf, vendorGroup, type Opt } from "./picker.ts";
+// View 6 "Phục vụ · vLLM" (design: App · Phục vụ). Numbers: engine simulateConcurrency (vLLM block pool) in the worker → buildServe.
 import type { KvDtype } from "../../engine/src/memory.ts";
-import { UNVERIFIED, type Detail, type UiData, type Unit, renderWarning, warnTag } from "./fitbar.ts";
-import { fmtSpan } from "./layers.ts";
+import { VLLM_DEFAULT_BLOCK_SIZE } from "../../engine/src/concurrency.ts";
+import type { UiData } from "./fitbar.ts";
 import {
-  defaultUtil, errorText, fmtCount, fmtTps, serveDetails, serveInput, summary, TITLE, userDetail, VLLM_KV, WEIGHT_DTYPES, WEIGHT_NOTE,
+  defaultUtil, errorText, fmtCount, fmtTps, isUnverified, serveDetails, serveInput, summary, TITLE, userDetail, VLLM_KV, WEIGHT_DTYPES, WEIGHT_NOTE,
   type PartKey, type ServeConfig, type ServeResult,
 } from "./serve.ts";
-import { applyTheme, initialTheme, themes, type ThemeName } from "./theme.ts";
+import { mountApp } from "./shell.ts";
+import {
+  $, badge, btn, DEFAULTS, el, errorCard, field, icon, inspectorBody, loadData, makeAsk, modelWarning, num1, onWidth, pickId, provisionalBadge, segmented, shortHw, statCard, swatch,
+} from "./kit.ts";
 
-const SVG = "http://www.w3.org/2000/svg";
-const $ = (id: string) => document.getElementById(id)!;
-function el<K extends keyof HTMLElementTagNameMap>(tag: K, props: Partial<HTMLElementTagNameMap[K]> = {}, ...kids: (Node | string)[]) {
-  const e = Object.assign(document.createElement(tag), props);
-  e.append(...kids);
-  return e;
-}
-function svg(tag: string, attrs: Record<string, string | number>, title?: string) {
-  const e = document.createElementNS(SVG, tag);
-  for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, String(v));
-  if (title) e.append(Object.assign(document.createElementNS(SVG, "title"), { textContent: title }));
-  return e;
-}
-const statusText = (s?: string) => (s === "provisional" ? UNVERIFIED : s === "verified" ? "đã xác minh" : s ?? "");
-
-const worker = new Worker(new URL("./worker.js", import.meta.url), { type: "module" });
-let reqId = 0;
-function ask<T>(msg?: object): Promise<T> {
-  const id = ++reqId;
-  return new Promise((resolve, reject) => {
-    const on = (e: MessageEvent) => {
-      if (e.data.id !== id) return;
-      worker.removeEventListener("message", on);
-      e.data.error ? reject(new Error(e.data.error)) : resolve(e.data);
-    };
-    worker.addEventListener("message", on);
-    worker.postMessage({ id, ...msg });
-  });
-}
-
-const data: UiData = await (await fetch(new URL("./data.json", import.meta.url))).json();
+const app = mountApp("serve.html");
+const ask = makeAsk("./worker.js");
+const content = $("content");
+let data: UiData;
+try { data = await loadData(); } catch (e) { content.replaceChildren(errorCard(`Không tải được dữ liệu: ${(e as Error).message}`, () => location.reload())); throw e; }
+app.setData(data);
 const { support } = await ask<{ support: { id: string; error: string | null }[] }>({ support: data });
 // Models the vLLM pool model does not cover are left out of the list and named with the reason.
 const models = data.models.filter((m) => support.find((s) => s.id === m.id)?.error == null);
 const excluded = support.filter((s) => s.error != null);
 
 const q = new URLSearchParams(location.search);
-const pick = (key: string, ids: string[]) => (ids.includes(q.get(key) ?? "") ? q.get(key)! : ids[0]);
+// No usable model in the URL: the design default if vLLM covers it, else the largest covered model whose 16-bit weights take under 80% of the card.
+function fallbackModel(): string | undefined {
+  if (models.some((m) => m.id === DEFAULTS.model)) return DEFAULTS.model;
+  const hw = data.hardware.find((h) => h.id === pickId(q, "hw", data.hardware.map((x) => x.id), DEFAULTS.hw))!;
+  const size = (m: (typeof models)[number]) => (m.fields.params_total?.value as number | undefined) ?? Infinity;
+  return models.filter((m) => size(m) * 2 < (hw.fields.memory_gb.value as number) * 1e9 * 0.8).sort((a, b) => size(b) - size(a))[0]?.id;
+}
 const int = (key: string, min: number, dflt: number) => (q.get(key) !== null && q.get(key) !== "" && Number(q.get(key)) >= min ? Math.floor(Number(q.get(key))) : dflt);
 const urlUtil = Number(q.get("util"));
 const cfg: ServeConfig = {
-  model: pick("model", models.map((m) => m.id)),
-  hw: pick("hw", data.hardware.map((h) => h.id)),
-  wdtype: pick("wdtype", WEIGHT_DTYPES.map((w) => w.id)),
-  kv: pick("kv", VLLM_KV) as KvDtype,
+  model: pickId(q, "model", models.map((m) => m.id), fallbackModel()),
+  hw: pickId(q, "hw", data.hardware.map((h) => h.id), DEFAULTS.hw),
+  wdtype: pickId(q, "wdtype", WEIGHT_DTYPES.map((w) => w.id)),
+  kv: pickId(q, "kv", VLLM_KV, "bf16") as KvDtype,
   util: urlUtil > 0 && urlUtil <= 1 && urlUtil !== defaultUtil(data) ? urlUtil : null,
   block: int("block", 1, VLLM_DEFAULT_BLOCK_SIZE),
-  users: int("users", 0, 10),
+  users: int("users", 0, 32),
   prompt: int("prompt", 0, 4000),
   output: int("output", 0, 1000),
 };
-let unit: Unit = q.get("unit") === "GiB" ? "GiB" : "GB";
-let theme: ThemeName = initialTheme(q);
-// A PartKey or "u<index>" (a served user).
-let sel: string | null = q.get("sel");
+let sel: string | null = q.get("sel"); // a PartKey or "u<index>"
 let result: ServeResult | null = null;
-
 document.title = `FitLens — ${TITLE}`;
-$("title").textContent = TITLE;
-$("wnote").textContent = WEIGHT_NOTE;
-($("excluded").querySelector("summary")!).textContent = `${excluded.length} model không có trong danh sách: engine chưa mô hình hoá pool KV của vLLM cho chúng`;
-$("excludedlist").replaceChildren(...excluded.map((s) => el("li", {}, el("code", { textContent: s.id }), `: ${s.error}`)));
-$("excluded").hidden = !excluded.length;
+$("actions").append(btn("Sao chép liên kết", { ic: "copy", onclick: () => app.copyLink() }));
 
-const tag = (status: string) => (status === "provisional" ? ` (${UNVERIFIED})` : "");
-const select = (id: string, opts: Opt[], value: string, onChange: (v: string) => void) => fillSelect($(id) as HTMLSelectElement, opts, value, onChange);
-select("model", models.map((m) => ({ id: m.id, label: m.id + tag(m.status) + warnTag(m), group: familyOf(m.id) })), cfg.model, (v) => { cfg.model = v; sel = null; update(); });
-select("hw", data.hardware.map((h) => ({ id: h.id, label: h.name + tag(h.status), group: vendorGroup(h.vendor) })), cfg.hw, (v) => { cfg.hw = v; update(); });
-select("wdtype", WEIGHT_DTYPES.map((w) => ({ id: w.id, label: w.label })), cfg.wdtype, (v) => { cfg.wdtype = v; update(); });
-select("kv", VLLM_KV.map((k) => ({ id: k, label: k })), cfg.kv, (v) => { cfg.kv = v as KvDtype; update(); });
-for (const [k, min] of [["block", 1], ["users", 0], ["prompt", 0], ["output", 0]] as const) {
-  const i = $(k) as HTMLInputElement;
-  i.value = String(cfg[k]);
-  i.onchange = () => { if (i.value !== "" && Number(i.value) >= min) { cfg[k] = Math.floor(Number(i.value)); update(); } };
-}
-const utilEl = $("util") as HTMLInputElement;
-utilEl.onchange = () => { const v = Number(utilEl.value); cfg.util = utilEl.value === "" ? null : v > 0 && v <= 1 ? v : cfg.util; update(); };
-$("unit").onclick = () => { unit = unit === "GB" ? "GiB" : "GB"; update(); };
-$("theme").onclick = () => { theme = theme === "dark" ? "light" : "dark"; update(); };
+app.config({
+  cfg, fields: ["model", "hw", "kv"], models, kvs: VLLM_KV, onChange: update,
+  extra: () => [field("Trọng số", segmented(WEIGHT_DTYPES.map((w) => ({ id: w.id, label: w.id.toUpperCase(), title: w.label })), cfg.wdtype,
+    (id) => { cfg.wdtype = id; update(); }, { label: "Kiểu trọng số" }))],
+});
+app.onUnit(() => { syncUrl(); if (result) render(); });
 
 function syncUrl() {
   const p = new URLSearchParams({ model: cfg.model, hw: cfg.hw, wdtype: cfg.wdtype, kv: cfg.kv, block: String(cfg.block),
-    users: String(cfg.users), prompt: String(cfg.prompt), output: String(cfg.output), unit, theme });
+    users: String(cfg.users), prompt: String(cfg.prompt), output: String(cfg.output), unit: app.unit });
   if (cfg.util != null) p.set("util", String(cfg.util));
   if (sel != null) p.set("sel", sel);
   history.replaceState(null, "", `?${p}`);
 }
 
 async function update() {
-  renderWarning(data, cfg.model);
-  applyTheme(theme, document.documentElement);
-  $("unit").textContent = `Đơn vị: ${unit}`;
-  $("theme").textContent = theme === "dark" ? "Giao diện sáng" : "Giao diện tối";
-  const util = cfg.util ?? defaultUtil(data);
-  utilEl.value = util == null ? "" : String(util);
-  utilEl.title = cfg.util == null ? `mặc định của vLLM (data/runtimes/vllm.json)${tag(data.vllm?.settings.gpu_memory_utilization_default?.status ?? "")}` : "người dùng nhập";
+  app.refresh();
   syncUrl();
   try {
     result = (await ask<{ serve: ServeResult }>({ serve: serveInput(data, cfg) })).serve;
-    $("summary").textContent = summary(data, cfg, result);
+    if (sel?.startsWith("u") && !result.r.allocation[Number(sel.slice(1))]) sel = null;
     render();
   } catch (e) {
     result = null;
-    $("summary").textContent = errorText((e as Error).message);
-    $("view").hidden = true;
-    $("details").replaceChildren();
+    content.replaceChildren(inputs(), errorCard(errorText((e as Error).message)));
   }
 }
 
-const SHADES = ["user0", "user1", "user2"] as const;
-const POOL_MAX_H = 420;
-let layout = { cell: 0, cols: 0, per: 1, cells: 0 };
-
-function drawPool() {
-  const r = result!.r, t = themes[theme];
-  const c = $("pool") as HTMLCanvasElement;
-  const w = c.clientWidth;
-  const n = r.totalBlocks.high + 1; // + null block, first cell
-  // Cell size so the grid fits POOL_MAX_H; past 2 px a cell stands for `per` blocks (said in the legend).
-  let cell = Math.min(18, Math.max(2, Math.floor(Math.sqrt((w * POOL_MAX_H) / n))));
-  const cols = Math.max(1, Math.floor(w / cell));
-  const per = Math.max(1, Math.ceil(n / (cols * Math.floor(POOL_MAX_H / cell))));
-  const cells = Math.ceil(n / per);
-  layout = { cell, cols, per, cells };
-  const h = Math.max(cell, Math.ceil(cells / cols) * cell), dpr = devicePixelRatio || 1;
-  c.style.height = `${h}px`;
-  c.width = Math.round(w * dpr);
-  c.height = Math.round(h * dpr);
-  const g = c.getContext("2d")!;
-  g.scale(dpr, dpr);
-  const gap = cell >= 6 ? 1 : 0;
-  const used = r.allocation.length * r.blocksPerUser;
-  const selUser = sel?.startsWith("u") ? Number(sel.slice(1)) : null;
-  for (let k = 0; k < cells; k++) {
-    const b = k * per - 1; // usable block index of the cell's first block; -1 = null block
-    const x = (k % cols) * cell, y = Math.floor(k / cols) * cell, s = cell - gap;
-    if (b < 0) { g.fillStyle = t.overhead; g.fillRect(x, y, s, s); continue; }
-    if (b < used) {
-      const u = Math.floor(b / r.blocksPerUser);
-      g.fillStyle = t[SHADES[u % SHADES.length]];
-      g.fillRect(x, y, s, s);
-      if (u === selUser) { g.strokeStyle = t.fg; g.lineWidth = 1; g.strokeRect(x + 0.5, y + 0.5, s - 1, s - 1); }
-    } else if (b < r.totalBlocks.typical) {
-      g.strokeStyle = t.freeStroke; g.lineWidth = 1;
-      if (s > 2) g.strokeRect(x + 0.5, y + 0.5, s - 1, s - 1); else { g.fillStyle = t.freeStroke; g.globalAlpha = 0.3; g.fillRect(x, y, s, s); g.globalAlpha = 1; }
-    }
-    // Faded band: blocks that exist only in part of the error range (low..high).
-    if (b >= r.totalBlocks.low) { g.globalAlpha = 0.25; g.fillStyle = t.band; g.fillRect(x, y, s, s); g.globalAlpha = 1; }
-  }
-  const u = selUser ?? 0;
-  c.setAttribute("aria-valuemax", String(Math.max(0, r.allocation.length - 1)));
-  c.setAttribute("aria-valuenow", String(u));
-  c.setAttribute("aria-valuetext", r.allocation[u] ? userDetail(cfg, result!, u).title : "Không có người nào được cấp block");
-}
-
-function memBar() {
-  const r = result!.r;
-  const h = data.hardware.find((x) => x.id === cfg.hw)!;
-  const total = (h.fields.memory_gb.value as number) * 1e9, W = 1000, H = 28;
-  const x = (b: number) => (Math.max(0, b) / total) * W;
-  const wTyp = Math.min(r.weights.typical, r.requestedBytes);
-  const part = (key: PartKey, x0: number, w: number, fill: string, label: string, extra: Record<string, string | number> = {}) => {
-    const e = svg("rect", { x: x0, y: 5, width: Math.max(0, w), height: H - 10, fill, tabindex: 0, role: "button", "aria-label": label, ...extra }, label);
-    e.addEventListener("click", () => show(key));
-    e.addEventListener("keydown", (ev) => { if ((ev as KeyboardEvent).key === "Enter" || (ev as KeyboardEvent).key === " ") { ev.preventDefault(); show(key); } });
-    return e;
+// Input row: vLLM knobs and the load (users, average prompt and output).
+function inputs(): HTMLElement {
+  const util = cfg.util ?? defaultUtil(data);
+  const num = (label: string, value: string, set: (v: string) => void, opts: { step?: string; min?: string; max?: string; title?: string } = {}) => {
+    const i = el("input", { className: "input mono", type: "number", value, step: opts.step ?? "1", min: opts.min ?? "0", max: opts.max ?? "", title: opts.title ?? "", "aria-label": label });
+    i.onchange = () => { set(i.value.trim()); update(); };
+    return field(label, i);
   };
-  const m = $("mem");
-  m.setAttribute("aria-label", `Bộ nhớ GPU: trọng số ${fmtSpan(r.weights, unit)}, pool KV ${r.kvPool.typical > 0 ? fmtSpan(r.kvPool, unit) : "không còn chỗ"}`);
-  m.replaceChildren(
-    part("weights", 0, x(wTyp), "var(--c-weights)", `Trọng số ${fmtSpan(r.weights, unit)}`),
-    part("pool", x(wTyp), x(r.kvPool.typical), "var(--c-kv)", `Pool KV ${fmtSpan(r.kvPool, unit)}`),
-    part("reserve", x(r.requestedBytes), x(total - r.requestedBytes), "none", "Phần vLLM không dùng (1 − gpu_memory_utilization)",
-      { stroke: "var(--c-freeStroke)", "stroke-dasharray": "6 4", "vector-effect": "non-scaling-stroke" }),
-    svg("rect", { x: x(r.weights.low), y: 2, width: x(r.weights.high) - x(r.weights.low), height: H - 4, fill: "var(--c-band)", opacity: 0.25, "pointer-events": "none" }),
-  );
-}
-
-function spark() {
-  const s = result!;
-  const pts = s.curve;
-  $("sparkbox").hidden = !pts.length;
-  if (!pts.length) return;
-  const W = 1000, H = 160, top = Math.max(...pts.map((p) => p.tps.high)), xMax = pts[pts.length - 1].users;
-  const x = (u: number) => ((u - 1) / Math.max(1, xMax - 1)) * (W - 20) + 10;
-  const y = (v: number) => H - 10 - (v / top) * (H - 30);
-  const line = (k: "low" | "typical" | "high") => pts.map((p) => `${x(p.users)},${y(p.tps[k])}`);
-  const one = s.one.perUserTps!, cur = s.r.perUserTps!;
-  $("sparktitle").textContent = `tok/s mỗi người giảm khi đông người: 1 người ${one.typical.toFixed(1)} tok/s`
-    + (cfg.users > 1 ? `, ${cfg.users} người ${cur.typical.toFixed(1)} tok/s` : "") + " (điển hình)";
-  const cap = s.r.blocksPerUser ? Math.floor(s.r.totalBlocks.typical / s.r.blocksPerUser) : 0;
-  const sp = $("spark");
-  sp.setAttribute("aria-label", `Đường tok/s mỗi người theo số người từ 1 đến ${xMax}: từ ${fmtTps(one)} xuống ${fmtTps(cur)}. Pool đầy từ người thứ ${cap + 1}.`);
-  sp.onclick = () => show("tps");
-  sp.onkeydown = (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); show("tps"); } };
-  sp.replaceChildren(
-    svg("polygon", { points: [...line("high"), ...line("low").reverse()].join(" "), fill: "var(--c-band)", opacity: 0.25 }),
-    svg("polyline", { points: line("typical").join(" "), fill: "none", stroke: "var(--c-kv)", "stroke-width": 3, "vector-effect": "non-scaling-stroke" }),
-    ...(cap + 1 <= xMax ? [svg("line", { x1: x(cap + 1), x2: x(cap + 1), y1: 0, y2: H, stroke: "var(--c-no_fit)", "stroke-dasharray": "6 4", "vector-effect": "non-scaling-stroke" }, `Pool đầy từ người thứ ${cap + 1}`)] : []),
-    svg("line", { x1: x(Math.max(1, cfg.users)), x2: x(Math.max(1, cfg.users)), y1: 0, y2: H, stroke: "var(--c-fg)", "vector-effect": "non-scaling-stroke" }, `Đang chọn: ${cfg.users} người`),
-  );
-  $("sparknote").textContent = `Trục ngang: số người, 1 → ${xMax}. Trục dọc: tok/s mỗi người, 0 → ${top.toFixed(1)}. Đường cam: điển hình; dải mờ: khoảng sai số; vạch đứng liền: số người đang chọn${cap + 1 <= xMax ? `; vạch đứt: pool đầy từ người thứ ${cap + 1}, sau đó người mới phải chờ nên tok/s mỗi người không giảm thêm` : ""}. Trần băng thông, chưa nhân hiệu suất.`;
+  const int1 = (k: "block" | "users" | "prompt" | "output", min: number) => (v: string) => { if (v !== "" && Number(v) >= min) cfg[k] = Math.floor(Number(v)); };
+  return el("section", { className: "card pad-m", style: "display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px" },
+    num("gpu_memory_utilization", util == null ? "" : String(util), (v) => { const x = Number(v); cfg.util = v === "" ? null : x > 0 && x <= 1 ? x : cfg.util; },
+      { step: "0.01", min: "0.05", max: "1", title: cfg.util == null ? "mặc định của vLLM (data/runtimes/vllm.json)" : "bạn nhập" }),
+    num("block_size", String(cfg.block), int1("block", 1)),
+    num("Số người", String(cfg.users), int1("users", 0)),
+    num("Prompt TB (token)", String(cfg.prompt), int1("prompt", 0)),
+    num("Output TB (token)", String(cfg.output), int1("output", 0)));
 }
 
 function render() {
-  const s = result!, r = s.r;
-  $("view").hidden = false;
-  if (sel?.startsWith("u") && !r.allocation[Number(sel.slice(1))]) sel = null;
-  const part = (key: PartKey, text: string) => el("li", {}, el("button", { type: "button", className: "part", textContent: text, onclick: () => show(key) }));
-  $("numbers").replaceChildren(
-    part("blocks", `Pool: ${fmtCount(r.totalBlocks)} block × ${r.blockSize} token, mỗi block ${fmtSpan(r.bytesPerBlock, unit)}`),
-    part("served", `Mỗi người cần ${r.blocksPerUser} block (${r.tokensPerUser} token). Phục vụ cùng lúc: ${fmtCount(r.usersServed)} người`),
-    part("queued", `Phải chờ: ${fmtCount(r.usersQueued)} người`),
-    part("tps", r.perUserTps ? `tok/s mỗi người: ${fmtTps(r.perUserTps)}; 1 người: ${fmtTps(s.one.perUserTps!)}` : `tok/s mỗi người: chưa có${s.tpsError ? ` (${errorText(s.tpsError)})` : " (phần cứng chưa có băng thông)"}`),
-    part("aggregate", `tok/s tổng: ${r.aggregateTps ? fmtTps(r.aggregateTps) : "chưa có"}`),
-  );
-  const sw = (cls: string, text: string, key?: PartKey) => el("li", {}, ...(key
-    ? [el("button", { type: "button", className: "part", onclick: () => show(key) }, el("span", { className: `sw sw-${cls}` }), text)]
-    : [el("span", { className: `sw sw-${cls}` }), text]));
-  $("legend").replaceChildren(
-    sw("weights", "Trọng số", "weights"), sw("kv", "Pool KV", "pool"), sw("free", "Không dùng / block trống", "reserve"),
-    el("li", {}, el("span", { className: "sw sw-user0" }), el("span", { className: "sw sw-user1" }), el("span", { className: "sw sw-user2" }), "Block của từng người"),
-    sw("overhead", "Null block", "null"),
-    sw("band", "Khoảng sai số"),
-    el("li", { className: "tip" }, "Thanh trên: trọng số, pool KV và phần vLLM không dùng. Lưới: mỗi ô là một block; các sắc cam xen kẽ, người kề nhau khác độ sáng. "
-      + "Null block: vLLM giữ lại, không cấp cho ai. Dải mờ: khoảng sai số (trọng số trên thanh; block có thể có hoặc không trên lưới)."),
-  );
-  memBar();
-  drawPool();
-  if (layout.per > 1) $("legend").append(el("li", {}, `Pool lớn: mỗi ô = ${layout.per} block, màu theo block đầu của ô.`));
-  const queued = r.usersQueued.typical;
-  $("queue").textContent = r.kvPool.typical <= 0 ? "Không còn bộ nhớ cho pool KV: không ai được phục vụ."
-    : queued > 0 ? `Hàng chờ: người ${r.allocation.length + 1}–${cfg.users} (${queued} người, điển hình) chờ đến khi có người xong và trả block.`
-    : "Không ai phải chờ (điển hình).";
-  spark();
-  if (sel) show(sel); else $("details").replaceChildren();
+  const s = result!, r = s.r, unit = app.unit;
+  const cap = r.blocksPerUser ? Math.floor(r.totalBlocks.typical / r.blocksPerUser) : 0;
+  const served = r.usersServed.typical, full = served < cfg.users;
+  const stats = el("div", { className: "grid-4" },
+    statCard("Pool KV", "database", r.kvPool.typical > 0 ? `${num1(r.kvPool.typical, unit)} ${unit}` : "0", `${fmtCount(r.totalBlocks)} block × ${r.blockSize} token`, { onclick: () => show("pool") }),
+    statCard("Mỗi người", "users", `${r.blocksPerUser} block`, `${r.tokensPerUser} token · ${num1(r.blocksPerUser * r.bytesPerBlock.typical * 1000, unit)} M${unit === "GB" ? "B" : "iB"}`, { onclick: () => show("served") }),
+    statCard("Tối đa đồng thời", null, String(cap), "người, giá trị điển hình", { dot: "fits", color: "fits", onclick: () => show("blocks") }),
+    statCard("Đang yêu cầu", null, `${served} / ${cfg.users}`, full ? `${fmtCount(r.usersQueued)} người phải chờ` : "không ai phải chờ", { dot: full ? "nofit" : "fits", color: full ? "nofit" : undefined, onclick: () => show(full ? "queued" : "served") }));
+
+  const head = el("section", { className: "card pad", style: "gap:16px" },
+    el("div", { className: "row", style: "gap:12px;flex-wrap:wrap" }, el("span", { className: "t-h3 grow", textContent: summary(data, cfg, s).replace(/ — dùng dữ liệu.*/, "") }),
+      isUnverified(data, cfg) ? provisionalBadge() : null,
+      r.perUserTps && r.kvPool.typical > 0 ? el("button", { type: "button", className: "badge", onclick: () => show("tps"), "data-inspect": "1" }, icon("zap", 12), `${fmtTps(r.perUserTps)} mỗi người`) : null),
+    memBar(),
+    el("div", { className: "legend" },
+      ...([["weights", "Trọng số", "weights"], ["overhead", "Null block", "null"], ["kv", "KV người dùng", "pool"], ["free", "Block trống", "free"], ["band", "Ngoài gpu_memory_utilization", "reserve"]] as [string, string, PartKey][])
+        .map(([sw, l, k]) => el("button", { type: "button", onclick: () => show(k), "data-inspect": "1" }, swatch(sw), l))));
+
+  const box = el("div", { tabIndex: 0, role: "slider", "aria-label": "Chọn người trong pool", style: "position:relative;outline-offset:4px" });
+  box.onkeydown = (e) => {
+    const n = r.allocation.length;
+    if (!n) return;
+    const cur = sel?.startsWith("u") ? Number(sel.slice(1)) : -1;
+    const next = e.key === "ArrowRight" ? cur + 1 : e.key === "ArrowLeft" ? cur - 1 : e.key === "Home" ? 0 : e.key === "End" ? n - 1 : null;
+    if (next == null) return;
+    e.preventDefault();
+    show(`u${Math.min(n - 1, Math.max(0, next))}`);
+  };
+  const selUser = sel?.startsWith("u") ? Number(sel.slice(1)) : null;
+  const pool = el("section", { className: "card pad", style: "gap:14px" },
+    el("div", { className: "section-head" }, icon("grid-3x3"), el("h2", { className: "t-h3", textContent: `Pool KV · ${r.totalBlocks.typical} ô` }),
+      selUser != null && r.allocation[selUser] ? badge("accent", `Người ${selUser + 1}`) : null,
+      el("span", { className: "end", textContent: "Mỗi ô là một block · bấm để xem một người" })),
+    box,
+    el("p", { className: "t-small c-tertiary", textContent: r.kvPool.typical <= 0 ? "Không còn bộ nhớ cho pool KV: không ai được phục vụ."
+      : full ? `Hàng chờ: người ${served + 1}–${cfg.users} chờ tới khi có người xong và trả block.` : "Không ai phải chờ (điển hình)." }));
+  onWidth(box, (w) => drawPool(box, w));
+
+  content.replaceChildren(...[modelWarning(data, cfg.model), inputs(), stats, head, pool,
+    el("p", { className: "t-small c-tertiary" }, icon("info", 14), ` ${WEIGHT_NOTE}`),
+    excluded.length ? el("details", { className: "t-small c-tertiary" }, el("summary", { textContent: `${excluded.length} model không có trong danh sách: engine chưa mô hình hoá pool KV của vLLM cho chúng` }),
+      el("ul", {}, ...excluded.map((x) => el("li", {}, el("code", { textContent: x.id }), `: ${x.error}`)))) : null].filter(Boolean) as Node[]);
+  if (sel) show(sel, false);
 }
 
-function section(d: Detail): Node[] {
-  const rows = d.inputs.map((i) => el("tr", {},
-    el("td", {}, el("code", { textContent: i.name })),
-    el("td", { textContent: i.value }),
-    el("td", { className: i.status === "provisional" ? "unv" : "", textContent: statusText(i.status) }),
-    el("td", {}, ...(i.sources ?? []).flatMap((src) => [
-      el("a", { href: src.url, target: "_blank", rel: "noopener", textContent: src.title ?? src.url }),
-      ` (lấy ngày ${src.retrieved_at})`, el("br")]),
-      i.note ? el("small", { textContent: i.note }) : "")));
-  return [el("h2", { textContent: d.title }), el("p", {}, "Công thức: ", el("code", { textContent: d.formula })),
-    ...(d.note ? [el("p", { textContent: d.note })] : []),
-    el("table", {}, el("thead", {}, el("tr", {}, ...["Đầu vào", "Giá trị", "Trạng thái", "Nguồn"].map((h) => el("th", { textContent: h })))),
-      el("tbody", {}, ...rows))];
+// Weights | null block | users' KV | free blocks | outside gpu_memory_utilization, on the card's total memory.
+function memBar(): HTMLElement {
+  const r = result!.r, unit = app.unit, h = data.hardware.find((x) => x.id === cfg.hw)!;
+  const total = (h.fields.memory_gb.value as number) * 1e9;
+  const pc = (b: number) => `${Math.max(0, (b / total) * 100)}%`;
+  const blk = r.bytesPerBlock.typical, usedKv = r.allocation.length * r.blocksPerUser * blk;
+  const w = Math.min(r.weights.typical, r.requestedBytes), poolFree = Math.max(0, r.kvPool.typical - usedKv - blk);
+  const seg = (k: PartKey, cls: string, b: number, label: string, style = "") => el("button", { type: "button", className: `fb-seg ${cls}`, "data-inspect": "1",
+    style: `position:relative;width:${pc(b)};height:100%;${style}`, title: `${label}: ${num1(b, unit)} ${unit}`, "aria-label": label, onclick: () => show(k) });
+  return el("div", { style: "display:flex;height:40px;border-radius:8px;overflow:hidden;background:var(--bg-hover)", role: "img",
+    "aria-label": `${h.fields.memory_gb.value} GB của ${shortHw(h)}` },
+    seg("weights", "weights", w, "Trọng số"),
+    seg("null", "", r.kvPool.typical > 0 ? blk : 0, "Null block", "background:var(--data-overhead)"),
+    seg("pool", "kv", usedKv, "KV người dùng"),
+    seg("free", "", poolFree, "Block trống", "background:var(--data-free)"),
+    seg("reserve", "", total - r.requestedBytes, "Ngoài gpu_memory_utilization", "background:repeating-linear-gradient(135deg,transparent 0 5px,var(--border-default) 5px 6px)"));
 }
 
-function show(key: string) {
-  const s = result!;
-  const user = key.startsWith("u") ? Number(key.slice(1)) : null;
-  const d = user != null ? (s.r.allocation[user] ? userDetail(cfg, s, user) : null) : serveDetails(data, cfg, s, unit)[key as PartKey] ?? null;
-  const prev = sel;
-  sel = d ? key : null;
-  syncUrl();
-  if (prev !== sel && (prev?.startsWith("u") || user != null)) drawPool();
-  $("details").replaceChildren(...(d ? section(d) : []));
+// Block grid on a canvas (pools reach tens of thousands of blocks); colours come from the design tokens.
+let layout = { cell: 0, cols: 0, per: 1, cells: 0 };
+function drawPool(box: HTMLElement, w: number) {
+  const r = result!.r, css = getComputedStyle(document.documentElement), tok = (n: string) => css.getPropertyValue(n).trim();
+  const shades = [tok("--data-kv"), tok("--data-kv-2"), tok("--data-kv-3")];
+  const MAXH = 360, n = r.totalBlocks.high + 1; // + null block
+  const cell = Math.min(16, Math.max(3, Math.floor(Math.sqrt((w * MAXH) / n))));
+  const cols = Math.max(1, Math.floor(w / cell));
+  const per = Math.max(1, Math.ceil(n / (cols * Math.floor(MAXH / cell))));
+  const cells = Math.ceil(n / per);
+  layout = { cell, cols, per, cells };
+  const h = Math.max(cell, Math.ceil(cells / cols) * cell), dpr = devicePixelRatio || 1;
+  const c = el("canvas", { style: `width:${w}px;height:${h}px;display:block;cursor:pointer` });
+  c.width = Math.round(w * dpr); c.height = Math.round(h * dpr);
+  const g = c.getContext("2d")!;
+  g.scale(dpr, dpr);
+  const gap = cell >= 6 ? 2 : 1, used = r.allocation.length * r.blocksPerUser;
+  const selUser = sel?.startsWith("u") ? Number(sel.slice(1)) : null;
+  for (let k = 0; k < cells; k++) {
+    const b = k * per - 1, x = (k % cols) * cell, y = Math.floor(k / cols) * cell, s = cell - gap;
+    if (b < 0) { g.fillStyle = tok("--data-overhead"); g.fillRect(x, y, s, s); continue; }
+    if (b < used) {
+      const u = Math.floor(b / r.blocksPerUser);
+      g.fillStyle = shades[u % 3];
+      g.globalAlpha = selUser == null || u === selUser ? 1 : 0.35;
+      g.fillRect(x, y, s, s);
+      g.globalAlpha = 1;
+    } else if (b < r.totalBlocks.typical) { g.fillStyle = tok("--border-default"); g.fillRect(x, y, s, s); }
+    else { g.fillStyle = tok("--data-band"); g.globalAlpha = 0.3; g.fillRect(x, y, s, s); g.globalAlpha = 1; }
+  }
+  c.onclick = (e) => { const k = hit(e); if (k) show(k); };
+  c.onmousemove = (e) => { const k = hit(e); c.title = !k ? "" : k.startsWith("u") ? userDetail(cfg, result!, Number(k.slice(1))).title : k === "null" ? "Null block" : k === "free" ? "Block trống" : "Chỉ có ở cận trên dải sai số"; };
+  box.replaceChildren(c, ...(per > 1 ? [el("p", { className: "t-small c-tertiary", style: "margin-top:8px", textContent: `Pool lớn: mỗi ô = ${per} block.` })] : []));
 }
-
-// Block under a pointer position: "u<k>", "null", "free" or null.
 function hit(e: MouseEvent): string | null {
   const r = result?.r;
-  if (!r) return null;
+  if (!r || Math.floor(e.offsetX / layout.cell) >= layout.cols) return null;
   const k = Math.floor(e.offsetY / layout.cell) * layout.cols + Math.floor(e.offsetX / layout.cell);
-  if (Math.floor(e.offsetX / layout.cell) >= layout.cols || k >= layout.cells) return null;
+  if (k >= layout.cells) return null;
   const b = k * layout.per - 1;
   return b < 0 ? "null" : b < r.allocation.length * r.blocksPerUser ? `u${Math.floor(b / r.blocksPerUser)}` : b < r.totalBlocks.typical ? "free" : "blocks";
 }
-const pool = $("pool") as HTMLCanvasElement;
-pool.onclick = (e) => { const k = hit(e); if (k) show(k); };
-pool.onmousemove = (e) => {
-  const k = hit(e);
-  pool.title = !k || !result ? "" : k.startsWith("u") ? userDetail(cfg, result, Number(k.slice(1))).title
-    : k === "null" ? "Null block" : k === "free" ? "Block trống" : "Block chỉ có ở cận trên của khoảng sai số";
-};
-pool.onkeydown = (e) => {
-  const n = result?.r.allocation.length ?? 0;
-  if (!n) return;
-  const cur = sel?.startsWith("u") ? Number(sel.slice(1)) : null;
-  const next = e.key === "ArrowRight" || e.key === "ArrowDown" ? (cur == null ? 0 : cur + 1)
-    : e.key === "ArrowLeft" || e.key === "ArrowUp" ? (cur ?? 0) - 1
-    : e.key === "Home" ? 0 : e.key === "End" ? n - 1 : e.key === "Enter" || e.key === " " ? cur ?? 0 : null;
-  if (next == null) return;
-  e.preventDefault();
-  show(`u${Math.min(n - 1, Math.max(0, next))}`);
-};
-addEventListener("resize", () => { if (result) render(); });
+
+function show(key: string, redraw = true) {
+  const s = result!;
+  const user = key.startsWith("u") ? Number(key.slice(1)) : null;
+  const d = user != null ? (s.r.allocation[user] ? userDetail(cfg, s, user) : null) : serveDetails(data, cfg, s, app.unit)[key as PartKey] ?? null;
+  if (!d) return;
+  const wasUser = sel?.startsWith("u") || user != null;
+  sel = key;
+  syncUrl();
+  if (redraw && wasUser) render();
+  app.inspect({ title: d.title, body: inspectorBody([d]), onClose: () => { const u = sel?.startsWith("u"); sel = null; syncUrl(); if (u) render(); } });
+}
 
 update();

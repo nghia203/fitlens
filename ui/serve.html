@@ -4,62 +4,26 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>FitLens — Phục vụ được bao nhiêu người?</title>
+  <meta name="description" content="Số người dùng đồng thời với vLLM: trọng số, overhead, rồi phần còn lại thành pool KV (PagedAttention).">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400..700&family=JetBrains+Mono:wght@400;500;600&display=swap">
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
   <link rel="stylesheet" href="site.css">
-  <style>
-    :root { --content: 1000px; }
-    /* Colours come from ui/src/theme.ts as --c-* variables; none are written here. Shared chrome: site.css. */
-    #pool { display: block; width: 100%; cursor: pointer; }
-    #pool:focus-visible { outline: 2px solid var(--c-fg); outline-offset: 2px; }
-    #mem, #spark { width: 100%; display: block; }
-    #mem rect, #spark { cursor: pointer; }
-    ul#legend, ul#numbers { list-style: none; padding: 0; }
-    #excluded summary { cursor: pointer; color: var(--c-muted); }
-    button.part { color: var(--c-fg); border: none; background: none; text-align: left; cursor: pointer; padding: 0; text-decoration: underline dotted; font: inherit; }
-    button.legend { color: var(--c-fg); border: none; background: none; text-align: left; cursor: pointer; padding: .15rem 0; }
-    .sw { display: inline-block; width: 1em; height: 1em; margin-right: .5em; vertical-align: -.15em; border-radius: 2px; }
-    .sw-weights { background: var(--c-weights); } .sw-kv { background: var(--c-kv); }
-    .sw-recurrent { background: var(--c-recurrent); }
-    .sw-user0 { background: var(--c-user0); } .sw-user1 { background: var(--c-user1); } .sw-user2 { background: var(--c-user2); }
-    .sw-band { background: var(--c-band); opacity: .25; }
-    .sw-overhead { background: var(--c-overhead); } .sw-free { border: 1px dashed var(--c-freeStroke); }
-  </style>
 </head>
 <body>
-  <h1 id="title"></h1>
-  <form onsubmit="return false">
-    <label>Model <select id="model"></select></label>
-    <label>Phần cứng (1 GPU) <select id="hw"></select></label>
-    <label>Trọng số <select id="wdtype"></select></label>
-    <label>KV dtype <select id="kv"></select></label>
-    <label>gpu_memory_utilization <input id="util" type="number" min="0.01" max="1" step="0.01"></label>
-    <label>block_size <input id="block" type="number" min="1" step="1"></label>
-    <label>Số người <input id="users" type="number" min="0" step="1"></label>
-    <label>Prompt TB (token) <input id="prompt" type="number" min="0" step="1"></label>
-    <label>Output TB (token) <input id="output" type="number" min="0" step="1"></label>
-    <button id="unit" type="button"></button>
-    <button id="theme" type="button"></button>
-  </form>
-  <p class="tip page"><small id="wnote"></small></p>
-  <details id="excluded"><summary></summary><ul id="excludedlist"></ul></details>
-  <p id="summary" role="status"></p>
-  <div id="view" hidden>
-    <ul id="numbers"></ul>
-    <svg id="mem" viewBox="0 0 1000 28" preserveAspectRatio="none" height="28" role="img"></svg>
-    <ul id="legend"></ul>
-    <p class="tip page"><small>Mỗi ô là một block của pool KV (PagedAttention). Bấm vào một ô, một đoạn của thanh bộ nhớ hoặc một mục để xem công thức, đầu vào và nguồn. Bàn phím: Tab tới lưới, phím mũi tên / Home / End để chọn người dùng.</small></p>
-    <canvas id="pool" tabindex="0" role="slider" aria-label="Pool KV, mỗi ô một block" aria-valuemin="0"></canvas>
-    <p id="queue"></p>
-    <section id="sparkbox">
-      <div class="row"><h2 id="sparktitle"></h2><small id="sparknote" class="tip"></small></div>
-      <svg id="spark" viewBox="0 0 1000 160" preserveAspectRatio="none" height="160" role="img" tabindex="0"></svg>
-    </section>
-  </div>
-  <section id="details" aria-live="polite"></section>
-  <script type="module" src="dist/site.js"></script>
+  <main class="main">
+    <div class="configbar" id="configbar" role="group" aria-label="Cấu hình"></div>
+    <div class="body">
+      <div class="view" id="view">
+        <div class="view-head">
+          <div><h1 class="t-h2" id="title">Phục vụ được bao nhiêu người?</h1><p>Số người dùng đồng thời với vLLM: trọng số, overhead, rồi phần còn lại thành pool KV (PagedAttention).</p></div>
+          <div class="actions" id="actions"></div>
+        </div>
+        <div id="content" style="display:contents"><div class="skel" style="height:220px"></div><div class="skel" style="height:140px"></div></div>
+      </div>
+    </div>
+  </main>
   <script type="module" src="dist/serve-main.js"></script>
 </body>
 </html>
