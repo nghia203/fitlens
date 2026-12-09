@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
-import { activeParams, kvCacheBytes, layerMemory, recurrentStateBytes, weightParams, weightsBytes, decodeUpperBoundTps, EngineError, type ModelShape } from "../src/memory.ts";
+import { activeParams, kvCacheBytes, layerMemory, recurrentStateBytes, weightParams, weightsBytes, decodeTps, decodeUpperBoundTps, EngineError, type ModelShape } from "../src/memory.ts";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const goldenDir = join(here, "..", "..", "data", "golden");
@@ -19,6 +19,8 @@ for (const file of readdirSync(goldenDir).filter((f) => f.endsWith(".json"))) {
       weights_bytes: () => weightsBytes(weightParams(i.model, i.include_mtp ?? false), i.weight_bpw),
       recurrent_state_bytes: () => recurrentStateBytes(i.model, i.sequences ?? 1),
       active_weights_bytes: () => weightsBytes(activeParams(i.model), i.weight_bpw),
+      decode_tokens_per_s: () => decodeTps(weightsBytes(activeParams(i.model), i.weight_bpw),
+        kvCacheBytes(i.model, i.context_tokens, i.sequences ?? 1, i.kv_dtype ?? "f16", i.indexer_dtype), i.bandwidth_gbs, i.decode_fit),
     };
     const compute = metrics[c.expected.metric];
     assert.ok(compute, `${c.id}: metric ${c.expected.metric} has no engine function in this test`);
