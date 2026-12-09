@@ -1,0 +1,66 @@
+{
+  "record": "data/benchmarks/rtx-3080-10gb-llama2-7b-q4-0.json",
+  "verifier": "data-verifier",
+  "date": "2026-12-09",
+  "verdict": "agree",
+  "fields": {
+    "hardware_id": {
+      "file_value": "nvidia-rtx-3080-10gb",
+      "extracted": "nvidia-rtx-3080-10gb",
+      "match": true,
+      "source_url": "https://github.com/ggml-org/llama.cpp/discussions/15013#discussioncomment-13963584",
+      "found_text": "Device 0: NVIDIA GeForce RTX 3080, compute capability 8.6, VMM: yes",
+      "hardware_record_exists": true
+    },
+    "quant": {
+      "file_value": "Q4_0",
+      "extracted": "Q4_0",
+      "match": true,
+      "source_url": "https://github.com/ggml-org/llama.cpp/discussions/15013#discussioncomment-13963584",
+      "found_text": "llama 7B Q4_0"
+    },
+    "metrics.prefill_tokens_per_s": {
+      "file_value": 5013.86,
+      "extracted": 5013.86,
+      "match": true,
+      "source_url": "https://github.com/ggml-org/llama.cpp/discussions/15013#discussioncomment-13963584",
+      "found_text": "llama 7B Q4_0 | 3.56 GiB | 6.74 B | CUDA | 99 | 0 | pp512 | 5013.86 ± 24.80"
+    },
+    "metrics.decode_tokens_per_s": {
+      "file_value": 139.65,
+      "extracted": 139.65,
+      "match": true,
+      "source_url": "https://github.com/ggml-org/llama.cpp/discussions/15013#discussioncomment-13963584",
+      "found_text": "llama 7B Q4_0 | 3.56 GiB | 6.74 B | CUDA | 99 | 0 | tg128 | 139.65 ± 0.99"
+    },
+    "runtime.version": {
+      "file_value": "b6060 (commit 9c35706b9)",
+      "extracted": "b6060 (commit 9c35706b9)",
+      "match": true,
+      "source_url": "https://github.com/ggml-org/llama.cpp/discussions/15013#discussioncomment-13963584",
+      "found_text": "build: 9c35706b9 (6060)"
+    },
+    "settings": {
+      "file_value": [
+        512,
+        128,
+        99
+      ],
+      "extracted": [
+        512,
+        128,
+        99
+      ],
+      "match": true,
+      "source_url": "https://github.com/ggml-org/llama.cpp/discussions/15013#discussioncomment-13963584",
+      "found_text": "pp512 / tg128 / ngl 99 / fa 0"
+    }
+  },
+  "excerpt_verbatim": false,
+  "issues": [
+    "Nguồn github.com/ggml-org/llama.cpp không thuộc blocked_sources.",
+    "Excerpt gồm 2 dòng, mỗi dòng có nguyên văn trong comment (dòng Device 0 bỏ 2 dấu cách đầu dòng), nhưng không liền nhau trong nguồn (giữa chúng là header bảng và dòng pp512).",
+    "Comment của slaren chứa 2 thiết bị (RTX 3090 Ti và RTX 3080) chạy riêng; file lấy đúng khối RTX 3080.",
+    "Bản 10 GB: comment của slaren KHÔNG ghi VRAM (chỉ 'RTX 3080', compute capability 8.6 không phân biệt 10/12 GB). Căn cứ duy nhất là bên thứ hai: scoreboard đầu discussion ghi 'RTX 3080 | 10 GB / GDDR6X / 320 bit | 5013.86 ± 24.80 | 139.65 ± 0.99 | 9c35706 | @slaren', và bảng tóm tắt trong comment 13970998 của ariya ghi 'RTX 3080 | 10 GB'. Chấp nhận được nhưng yếu hơn 3060; nên ghi chú trong hồ sơ."
+  ]
+}

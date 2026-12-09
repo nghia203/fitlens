@@ -1,0 +1,105 @@
+{
+  "id": "nvidia-rtx-a5000",
+  "vendor": "nvidia",
+  "name": "NVIDIA RTX A5000",
+  "kind": "discrete_gpu",
+  "status": "provisional",
+  "fields": {
+    "memory_gb": {
+      "value": 24,
+      "unit": "GB",
+      "method": "vendor_spec",
+      "status": "provisional",
+      "sources": [
+        {
+          "url": "https://www.nvidia.com/en-us/products/workstations/rtx-a5000/",
+          "title": "NVIDIA RTX A5000",
+          "retrieved_at": "2026-12-09",
+          "excerpt": "GPU Memory 24GB GDDR6 with error-correction code (ECC)"
+        },
+        {
+          "url": "https://www.nvidia.com/content/dam/en-zz/Solutions/products/workstations/nvidia-rtx-a5000-datasheet.pdf",
+          "title": "NVIDIA RTX A5000 Datasheet",
+          "retrieved_at": "2026-12-09",
+          "excerpt": "GPU memory 24GB GDDR6"
+        }
+      ]
+    },
+    "memory_type": {
+      "value": "GDDR6",
+      "method": "vendor_spec",
+      "status": "provisional",
+      "sources": [
+        {
+          "url": "https://www.nvidia.com/en-us/products/workstations/rtx-a5000/",
+          "retrieved_at": "2026-12-09",
+          "excerpt": "24GB GDDR6 with error-correction code (ECC)"
+        }
+      ]
+    },
+    "memory_bus_bits": {
+      "value": 384,
+      "unit": "bit",
+      "method": "vendor_spec",
+      "status": "provisional",
+      "sources": [
+        {
+          "url": "https://www.nvidia.com/content/dam/en-zz/Solutions/products/workstations/nvidia-rtx-a5000-datasheet.pdf",
+          "retrieved_at": "2026-12-09",
+          "excerpt": "Memory interface 384-bit"
+        }
+      ]
+    },
+    "memory_bandwidth_gbs": {
+      "value": 768,
+      "unit": "GB/s",
+      "method": "vendor_spec",
+      "status": "provisional",
+      "note": "Trang sản phẩm không ghi băng thông; số lấy từ datasheet NVIDIA. Chưa có nguồn NVIDIA thứ hai.",
+      "sources": [
+        {
+          "url": "https://www.nvidia.com/content/dam/en-zz/Solutions/products/workstations/nvidia-rtx-a5000-datasheet.pdf",
+          "title": "NVIDIA RTX A5000 Datasheet",
+          "retrieved_at": "2026-12-09",
+          "excerpt": "Memory interface 384-bit Memory bandwidth 768 GB/s"
+        }
+      ]
+    },
+    "nvlink_supported": {
+      "value": true,
+      "method": "vendor_spec",
+      "status": "provisional",
+      "sources": [
+        {
+          "url": "https://www.nvidia.com/en-us/products/workstations/rtx-a5000/",
+          "retrieved_at": "2026-12-09",
+          "excerpt": "NVLink 2-way low profile (2-slot and 3-slot bridges)"
+        },
+        {
+          "url": "https://www.nvidia.com/content/dam/en-zz/Solutions/products/workstations/nvidia-rtx-a5000-datasheet.pdf",
+          "retrieved_at": "2026-12-09",
+          "excerpt": "NVIDIA NVLink bandwidth 112.5 GB/s (bidirectional)"
+        }
+      ]
+    },
+    "tdp_w": {
+      "value": 230,
+      "unit": "W",
+      "method": "vendor_spec",
+      "status": "provisional",
+      "note": "Total board power do NVIDIA công bố.",
+      "sources": [
+        {
+          "url": "https://www.nvidia.com/en-us/products/workstations/rtx-a5000/",
+          "retrieved_at": "2026-12-09",
+          "excerpt": "Max Power Consumption 230 W"
+        },
+        {
+          "url": "https://www.nvidia.com/content/dam/en-zz/Solutions/products/workstations/nvidia-rtx-a5000-datasheet.pdf",
+          "retrieved_at": "2026-12-09",
+          "excerpt": "Power consumption Total board power: 230 W"
+        }
+      ]
+    }
+  }
+}

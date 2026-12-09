@@ -1,0 +1,103 @@
+{
+  "id": "nvidia-rtx-2000-ada",
+  "vendor": "nvidia",
+  "name": "NVIDIA RTX 2000 Ada Generation",
+  "kind": "discrete_gpu",
+  "status": "provisional",
+  "fields": {
+    "memory_gb": {
+      "value": 16,
+      "unit": "GB",
+      "method": "vendor_spec",
+      "status": "provisional",
+      "note": "Bản 16 GB. Datasheet là file PDF của NVIDIA (© 2024 NVIDIA Corporation) do HP lưu; link datasheet trên nvidia.com (resources.nvidia.com) chuyển hướng về trang chủ khi tải tự động.",
+      "sources": [
+        {
+          "url": "https://www.nvidia.com/en-us/products/workstations/rtx-2000/",
+          "title": "RTX 2000 Ada Generation Graphics Card",
+          "retrieved_at": "2026-12-09",
+          "excerpt": "GPU Memory 16GB GDDR6 with error-correcting code (ECC)"
+        },
+        {
+          "url": "https://valuehub.hp.com/static/nvidia/docs/NVIDIA%20RTX%202000%20Ada%20Generation%20Datasheet.pdf",
+          "title": "NVIDIA RTX 2000 Ada Generation Datasheet",
+          "retrieved_at": "2026-12-09",
+          "excerpt": "GPU memory 16GB GDDR6"
+        }
+      ]
+    },
+    "memory_type": {
+      "value": "GDDR6",
+      "method": "vendor_spec",
+      "status": "provisional",
+      "sources": [
+        {
+          "url": "https://www.nvidia.com/en-us/products/workstations/rtx-2000/",
+          "retrieved_at": "2026-12-09",
+          "excerpt": "16GB GDDR6 with error-correcting code (ECC)"
+        }
+      ]
+    },
+    "memory_bus_bits": {
+      "value": 128,
+      "unit": "bit",
+      "method": "vendor_spec",
+      "status": "provisional",
+      "sources": [
+        {
+          "url": "https://valuehub.hp.com/static/nvidia/docs/NVIDIA%20RTX%202000%20Ada%20Generation%20Datasheet.pdf",
+          "retrieved_at": "2026-12-09",
+          "excerpt": "Memory interface 128-bit"
+        }
+      ]
+    },
+    "memory_bandwidth_gbs": {
+      "value": 224,
+      "unit": "GB/s",
+      "method": "vendor_spec",
+      "status": "provisional",
+      "note": "Trang sản phẩm không ghi băng thông; số lấy từ datasheet của NVIDIA (bản do HP lưu). Chưa có nguồn NVIDIA thứ hai.",
+      "sources": [
+        {
+          "url": "https://valuehub.hp.com/static/nvidia/docs/NVIDIA%20RTX%202000%20Ada%20Generation%20Datasheet.pdf",
+          "title": "NVIDIA RTX 2000 Ada Generation Datasheet",
+          "retrieved_at": "2026-12-09",
+          "excerpt": "Memory interface 128-bit Memory bandwidth 224 GB/s"
+        }
+      ]
+    },
+    "fp8_tflops_sparse": {
+      "value": 191.9,
+      "unit": "TFLOPS",
+      "method": "vendor_spec",
+      "status": "provisional",
+      "note": "FP8 with sparsity. Hãng không ghi kiểu accumulate (FP16 hay FP32). Không có số dense chính thức.",
+      "sources": [
+        {
+          "url": "https://www.nvidia.com/en-us/products/workstations/rtx-2000/",
+          "retrieved_at": "2026-12-09",
+          "excerpt": "Tensor Performance 191.9 TFLOPS² ... 2 Effective FP8 teraFLOPS (TFLOPS) using the sparsity feature."
+        }
+      ]
+    },
+    "tdp_w": {
+      "value": 70,
+      "unit": "W",
+      "method": "vendor_spec",
+      "status": "provisional",
+      "note": "Total board power do NVIDIA công bố.",
+      "sources": [
+        {
+          "url": "https://www.nvidia.com/en-us/products/workstations/rtx-2000/",
+          "retrieved_at": "2026-12-09",
+          "excerpt": "Max Power Consumption 70 W"
+        },
+        {
+          "url": "https://valuehub.hp.com/static/nvidia/docs/NVIDIA%20RTX%202000%20Ada%20Generation%20Datasheet.pdf",
+          "retrieved_at": "2026-12-09",
+          "excerpt": "Power consumption Total board power: 70 W"
+        }
+      ]
+    }
+  }
+}

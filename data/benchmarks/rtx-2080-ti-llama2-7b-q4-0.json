@@ -1,0 +1,31 @@
+{
+  "id": "rtx-2080-ti-llama2-7b-q4-0",
+  "status": "provisional",
+  "origin": "community_thread",
+  "hardware_id": "nvidia-rtx-2080-ti",
+  "model_ref": "NousResearch/Llama-2-7b-hf (GGUF TheBloke/Llama-2-7B-GGUF llama-2-7b.Q4_0.gguf, theo hướng dẫn của discussion 15013)",
+  "quant": "Q4_0",
+  "runtime": {
+    "name": "llama.cpp",
+    "version": "b6060 (commit 9c35706b)",
+    "flags": "llama-bench -ngl 100, fa 0"
+  },
+  "settings": {
+    "prompt_tokens": 512,
+    "gen_tokens": 128,
+    "batch": 1,
+    "gpu_layers": 100
+  },
+  "metrics": {
+    "prefill_tokens_per_s": 2890.66,
+    "decode_tokens_per_s": 107.51
+  },
+  "sources": [
+    {
+      "url": "https://github.com/ggml-org/llama.cpp/discussions/15013#discussioncomment-13983996",
+      "title": "Performance of llama.cpp on Nvidia CUDA (comment)",
+      "retrieved_at": "2026-12-09",
+      "excerpt": "Device 0: NVIDIA GeForce RTX 2080 Ti, compute capability 7.5, VMM: yes\n| llama 7B Q4_0                  |   3.56 GiB |     6.74 B | CUDA       | 100 |  0 |           tg128 |        107.51 ± 0.21 |"
+    }
+  ]
+}

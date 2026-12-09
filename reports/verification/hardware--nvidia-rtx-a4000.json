@@ -1,0 +1,58 @@
+{
+  "record": "data/hardware/nvidia-rtx-a4000.json",
+  "verifier": "data-verifier",
+  "date": "2026-12-09",
+  "verdict": "agree",
+  "fields": {
+    "memory_gb": {
+      "file_value": 16,
+      "file_unit": "GB",
+      "extracted": 16,
+      "match": true,
+      "source_url": "https://www.nvidia.com/en-us/products/workstations/rtx-a4000/",
+      "found_text": "16GB GDDR6 with error-correction code (ECC); datasheet: GPU memory 16GB GDDR6",
+      "method": "vendor_spec"
+    },
+    "memory_type": {
+      "file_value": "GDDR6",
+      "file_unit": null,
+      "extracted": "GDDR6",
+      "match": true,
+      "source_url": "https://www.nvidia.com/en-us/products/workstations/rtx-a4000/",
+      "found_text": "Drive graphics and compute intensive workflows with 16 GB of GDDR6 memory with ECC",
+      "method": "vendor_spec"
+    },
+    "memory_bus_bits": {
+      "file_value": 256,
+      "file_unit": "bit",
+      "extracted": 256,
+      "match": true,
+      "source_url": "https://www.nvidia.com/content/dam/en-zz/Solutions/products/workstations/nvidia-rtx-a4000-datasheet.pdf",
+      "found_text": "Memory interface 256-bit (đọc trên ảnh trang; lớp OCR ghi '256-blt')",
+      "method": "vendor_spec"
+    },
+    "memory_bandwidth_gbs": {
+      "file_value": 448,
+      "file_unit": "GB/s",
+      "extracted": 448,
+      "match": true,
+      "source_url": "https://www.nvidia.com/content/dam/en-zz/Solutions/products/workstations/nvidia-rtx-a4000-datasheet.pdf",
+      "found_text": "Memory bandwidth 448 GB/s (đọc trên ảnh trang render 220 dpi; lớp OCR ghi \"4'8GB/s\")",
+      "method": "vendor_spec"
+    },
+    "tdp_w": {
+      "file_value": 140,
+      "file_unit": "W",
+      "extracted": 140,
+      "match": true,
+      "source_url": "https://www.nvidia.com/en-us/products/workstations/rtx-a4000/",
+      "found_text": "Max Power Consumption 140 W; datasheet: Total board power: 140 W",
+      "method": "vendor_spec"
+    }
+  },
+  "issues": [
+    "Không nguồn nào thuộc blocked_sources (techpowerup.com, corsproxy.io).",
+    "Datasheet A4000 là bản quét, lớp chữ OCR lỗi ('256-blt', \"4'8GB/s\", 'Total baard power'). Đã render trang và đọc bằng mắt: 256-bit, 448 GB/s. Excerpt trong hồ sơ là chữ trên ảnh, không phải chuỗi tìm được trong lớp text của PDF.",
+    "Hồ sơ không có trường nvlink_supported; không kiểm."
+  ]
+}

@@ -1,0 +1,66 @@
+{
+  "record": "data/benchmarks/rtx-2060-super-llama2-7b-q4-0.json",
+  "verifier": "data-verifier",
+  "date": "2026-12-09",
+  "verdict": "agree",
+  "fields": {
+    "hardware_id": {
+      "file_value": "nvidia-rtx-2060-super",
+      "extracted": "nvidia-rtx-2060-super",
+      "match": true,
+      "source_url": "https://github.com/ggml-org/llama.cpp/discussions/15013#discussioncomment-13972071",
+      "found_text": "Device 0: NVIDIA GeForce RTX 2060 SUPER, compute capability 7.5, VMM: yes",
+      "hardware_record_exists": true
+    },
+    "quant": {
+      "file_value": "Q4_0",
+      "extracted": "Q4_0",
+      "match": true,
+      "source_url": "https://github.com/ggml-org/llama.cpp/discussions/15013#discussioncomment-13972071",
+      "found_text": "llama 7B Q4_0"
+    },
+    "metrics.prefill_tokens_per_s": {
+      "file_value": 1420.24,
+      "extracted": 1420.24,
+      "match": true,
+      "source_url": "https://github.com/ggml-org/llama.cpp/discussions/15013#discussioncomment-13972071",
+      "found_text": "llama 7B Q4_0 | 3.56 GiB | 6.74 B | CUDA | 99 | 0 | pp512 | 1420.24 ± 1.95"
+    },
+    "metrics.decode_tokens_per_s": {
+      "file_value": 60.04,
+      "extracted": 60.04,
+      "match": true,
+      "source_url": "https://github.com/ggml-org/llama.cpp/discussions/15013#discussioncomment-13972071",
+      "found_text": "llama 7B Q4_0 | 3.56 GiB | 6.74 B | CUDA | 99 | 0 | tg128 | 60.04 ± 0.01"
+    },
+    "runtime.version": {
+      "file_value": "b6075 (commit 5c0eb5ef5)",
+      "extracted": "b6075 (commit 5c0eb5ef5)",
+      "match": true,
+      "source_url": "https://github.com/ggml-org/llama.cpp/discussions/15013#discussioncomment-13972071",
+      "found_text": "build: 5c0eb5ef5 (6075)"
+    },
+    "settings": {
+      "file_value": [
+        512,
+        128,
+        99
+      ],
+      "extracted": [
+        512,
+        128,
+        99
+      ],
+      "match": true,
+      "source_url": "https://github.com/ggml-org/llama.cpp/discussions/15013#discussioncomment-13972071",
+      "found_text": "pp512 / tg128 / ngl 99 / fa 0"
+    }
+  },
+  "excerpt_verbatim": false,
+  "issues": [
+    "Nguồn github.com/ggml-org/llama.cpp không thuộc blocked_sources.",
+    "Excerpt gồm 2 dòng, mỗi dòng có nguyên văn trong comment (dòng Device 0 bỏ 2 dấu cách đầu dòng), nhưng không liền nhau trong nguồn (giữa chúng là header bảng và dòng pp512).",
+    "Comment của ggerganov (2025-08-02) chỉ gồm dòng Device 0, bảng llama-bench và dòng build; không nhắc power limit, laptop, PCIe, chế độ tiết kiệm hay điều kiện bất thường nào. Reply duy nhất (olegshulyakov) chỉ xin thêm nhãn 'performance'. Không có biến thể laptop mang tên 'RTX 2060 SUPER'.",
+    "Scoreboard đầu discussion ghi 'RTX 2060 SUPER | 8 GB / GDDR6 / 256 bit | 1420.24 ± 1.95 | 60.04 ± 0.01 | 5c0eb5e'."
+  ]
+}

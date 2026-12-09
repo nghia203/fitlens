@@ -1,0 +1,65 @@
+{
+  "record": "data/benchmarks/rtx-a5000-llama2-7b-q4-0.json",
+  "verifier": "data-verifier",
+  "date": "2026-12-09",
+  "verdict": "agree",
+  "fields": {
+    "hardware_id": {
+      "file_value": "nvidia-rtx-a5000",
+      "extracted": "nvidia-rtx-a5000",
+      "match": true,
+      "source_url": "https://github.com/ggml-org/llama.cpp/discussions/15013#discussioncomment-14150776",
+      "found_text": "Device 0: NVIDIA RTX A5000, compute capability 8.6, VMM: yes",
+      "hardware_record_exists": true
+    },
+    "quant": {
+      "file_value": "Q4_0",
+      "extracted": "Q4_0",
+      "match": true,
+      "source_url": "https://github.com/ggml-org/llama.cpp/discussions/15013#discussioncomment-14150776",
+      "found_text": "llama 7B Q4_0"
+    },
+    "metrics.prefill_tokens_per_s": {
+      "file_value": 4028.16,
+      "extracted": 4028.16,
+      "match": true,
+      "source_url": "https://github.com/ggml-org/llama.cpp/discussions/15013#discussioncomment-14150776",
+      "found_text": "llama 7B Q4_0 | 3.56 GiB | 6.74 B | CUDA | 99 | 0 | pp512 | 4028.16 ± 19.14"
+    },
+    "metrics.decode_tokens_per_s": {
+      "file_value": 130.07,
+      "extracted": 130.07,
+      "match": true,
+      "source_url": "https://github.com/ggml-org/llama.cpp/discussions/15013#discussioncomment-14150776",
+      "found_text": "llama 7B Q4_0 | 3.56 GiB | 6.74 B | CUDA | 99 | 0 | tg128 | 130.07 ± 2.74"
+    },
+    "runtime.version": {
+      "file_value": "b6189 (commit e5155e69)",
+      "extracted": "b6189 (commit e5155e69)",
+      "match": true,
+      "source_url": "https://github.com/ggml-org/llama.cpp/discussions/15013#discussioncomment-14150776",
+      "found_text": "build: e5155e69 (6189)"
+    },
+    "settings": {
+      "file_value": [
+        512,
+        128,
+        99
+      ],
+      "extracted": [
+        512,
+        128,
+        99
+      ],
+      "match": true,
+      "source_url": "https://github.com/ggml-org/llama.cpp/discussions/15013#discussioncomment-14150776",
+      "found_text": "pp512 / tg128 / ngl 99 / fa 0"
+    }
+  },
+  "excerpt_verbatim": false,
+  "issues": [
+    "Nguồn github.com/ggml-org/llama.cpp không thuộc blocked_sources.",
+    "Excerpt gồm 2 dòng, mỗi dòng có nguyên văn trong comment (dòng Device 0 bỏ 2 dấu cách đầu dòng), nhưng không liền nhau trong nguồn (giữa chúng là header bảng và dòng pp512).",
+    "Bảng có thêm pp1024..pp32768 và tg256..tg2048; file lấy đúng pp512 và tg128 ở fa 0. Người đăng ghi 'RTX A5000 (24 GB GDDR6)', driver 575.64.05, CUDA 12.9; không có điều kiện bất thường."
+  ]
+}

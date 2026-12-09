@@ -1,0 +1,65 @@
+{
+  "record": "data/benchmarks/rtx-2080-ti-llama2-7b-q4-0.json",
+  "verifier": "data-verifier",
+  "date": "2026-12-09",
+  "verdict": "agree",
+  "fields": {
+    "hardware_id": {
+      "file_value": "nvidia-rtx-2080-ti",
+      "extracted": "nvidia-rtx-2080-ti",
+      "match": true,
+      "source_url": "https://github.com/ggml-org/llama.cpp/discussions/15013#discussioncomment-13983996",
+      "found_text": "Device 0: NVIDIA GeForce RTX 2080 Ti, compute capability 7.5, VMM: yes",
+      "hardware_record_exists": true
+    },
+    "quant": {
+      "file_value": "Q4_0",
+      "extracted": "Q4_0",
+      "match": true,
+      "source_url": "https://github.com/ggml-org/llama.cpp/discussions/15013#discussioncomment-13983996",
+      "found_text": "llama 7B Q4_0"
+    },
+    "metrics.prefill_tokens_per_s": {
+      "file_value": 2890.66,
+      "extracted": 2890.66,
+      "match": true,
+      "source_url": "https://github.com/ggml-org/llama.cpp/discussions/15013#discussioncomment-13983996",
+      "found_text": "llama 7B Q4_0 | 3.56 GiB | 6.74 B | CUDA | 100 | 0 | pp512 | 2890.66 ± 2.42"
+    },
+    "metrics.decode_tokens_per_s": {
+      "file_value": 107.51,
+      "extracted": 107.51,
+      "match": true,
+      "source_url": "https://github.com/ggml-org/llama.cpp/discussions/15013#discussioncomment-13983996",
+      "found_text": "llama 7B Q4_0 | 3.56 GiB | 6.74 B | CUDA | 100 | 0 | tg128 | 107.51 ± 0.21"
+    },
+    "runtime.version": {
+      "file_value": "b6060 (commit 9c35706b)",
+      "extracted": "b6060 (commit 9c35706b)",
+      "match": true,
+      "source_url": "https://github.com/ggml-org/llama.cpp/discussions/15013#discussioncomment-13983996",
+      "found_text": "build: 9c35706b (6060)"
+    },
+    "settings": {
+      "file_value": [
+        512,
+        128,
+        100
+      ],
+      "extracted": [
+        512,
+        128,
+        100
+      ],
+      "match": true,
+      "source_url": "https://github.com/ggml-org/llama.cpp/discussions/15013#discussioncomment-13983996",
+      "found_text": "pp512 / tg128 / ngl 100 / fa 0"
+    }
+  },
+  "excerpt_verbatim": false,
+  "issues": [
+    "Nguồn github.com/ggml-org/llama.cpp không thuộc blocked_sources.",
+    "Excerpt gồm 2 dòng, mỗi dòng có nguyên văn trong comment (dòng Device 0 bỏ 2 dấu cách đầu dòng), nhưng không liền nhau trong nguồn (giữa chúng là header bảng và dòng pp512).",
+    "ngl = 100 (không phải 99) đúng như nguồn; với Llama 2 7B (33 tầng kể cả output) cả hai đều offload toàn bộ."
+  ]
+}

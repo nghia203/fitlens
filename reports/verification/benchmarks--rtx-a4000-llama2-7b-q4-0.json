@@ -1,0 +1,65 @@
+{
+  "record": "data/benchmarks/rtx-a4000-llama2-7b-q4-0.json",
+  "verifier": "data-verifier",
+  "date": "2026-12-09",
+  "verdict": "agree",
+  "fields": {
+    "hardware_id": {
+      "file_value": "nvidia-rtx-a4000",
+      "extracted": "nvidia-rtx-a4000",
+      "match": true,
+      "source_url": "https://github.com/ggml-org/llama.cpp/discussions/15013#discussioncomment-14130794",
+      "found_text": "Device 0: NVIDIA RTX A4000, compute capability 8.6, VMM: yes",
+      "hardware_record_exists": true
+    },
+    "quant": {
+      "file_value": "Q4_0",
+      "extracted": "Q4_0",
+      "match": true,
+      "source_url": "https://github.com/ggml-org/llama.cpp/discussions/15013#discussioncomment-14130794",
+      "found_text": "llama 7B Q4_0"
+    },
+    "metrics.prefill_tokens_per_s": {
+      "file_value": 2684.06,
+      "extracted": 2684.06,
+      "match": true,
+      "source_url": "https://github.com/ggml-org/llama.cpp/discussions/15013#discussioncomment-14130794",
+      "found_text": "llama 7B Q4_0 | 3.56 GiB | 6.74 B | CUDA | 99 | 0 | pp512 | 2684.06 ± 15.28"
+    },
+    "metrics.decode_tokens_per_s": {
+      "file_value": 83.77,
+      "extracted": 83.77,
+      "match": true,
+      "source_url": "https://github.com/ggml-org/llama.cpp/discussions/15013#discussioncomment-14130794",
+      "found_text": "llama 7B Q4_0 | 3.56 GiB | 6.74 B | CUDA | 99 | 0 | tg128 | 83.77 ± 0.37"
+    },
+    "runtime.version": {
+      "file_value": "b6183 (commit 65349f26)",
+      "extracted": "b6183 (commit 65349f26)",
+      "match": true,
+      "source_url": "https://github.com/ggml-org/llama.cpp/discussions/15013#discussioncomment-14130794",
+      "found_text": "build: 65349f26 (6183)"
+    },
+    "settings": {
+      "file_value": [
+        512,
+        128,
+        99
+      ],
+      "extracted": [
+        512,
+        128,
+        99
+      ],
+      "match": true,
+      "source_url": "https://github.com/ggml-org/llama.cpp/discussions/15013#discussioncomment-14130794",
+      "found_text": "pp512 / tg128 / ngl 99 / fa 0"
+    }
+  },
+  "excerpt_verbatim": false,
+  "issues": [
+    "Nguồn github.com/ggml-org/llama.cpp không thuộc blocked_sources.",
+    "Excerpt gồm 2 dòng, mỗi dòng có nguyên văn trong comment (dòng Device 0 bỏ 2 dấu cách đầu dòng), nhưng không liền nhau trong nguồn (giữa chúng là header bảng và dòng pp512).",
+    "Bảng có thêm pp1024..pp16384 và tg256..tg2048; file lấy đúng pp512 và tg128 ở fa 0. Người đăng ghi 'NVIDIA RTX A4000 (16GB 256bit GDDR6)', driver 580.76.05, CUDA 13.0.0; không có điều kiện bất thường."
+  ]
+}

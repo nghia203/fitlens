@@ -1,0 +1,85 @@
+{
+  "record": "data/hardware/nvidia-rtx-2080-ti.json",
+  "verifier": "data-verifier",
+  "date": "2026-12-09",
+  "verdict": "agree",
+  "fields": {
+    "memory_gb": {
+      "file_value": 11,
+      "file_unit": "GB",
+      "extracted": 11,
+      "match": true,
+      "source_url": "https://www.nvidia.com/en-us/geforce/graphics-cards/compare/",
+      "found_text": "Compare 20 Series Specs: cột 2080 Ti | 2080 Super | 2080 | 2070 Super | 2070 | 2060 Super | 2060 / Standard Memory Config | 11 GB GDDR6 (cột 1); whitepaper Turing: 'Frame Buffer Memory Size and Type 11264 MB GDDR6' (cột RTX 2080 Ti)",
+      "method": "vendor_spec"
+    },
+    "memory_type": {
+      "file_value": "GDDR6",
+      "file_unit": null,
+      "extracted": "GDDR6",
+      "match": true,
+      "source_url": "https://images.nvidia.com/aem-dam/en-zz/Solutions/design-visualization/technologies/turing-architecture/NVIDIA-Turing-Architecture-Whitepaper.pdf",
+      "found_text": "Frame Buffer Memory Size and Type: 11264 MB GDDR5X | 11264 MB GDDR6 | ... (cột RTX 2080 Ti = GDDR6)",
+      "method": "vendor_spec"
+    },
+    "memory_bus_bits": {
+      "file_value": 352,
+      "file_unit": "bit",
+      "extracted": 352,
+      "match": true,
+      "source_url": "https://images.nvidia.com/aem-dam/en-zz/Solutions/design-visualization/technologies/turing-architecture/NVIDIA-Turing-Architecture-Whitepaper.pdf",
+      "found_text": "Memory Interface 352-bit 352-bit 384-bit 384-bit; trang compare: Memory Interface Width 352-bit (cột 1)",
+      "method": "vendor_spec"
+    },
+    "memory_bandwidth_gbs": {
+      "file_value": 616,
+      "file_unit": "GB/s",
+      "extracted": 616,
+      "match": true,
+      "source_url": "https://images.nvidia.com/aem-dam/en-zz/Solutions/design-visualization/technologies/turing-architecture/NVIDIA-Turing-Architecture-Whitepaper.pdf",
+      "found_text": "Memory Clock (Data Rate) 11 Gbps 14 Gbps 9 Gbps 14 Gbps / Memory Bandwidth (GB/sec) 484 616 432 672",
+      "method": "vendor_spec"
+    },
+    "fp16_tflops_dense": {
+      "file_value": 107.6,
+      "file_unit": "TFLOPS",
+      "extracted": 107.6,
+      "match": true,
+      "source_url": "https://images.nvidia.com/aem-dam/en-zz/Solutions/design-visualization/technologies/turing-architecture/NVIDIA-Turing-Architecture-Whitepaper.pdf",
+      "found_text": "Peak FP16 Tensor TFLOPS with FP16 Accumulate (Reference/Founders Edition) NA 107.6 / 113.8",
+      "method": "vendor_spec"
+    },
+    "int8_tops": {
+      "file_value": 215.2,
+      "file_unit": "TOPS",
+      "extracted": 215.2,
+      "match": true,
+      "source_url": "https://images.nvidia.com/aem-dam/en-zz/Solutions/design-visualization/technologies/turing-architecture/NVIDIA-Turing-Architecture-Whitepaper.pdf",
+      "found_text": "Peak INT8 Tensor TOPS (Reference/Founders Edition) NA 215.2 / 227.7",
+      "method": "vendor_spec"
+    },
+    "nvlink_supported": {
+      "file_value": true,
+      "file_unit": null,
+      "extracted": true,
+      "match": true,
+      "source_url": "https://www.nvidia.com/en-us/geforce/graphics-cards/compare/",
+      "found_text": "NVIDIA NVLink™ (SLI-Ready) | Yes (cột 1)",
+      "method": "vendor_spec"
+    },
+    "tdp_w": {
+      "file_value": 250,
+      "file_unit": "W",
+      "extracted": 250,
+      "match": true,
+      "source_url": "https://images.nvidia.com/aem-dam/en-zz/Solutions/design-visualization/technologies/turing-architecture/NVIDIA-Turing-Architecture-Whitepaper.pdf",
+      "found_text": "TDP (Reference/Founders Edition) 250 / 250 W 250 / 260 W 250 W 260 W",
+      "method": "vendor_spec"
+    }
+  },
+  "issues": [
+    "Không nguồn nào thuộc blocked_sources (techpowerup.com, corsproxy.io).",
+    "fp16_tflops_dense, int8_tops, tdp_w là số bản tham chiếu (Reference); FE là 113.8 / 227.7 / 260 W. Hồ sơ đã ghi rõ trong note. Turing không có sparsity nên không có số có điều kiện bị ghi nhầm.",
+    "11264 MB = 11 GiB; trang compare ghi '11 GB'. Giá trị 11 khớp cả hai."
+  ]
+}

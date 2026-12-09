@@ -1,0 +1,148 @@
+{
+  "id": "nvidia-rtx-3080-10gb",
+  "vendor": "nvidia",
+  "name": "NVIDIA GeForce RTX 3080 10 GB",
+  "kind": "discrete_gpu",
+  "status": "provisional",
+  "fields": {
+    "memory_gb": {
+      "value": 10,
+      "unit": "GB",
+      "method": "vendor_spec",
+      "status": "provisional",
+      "note": "Bản 10 GB (320-bit). Bản RTX 3080 12 GB (384-bit) là hồ sơ riêng.",
+      "sources": [
+        {
+          "url": "https://www.nvidia.com/en-us/geforce/graphics-cards/30-series/rtx-3080/",
+          "title": "GeForce RTX 3080",
+          "retrieved_at": "2026-12-09",
+          "excerpt": "Standard Memory Config 10 GB GDDR6X"
+        },
+        {
+          "url": "https://images.nvidia.com/aem-dam/en-zz/Solutions/geforce/ampere/pdf/NVIDIA-ampere-GA102-GPU-Architecture-Whitepaper-V1.pdf",
+          "title": "NVIDIA Ampere GA102 GPU Architecture whitepaper",
+          "retrieved_at": "2026-12-09",
+          "excerpt": "GeForce RTX 3080 10 GB Founders Edition ... Frame Buffer Memory Size and Type 8192 MB 8192 MB 10240 MB / GDDR6 GDDR6 GDDR6X"
+        }
+      ]
+    },
+    "memory_type": {
+      "value": "GDDR6X",
+      "method": "vendor_spec",
+      "status": "provisional",
+      "sources": [
+        {
+          "url": "https://www.nvidia.com/en-us/geforce/graphics-cards/30-series/rtx-3080/",
+          "retrieved_at": "2026-12-09",
+          "excerpt": "Memory Type GDDR6X"
+        }
+      ]
+    },
+    "memory_bus_bits": {
+      "value": 320,
+      "unit": "bit",
+      "method": "vendor_spec",
+      "status": "provisional",
+      "sources": [
+        {
+          "url": "https://www.nvidia.com/en-us/geforce/graphics-cards/30-series/rtx-3080/",
+          "retrieved_at": "2026-12-09",
+          "excerpt": "Memory Interface Width 320-bit"
+        },
+        {
+          "url": "https://images.nvidia.com/aem-dam/en-zz/Solutions/geforce/ampere/pdf/NVIDIA-ampere-GA102-GPU-Architecture-Whitepaper-V1.pdf",
+          "retrieved_at": "2026-12-09",
+          "excerpt": "Memory Interface 256-bit 256-bit 320-bit"
+        }
+      ]
+    },
+    "memory_bandwidth_gbs": {
+      "value": 760,
+      "unit": "GB/s",
+      "method": "vendor_spec",
+      "status": "provisional",
+      "note": "Trang sản phẩm không ghi băng thông; số lấy từ whitepaper GA102 (Table 2, cột GeForce RTX 3080 10 GB Founders Edition). Văn bản whitepaper cũng ghi '19 Gbps for the GeForce RTX 3080' và '320-bit memory interface' (19 x 320 / 8 = 760). Chưa có nguồn NVIDIA độc lập thứ hai.",
+      "sources": [
+        {
+          "url": "https://images.nvidia.com/aem-dam/en-zz/Solutions/geforce/ampere/pdf/NVIDIA-ampere-GA102-GPU-Architecture-Whitepaper-V1.pdf",
+          "title": "NVIDIA Ampere GA102 GPU Architecture whitepaper",
+          "retrieved_at": "2026-12-09",
+          "excerpt": "Memory Clock (Data Rate) 14 Gbps 15.5 Gbps 19 Gbps / Memory Bandwidth 448 GB/sec 496 GB/sec 760 GB/sec"
+        }
+      ]
+    },
+    "fp16_tflops_dense": {
+      "value": 119,
+      "unit": "TFLOPS",
+      "method": "vendor_spec",
+      "status": "provisional",
+      "note": "FP16 Tensor với FP16 accumulate (dense), cột RTX 3080. Với FP32 accumulate (bằng số BF16) là 59.5.",
+      "sources": [
+        {
+          "url": "https://images.nvidia.com/aem-dam/en-zz/Solutions/geforce/ampere/pdf/NVIDIA-ampere-GA102-GPU-Architecture-Whitepaper-V1.pdf",
+          "retrieved_at": "2026-12-09",
+          "excerpt": "Peak FP16 Tensor TFLOPS with FP16 Accumulate1 84.8 89.2 119/2382"
+        }
+      ]
+    },
+    "fp16_tflops_sparse": {
+      "value": 238,
+      "unit": "TFLOPS",
+      "method": "vendor_spec",
+      "status": "provisional",
+      "note": "With sparsity, FP16 accumulate. Với FP32 accumulate là 119.",
+      "sources": [
+        {
+          "url": "https://images.nvidia.com/aem-dam/en-zz/Solutions/geforce/ampere/pdf/NVIDIA-ampere-GA102-GPU-Architecture-Whitepaper-V1.pdf",
+          "retrieved_at": "2026-12-09",
+          "excerpt": "Peak FP16 Tensor TFLOPS with FP16 Accumulate1 84.8 89.2 119/2382 ... 2. Effective TOPS / TFLOPS using the new Sparsity Feature"
+        }
+      ]
+    },
+    "int8_tops": {
+      "value": 238,
+      "unit": "TOPS",
+      "method": "vendor_spec",
+      "status": "provisional",
+      "note": "Số dense. Số with sparsity là 476.",
+      "sources": [
+        {
+          "url": "https://images.nvidia.com/aem-dam/en-zz/Solutions/geforce/ampere/pdf/NVIDIA-ampere-GA102-GPU-Architecture-Whitepaper-V1.pdf",
+          "retrieved_at": "2026-12-09",
+          "excerpt": "Peak INT8 Tensor TOPS1 169.6 178.4 238/4762"
+        }
+      ]
+    },
+    "nvlink_supported": {
+      "value": false,
+      "method": "vendor_spec",
+      "status": "provisional",
+      "sources": [
+        {
+          "url": "https://www.nvidia.com/en-us/geforce/graphics-cards/30-series/rtx-3080/",
+          "retrieved_at": "2026-12-09",
+          "excerpt": "NVIDIA NVLink (SLI-Ready) -"
+        }
+      ]
+    },
+    "tdp_w": {
+      "value": 320,
+      "unit": "W",
+      "method": "vendor_spec",
+      "status": "provisional",
+      "note": "Graphics Card Power / TGP do NVIDIA công bố.",
+      "sources": [
+        {
+          "url": "https://www.nvidia.com/en-us/geforce/graphics-cards/30-series/rtx-3080/",
+          "retrieved_at": "2026-12-09",
+          "excerpt": "Founders Edition Thermal Power Specs: Maximum GPU Temperature (in C) 93 Graphics Card Power (W) 320"
+        },
+        {
+          "url": "https://images.nvidia.com/aem-dam/en-zz/Solutions/geforce/ampere/pdf/NVIDIA-ampere-GA102-GPU-Architecture-Whitepaper-V1.pdf",
+          "retrieved_at": "2026-12-09",
+          "excerpt": "TGP (Total Graphics Power) 225 W 250 W 320W"
+        }
+      ]
+    }
+  }
+}

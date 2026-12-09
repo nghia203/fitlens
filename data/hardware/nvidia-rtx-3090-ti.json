@@ -1,0 +1,113 @@
+{
+  "id": "nvidia-rtx-3090-ti",
+  "vendor": "nvidia",
+  "name": "NVIDIA GeForce RTX 3090 Ti",
+  "kind": "discrete_gpu",
+  "status": "provisional",
+  "fields": {
+    "memory_gb": {
+      "value": 24,
+      "unit": "GB",
+      "method": "vendor_spec",
+      "status": "provisional",
+      "note": "Trang hãng gộp RTX 3090 Ti và 3090; số lấy ở cột RTX 3090 Ti.",
+      "sources": [
+        {
+          "url": "https://www.nvidia.com/en-us/geforce/graphics-cards/30-series/rtx-3090-3090ti/",
+          "title": "GeForce RTX 3090 Family",
+          "retrieved_at": "2026-12-09",
+          "excerpt": "RTX 3090 Ti RTX 3090 ... Standard Memory Config 24 GB GDDR6X 24 GB GDDR6X"
+        },
+        {
+          "url": "https://www.nvidia.com/en-us/geforce/news/geforce-rtx-3090-ti-out-now/",
+          "title": "GeForce RTX 3090 Ti Is Here",
+          "retrieved_at": "2026-12-09",
+          "excerpt": "And It's packed with 24GB of the fastest 21Gbps GDDR6X memory."
+        }
+      ]
+    },
+    "memory_type": {
+      "value": "GDDR6X",
+      "method": "vendor_spec",
+      "status": "provisional",
+      "sources": [
+        {
+          "url": "https://www.nvidia.com/en-us/geforce/graphics-cards/30-series/rtx-3090-3090ti/",
+          "retrieved_at": "2026-12-09",
+          "excerpt": "Memory Type GDDR6X GDDR6X"
+        },
+        {
+          "url": "https://www.nvidia.com/en-us/geforce/news/geforce-rtx-3090-ti-out-now/",
+          "retrieved_at": "2026-12-09",
+          "excerpt": "24GB of the fastest 21Gbps GDDR6X memory"
+        }
+      ]
+    },
+    "memory_bus_bits": {
+      "value": 384,
+      "unit": "bit",
+      "method": "vendor_spec",
+      "status": "provisional",
+      "sources": [
+        {
+          "url": "https://www.nvidia.com/en-us/geforce/graphics-cards/30-series/rtx-3090-3090ti/",
+          "retrieved_at": "2026-12-09",
+          "excerpt": "Memory Interface Width 384-bit 384-bit"
+        }
+      ]
+    },
+    "memory_bandwidth_gbs": {
+      "value": 1008,
+      "unit": "GB/s",
+      "method": "derived",
+      "status": "provisional",
+      "note": "NVIDIA không ghi thẳng băng thông RTX 3090 Ti (không có trong whitepaper GA102 V1). Số tính từ 21 Gbps và 384-bit, cả hai do NVIDIA công bố. Giá trị derived: cần người duyệt.",
+      "derived_from": {
+        "formula": "memory_data_rate_gbps * memory_bus_bits / 8 = 21 * 384 / 8",
+        "inputs": [
+          "memory_data_rate_gbps=21 (NVIDIA GeForce news, RTX 3090 Ti launch)",
+          "memory_bus_bits=384 (NVIDIA RTX 3090 family page)"
+        ]
+      },
+      "sources": [
+        {
+          "url": "https://www.nvidia.com/en-us/geforce/news/geforce-rtx-3090-ti-out-now/",
+          "title": "GeForce RTX 3090 Ti Is Here",
+          "retrieved_at": "2026-12-09",
+          "excerpt": "And It's packed with 24GB of the fastest 21Gbps GDDR6X memory."
+        },
+        {
+          "url": "https://www.nvidia.com/en-us/geforce/graphics-cards/30-series/rtx-3090-3090ti/",
+          "retrieved_at": "2026-12-09",
+          "excerpt": "Memory Interface Width 384-bit 384-bit"
+        }
+      ]
+    },
+    "nvlink_supported": {
+      "value": true,
+      "method": "vendor_spec",
+      "status": "provisional",
+      "sources": [
+        {
+          "url": "https://www.nvidia.com/en-us/geforce/graphics-cards/30-series/rtx-3090-3090ti/",
+          "retrieved_at": "2026-12-09",
+          "excerpt": "NVIDIA NVLink (SLI-Ready) Yes Yes"
+        }
+      ]
+    },
+    "tdp_w": {
+      "value": 450,
+      "unit": "W",
+      "method": "vendor_spec",
+      "status": "provisional",
+      "note": "Cột RTX 3090 Ti (cột 2 là RTX 3090 = 350 W). Graphics Card Power do NVIDIA công bố.",
+      "sources": [
+        {
+          "url": "https://www.nvidia.com/en-us/geforce/graphics-cards/30-series/rtx-3090-3090ti/",
+          "retrieved_at": "2026-12-09",
+          "excerpt": "Graphics Card Power (W) 450 350"
+        }
+      ]
+    }
+  }
+}

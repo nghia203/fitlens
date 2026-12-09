@@ -1,0 +1,74 @@
+{
+  "record": "data/hardware/nvidia-rtx-3090-ti.json",
+  "verifier": "data-verifier",
+  "date": "2026-12-09",
+  "verdict": "agree",
+  "fields": {
+    "memory_gb": {
+      "file_value": 24,
+      "file_unit": "GB",
+      "extracted": 24,
+      "match": true,
+      "source_url": "https://www.nvidia.com/en-us/geforce/graphics-cards/30-series/rtx-3090-3090ti/",
+      "found_text": "Standard Memory Config | 24 GB GDDR6X | 24 GB GDDR6X (cột 1 = RTX 3090 Ti); tin ra mắt: 'packed with 24GB of the fastest 21Gbps GDDR6X memory'",
+      "method": "vendor_spec"
+    },
+    "memory_type": {
+      "file_value": "GDDR6X",
+      "file_unit": null,
+      "extracted": "GDDR6X",
+      "match": true,
+      "source_url": "https://www.nvidia.com/en-us/geforce/news/geforce-rtx-3090-ti-out-now/",
+      "found_text": "And It's packed with 24GB of the fastest 21Gbps GDDR6X memory.",
+      "method": "vendor_spec"
+    },
+    "memory_bus_bits": {
+      "file_value": 384,
+      "file_unit": "bit",
+      "extracted": 384,
+      "match": true,
+      "source_url": "https://www.nvidia.com/en-us/geforce/graphics-cards/30-series/rtx-3090-3090ti/",
+      "found_text": "Memory Interface Width | 384-bit | 384-bit",
+      "method": "vendor_spec"
+    },
+    "memory_bandwidth_gbs": {
+      "file_value": 1008,
+      "file_unit": "GB/s",
+      "extracted": 1008,
+      "match": true,
+      "source_url": "https://www.nvidia.com/en-us/geforce/news/geforce-rtx-3090-ti-out-now/",
+      "found_text": "derived: '21Gbps GDDR6X' (tin ra mắt) x 384-bit (trang 3090 family) / 8 = 1008 GB/s",
+      "method": "derived",
+      "derived_from": {
+        "formula": "memory_data_rate_gbps * memory_bus_bits / 8 = 21 * 384 / 8",
+        "inputs": [
+          "memory_data_rate_gbps=21 (NVIDIA GeForce news, RTX 3090 Ti launch)",
+          "memory_bus_bits=384 (NVIDIA RTX 3090 family page)"
+        ]
+      }
+    },
+    "nvlink_supported": {
+      "file_value": true,
+      "file_unit": null,
+      "extracted": true,
+      "match": true,
+      "source_url": "https://www.nvidia.com/en-us/geforce/graphics-cards/30-series/rtx-3090-3090ti/",
+      "found_text": "NVIDIA NVLink™ (SLI-Ready) | Yes | Yes",
+      "method": "vendor_spec"
+    },
+    "tdp_w": {
+      "file_value": 450,
+      "file_unit": "W",
+      "extracted": 450,
+      "match": true,
+      "source_url": "https://www.nvidia.com/en-us/geforce/graphics-cards/30-series/rtx-3090-3090ti/",
+      "found_text": "Graphics Card Power (W) | 450 | 350 (cột 1 = RTX 3090 Ti)",
+      "method": "vendor_spec"
+    }
+  },
+  "issues": [
+    "Không nguồn nào thuộc blocked_sources (techpowerup.com, corsproxy.io).",
+    "Băng thông là derived (cần người duyệt theo policy): đầu vào 21 Gbps và 384-bit tự trích được từ hai trang NVIDIA; 21 x 384 / 8 = 1008 đúng. Không trang nào được dẫn ghi thẳng số GB/s.",
+    "Thứ tự cột trang family: 'GeForce RTX 3090 Ti | GeForce RTX 3090' (CUDA 10752 | 10496), đã kiểm."
+  ]
+}

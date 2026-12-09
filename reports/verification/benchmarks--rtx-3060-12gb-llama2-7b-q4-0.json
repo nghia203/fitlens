@@ -1,0 +1,66 @@
+{
+  "record": "data/benchmarks/rtx-3060-12gb-llama2-7b-q4-0.json",
+  "verifier": "data-verifier",
+  "date": "2026-12-09",
+  "verdict": "agree",
+  "fields": {
+    "hardware_id": {
+      "file_value": "nvidia-rtx-3060-12gb",
+      "extracted": "nvidia-rtx-3060-12gb",
+      "match": true,
+      "source_url": "https://github.com/ggml-org/llama.cpp/discussions/15013#discussioncomment-14182757",
+      "found_text": "Device 0: NVIDIA GeForce RTX 3060, compute capability 8.6, VMM: yes",
+      "hardware_record_exists": true
+    },
+    "quant": {
+      "file_value": "Q4_0",
+      "extracted": "Q4_0",
+      "match": true,
+      "source_url": "https://github.com/ggml-org/llama.cpp/discussions/15013#discussioncomment-14182757",
+      "found_text": "llama 7B Q4_0"
+    },
+    "metrics.prefill_tokens_per_s": {
+      "file_value": 2137.5,
+      "extracted": 2137.5,
+      "match": true,
+      "source_url": "https://github.com/ggml-org/llama.cpp/discussions/15013#discussioncomment-14182757",
+      "found_text": "llama 7B Q4_0 | 3.56 GiB | 6.74 B | CUDA | 99 | 0 | pp512 | 2137.50 ± 10.12"
+    },
+    "metrics.decode_tokens_per_s": {
+      "file_value": 75.57,
+      "extracted": 75.57,
+      "match": true,
+      "source_url": "https://github.com/ggml-org/llama.cpp/discussions/15013#discussioncomment-14182757",
+      "found_text": "llama 7B Q4_0 | 3.56 GiB | 6.74 B | CUDA | 99 | 0 | tg128 | 75.57 ± 0.07"
+    },
+    "runtime.version": {
+      "file_value": "b6195 (commit baa9255a)",
+      "extracted": "b6195 (commit baa9255a)",
+      "match": true,
+      "source_url": "https://github.com/ggml-org/llama.cpp/discussions/15013#discussioncomment-14182757",
+      "found_text": "build: baa9255a (6195)"
+    },
+    "settings": {
+      "file_value": [
+        512,
+        128,
+        99
+      ],
+      "extracted": [
+        512,
+        128,
+        99
+      ],
+      "match": true,
+      "source_url": "https://github.com/ggml-org/llama.cpp/discussions/15013#discussioncomment-14182757",
+      "found_text": "pp512 / tg128 / ngl 99 / fa 0"
+    }
+  },
+  "excerpt_verbatim": false,
+  "issues": [
+    "Nguồn github.com/ggml-org/llama.cpp không thuộc blocked_sources.",
+    "Excerpt gồm 2 dòng, mỗi dòng có nguyên văn trong comment (dòng Device 0 bỏ 2 dấu cách đầu dòng), nhưng không liền nhau trong nguồn (giữa chúng là header bảng và dòng pp512).",
+    "Bản 12 GB: đủ căn cứ. Dòng Device 0 chỉ ghi 'RTX 3060', nhưng chính người đăng (QuantiusBenignus) ghi ở câu đầu comment: 'Another one for the low-end RTX 3060, 12GB on Linux with 64 GB DDR4 and a 8 core Ryzen 7 5700X'. Scoreboard đầu discussion (do người mở thread tổng hợp) cũng ghi 'RTX 3060 | 12 GB / GDDR6 / 192 bit | 2137.50 ± 10.12 | 75.57 ± 0.07 | baa9255'.",
+    "Người đăng ghi chạy CUDA 13.0, số hơi khác một kết quả 3060 khác trong bảng (của @pebaryan); không phải điều kiện bất thường."
+  ]
+}
