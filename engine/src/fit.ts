@@ -12,6 +12,7 @@ export interface FitInput {
   kvDtype: KvDtype;
   contextTokens: number;
   sequences: number;
+  nUbatch?: number; // llama.cpp -ub: sliding layers get its padded SWA cache; absent = idealised min(context, window)
   memoryGb: number; // vendor GB (1e9 bytes)
   gpuMemoryFraction?: number; // e.g. unified memory usable by the GPU by default
   relErr: RelErr;
@@ -35,7 +36,7 @@ export function fitMemory(i: FitInput): FitResult {
   checkRelErr(i.relErr);
   const capacityBytes = i.memoryGb * 1e9 * (i.gpuMemoryFraction ?? 1);
   const w = weightsBytes(weightParams(i.model, i.includeMtp ?? false), i.weightBpw);
-  const kv = kvCacheBytes(i.model, i.contextTokens, i.sequences, i.kvDtype); // validates layer_types first
+  const kv = kvCacheBytes(i.model, i.contextTokens, i.sequences, i.kvDtype, i.kvDtype, i.nUbatch); // validates layer_types first
   let rec: number | null = null;
   try {
     rec = recurrentStateBytes(i.model, i.sequences);

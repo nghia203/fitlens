@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
-import { activeParams, kvCacheBytes, layerMemory, recurrentStateBytes, weightParams, weightsBytes, decodeTps, decodeUpperBoundTps, EngineError, type ModelShape } from "../src/memory.ts";
+import { activeParams, kvCacheBytes, layerMemory, LLAMA_DEFAULT_N_UBATCH, recurrentStateBytes, weightParams, weightsBytes, decodeTps, decodeUpperBoundTps, EngineError, type ModelShape } from "../src/memory.ts";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const goldenDir = join(here, "..", "..", "data", "golden");
@@ -15,12 +15,12 @@ for (const file of readdirSync(goldenDir).filter((f) => f.endsWith(".json"))) {
   test(`golden ${c.id}`, () => {
     const i = c.input;
     const metrics: Record<string, () => number> = {
-      kv_cache_bytes: () => kvCacheBytes(i.model, i.context_tokens, i.sequences ?? 1, i.kv_dtype ?? "f16", i.indexer_dtype),
+      kv_cache_bytes: () => kvCacheBytes(i.model, i.context_tokens, i.sequences ?? 1, i.kv_dtype ?? "f16", i.indexer_dtype, i.n_ubatch),
       weights_bytes: () => weightsBytes(weightParams(i.model, i.include_mtp ?? false), i.weight_bpw),
       recurrent_state_bytes: () => recurrentStateBytes(i.model, i.sequences ?? 1),
       active_weights_bytes: () => weightsBytes(activeParams(i.model), i.weight_bpw),
       decode_tokens_per_s: () => decodeTps(weightsBytes(activeParams(i.model), i.weight_bpw),
-        kvCacheBytes(i.model, i.context_tokens, i.sequences ?? 1, i.kv_dtype ?? "f16", i.indexer_dtype), i.bandwidth_gbs, i.decode_fit),
+        kvCacheBytes(i.model, i.context_tokens, i.sequences ?? 1, i.kv_dtype ?? "f16", i.indexer_dtype, i.n_ubatch), i.bandwidth_gbs, i.decode_fit),
     };
     const compute = metrics[c.expected.metric];
     assert.ok(compute, `${c.id}: metric ${c.expected.metric} has no engine function in this test`);
@@ -120,9 +120,28 @@ test("deepseek-v4 compressed attention: per-layer cells, compressor state, refus
   // Same shape as data/golden/formula-layer-kv-compressed-csa.json.
   const m: ModelShape = { attention: "compressed", num_hidden_layers: 4, num_key_value_heads: 1, head_dim: 512,
     sliding_window: 128, index_head_dim: 128, compress_ratios: [0, 4, 128, 4] };
-  assert.deepEqual(layerMemory(m, 300, 2).map((l) => l.kv_cache_bytes), [1048576, 1703936, 1572864, 1703936]);
+  const ub = LLAMA_DEFAULT_N_UBATCH;
+  assert.deepEqual(layerMemory(m, 300, 2, "f16", "f16", ub).map((l) => l.kv_cache_bytes), [1048576, 1703936, 1572864, 1703936]);
+  // n_ubatch 2048: raw window pad256(min(4096, 128 + 2048)) = 2304 cells.
+  assert.equal(layerMemory(m, 4096, 1, "f16", "f16", 2048)[0].tokens_cached, 2304);
   assert.equal(recurrentStateBytes(m, 2), 2 * (2 * 81920 + 524288));
-  assert.throws(() => kvCacheBytes({ ...m, compress_ratios: [0, 4, 128] }, 300), EngineError);
-  assert.throws(() => kvCacheBytes({ ...m, compress_ratios: [0, 4, 64, 4] }, 300), EngineError);
-  assert.throws(() => kvCacheBytes({ ...m, index_head_dim: undefined }, 300), EngineError);
+  assert.throws(() => kvCacheBytes(m, 300), /n_ubatch is required/);
+  assert.throws(() => kvCacheBytes({ ...m, compress_ratios: [0, 4, 128] }, 300, 1, "f16", "f16", ub), EngineError);
+  assert.throws(() => kvCacheBytes({ ...m, compress_ratios: [0, 4, 64, 4] }, 300, 1, "f16", "f16", ub), EngineError);
+  assert.throws(() => kvCacheBytes({ ...m, index_head_dim: undefined }, 300, 1, "f16", "f16", ub), EngineError);
+});
+
+test("llama.cpp SWA padding: n_ubatch switches sliding layers to llama_kv_cache_iswa cells", () => {
+  // gpt-oss-20b shape: 12 sliding + 12 full, 2048 bytes/token/layer at f16, window 128.
+  const m: ModelShape = { attention: "hybrid", num_hidden_layers: 24, num_key_value_heads: 8, head_dim: 64, sliding_window: 128,
+    layer_types: Array.from({ length: 24 }, (_, i) => (i % 2 ? "full_attention" : "sliding_attention")) };
+  const MiB = 1 << 20;
+  assert.equal(kvCacheBytes(m, 4096), 12 * 2048 * (4096 + 128)); // absent: idealised min(context, window)
+  assert.equal(kvCacheBytes(m, 4096, 1, "f16", "f16", 512), (96 + 18) * MiB); // #19981: 768 cells
+  assert.equal(kvCacheBytes(m, 4096, 4, "f16", "f16", 512), (384 + 24) * MiB); // #18996: unified, 128 x 4 + 512 = 1024 cells
+  const sl = layerMemory(m, 4096, 4, "f16", "f16", 512)[0];
+  assert.equal(sl.tokens_cached, 256); // 1024 cells shared by 4 sequences
+  assert.equal(layerMemory(m, 100, 1, "f16", "f16", 512)[0].tokens_cached, 256); // pad256(min(100, 640))
+  assert.equal(layerMemory(m, 100, 1, "f16", "f16", 512)[1].tokens_cached, 100); // full layers unchanged
+  assert.throws(() => kvCacheBytes(m, 4096, 1, "f16", "f16", 0), EngineError);
 });

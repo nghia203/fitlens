@@ -1,0 +1,90 @@
+{
+  "id": "formula-gpt-oss-20b-swa-llamacpp-ub512-f16-4k",
+  "kind": "formula",
+  "status": "provisional",
+  "note": "Bằng chứng ĐO THẬT (log khởi tạo llama.cpp), giá trị kỳ vọng = đúng số MiB trong log; viết dạng formula để khoá công thức cửa sổ trượt có đệm của llama_kv_cache_iswa: ô SWA = GGML_PAD(min(n_ctx, n_swa x n_seq + n_ubatch), 256) (unified; n_seq = 1 thì như nhau). gpt-oss-20b mxfp4, llama.cpp b8180 (d979f2b17), --ctx-size 4096 --parallel 1, n_ubatch 512 (mặc định), kv_unified false, f16. 24 layer = 12 sliding + 12 full, 8 KV head x head_dim 64: 2 x 8 x 64 x 2 byte = 2048 byte/token/layer. Full: 12 x 2048 x 4096 = 100663296 (96.00 MiB, log: 4096 cells). Sliding: GGML_PAD(min(4096, 128 + 512), 256) = 768 ô (log: 768 cells, không phải 128); 12 x 2048 x 768 = 18874368 (18.00 MiB). Tổng 119537664 byte = 114 MiB. Công thức lý tưởng min(context, window) cho 12 x 2048 x 128 = 3 MiB SWA.",
+  "input": {
+    "model": {
+      "attention": "hybrid",
+      "num_hidden_layers": 24,
+      "num_attention_heads": 64,
+      "num_key_value_heads": 8,
+      "head_dim": 64,
+      "sliding_window": 128,
+      "layer_types": [
+        "sliding_attention",
+        "full_attention",
+        "sliding_attention",
+        "full_attention",
+        "sliding_attention",
+        "full_attention",
+        "sliding_attention",
+        "full_attention",
+        "sliding_attention",
+        "full_attention",
+        "sliding_attention",
+        "full_attention",
+        "sliding_attention",
+        "full_attention",
+        "sliding_attention",
+        "full_attention",
+        "sliding_attention",
+        "full_attention",
+        "sliding_attention",
+        "full_attention",
+        "sliding_attention",
+        "full_attention",
+        "sliding_attention",
+        "full_attention"
+      ]
+    },
+    "runtime": "llama-cpp",
+    "kv_dtype": "f16",
+    "context_tokens": 4096,
+    "sequences": 1,
+    "n_ubatch": 512
+  },
+  "expected": {
+    "metric": "kv_cache_bytes",
+    "value": 119537664,
+    "unit": "bytes"
+  },
+  "tolerance_pct": 0.01,
+  "sources": [
+    {
+      "url": "https://github.com/ggml-org/llama.cpp/issues/19981",
+      "retrieved_at": "2026-12-09",
+      "excerpt": "llama_context: n_ctx         = 4096"
+    },
+    {
+      "url": "https://github.com/ggml-org/llama.cpp/issues/19981",
+      "retrieved_at": "2026-12-09",
+      "excerpt": "llama_context: n_ubatch      = 512"
+    },
+    {
+      "url": "https://github.com/ggml-org/llama.cpp/issues/19981",
+      "retrieved_at": "2026-12-09",
+      "excerpt": "llama_context: kv_unified    = false"
+    },
+    {
+      "url": "https://github.com/ggml-org/llama.cpp/issues/19981",
+      "retrieved_at": "2026-12-09",
+      "excerpt": "llama_kv_cache: size =   96.00 MiB (  4096 cells,  12 layers,  1/1 seqs), K (f16):   48.00 MiB, V (f16):   48.00 MiB"
+    },
+    {
+      "url": "https://github.com/ggml-org/llama.cpp/issues/19981",
+      "retrieved_at": "2026-12-09",
+      "excerpt": "llama_kv_cache_iswa: creating     SWA KV cache, size = 768 cells"
+    },
+    {
+      "url": "https://github.com/ggml-org/llama.cpp/issues/19981",
+      "retrieved_at": "2026-12-09",
+      "excerpt": "llama_kv_cache: size =   18.00 MiB (   768 cells,  12 layers,  1/1 seqs), K (f16):    9.00 MiB, V (f16):    9.00 MiB"
+    },
+    {
+      "url": "https://github.com/ggml-org/llama.cpp/blob/d2640767401fd480bd939b18209b460b57a648a4/src/llama-kv-cache-iswa.cpp",
+      "retrieved_at": "2026-12-09",
+      "excerpt": "L73 uint32_t size_swa = GGML_PAD(std::min(size_base, hparams.n_swa*(unified ? n_seq_max : 1) + n_ubatch), 256);"
+    }
+  ]
+}

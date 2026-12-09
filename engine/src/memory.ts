@@ -156,14 +156,16 @@ export function kvCacheBytes(
   sequences = 1,
   kvDtype: KvDtype = "f16",
   indexerDtype: IndexerDtype = kvDtype,
+  nUbatch?: number,
 ): number {
-  return layerMemory(m, contextTokens, sequences, kvDtype, indexerDtype).reduce((s, l) => s + l.kv_cache_bytes, 0);
+  return layerMemory(m, contextTokens, sequences, kvDtype, indexerDtype, nUbatch).reduce((s, l) => s + l.kv_cache_bytes, 0);
 }
 
 export interface LayerMemory {
   index: number;
   kind: LayerKind;
-  // Tokens held per sequence: context for full, min(context, window) for sliding, 0 for linear and KV-shared layers.
+  // Tokens held per sequence: context for full, min(context, window) for sliding (llama.cpp: padded cells / sequences,
+  // see layerMemory), 0 for linear and KV-shared layers.
   // compressed (DeepSeek-V4): raw window cells + compressed cells; ratio 0 layers are "sliding", others "full".
   tokens_cached: number;
   // KV (+ DSA indexer keys) for all sequences.
@@ -172,17 +174,30 @@ export interface LayerMemory {
   recurrent_state_bytes: number | null;
 }
 
+// llama.cpp's default -ub (common/common.h: int32_t n_ubatch = 512). Callers modelling llama.cpp pass it as nUbatch.
+export const LLAMA_DEFAULT_N_UBATCH = 512;
+
 // Per-layer view of kvCacheBytes and recurrentStateBytes (their totals are sums of this).
+// nUbatch (llama.cpp -ub) given: sliding layers hold what llama_kv_cache_iswa allocates (llama-kv-cache-iswa.cpp L73
+// @d264076), one unified stream for all sequences: GGML_PAD(min(C * S, window * S + n_ubatch), 256) cells.
+// nUbatch absent: the idealised min(C, window) per sequence (what a runtime needs at least; vLLM-style).
+// shortcut: unified KV only (llama-server's default when n_parallel is auto); with --no-kv-unified llama.cpp keeps one
+// stream per sequence of GGML_PAD(min(C, window + n_ubatch), 256) cells, upgrade when the UI exposes kv_unified.
 export function layerMemory(
   m: ModelShape,
   contextTokens: number,
   sequences = 1,
   kvDtype: KvDtype = "f16",
   indexerDtype: IndexerDtype = kvDtype,
+  nUbatch?: number,
 ): LayerMemory[] {
   const bytes = KV_BYTES[kvDtype];
   if (bytes == null) throw new EngineError(`unknown kv dtype ${kvDtype}`);
-  if (m.attention === "compressed") return dsv4Layers(m, contextTokens, sequences, bytes, indexerDtype);
+  if (nUbatch != null && !(Number.isInteger(nUbatch) && nUbatch > 0)) throw new EngineError("n_ubatch must be a positive integer");
+  if (m.attention === "compressed") {
+    if (nUbatch == null) throw new EngineError("compressed attention (DeepSeek-V4) is llama.cpp-only: n_ubatch is required");
+    return dsv4Layers(m, contextTokens, sequences, bytes, indexerDtype, nUbatch);
+  }
   const kinds = layerKinds(m);
   const idx = indexerBytesPerTokenPerLayer(m, indexerDtype);
   // Per kind, computed only for kinds that occur (a full-only model may lack head_dim), as refmodel does.
@@ -198,6 +213,10 @@ export function layerMemory(
       return { index, kind, tokens_cached: 0, kv_cache_bytes: 0, recurrent_state_bytes: rs == null ? null : rs * Math.max(1, sequences) };
     }
     if (index >= firstShared) return { index, kind, tokens_cached: 0, kv_cache_bytes: 0, recurrent_state_bytes: 0 };
+    if (kind === "sliding" && win && nUbatch != null) {
+      const cells = pad256(Math.min(contextTokens * sequences, win * sequences + nUbatch));
+      return { index, kind, tokens_cached: sequences ? cells / sequences : 0, kv_cache_bytes: per(kind) * cells, recurrent_state_bytes: 0 };
+    }
     const tokens = kind === "sliding" && win ? Math.min(contextTokens, win) : contextTokens;
     return { index, kind, tokens_cached: tokens, kv_cache_bytes: per(kind) * tokens * sequences, recurrent_state_bytes: 0 };
   });
@@ -205,21 +224,20 @@ export function layerMemory(
 
 // DeepSeek-V4 as llama.cpp allocates it (llama_kv_cache_dsv4, src/llama-kv-cache-dsv4.cpp @d264076).
 // Every cache is K-only (dsv4_make_k_only L906: one latent vector is both K and V), 1 head, -ctk type,
-// one stream per sequence. Per layer and sequence, with C = context and pad = GGML_PAD(x, 256):
+// one stream per sequence (unified_raw = false, L1262). Per layer and sequence, with C = context and pad = GGML_PAD(x, 256):
 //   raw window (every layer, L1273 + llama-kv-cache-iswa.cpp L73): pad(min(C, sliding_window + n_ubatch)) x head_dim
 //   compressed (ratio r > 0, L1377-1388): pad(max(1, ceil(C / r))) x head_dim
 //   indexer keys (r = 4 only, L1393): pad(max(1, ceil(C / 4))) x index_head_dim
 // Compressor state, f32, context-independent (L989-991, L1400-1417), 2 tensors (kv, score) each:
 //   r = 4: 8 x 2*head_dim + indexer 8 x 2*index_head_dim;  r = 128: 128 x head_dim
-// shortcut: n_ubatch = llama.cpp default 512 and n_rs_seq = 0; upgrade when the UI exposes -ub / speculative decoding.
-const LLAMA_N_UBATCH = 512;
+// shortcut: n_rs_seq = 0; upgrade when the UI exposes speculative decoding.
 const pad256 = (x: number) => Math.ceil(x / 256) * 256;
 
-function dsv4Layers(m: ModelShape, contextTokens: number, sequences: number, bytes: number, indexerDtype: IndexerDtype): LayerMemory[] {
+function dsv4Layers(m: ModelShape, contextTokens: number, sequences: number, bytes: number, indexerDtype: IndexerDtype, nUbatch: number): LayerMemory[] {
   const { head_dim: d, sliding_window: win, compress_ratios: cr, num_hidden_layers: n } = m;
   if (d == null || win == null || cr == null) throw new EngineError("compressed attention needs head_dim, sliding_window and compress_ratios");
   if (cr.length < n) throw new EngineError("compress_ratios is shorter than num_hidden_layers");
-  const raw = pad256(Math.min(contextTokens, win + LLAMA_N_UBATCH));
+  const raw = pad256(Math.min(contextTokens, win + nUbatch));
   return cr.slice(0, n).map((r, index) => {
     if (r !== 0 && r !== 4 && r !== 128) throw new EngineError(`compress ratio ${r} not supported (llama.cpp: 0, 4, 128)`);
     const comp = r ? pad256(Math.max(1, Math.ceil(contextTokens / r))) : 0;
@@ -240,7 +258,8 @@ function dsv4Layers(m: ModelShape, contextTokens: number, sequences: number, byt
 //   delta state Dk * Hv * Dv                          n_embd_s
 // shortcut: assumes n_rs_seq = 0 (no speculative-decoding rollback snapshots, which multiply the state).
 export function recurrentStateBytes(m: ModelShape, sequences = 1): number {
-  if (m.attention === "compressed") return layerMemory(m, 1, sequences).reduce((s, l) => s + l.recurrent_state_bytes!, 0);
+  // The compressor state does not depend on context or n_ubatch, so any value works here.
+  if (m.attention === "compressed") return layerMemory(m, 1, sequences, "f16", "f16", LLAMA_DEFAULT_N_UBATCH).reduce((s, l) => s + l.recurrent_state_bytes!, 0);
   const nLinear = layerKinds(m).filter((k) => k === "linear").length;
   if (nLinear === 0) return 0;
   const perLayer = recurrentStatePerLayer(m);

@@ -61,7 +61,8 @@
     },
     "kv_dtype": "f16",
     "context_tokens": 32768,
-    "sequences": 1
+    "sequences": 1,
+    "n_ubatch": 512
   },
   "expected": {
     "metric": "kv_cache_bytes",

@@ -10,7 +10,9 @@ Formulas follow the proposal ("Mô hình tính toán"):
   KV (MLA)         = L * (kv_lora_rank + qk_rope_head_dim) * bytes * T * S
   DSA indexer (deepseek_v32) adds index_head_dim keys per token per layer:
     llama.cpp stores them in the main cache type; vLLM stores fp8 + one fp32 scale per 128 ("fp8_block128")
-  sliding-window layers keep min(T, window) tokens; linear-attention layers keep no per-token KV
+  sliding-window layers keep min(T, window) tokens per sequence (idealised, when n_ubatch is not given);
+    llama.cpp (n_ubatch given, unified KV): one SWA cache of GGML_PAD(min(T*S, window*S + n_ubatch), 256) cells
+  linear-attention layers keep no per-token KV
   Gemma 4: full_attention layers cache global_head_dim-wide heads, and num_global_key_value_heads of them when
     attention_k_eq_v (no v_proj, but K and V are both cached); the last num_kv_shared_layers layers cache nothing
   decode upper bound = bandwidth / (active weight bytes + KV bytes read per token)
@@ -22,7 +24,7 @@ Formulas follow the proposal ("Mô hình tính toán"):
   Gated DeltaNet recurrent state (llama.cpp, f32, one slot per sequence, any context length):
     per linear layer = 4 bytes * [ (conv_kernel - 1) * (v_heads*v_dim + 2*k_heads*k_dim) + k_dim * v_heads*v_dim ]
   DeepSeek-V4 (attention "compressed", llama.cpp llama_kv_cache_dsv4 @d264076), K-only caches, one per sequence:
-    every layer: raw window of GGML_PAD(min(T, sliding_window + n_ubatch 512), 256) cells x head_dim
+    every layer: raw window of GGML_PAD(min(T, sliding_window + n_ubatch), 256) cells x head_dim (n_ubatch required)
     ratio r in compress_ratios (4 or 128): + GGML_PAD(max(1, ceil(T / r)), 256) cells x head_dim
     ratio 4 also: the same number of indexer-key cells x index_head_dim
     compressor state (f32, any context): 2 buffers (kv, score) of rows x width;
@@ -149,7 +151,8 @@ def _pad256(n: int) -> int:
     return -(-n // 256) * 256
 
 
-def _dsv4_layers(model: dict, context_tokens: int, sequences: int, kv_dtype: str, indexer_dtype: str) -> list[dict]:
+def _dsv4_layers(model: dict, context_tokens: int, sequences: int, kv_dtype: str, indexer_dtype: str,
+                 n_ubatch: int) -> list[dict]:
     """DeepSeek-V4 per-layer memory (see module docstring); MTP entries past num_hidden_layers are ignored."""
     for key in ("head_dim", "sliding_window", "compress_ratios"):
         if model.get(key) is None:
@@ -159,7 +162,7 @@ def _dsv4_layers(model: dict, context_tokens: int, sequences: int, kv_dtype: str
     if len(ratios) < layers:
         raise EngineError("compress_ratios shorter than num_hidden_layers")
     width = model["head_dim"]
-    window_cells = _pad256(min(context_tokens, model["sliding_window"] + 512))  # llama.cpp default n_ubatch
+    window_cells = _pad256(min(context_tokens, model["sliding_window"] + n_ubatch))
     out = []
     for i, ratio in enumerate(ratios[:layers]):
         if ratio not in (0, 4, 128):
@@ -180,8 +183,8 @@ def _dsv4_layers(model: dict, context_tokens: int, sequences: int, kv_dtype: str
 
 
 def kv_cache_bytes(model: dict, context_tokens: int, sequences: int = 1, kv_dtype: str = "f16",
-                   indexer_dtype: str | None = None) -> float:
-    return sum(l["kv_cache_bytes"] for l in layer_memory(model, context_tokens, sequences, kv_dtype, indexer_dtype))
+                   indexer_dtype: str | None = None, n_ubatch: int | None = None) -> float:
+    return sum(l["kv_cache_bytes"] for l in layer_memory(model, context_tokens, sequences, kv_dtype, indexer_dtype, n_ubatch))
 
 
 def gguf_params(model: dict, include_mtp: bool = False) -> float:
@@ -200,7 +203,7 @@ def recurrent_state_bytes(model: dict, sequences: int = 1) -> float:
     """Fixed-size Gated DeltaNet state of all linear_attention layers, as llama.cpp allocates it (f32).
     DeepSeek-V4: the compressor state of every compressed layer instead."""
     if model.get("attention") == "compressed":
-        return sum(l["recurrent_state_bytes"] for l in _dsv4_layers(model, 1, sequences, "f16", "f16"))
+        return sum(l["recurrent_state_bytes"] for l in _dsv4_layers(model, 1, sequences, "f16", "f16", 1))  # state ignores n_ubatch
     linear_layers = _layer_kinds(model).count("linear")
     if not linear_layers:
         return 0.0
@@ -217,13 +220,17 @@ def recurrent_state_bytes(model: dict, sequences: int = 1) -> float:
 
 
 def layer_memory(model: dict, context_tokens: int, sequences: int = 1, kv_dtype: str = "f16",
-                 indexer_dtype: str | None = None) -> list[dict]:
+                 indexer_dtype: str | None = None, n_ubatch: int | None = None) -> list[dict]:
     """Per-layer split of kv_cache_bytes and recurrent_state_bytes (each total is the sum of this list).
     recurrent_state_bytes is None on linear layers when the Gated DeltaNet sizes are missing."""
     if kv_dtype not in KV_BYTES:
         raise EngineError(f"unknown kv dtype {kv_dtype!r}")
+    if n_ubatch is not None and (not isinstance(n_ubatch, int) or n_ubatch < 1):
+        raise EngineError("n_ubatch must be a positive integer")
     if model.get("attention") == "compressed":
-        return _dsv4_layers(model, context_tokens, sequences, kv_dtype, indexer_dtype or kv_dtype)
+        if n_ubatch is None:
+            raise EngineError("DeepSeek-V4 compressed cache is a llama.cpp layout: give n_ubatch")
+        return _dsv4_layers(model, context_tokens, sequences, kv_dtype, indexer_dtype or kv_dtype, n_ubatch)
     kinds = _layer_kinds(model)
     owns = _owns_kv(model)
     index_bytes = indexer_key_bytes(model, indexer_dtype or kv_dtype)
@@ -241,8 +248,14 @@ def layer_memory(model: dict, context_tokens: int, sequences: int = 1, kv_dtype:
         if not owns[i]:
             out.append({"index": i, "kind": kind, "tokens_cached": 0, "kv_cache_bytes": 0.0, "recurrent_state_bytes": 0.0})
             continue
-        tokens = min(context_tokens, window) if (kind == "sliding" and window) else context_tokens
         per_token = kv_elems_per_token_per_layer(model, kind) * KV_BYTES[kv_dtype] + index_bytes
+        if kind == "sliding" and window and n_ubatch is not None:
+            # llama_kv_cache_iswa, unified: every sequence shares one SWA stream
+            total_cells = _pad256(min(context_tokens * sequences, window * sequences + n_ubatch))
+            out.append({"index": i, "kind": kind, "tokens_cached": total_cells / sequences if sequences else 0,
+                        "kv_cache_bytes": per_token * total_cells, "recurrent_state_bytes": 0.0})
+            continue
+        tokens = min(context_tokens, window) if (kind == "sliding" and window) else context_tokens
         out.append({"index": i, "kind": kind, "tokens_cached": tokens,
                     "kv_cache_bytes": per_token * tokens * sequences, "recurrent_state_bytes": 0.0})
     return out
@@ -272,12 +285,13 @@ def layer_device(il: int, n_layer: int, n_gpu_layers: int, tensor_split: list[fl
 
 
 def device_kv_cache_bytes(model: dict, device, n_gpu_layers: int, tensor_split: list[float], context_tokens: int,
-                          sequences: int = 1, kv_dtype: str = "f16", indexer_dtype: str | None = None) -> float:
+                          sequences: int = 1, kv_dtype: str = "f16", indexer_dtype: str | None = None,
+                          n_ubatch: int | None = None) -> float:
     """KV cache held by one device: each offloaded layer keeps its cache on its own device."""
     if device != "cpu" and not (0 <= device < len(tensor_split)):
         raise EngineError(f"device {device!r} not in tensor_split")
     n = int(model["num_hidden_layers"])
-    return sum(l["kv_cache_bytes"] for l in layer_memory(model, context_tokens, sequences, kv_dtype, indexer_dtype)
+    return sum(l["kv_cache_bytes"] for l in layer_memory(model, context_tokens, sequences, kv_dtype, indexer_dtype, n_ubatch)
                if layer_device(l["index"], n, n_gpu_layers, tensor_split) == device)
 
 
@@ -437,21 +451,22 @@ def evaluate(case_input: dict, metric: str) -> float:
     seqs = case_input.get("sequences", 1)
     kv_dtype = case_input.get("kv_dtype", "f16")
     idx_dtype = case_input.get("indexer_dtype")
+    ub = case_input.get("n_ubatch")  # llama.cpp -ub; None = idealised sliding window
     if metric == "kv_cache_bytes":
-        return kv_cache_bytes(model, ctx, seqs, kv_dtype, idx_dtype)
+        return kv_cache_bytes(model, ctx, seqs, kv_dtype, idx_dtype, ub)
     if metric == "weights_bytes":
         return weights_bytes(gguf_params(model, case_input.get("include_mtp", False)), case_input["weight_bpw"])
     if metric == "recurrent_state_bytes":
         return recurrent_state_bytes(model, seqs)
     if metric in ("layer_kv_cache_bytes", "layer_recurrent_state_bytes"):
-        layer = layer_memory(model, ctx, seqs, kv_dtype, idx_dtype)[case_input["layer_index"]]
+        layer = layer_memory(model, ctx, seqs, kv_dtype, idx_dtype, ub)[case_input["layer_index"]]
         value = layer[metric.removeprefix("layer_")]
         if value is None:
             raise EngineError("linear_attention layer needs the Gated DeltaNet sizes")
         return value
     if metric == "device_kv_cache_bytes":
         return device_kv_cache_bytes(model, case_input["device"], case_input["n_gpu_layers"], case_input["tensor_split"],
-                                     ctx, seqs, kv_dtype, idx_dtype)
+                                     ctx, seqs, kv_dtype, idx_dtype, ub)
     if metric == "device_weights_bytes":
         return device_weights_bytes(model, case_input["device"], case_input["n_gpu_layers"], case_input["tensor_split"],
                                     case_input["weight_bpw"])
@@ -459,7 +474,7 @@ def evaluate(case_input: dict, metric: str) -> float:
         return weights_bytes(active_params(model), case_input["weight_bpw"])
     if metric == "decode_tokens_per_s":
         w = weights_bytes(active_params(model), case_input["weight_bpw"])
-        kv = kv_cache_bytes(model, ctx, seqs, kv_dtype, idx_dtype)
+        kv = kv_cache_bytes(model, ctx, seqs, kv_dtype, idx_dtype, ub)
         fit = case_input.get("decode_fit")
         if fit is None:
             raise EngineError("no decode fit available for this runtime/hardware/quant")

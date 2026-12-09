@@ -51,9 +51,10 @@ export function deviceMemory(
   sequences = 1,
   kvDtype: KvDtype = "f16",
   indexerDtype: IndexerDtype = kvDtype,
+  nUbatch?: number,
 ): DeviceMemory[] {
   const split = splitLayers(m.num_hidden_layers, nGpuLayers, tensorSplit);
-  const mem: LayerMemory[] = layerMemory(m, contextTokens, sequences, kvDtype, indexerDtype);
+  const mem: LayerMemory[] = layerMemory(m, contextTokens, sequences, kvDtype, indexerDtype, nUbatch);
   const devices: Device[] = ["cpu", ...tensorSplit.map((_, i) => i)];
   return devices.map((device) => {
     const own = mem.filter((l) => split.layers[l.index] === device);

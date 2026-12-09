@@ -22,7 +22,8 @@
     "layer_index": 1,
     "kv_dtype": "f16",
     "context_tokens": 300,
-    "sequences": 2
+    "sequences": 2,
+    "n_ubatch": 512
   },
   "expected": {
     "metric": "layer_kv_cache_bytes",

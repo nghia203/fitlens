@@ -2,7 +2,7 @@
 // No speed formula here: the ceiling is decodeUpperBoundTps, the prediction decodeTps with a fit from data.json.
 // buildRoofline runs in the worker; the text helpers run on the main thread.
 import {
-  activeParams, asRange, decodeTps, decodeUpperBoundTps, errFor, kvCacheBytes, weightsBytes,
+  activeParams, asRange, decodeTps, decodeUpperBoundTps, errFor, kvCacheBytes, LLAMA_DEFAULT_N_UBATCH, weightsBytes,
   type DecodeFit, type KvDtype, type ModelShape, type Range, type RelErr,
 } from "../../engine/src/memory.ts";
 import { field, fmtRange, rangeText, relErrInput, shapeOf, UNVERIFIED, type DecodeFitRec, type Detail, type Input, type UiData, type Unit } from "./fitbar.ts";
@@ -53,7 +53,7 @@ export function rooflineInput(d: UiData, c: RooflineConfig): RooflineInput {
 export function buildRoofline(i: RooflineInput, samples = 64): Roofline {
   const fit = i.fit ?? { a: 1, b_s: 0 };
   const w = asRange(weightsBytes(activeParams(i.model), i.weightBpw), errFor(i.relErr, "weights"));
-  const kvAt = (ctx: number) => asRange(kvCacheBytes(i.model, ctx, 1, KV_DTYPE), errFor(i.relErr, "kv"));
+  const kvAt = (ctx: number) => asRange(kvCacheBytes(i.model, ctx, 1, KV_DTYPE, KV_DTYPE, LLAMA_DEFAULT_N_UBATCH) /* shortcut: llama.cpp default -ub, see fitInput */, errFor(i.relErr, "kv"));
   // More bytes = lower ceiling: the ceiling's low end uses the high end of the byte ranges.
   const upperAt = (kv: Range): Range => ({
     low: decodeUpperBoundTps(w.high, kv.high, i.bandwidthGBs),

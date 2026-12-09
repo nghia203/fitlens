@@ -27,6 +27,9 @@ from common import ROOT, iter_data_files, load_json, load_policy  # noqa: E402
 REPORTS = ROOT / "reports"
 TS_METRICS = {"kv_cache_bytes", "recurrent_state_bytes", "layer_kv_cache_bytes", "layer_recurrent_state_bytes", "device_kv_cache_bytes", "device_weights_bytes", "weights_bytes", "active_weights_bytes", "vllm_kv_pool_blocks", "vllm_users_served", "vllm_decode_tokens_per_s_per_user", "decode_tokens_per_s"}
 GATE1_MIN_MEMORY_CASES = 30
+# shortcut: llama.cpp's default -ub; measured logs and llama-bench runs are assumed to use it (none of the current
+# measured cases has sliding layers, so it changes no number). Upgrade: record n_ubatch in each measured case.
+LLAMA_DEFAULT_N_UBATCH = 512
 
 
 def run_ts(jobs: list[dict]) -> dict:
@@ -145,7 +148,7 @@ def decode_fit(runtime: dict, group: tuple[str, str], quant: str, policy: dict, 
             bw = resolve_bandwidth(b["hardware_id"])
             ctx = (b.get("settings") or {}).get("gen_tokens", 0) // 2  # llama-bench tg starts from an empty cache
             read = (refmodel.weights_bytes(refmodel.active_params(model), resolve_bpw(b["quant"]))
-                    + refmodel.kv_cache_bytes(model, ctx, 1, "f16"))
+                    + refmodel.kv_cache_bytes(model, ctx, 1, "f16", None, LLAMA_DEFAULT_N_UBATCH))
         except refmodel.EngineError:
             continue
         xs.append(read / (bw * 1e9))
@@ -173,6 +176,8 @@ def decode_fit_leave_one_out(case: dict, policy: dict) -> dict | None:
 def resolve_case_input(case: dict, policy: dict) -> dict:
     """Fill model shape, bandwidth and bpw from data/ when the case references profiles."""
     inp = dict(case["input"])
+    if case["kind"] in ("memory", "speed") and inp.get("runtime") == "llama-cpp":
+        inp.setdefault("n_ubatch", LLAMA_DEFAULT_N_UBATCH)
     if "ref" in inp.get("model", {}):
         inp["model"] = resolve_model(inp["model"]["ref"])
     if case["expected"]["metric"].endswith("_per_s"):
