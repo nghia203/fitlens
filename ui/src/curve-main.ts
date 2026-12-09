@@ -1,6 +1,6 @@
 import type { KvDtype } from "../../engine/src/memory.ts";
 import { clampContext, buildView, fitInput, fmt, UNVERIFIED, type Config, type Detail, type UiData, type Unit, type View, renderWarning, warnTag } from "./fitbar.ts";
-import { TITLE, type CurveResult } from "./curve.ts";
+import { maxContextText, tok, TITLE, type CurveResult } from "./curve.ts";
 import { applyTheme, type Part, type ThemeName } from "./theme.ts";
 
 const SVG = "http://www.w3.org/2000/svg";
@@ -17,7 +17,6 @@ function svg(tag: string, attrs: Record<string, string | number>, text?: string)
   return e;
 }
 const statusText = (s?: string) => (s === "provisional" ? UNVERIFIED : s === "verified" ? "đã xác minh" : s ?? "");
-const tok = (n: number) => (n >= 1024 ? `${+(n / 1024).toFixed(1)}K` : String(n));
 
 const worker = new Worker(new URL("./worker.js", import.meta.url), { type: "module" });
 let reqId = 0;
@@ -104,11 +103,9 @@ async function update() {
 
 function render(c: CurveResult, v: View) {
   const { max, points, xMax } = c;
-  const verdict = max.low == null ? "no_fit" : max.capped ? "fits" : "tight";
+  const { verdict, text } = maxContextText(max);
   $("verdict").dataset.verdict = verdict;
-  $("verdict").textContent = (max.low == null ? "Không vừa ngay cả với 1 token context"
-    : max.capped ? `Vừa đủ cho toàn bộ context của model (${tok(max.modelMax)} token) — bộ nhớ không phải giới hạn`
-    : `Context tối đa: khoảng ${tok(max.typical!)} token (${max.high == null ? "cận trên của dải sai số đã không vừa" : `từ ${tok(max.high)}`} đến ${tok(max.low)} token theo dải sai số)`)
+  $("verdict").textContent = text
     + (v.unverified ? ` — dùng dữ liệu ${UNVERIFIED}` : "") + ctxNote;
 
   const W = 800, H = 380, L = 84, R = 16, T = 16, B = 40;
