@@ -17,3 +17,12 @@ Trạng thái hồ sơ: `candidate`. Revision ghim: `314113f8a7dadb388215396ba5f
 - Người sửa tool: đếm tensor `I8` đóng gói FP4 (theo `expert_dtype` / `quantization_config`) là 2 tham số mỗi byte; nhận diện `compress_ratios` là kiểu attention riêng (không phải `mqa`).
 - `/add-architecture deepseek_v41_text`: engine-engineer viết golden case `formula` cho KV cache nén theo `compress_ratios` + cache indexer + cửa sổ trượt, sửa cả `engine/src` và `tools/refmodel.py`, rồi thêm vào `engine/supported.json`.
 - Sau đó chạy lại `uv run python3 tools/hf_fetch.py profile deepseek-ai/DeepSeek-V4.1-Flash --write`.
+
+## Cập nhật 2026-12-09
+
+Engine đã hỗ trợ `deepseek_v41_text` (bộ nhớ KV theo nguồn llama.cpp @c09e86b, golden `provisional` suy từ mã nguồn, chưa có log đo thật). Hồ sơ vẫn `candidate` vì còn các lỗi đếm trọng số, cần sửa trước khi `--write`:
+
+1. Bảng engram (`layers.{1,14}.engram.embed`, 196,6B tham số, 26% `params_language`) bị đếm như trọng số thường. llama.cpp nạp lazy, nên `params_active` (214,7B) và VRAM trọng số bị phóng đại; tốc độ decode ước lượng chậm khoảng 10 lần.
+2. `params_language` lẫn vision tower (411,8M), aligner (73,4M) và `image_*`; converter loại các phần này.
+3. Ghi chú `params_mtp` sai cho V4.1: đầu DSpark (14,2B) nằm ở GGUF `--dspark` riêng.
+4. `params_per_layer` chưa sinh được (tensor `aligner.w1.bias` chưa được phân loại).

@@ -89,7 +89,22 @@ export function layerDetails(d: UiData, c: LayerConfig, r: LayersResult, index: 
 
   // DeepSeek-V4: engine dsv4Layers (llama.cpp llama_kv_cache_dsv4), one K-only latent vector per cell.
   const ratio = (m.fields.compress_ratios?.value as number[] | undefined)?.[index];
-  const v4: Detail[] = m.attention !== "compressed" ? [] : [{
+  // DeepSeek-V4.1: only kv source layers own compressed cells (head_dim + index_head_dim wide); others read the nearest source.
+  const sources = m.fields.kv_source_layer_ids?.value as number[] | undefined;
+  const src = sources && ratio ? Math.max(...sources.filter((s) => s <= index)) : undefined;
+  const v41: Detail[] = m.attention !== "compressed" || !sources ? [] : [{
+    title: `KV cache của layer ${index}: ${fmtSpan(l.kv, unit)}`,
+    formula: `kv = (pad256(min(context, sliding_window + ${c.ub ?? LLAMA_DEFAULT_N_UBATCH})) × head_dim`
+      + `${src === index ? ` + pad256(ceil(context / r)) × (head_dim + index_head_dim)` : ""}) × bytes(kv_dtype) × sequences; r = compress_ratios[${index}] = ${ratio}`
+      + `${!ratio ? " (0: chỉ có cửa sổ trượt)" : src === index ? " (layer nguồn KV)" : ` (đọc cache nén của layer ${src}, không giữ ô nén riêng)`}; ô cache = ${l.tokens}`,
+    inputs: [{ name: `compress_ratios[${index}]`, value: String(ratio), status: m.fields.compress_ratios?.status, sources: m.fields.compress_ratios?.sources },
+      ...fields("kv_source_layer_ids", "head_dim", "sliding_window", ...(src === index ? ["index_head_dim"] : [])),
+      { name: "kv_dtype", value: c.kv, note: "byte/phần tử theo engine KV_BYTES (định dạng khối llama.cpp)" },
+      { name: "context_tokens", value: String(c.ctx) }, ...run],
+    note: "DeepSeek-V4.1 trong llama.cpp: mỗi ô giữ một vector latent dùng chung cho K và V; key của indexer nằm cạnh nó trong cùng ô. "
+      + `Bộ nén (chỉ ở layer nguồn KV) giữ thêm trạng thái f32 cố định mỗi chuỗi: ${l.recurrent ? fmtSpan(l.recurrent, unit) : "0"} ở layer này. Chưa tính bảng Engram và đầu DSpark.`,
+  }];
+  const v4: Detail[] = m.attention !== "compressed" || sources ? v41 : [{
     title: `KV cache của layer ${index}: ${fmtSpan(l.kv, unit)}`,
     formula: `kv = (pad256(min(context, sliding_window + 512)) + pad256(ceil(context / r))) × head_dim × bytes(kv_dtype) × sequences`
       + `${ratio === 4 ? " + pad256(ceil(context / 4)) × index_head_dim × bytes(kv_dtype) × sequences" : ""}; r = compress_ratios[${index}] = ${ratio}`
@@ -165,8 +180,10 @@ export function isUnverified(d: UiData, c: LayerConfig): boolean {
 }
 
 export function summary(r: LayersResult, unit: Unit, unverified: boolean): string {
-  // DeepSeek-V4 layers are not "full attention": name them by compression (CSA = ratio 4 with indexer, HCA = ratio 128).
-  const label = (l: Layer) => l.ratio === undefined ? KIND_LABEL[l.kind] : l.ratio === 0 ? "chỉ cửa sổ trượt (không nén)" : `nén ${l.ratio}${l.ratio === 4 ? " + indexer (CSA)" : " (HCA)"}`;
+  // DeepSeek-V4 layers are not "full attention": name them by compression (V4: CSA = ratio 4 with indexer, HCA = ratio 128).
+  // DeepSeek-V4.1 (llama.cpp): ratio 2 fills the CSA slot, ratio 1 the HCA slot, both with the index key beside the latent.
+  const kind: Record<number, string> = { 4: " + indexer (CSA)", 128: " (HCA)", 2: " (CSA, V4.1)", 1: " (HCA, V4.1)" };
+  const label = (l: Layer) => l.ratio === undefined ? KIND_LABEL[l.kind] : l.ratio === 0 ? "chỉ cửa sổ trượt (không nén)" : `nén ${l.ratio}${kind[l.ratio] ?? ""}`;
   const count = (["full", "sliding", "linear"] as const).flatMap((k) => {
     const n = new Map<string, number>();
     for (const l of r.layers) if (l.kind === k) n.set(label(l), (n.get(label(l)) ?? 0) + 1);

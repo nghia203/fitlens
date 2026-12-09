@@ -104,6 +104,24 @@ test("view 4 DeepSeek-V4: per-layer compressed formula, totals match formula-dee
   assert.match(swa.formula, /r = compress_ratios\[0\] = 0 \(0: chỉ có cửa sổ trượt\)/);
 });
 
+test("view 4 DeepSeek-V4.1: kv source layers own compressed cells, totals match formula-deepseek-v41-flash-llamacpp-f16-32k", () => {
+  const g = read("data/golden/formula-deepseek-v41-flash-llamacpp-f16-32k.json");
+  // No V4.1 model profile yet: fields straight from the golden input, sourced by the golden case.
+  const fields = Object.fromEntries(Object.entries(g.input.model).filter(([k]) => k !== "attention")
+    .map(([k, v]) => [k, { value: v, status: "provisional", sources: g.sources }]));
+  const id = "deepseek-ai/DeepSeek-V4.1-Flash";
+  const d: UiData = { ...data, models: [{ id, status: "provisional", attention: "compressed", fields: { ...fields, params_total: { value: 1e9, status: "provisional", sources: g.sources } } } as never] };
+  const c: LayerConfig = { model: id, quant: "Q8_0", kv: g.input.kv_dtype, ctx: g.input.context_tokens, seq: g.input.sequences };
+  const res = buildLayers(layersInput(d, c));
+  assert.equal(res.kv.typical, g.expected.value);
+  assert.equal(summary(res, "GB", false), "40 layer: 18 nén 2 (CSA, V4.1), 20 nén 1 (HCA, V4.1), 2 chỉ cửa sổ trượt (không nén)");
+  const [own] = layerDetails(d, c, res, 8, "GB");
+  assert.match(own.formula, /\(head_dim \+ index_head_dim\).*\(layer nguồn KV\)/);
+  const [borrow] = layerDetails(d, c, res, 9, "GB");
+  assert.match(borrow.formula, /đọc cache nén của layer 8/);
+  assert.doesNotMatch(borrow.formula, /index_head_dim/);
+});
+
 test("view 4 -ub control: Gemma-4-31B at -ub 1024 reproduces the real llama.cpp log (#21690), the default 512 does not", () => {
   const g = read("data/golden/formula-gemma4-31b-swa-llamacpp-ub1024-q4-0-128k.json");
   const m = read("data/models/google--gemma-4-31b-it.json");

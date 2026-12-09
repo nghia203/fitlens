@@ -2,7 +2,7 @@
 // Pure functions, no I/O, no UI imports. Runs in a Web Worker in the product.
 // tools/refmodel.py is an independent Python implementation; CI fails if they disagree.
 
-// compressed = DeepSeek-V4 (deepseek_v4): per-layer compress_ratios, see dsv4Layer.
+// compressed = DeepSeek-V4 (deepseek_v4) and V4.1 (deepseek_v41_text): per-layer compress_ratios, see dsv4Layers.
 export type Attention = "mha" | "gqa" | "mqa" | "mla" | "hybrid" | "compressed";
 export type KvDtype = "f32" | "f16" | "bf16" | "fp8" | "q8_0" | "q4_0";
 
@@ -19,6 +19,9 @@ export interface ModelShape {
   // DeepSeek-V4: compression ratio per layer (0 = sliding window only, 4 = CSA + indexer, 128 = HCA).
   // config.json lists the MTP layers too; only the first num_hidden_layers entries are used.
   compress_ratios?: number[];
+  // DeepSeek-V4.1 (ratios 0 / 2 / 1): only these layers own compressed KV; every other compressed layer reads the
+  // latest source at or before it. Its presence selects the V4.1 layout in dsv4Layers.
+  kv_source_layer_ids?: number[];
   sliding_window?: number | null;
   layer_types?: string[];
   // Gemma 4 (gemma4_text): full_attention layers use their own head size, and their own KV head count
@@ -166,7 +169,7 @@ export interface LayerMemory {
   kind: LayerKind;
   // Tokens held per sequence: context for full, min(context, window) for sliding (llama.cpp: padded cells / sequences,
   // see layerMemory), 0 for linear and KV-shared layers.
-  // compressed (DeepSeek-V4): raw window cells + compressed cells; ratio 0 layers are "sliding", others "full".
+  // compressed (DeepSeek-V4): raw window cells + compressed cells (V4.1: only on kv source layers); ratio 0 layers are "sliding", others "full".
   tokens_cached: number;
   // KV (+ DSA indexer keys) for all sequences.
   kv_cache_bytes: number;
@@ -222,22 +225,46 @@ export function layerMemory(
   });
 }
 
-// DeepSeek-V4 as llama.cpp allocates it (llama_kv_cache_dsv4, src/llama-kv-cache-dsv4.cpp @d264076).
+// DeepSeek-V4 / V4.1 as llama.cpp allocates it (llama_kv_cache_dsv4, src/llama-kv-cache-dsv4.cpp @c09e86b, same lines as @d264076).
 // Every cache is K-only (dsv4_make_k_only L906: one latent vector is both K and V), 1 head, -ctk type,
 // one stream per sequence (unified_raw = false, L1262). Per layer and sequence, with C = context and pad = GGML_PAD(x, 256):
 //   raw window (every layer, L1273 + llama-kv-cache-iswa.cpp L73): pad(min(C, sliding_window + n_ubatch)) x head_dim
+// V4 (ratios 0 / 4 / 128):
 //   compressed (ratio r > 0, L1377-1388): pad(max(1, ceil(C / r))) x head_dim
 //   indexer keys (r = 4 only, L1393): pad(max(1, ceil(C / 4))) x index_head_dim
-// Compressor state, f32, context-independent (L989-991, L1400-1417), 2 tensors (kv, score) each:
-//   r = 4: 8 x 2*head_dim + indexer 8 x 2*index_head_dim;  r = 128: 128 x head_dim
+//   compressor state, f32, context-independent (L989-991, L1400-1417), 2 tensors (kv, score) each:
+//     r = 4: 8 x 2*head_dim + indexer 8 x 2*index_head_dim;  r = 128: 128 x head_dim
+// V4.1 (kv_source_layer_ids given, ratios 0 / 2 / 1; L1280-1341, models/deepseek41.cpp L47-65):
+//   only kv source layers own compressed cells, pad(max(1, ceil(C / r))) x (head_dim + index_head_dim) (index K stored
+//   next to the KV, no separate indexer cache); other compressed layers read their source and hold the raw window only.
+//   compressor state on kv sources only: 2 tensors of r x head_dim f32 (no overlap, no indexer compressor).
 // shortcut: n_rs_seq = 0; upgrade when the UI exposes speculative decoding.
+// shortcut: V4.1 on one device; a layer split adds a mirror of a source's cache on each other device that reads it (L1306-1330).
 const pad256 = (x: number) => Math.ceil(x / 256) * 256;
 
 function dsv4Layers(m: ModelShape, contextTokens: number, sequences: number, bytes: number, indexerDtype: IndexerDtype, nUbatch: number): LayerMemory[] {
-  const { head_dim: d, sliding_window: win, compress_ratios: cr, num_hidden_layers: n } = m;
+  const { head_dim: d, sliding_window: win, compress_ratios: cr, num_hidden_layers: n, kv_source_layer_ids: src } = m;
   if (d == null || win == null || cr == null) throw new EngineError("compressed attention needs head_dim, sliding_window and compress_ratios");
   if (cr.length < n) throw new EngineError("compress_ratios is shorter than num_hidden_layers");
   const raw = pad256(Math.min(contextTokens, win + nUbatch));
+  const s = Math.max(1, sequences);
+  if (src) {
+    if (m.index_head_dim == null) throw new EngineError("DeepSeek-V4.1 needs index_head_dim");
+    const width = d + m.index_head_dim;
+    let last = -1;
+    return cr.slice(0, n).map((r, index) => {
+      if (src.includes(index)) last = index;
+      if (r !== 0 && r !== 1 && r !== 2) throw new EngineError(`compress ratio ${r} not supported (llama.cpp DeepSeek-V4.1: 0, 1, 2)`);
+      if (r && (last < 0 || cr[last] !== r)) throw new EngineError(`layer ${index}: ratio ${r} without a kv source of the same ratio`);
+      const own = r > 0 && last === index;
+      const comp = own ? pad256(Math.max(1, Math.ceil(contextTokens / r))) : 0;
+      return {
+        index, kind: r ? "full" : "sliding", tokens_cached: raw + comp,
+        kv_cache_bytes: (raw * d + comp * width) * bytes * sequences,
+        recurrent_state_bytes: own ? 2 * r * d * 4 * s : 0,
+      };
+    });
+  }
   return cr.slice(0, n).map((r, index) => {
     if (r !== 0 && r !== 4 && r !== 128) throw new EngineError(`compress ratio ${r} not supported (llama.cpp: 0, 4, 128)`);
     const comp = r ? pad256(Math.max(1, Math.ceil(contextTokens / r))) : 0;
@@ -247,7 +274,7 @@ function dsv4Layers(m: ModelShape, contextTokens: number, sequences: number, byt
     return {
       index, kind: r ? "full" : "sliding", tokens_cached: raw + comp,
       kv_cache_bytes: ((raw + comp) * d * bytes + comp * idx) * sequences,
-      recurrent_state_bytes: state * Math.max(1, sequences),
+      recurrent_state_bytes: state * s,
     };
   });
 }

@@ -1,0 +1,125 @@
+{
+  "id": "formula-deepseek-v41-flash-llamacpp-f16-32k",
+  "kind": "formula",
+  "status": "provisional",
+  "note": "NGUỒN: suy ra từ mã nguồn llama.cpp @c09e86b, KHÔNG phải số đo (chưa tìm thấy log llama.cpp thật của DeepSeek-V4.1 có dòng llama_kv_cache size). Hình DeepSeek-V4.1-Flash (deepseek_v41_text), llama_kv_cache_dsv4 với is_v41, f16, 32768 token, 1 chuỗi, n_ubatch 512, 1 GPU (không mirror). GGUF chính có 40 layer (DSpark/MTP không được convert vào GGUF chính); compress_ratios có 43 phần tử, chỉ dùng 40 đầu: 2 layer tỷ lệ 0, 18 layer tỷ lệ 2 (layer 2-19), 20 layer tỷ lệ 1 (layer 20-39). Mỗi layer nén đọc cache của nguồn KV gần nhất <= nó (kv_source_layer_ids [2, 8, 14, 20]); chỉ layer nguồn có ô nén. Ô nén rộng head_dim + index_head_dim = 512 + 128 = 640 (key của indexer nằm cạnh KV nén, không có cache lid riêng). (1) Cửa sổ thô mọi layer: GGML_PAD(min(32768, 128 + 512), 256) = 768 ô; 40 x 768 x 512 x 2 = 31457280. (2) CSA tỷ lệ 2, nguồn 2, 8, 14: GGML_PAD(ceil(32768/2), 256) = 16384 ô; 3 x 16384 x 640 x 2 = 62914560 (trong đó indexer 3 x 16384 x 128 x 2 = 12582912). (3) HCA tỷ lệ 1, nguồn 20: 32768 ô; 1 x 32768 x 640 x 2 = 41943040 (indexer 8388608). Tổng = 31457280 + 62914560 + 41943040 = 136314880 byte (130 MiB).",
+  "input": {
+    "model": {
+      "attention": "compressed",
+      "num_hidden_layers": 40,
+      "num_attention_heads": 64,
+      "num_key_value_heads": 1,
+      "head_dim": 512,
+      "sliding_window": 128,
+      "index_head_dim": 128,
+      "compress_ratios": [
+        0,
+        0,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        0,
+        0,
+        0
+      ],
+      "kv_source_layer_ids": [
+        2,
+        8,
+        14,
+        20
+      ]
+    },
+    "kv_dtype": "f16",
+    "context_tokens": 32768,
+    "sequences": 1,
+    "n_ubatch": 512
+  },
+  "expected": {
+    "metric": "kv_cache_bytes",
+    "value": 136314880,
+    "unit": "bytes"
+  },
+  "tolerance_pct": 0.01,
+  "sources": [
+    {
+      "url": "https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/blob/314113f8a7dadb388215396ba5fbee2c610a04d6/config.json",
+      "retrieved_at": "2026-12-09",
+      "excerpt": "text_config: model_type deepseek_v41_text, num_hidden_layers 40, num_key_value_heads 1, head_dim 512, sliding_window 128, index_head_dim 128, num_nextn_predict_layers 3, kv_source_layer_ids [2, 8, 14, 20]"
+    },
+    {
+      "url": "https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/blob/314113f8a7dadb388215396ba5fbee2c610a04d6/config.json",
+      "retrieved_at": "2026-12-09",
+      "excerpt": "compress_ratios [0, 0, 2 (x18, layers 2-19), 1 (x20, layers 20-39), 0, 0, 0]"
+    },
+    {
+      "url": "https://github.com/ggml-org/llama.cpp/blob/c09e86b49dcf6011ecbc23eca1395a17cf3db13f/src/llama-kv-cache-dsv4.cpp",
+      "retrieved_at": "2026-12-09",
+      "excerpt": "L1280 is_v41 = arch == LLM_ARCH_DEEPSEEK41; ratio_csa = is_v41 ? 2 : 4; ratio_hca = is_v41 ? 1 : 128; L1285 n_embd_comp = n_embd_head_k() + indexer_head_size (hparams_csa/hca, 1 head)"
+    },
+    {
+      "url": "https://github.com/ggml-org/llama.cpp/blob/c09e86b49dcf6011ecbc23eca1395a17cf3db13f/src/llama-kv-cache-dsv4.cpp",
+      "retrieved_at": "2026-12-09",
+      "excerpt": "L1333 is_comp_owner: ratio matches && comp_read[il] == il; L1337 is_state_owner: !is_v41 || dsv41_kv_src[il] == il; L1369 filter_lid = !is_v41 && filter_csa(il)"
+    },
+    {
+      "url": "https://github.com/ggml-org/llama.cpp/blob/c09e86b49dcf6011ecbc23eca1395a17cf3db13f/src/llama-kv-cache-dsv4.cpp",
+      "retrieved_at": "2026-12-09",
+      "excerpt": "L1262 unified_raw = false; L1273 kv_raw = llama_kv_cache_iswa(...); L1377/L1385 kv_csa / kv_hca = llama_kv_cache(..., GGML_PAD(dsv4_comp_size(kv_size, ratio), 256u), ...); L28 dsv4_comp_size = max(1, ceil(kv_size / ratio)); L906 dsv4_make_k_only"
+    },
+    {
+      "url": "https://github.com/ggml-org/llama.cpp/blob/c09e86b49dcf6011ecbc23eca1395a17cf3db13f/src/models/deepseek41.cpp",
+      "retrieved_at": "2026-12-09",
+      "excerpt": "L47-65: for each layer with ratio > 0: last_kv = latest kv_source layer <= il; ratio > 2 or source ratio mismatch -> error; dsv41_kv_src[il] = last_kv"
+    },
+    {
+      "url": "https://github.com/ggml-org/llama.cpp/blob/c09e86b49dcf6011ecbc23eca1395a17cf3db13f/conversion/deepseek41.py",
+      "retrieved_at": "2026-12-09",
+      "excerpt": "L128 supports_mtp_export = False (DSpark mtp.* is a separate --dspark GGUF); conversion/deepseek.py L557 block_count = num_hidden_layers (40)"
+    },
+    {
+      "url": "https://github.com/ggml-org/llama.cpp/blob/c09e86b49dcf6011ecbc23eca1395a17cf3db13f/src/llama-kv-cache-iswa.cpp",
+      "retrieved_at": "2026-12-09",
+      "excerpt": "L73 size_swa = GGML_PAD(min(size_base, n_swa*(unified ? n_seq_max : 1) + n_ubatch), 256)"
+    },
+    {
+      "url": "https://github.com/ggml-org/llama.cpp/blob/c09e86b49dcf6011ecbc23eca1395a17cf3db13f/src/models/deepseek4.cpp",
+      "retrieved_at": "2026-12-09",
+      "excerpt": "L60 hparams.set_swa_pattern(0) (every trunk layer is SWA; deepseek41 load_arch_hparams calls deepseek4's first)"
+    }
+  ]
+}

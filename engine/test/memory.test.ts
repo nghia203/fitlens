@@ -131,6 +131,21 @@ test("deepseek-v4 compressed attention: per-layer cells, compressor state, refus
   assert.throws(() => kvCacheBytes({ ...m, index_head_dim: undefined }, 300, 1, "f16", "f16", ub), EngineError);
 });
 
+test("deepseek-v4.1 compressed attention: only kv source layers own compressed cells and state", () => {
+  // 5 layers: ratio 2 sources 1 (read by 2), ratio 1 source 3 (read by 4); 300 tokens, 1 sequence, f16.
+  const m: ModelShape = { attention: "compressed", num_hidden_layers: 5, num_key_value_heads: 1, head_dim: 512,
+    sliding_window: 128, index_head_dim: 128, compress_ratios: [0, 2, 2, 1, 1, 0], kv_source_layer_ids: [1, 3] };
+  const ub = LLAMA_DEFAULT_N_UBATCH;
+  const raw = 512 * 512 * 2; // pad256(min(300, 640)) = 512 cells
+  assert.deepEqual(layerMemory(m, 300, 1, "f16", "f16", ub).map((l) => l.kv_cache_bytes),
+    [raw, raw + 256 * 640 * 2, raw, raw + 512 * 640 * 2, raw]);
+  assert.equal(recurrentStateBytes(m, 2), 2 * (2 * 2 * 512 * 4 + 2 * 1 * 512 * 4));
+  assert.throws(() => kvCacheBytes({ ...m, kv_source_layer_ids: [3] }, 300, 1, "f16", "f16", ub), /without a kv source/);
+  assert.throws(() => kvCacheBytes({ ...m, kv_source_layer_ids: [1] }, 300, 1, "f16", "f16", ub), /without a kv source/);
+  assert.throws(() => kvCacheBytes({ ...m, compress_ratios: [0, 4, 4, 1, 1] }, 300, 1, "f16", "f16", ub), /not supported/);
+  assert.throws(() => kvCacheBytes({ ...m, index_head_dim: undefined }, 300, 1, "f16", "f16", ub), EngineError);
+});
+
 test("llama.cpp SWA padding: n_ubatch switches sliding layers to llama_kv_cache_iswa cells", () => {
   // gpt-oss-20b shape: 12 sliding + 12 full, 2048 bytes/token/layer at f16, window 128.
   const m: ModelShape = { attention: "hybrid", num_hidden_layers: 24, num_key_value_heads: 8, head_dim: 64, sliding_window: 128,

@@ -1,0 +1,99 @@
+{
+  "id": "formula-deepseek-v41-flash-compressor-state-1seq",
+  "kind": "formula",
+  "status": "provisional",
+  "note": "NGUỒN: suy ra từ mã nguồn llama.cpp @c09e86b, KHÔNG phải số đo (chưa tìm thấy log llama.cpp thật của DeepSeek-V4.1 có dòng llama_kv_cache size). Trạng thái compressor f32 của DeepSeek-V4.1-Flash: chỉ layer nguồn KV có state (is_state_owner); V4.1 không overlap và không có compressor của indexer (lid_state rỗng). Mỗi layer nguồn: 2 tensor (kv, score) cỡ head_dim x state_size x n_stream*(1 + n_rs_seq), state_size = tỷ lệ. CSA (tỷ lệ 2, layer 2, 8, 14): 2 x 512 x 2 x 4 = 8192 byte mỗi layer -> 24576; HCA (tỷ lệ 1, layer 20): 2 x 512 x 1 x 4 = 4096. Tổng 1 chuỗi, n_rs_seq = 0: 28672 byte.",
+  "input": {
+    "model": {
+      "attention": "compressed",
+      "num_hidden_layers": 40,
+      "num_attention_heads": 64,
+      "num_key_value_heads": 1,
+      "head_dim": 512,
+      "sliding_window": 128,
+      "index_head_dim": 128,
+      "compress_ratios": [
+        0,
+        0,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        0,
+        0,
+        0
+      ],
+      "kv_source_layer_ids": [
+        2,
+        8,
+        14,
+        20
+      ]
+    },
+    "kv_dtype": "f16",
+    "context_tokens": 32768,
+    "sequences": 1
+  },
+  "expected": {
+    "metric": "recurrent_state_bytes",
+    "value": 28672,
+    "unit": "bytes"
+  },
+  "tolerance_pct": 0.01,
+  "sources": [
+    {
+      "url": "https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/blob/314113f8a7dadb388215396ba5fbee2c610a04d6/config.json",
+      "retrieved_at": "2026-12-09",
+      "excerpt": "text_config: model_type deepseek_v41_text, num_hidden_layers 40, num_key_value_heads 1, head_dim 512, sliding_window 128, index_head_dim 128, num_nextn_predict_layers 3, kv_source_layer_ids [2, 8, 14, 20]"
+    },
+    {
+      "url": "https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/blob/314113f8a7dadb388215396ba5fbee2c610a04d6/config.json",
+      "retrieved_at": "2026-12-09",
+      "excerpt": "compress_ratios [0, 0, 2 (x18, layers 2-19), 1 (x20, layers 20-39), 0, 0, 0]"
+    },
+    {
+      "url": "https://github.com/ggml-org/llama.cpp/blob/c09e86b49dcf6011ecbc23eca1395a17cf3db13f/src/llama-kv-cache-dsv4.cpp",
+      "retrieved_at": "2026-12-09",
+      "excerpt": "L1280 is_v41 = arch == LLM_ARCH_DEEPSEEK41; ratio_csa = is_v41 ? 2 : 4; ratio_hca = is_v41 ? 1 : 128; L1285 n_embd_comp = n_embd_head_k() + indexer_head_size (hparams_csa/hca, 1 head)"
+    },
+    {
+      "url": "https://github.com/ggml-org/llama.cpp/blob/c09e86b49dcf6011ecbc23eca1395a17cf3db13f/src/llama-kv-cache-dsv4.cpp",
+      "retrieved_at": "2026-12-09",
+      "excerpt": "L1333 is_comp_owner: ratio matches && comp_read[il] == il; L1337 is_state_owner: !is_v41 || dsv41_kv_src[il] == il; L1369 filter_lid = !is_v41 && filter_csa(il)"
+    }
+  ]
+}

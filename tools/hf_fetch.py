@@ -91,7 +91,7 @@ def qwen3_next_layer_types(n_layers: int, interval: int) -> list[str]:
 
 
 def detect_attention(tc: dict) -> str:
-    # DeepSeek-V4: 1 KV head, but K-only caches of a raw window + per-layer compressed entries, not MQA.
+    # DeepSeek-V4 / V4.1: 1 KV head, but K-only caches of a raw window + per-layer compressed entries, not MQA.
     if tc.get("compress_ratios"):
         return "compressed"
     if tc.get("kv_lora_rank") is not None:
@@ -291,6 +291,8 @@ def build_profile(repo: str, sha: str, cfg: dict, headers: list[dict], api_total
                      ("torch_dtype", "torch_dtype"), ("tie_word_embeddings", "tie_word_embeddings"),
                      ("kv_lora_rank", "kv_lora_rank"), ("qk_rope_head_dim", "qk_rope_head_dim"),
                      ("index_head_dim", "index_head_dim"), ("compress_ratios", "compress_ratios"),
+                     # DeepSeek-V4.1: layers owning compressed KV (the rest read the nearest source before them).
+                     ("kv_source_layer_ids", "kv_source_layer_ids"),
                      # Gated DeltaNet (linear_attention layers): sizes of the fixed per-sequence recurrent state.
                      ("linear_conv_kernel_dim", "linear_conv_kernel_dim"), ("linear_num_key_heads", "linear_num_key_heads"),
                      ("linear_key_head_dim", "linear_key_head_dim"), ("linear_num_value_heads", "linear_num_value_heads"),

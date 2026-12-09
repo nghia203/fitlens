@@ -108,6 +108,18 @@ class ParseTests(unittest.TestCase):
         self.assertEqual(rec["fields"]["compress_ratios"]["value"], [0, 4, 128, 0])
         self.assertFalse(rec["engine_supported"])  # SUPPORTED here has no "compressed"
 
+    def test_deepseek_v41_nested_text_config(self):
+        # DeepSeek-V4.1: multimodal wrapper deepseek_v41, language model in text_config with kv_source_layer_ids.
+        tc = {"model_type": "deepseek_v41_text", "num_hidden_layers": 3, "hidden_size": 1024, "num_attention_heads": 8,
+              "num_key_value_heads": 1, "head_dim": 512, "sliding_window": 128, "index_head_dim": 128,
+              "compress_ratios": [0, 2, 2, 0], "kv_source_layer_ids": [1], "max_position_embeddings": 4096}
+        cfg = {"model_type": "deepseek_v41", "text_config": tc}
+        rec = build_profile("x/y", SHA, cfg, [header(1, 512, 1024, layers=3)], None, SUPPORTED)
+        self.assertEqual(rec["architecture"]["model_type"], "deepseek_v41_text")
+        self.assertEqual(rec["architecture"]["attention"], "compressed")
+        self.assertEqual(rec["fields"]["kv_source_layer_ids"]["value"], [1])
+        self.assertEqual(rec["fields"]["num_hidden_layers"]["value"], 3)
+
     def test_dsa_index_head_dim_is_read(self):
         cfg = {"model_type": "deepseek_v32", "num_hidden_layers": 2, "hidden_size": 1024, "num_attention_heads": 8,
                "kv_lora_rank": 512, "qk_rope_head_dim": 64, "index_head_dim": 128, "max_position_embeddings": 4096}
