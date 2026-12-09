@@ -24,9 +24,10 @@ datasets:
       authors: [meta-llama, Qwen, mistralai, deepseek-ai, google, microsoft, nvidia, openai, ibm-granite, allenai]
       per_author_limit: 20
       top_downloads_limit: 50
-      pipeline_tag: text-generation
-      # Tag Hugging Face được nhận khi profile: LLM decoder thuần và LLM decoder có vision (Qwen3.5/3.6). Không nhận embedding, reranker.
-      allowed_pipeline_tags: [text-generation, image-text-to-text]
+      pipeline_tag: text-generation       # chỉ dùng khi thiếu allowed_pipeline_tags
+      # Tag Hugging Face được nhận khi discover và profile: LLM decoder thuần, LLM có vision (Qwen3.5/3.6, Gemma 4 31B) và
+      # any-to-any (Gemma 4 E2B/E4B/12B: Hub gắn tag rộng cho LLM đa phương thức nhỏ; nghia203 cho phép 2026-12-09). Không nhận embedding, reranker.
+      allowed_pipeline_tags: [text-generation, image-text-to-text, any-to-any]
       # Phạm vi model (xem docs/data-policy.md "Phạm vi dữ liệu"). Chưa tool nào áp tự động.
       released_on_or_after: 2026-01-01     # ngày tạo repo gốc trên Hugging Face
       require_open_weights: true           # tải được file trọng số công khai (kể cả repo gated cần đồng ý license)

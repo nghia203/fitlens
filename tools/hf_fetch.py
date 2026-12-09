@@ -478,11 +478,12 @@ def profile(repo: str) -> dict:
 def discover() -> dict:
     pol = load_policy()["datasets"]["models"]
     disc = pol["discovery"]
-    tag = disc.get("pipeline_tag", "text-generation")
+    # One query per allowed tag: filter= takes a single tag, and profile accepts all of allowed_pipeline_tags.
+    tags = disc.get("allowed_pipeline_tags") or [disc.get("pipeline_tag", "text-generation")]
     seen: dict[str, str | None] = {}
     queries = [f"{HUB}/api/models?author={a}&sort=lastModified&direction=-1&limit={disc['per_author_limit']}&filter={tag}"
-               for a in disc["authors"]]
-    queries.append(f"{HUB}/api/models?sort=downloads&direction=-1&limit={disc['top_downloads_limit']}&filter={tag}")
+               for a in disc["authors"] for tag in tags]
+    queries += [f"{HUB}/api/models?sort=downloads&direction=-1&limit={disc['top_downloads_limit']}&filter={tag}" for tag in tags]
     errors = []
     for q in queries:
         try:
