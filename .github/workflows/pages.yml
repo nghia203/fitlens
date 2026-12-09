@@ -28,6 +28,8 @@ jobs:
           node-version: "24"
       - run: uv sync --locked
       - run: npm ci
+      # build_ui_data.py reads the measured error ranges from this report (gitignored); without it every range falls back to the 25% gate.
+      - run: python3 tools/accuracy.py -q
       - run: npm run ui:build
       - name: Collect the site (pages + bundles + data, no sources)
         run: mkdir _site && cp ui/*.html ui/site.css ui/favicon.svg _site/ && cp -r ui/dist _site/dist

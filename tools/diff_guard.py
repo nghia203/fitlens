@@ -28,8 +28,8 @@ def git(*args: str) -> subprocess.CompletedProcess:
 
 
 def changed(base: str) -> list[tuple[str, str]]:
-    out = git("diff", "--name-status", f"{base}...HEAD").stdout.splitlines()
-    out += git("diff", "--name-status", "HEAD").stdout.splitlines()
+    out = git("diff", "--name-status", "--no-renames", f"{base}...HEAD").stdout.splitlines()
+    out += git("diff", "--name-status", "--no-renames", "HEAD").stdout.splitlines()
     out += [f"A\t{p}" for p in git("ls-files", "--others", "--exclude-standard").stdout.splitlines()]
     seen: dict[str, str] = {}
     for line in out:
