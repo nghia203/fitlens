@@ -252,6 +252,38 @@ class ParseTests(unittest.TestCase):
         self.assertIsNone(head_dim_from_tensors([h], 10))  # without n_heads we cannot split it
 
 
+NEMOTRON = {"model_type": "nemotron_h", "num_hidden_layers": 5, "hidden_size": 64, "num_attention_heads": 4,
+            "num_key_value_heads": 2, "head_dim": 16, "max_position_embeddings": 4096, "sliding_window": None,
+            "mamba_num_heads": 8, "mamba_head_dim": 4, "ssm_state_size": 16, "conv_kernel": 4, "n_groups": 2, "n_group": 1}
+NEMOTRON_HDR = {"backbone.layers.0.mixer.in_proj.weight": {"dtype": "BF16", "shape": [8, 64], "data_offsets": [0, 0]}}
+
+
+class NemotronHTest(unittest.TestCase):
+    SUP = {**SUPPORTED, "model_types_with_golden_case": ["nemotron_h"]}
+    WANT = ["mamba", "moe", "attention", "mamba", "mlp"]
+
+    def test_pattern_string_and_block_list_give_the_same_layer_types(self):
+        for cfg in ({**NEMOTRON, "hybrid_override_pattern": "ME*M-"},
+                    {**NEMOTRON, "layers_block_type": ["mamba", "moe", "attention", "mamba", "mlp"]}):
+            self.assertEqual(detect_attention(cfg), "hybrid")
+            rec = build_profile("nvidia/x", SHA, cfg, [NEMOTRON_HDR], None, self.SUP)
+            self.assertEqual(rec["architecture"]["attention"], "hybrid")
+            self.assertEqual(rec["fields"]["layer_types"]["value"], self.WANT)
+            self.assertEqual(rec["fields"]["layer_types"]["method"], "derived")
+            self.assertEqual(rec["fields"]["n_groups"]["value"], 2)  # Mamba groups, not the MoE n_group
+            self.assertEqual(rec["fields"]["mamba_num_heads"]["value"], 8)
+            self.assertFalse([n for n in rec["notes"] if "nemotron_h" in n])
+
+    def test_unknown_block_or_missing_sizes_block_the_profile(self):
+        rec = build_profile("nvidia/x", SHA, {**NEMOTRON, "hybrid_override_pattern": "ME*MX"}, [NEMOTRON_HDR], None, self.SUP)
+        self.assertNotIn("layer_types", rec["fields"])
+        self.assertEqual(rec["status"], "candidate")
+        cfg = {k: v for k, v in NEMOTRON.items() if k != "n_groups"}
+        rec = build_profile("nvidia/x", SHA, {**cfg, "hybrid_override_pattern": "ME*M-"}, [NEMOTRON_HDR], None, self.SUP)
+        self.assertTrue(any("n_groups" in n for n in rec["notes"]))
+        self.assertEqual(rec["status"], "candidate")
+
+
 class CheckTaskTest(unittest.TestCase):
     def test_rejects_embedding_and_reranker(self):
         check_task("org/llm", {"pipeline_tag": "text-generation"})

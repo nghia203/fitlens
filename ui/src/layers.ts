@@ -4,15 +4,15 @@ import {
   asRange, EngineError, errFor, kvCacheBytes, layerMemory, LLAMA_DEFAULT_N_UBATCH, recurrentStateBytes, weightParams, weightsBytes,
   type KvDtype, type LayerMemory, type ModelShape, type Part, type Range, type RelErr,
 } from "../../engine/src/memory.ts";
-import { field, memoryDetails, rangeText, relErrInput, shapeOf, UNVERIFIED, type Config, type Detail, type Input, type UiData, type Unit } from "./fitbar.ts";
+import { field, MAMBA_FIELDS, memoryDetails, rangeText, relErrInput, shapeOf, UNVERIFIED, type Config, type Detail, type Input, type UiData, type Unit } from "./fitbar.ts";
 
 export const TITLE = "Bộ nhớ nằm ở đâu trong model?";
 export const NO_LAYER_WEIGHTS = "Chưa có kích thước trọng số của từng layer: hồ sơ model chỉ có tổng, nên không chia đều và không ước đoán.";
 export const NO_RECURRENT = "chưa có (hồ sơ model thiếu kích thước linear_*)";
 
 export type LayerKind = LayerMemory["kind"];
-export const KIND_LABEL: Record<LayerKind, string> = { full: "full (toàn cục)", sliding: "sliding (cửa sổ trượt)", linear: "linear" };
-export const KIND_LETTER: Record<LayerKind, string> = { full: "F", sliding: "S", linear: "L" };
+export const KIND_LABEL: Record<LayerKind, string> = { full: "full (toàn cục)", sliding: "sliding (cửa sổ trượt)", linear: "linear", ffn: "MoE/MLP (không cache)" };
+export const KIND_LETTER: Record<LayerKind, string> = { full: "F", sliding: "S", linear: "L", ffn: "N" };
 
 export type LayerConfig = Omit<Config, "hw">;
 export interface LayersInput { model: ModelShape; weightBpw: number; kvDtype: KvDtype; contextTokens: number; sequences: number; nUbatch?: number; relErr: RelErr }
@@ -64,6 +64,7 @@ export const fmtSpan = (r: Range, unit: Unit): string =>
   r.high === 0 ? `0 ${unit}` : rangeText(fmtBytes(r.low, unit), fmtBytes(r.typical, unit), fmtBytes(r.high, unit));
 
 export function rowText(l: Layer, unit: Unit): string {
+  if (l.kind === "ffn") return "không cache";
   if (l.kind !== "linear") return `KV ${fmtSpan(l.kv, unit)}`;
   return `hồi quy ${l.recurrent ? fmtSpan(l.recurrent, unit) : "chưa có"}`;
 }
@@ -102,8 +103,9 @@ export function layerDetails(d: UiData, c: LayerConfig, r: LayersResult, index: 
       + `Bộ nén giữ thêm trạng thái f32 cố định mỗi chuỗi: ${l.recurrent ? fmtSpan(l.recurrent, unit) : "0"} ở layer này, tính vào phần trạng thái hồi quy.`,
   }];
 
-  const kv: Detail = v4.length ? v4[0] : l.kind === "linear"
-    ? { title: `KV cache của layer ${index}: ${fmtSpan(l.kv, unit)}`, formula: "layer linear_attention không giữ K/V theo token: KV = 0",
+  const kv: Detail = v4.length ? v4[0] : l.kind === "linear" || l.kind === "ffn"
+    ? { title: `KV cache của layer ${index}: ${fmtSpan(l.kv, unit)}`,
+        formula: l.kind === "ffn" ? "layer MoE/MLP chỉ có trọng số, không giữ K/V hay trạng thái: KV = 0" : `layer ${kinds![index]} không giữ K/V theo token: KV = 0`,
         inputs: type }
     : shared
     ? { title: `KV cache của layer ${index}: ${fmtSpan(l.kv, unit)}`,
@@ -116,10 +118,13 @@ export function layerDetails(d: UiData, c: LayerConfig, r: LayersResult, index: 
           { name: "context_tokens", value: String(c.ctx) }, ...run],
         note: m.fields.index_head_dim ? "Cache key của DSA indexer dùng cùng kiểu với kv_dtype (mặc định của engine)." : undefined };
 
+  const mamba = kinds?.[index] === "mamba";
   const rec: Detail[] = l.kind !== "linear" ? [] : [{
-    title: `Trạng thái hồi quy của layer ${index}: ${l.recurrent ? fmtSpan(l.recurrent, unit) : NO_RECURRENT}`,
-    formula: "state = 4 × [(K − 1) × (Hv × Dv + 2 × Hk × Dk) + Dk × Hv × Dv] × sequences (f32, không phụ thuộc context)",
-    inputs: [...type, ...fields("linear_conv_kernel_dim", "linear_num_key_heads", "linear_key_head_dim", "linear_num_value_heads", "linear_value_head_dim"), ...run],
+    title: `Trạng thái hồi quy của layer ${index}: ${l.recurrent ? fmtSpan(l.recurrent, unit) : mamba ? "chưa có (hồ sơ model thiếu kích thước Mamba2)" : NO_RECURRENT}`,
+    formula: mamba
+      ? "state = 4 × [(conv_kernel − 1) × (d_inner + 2 × n_groups × ssm_state_size) + ssm_state_size × d_inner] × sequences; d_inner = mamba_num_heads × mamba_head_dim (f32, không phụ thuộc context)"
+      : "state = 4 × [(K − 1) × (Hv × Dv + 2 × Hk × Dk) + Dk × Hv × Dv] × sequences (f32, không phụ thuộc context)",
+    inputs: [...type, ...fields(...(mamba ? MAMBA_FIELDS : ["linear_conv_kernel_dim", "linear_num_key_heads", "linear_key_head_dim", "linear_num_value_heads", "linear_value_head_dim"])), ...run],
   }];
 
   const weights: Detail = {
@@ -167,7 +172,7 @@ export function isUnverified(d: UiData, c: LayerConfig): boolean {
 export function summary(r: LayersResult, unit: Unit, unverified: boolean): string {
   // DeepSeek-V4 layers are not "full attention": name them by compression (CSA = ratio 4 with indexer, HCA = ratio 128).
   const label = (l: Layer) => l.ratio === undefined ? KIND_LABEL[l.kind] : l.ratio === 0 ? "chỉ cửa sổ trượt (không nén)" : `nén ${l.ratio}${l.ratio === 4 ? " + indexer (CSA)" : " (HCA)"}`;
-  const count = (["full", "sliding", "linear"] as const).flatMap((k) => {
+  const count = (["full", "sliding", "linear", "ffn"] as const).flatMap((k) => {
     const n = new Map<string, number>();
     for (const l of r.layers) if (l.kind === k) n.set(label(l), (n.get(label(l)) ?? 0) + 1);
     return [...n].map(([name, c]) => `${c} ${name}`);

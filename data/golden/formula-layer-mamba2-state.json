@@ -1,0 +1,106 @@
+{
+  "id": "formula-layer-mamba2-state",
+  "kind": "formula",
+  "status": "provisional",
+  "note": "Trạng thái của MỘT layer Mamba2 (layer_index 0 = 'M') trong hình Nemotron-3-Nano-30B-A3B, 2 sequence, tính tay: R = (conv_kernel-1) x (mamba_num_heads x mamba_head_dim + 2 x n_groups x ssm_state_size) = 3 x (4096 + 2048) = 18432; S = ssm_state_size x d_inner = 128 x 4096 = 524288; (18432 + 524288) x 4 byte x 2 = 4341760 byte. Layer 1 ('E', MoE) không có KV lẫn trạng thái.",
+  "input": {
+    "model": {
+      "attention": "hybrid",
+      "num_hidden_layers": 52,
+      "num_attention_heads": 32,
+      "num_key_value_heads": 2,
+      "head_dim": 128,
+      "layer_types": [
+        "mamba",
+        "moe",
+        "mamba",
+        "moe",
+        "mamba",
+        "attention",
+        "moe",
+        "mamba",
+        "moe",
+        "mamba",
+        "moe",
+        "mamba",
+        "attention",
+        "moe",
+        "mamba",
+        "moe",
+        "mamba",
+        "moe",
+        "mamba",
+        "attention",
+        "moe",
+        "mamba",
+        "moe",
+        "mamba",
+        "moe",
+        "mamba",
+        "attention",
+        "moe",
+        "mamba",
+        "moe",
+        "mamba",
+        "moe",
+        "mamba",
+        "attention",
+        "moe",
+        "mamba",
+        "moe",
+        "mamba",
+        "moe",
+        "mamba",
+        "moe",
+        "mamba",
+        "attention",
+        "moe",
+        "mamba",
+        "moe",
+        "mamba",
+        "moe",
+        "mamba",
+        "moe",
+        "mamba",
+        "moe"
+      ],
+      "mamba_num_heads": 64,
+      "mamba_head_dim": 64,
+      "ssm_state_size": 128,
+      "conv_kernel": 4,
+      "n_groups": 8
+    },
+    "layer_index": 0,
+    "kv_dtype": "f16",
+    "context_tokens": 4096,
+    "sequences": 2
+  },
+  "expected": {
+    "metric": "layer_recurrent_state_bytes",
+    "value": 4341760,
+    "unit": "bytes"
+  },
+  "tolerance_pct": 0.01,
+  "sources": [
+    {
+      "url": "https://huggingface.co/nvidia/NVIDIA-Nemotron-3-Nano-30B-A3B-BF16/blob/bf77c3174f68ad409e1c2aa60daeb46e32d1c606/config.json",
+      "retrieved_at": "2026-12-09",
+      "excerpt": "\"hybrid_override_pattern\": \"MEMEM*EMEMEM*EMEMEM*EMEMEM*EMEMEM*EMEMEMEM*EMEMEMEME\", \"num_key_value_heads\": 2, \"mamba_num_heads\": 64, \"mamba_head_dim\": 64, \"ssm_state_size\": 128, \"conv_kernel\": 4, \"n_groups\": 8, \"head_dim\": 128"
+    },
+    {
+      "url": "https://github.com/ggml-org/llama.cpp/blob/a4e4ef8d00c417297e100ffa6a021b2f77b66663/src/llama-hparams.cpp",
+      "retrieved_at": "2026-12-09",
+      "excerpt": "L239 const uint32_t n_conv = (ssm_d_conv > 0 ? ssm_d_conv - 1 : 0) * (ssm_d_inner + 2*ssm_n_group*ssm_d_state); ... L272 return ssm_d_state * ssm_d_inner;"
+    },
+    {
+      "url": "https://github.com/ggml-org/llama.cpp/blob/a4e4ef8d00c417297e100ffa6a021b2f77b66663/src/llama-memory-recurrent.cpp",
+      "retrieved_at": "2026-12-09",
+      "excerpt": "L113 const uint32_t n_rows = mem_size * (this->rs_replay ? 1 : 1 + n_rs_seq);\nL114 ggml_tensor * r = ggml_new_tensor_2d(ctx, type_r, n_embd_r, n_rows);\nL115 ggml_tensor * s = ggml_new_tensor_2d(ctx, type_s, hparams.n_embd_s(), n_rows);"
+    },
+    {
+      "url": "https://github.com/ggml-org/llama.cpp/blob/a4e4ef8d00c417297e100ffa6a021b2f77b66663/conversion/nemotron.py",
+      "retrieved_at": "2026-12-09",
+      "excerpt": "L469 # Don't use expand to calculate d_inner\nL470 self.d_inner = self.find_hparam([\"num_heads\"]) * self.d_model ... L481 self._ssm_layers = [i for i, val in enumerate(pattern) if val == \"M\"] ... L512 return [i for i, val in enumerate(pattern) if val == \"*\"]"
+    }
+  ]
+}
