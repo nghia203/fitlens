@@ -146,12 +146,29 @@ def measured_head_dim(headers: list[dict], heads: int | None, kv: int | None) ->
     return None
 
 
+def nemotron_blocks(tc: dict) -> list[str] | None:
+    """nemotron_h block kinds (mamba / attention / moe / mlp) from hybrid_override_pattern or layers_block_type;
+    None when absent, unknown or the wrong length (llama.cpp conversion/nemotron.py reads the same two keys)."""
+    raw = tc.get("hybrid_override_pattern") or tc.get("layers_block_type")
+    if not raw or len(raw) != tc.get("num_hidden_layers"):
+        return None
+    if isinstance(raw, str):
+        names = {"M": "mamba", "*": "attention", "E": "moe", "-": "mlp"}
+    else:
+        names = {"mamba": "mamba", "linear_attention": "mamba", "attention": "attention",
+                 "full_attention": "attention", "moe": "moe", "mlp": "mlp"}
+    out = [names.get(b) for b in raw]
+    return None if None in out else out
+
+
 def classify_attention(tc: dict) -> str:
     if tc.get("compress_ratios"):  # DeepSeek-V4 / V4.1
         return "compressed"
     if tc.get("kv_lora_rank") is not None:
         return "mla"
     if any(t != "full_attention" for t in tc.get("layer_types") or []):
+        return "hybrid"
+    if tc.get("hybrid_override_pattern") or tc.get("layers_block_type"):  # nemotron_h Mamba2 hybrid
         return "hybrid"
     heads = tc.get("num_attention_heads")
     kv = tc.get("num_key_value_heads", heads)
@@ -169,6 +186,15 @@ def extract(cfg: dict, headers: list[dict]) -> tuple[dict, dict, list[str]]:
         tc = {**tc, "layer_types": ["full_attention" if i % k == k - 1 else "linear_attention" for i in range(tc["num_hidden_layers"])]}
     issues: list[str] = []
     v: dict = {}
+    if tc.get("model_type") == "nemotron_h":
+        blocks = nemotron_blocks(tc)
+        if blocks is None:
+            issues.append("nemotron_h: block pattern missing, unknown or wrong length")
+        else:
+            v["layer_types"] = blocks
+        for key in ("mamba_num_heads", "mamba_head_dim", "ssm_state_size", "conv_kernel", "n_groups"):
+            if tc.get(key) is not None:
+                v[key] = tc[key]
     for key in ("num_hidden_layers", "hidden_size", "num_attention_heads", "vocab_size", "torch_dtype",
                 "tie_word_embeddings", "kv_lora_rank", "qk_rope_head_dim", "layer_types", "num_experts_per_tok",
                 "index_head_dim", "linear_conv_kernel_dim", "linear_num_key_heads", "linear_key_head_dim",

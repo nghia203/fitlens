@@ -122,6 +122,22 @@ test("view 4 DeepSeek-V4.1: kv source layers own compressed cells, totals match 
   assert.doesNotMatch(borrow.formula, /index_head_dim/);
 });
 
+test("view 4 nemotron_h: Mamba2 layers show their state formula, MoE layers cache nothing (formula-nemotron3-nano-30b-*)", () => {
+  const g = read("data/golden/formula-nemotron3-nano-30b-recurrent-llamacpp-1seq.json");
+  const { attention, ...shape } = { ...g.input.model, params_total: 1 }; // placeholder weights, none asserted
+  const fields = Object.fromEntries(Object.entries(shape).map(([k, value]) => [k, { value, status: "provisional", method: "file_metadata", sources: [] }]));
+  const d = { ...data, models: [{ id: "nemotron", status: "provisional", attention, fields }] } as UiData;
+  const c: LayerConfig = { ...cfg, model: "nemotron", ctx: 32768, seq: 1, kv: "f16" };
+  const lr = buildLayers(layersInput(d, c));
+  assert.equal(lr.recurrent!.typical, 49930240); // hand value in the golden note (log: 47.62 MiB)
+  assert.equal(summary(lr, "GB", false), "52 layer: 6 full (toàn cục), 23 linear, 23 MoE/MLP (không cache)");
+  assert.equal(rowText(lr.layers[1], "GB"), "không cache");
+  const [kv, rec] = layerDetails(d, c, lr, 0, "GB");
+  assert.match(kv.formula, /layer mamba không giữ K\/V/);
+  assert.match(rec.formula, /mamba_num_heads × mamba_head_dim/);
+  assert.match(layerDetails(d, c, lr, 1, "GB")[0].formula, /MoE\/MLP/);
+});
+
 test("view 4 -ub control: Gemma-4-31B at -ub 1024 reproduces the real llama.cpp log (#21690), the default 512 does not", () => {
   const g = read("data/golden/formula-gemma4-31b-swa-llamacpp-ub1024-q4-0-128k.json");
   const m = read("data/models/google--gemma-4-31b-it.json");

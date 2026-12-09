@@ -57,7 +57,7 @@ test("linear-attention layers hold no KV; unknown layer types are refused", () =
   const base = { attention: "hybrid" as const, num_hidden_layers: 4, num_key_value_heads: 2, head_dim: 8 };
   const lt = ["linear_attention", "linear_attention", "linear_attention", "full_attention"];
   assert.equal(kvCacheBytes({ ...base, layer_types: lt }, 10), 1 * 2 * 2 * 8 * 2 * 10);
-  assert.throws(() => kvCacheBytes({ ...base, layer_types: [...lt.slice(0, 3), "mamba"] }, 10), EngineError);
+  assert.throws(() => kvCacheBytes({ ...base, layer_types: [...lt.slice(0, 3), "conv"] }, 10), EngineError);
 });
 
 test("DSA indexer key: kv dtype by default (llama.cpp), fp8 + fp32 scale per 128 for vLLM", () => {
@@ -159,4 +159,23 @@ test("llama.cpp SWA padding: n_ubatch switches sliding layers to llama_kv_cache_
   assert.equal(layerMemory(m, 100, 1, "f16", "f16", 512)[0].tokens_cached, 256); // pad256(min(100, 640))
   assert.equal(layerMemory(m, 100, 1, "f16", "f16", 512)[1].tokens_cached, 100); // full layers unchanged
   assert.throws(() => kvCacheBytes(m, 4096, 1, "f16", "f16", 0), EngineError);
+});
+
+test("nemotron_h: Mamba2 state per layer, ffn layers cache nothing, sizes required", () => {
+  // Tiny shape: d_inner = 2 * 4 = 8, conv (3 - 1) * (8 + 2 * 1 * 2) = 24, ssm 2 * 8 = 16 -> 40 elements * 4 B = 160 B per sequence.
+  const m: ModelShape = {
+    attention: "hybrid", num_hidden_layers: 4, num_key_value_heads: 1, head_dim: 4,
+    layer_types: ["mamba", "moe", "attention", "mlp"],
+    mamba_num_heads: 2, mamba_head_dim: 4, ssm_state_size: 2, conv_kernel: 3, n_groups: 1,
+  };
+  const layers = layerMemory(m, 10, 3);
+  assert.deepEqual(layers.map((l) => l.kind), ["linear", "ffn", "full", "ffn"]);
+  assert.deepEqual(layers.map((l) => l.recurrent_state_bytes), [480, 0, 0, 0]);
+  assert.deepEqual(layers.map((l) => l.kv_cache_bytes), [0, 0, 2 * 4 * 2 * 10 * 3, 0]);
+  assert.equal(recurrentStateBytes(m, 3), 480);
+  const { n_groups: _, ...noGroups } = m;
+  assert.equal(layerMemory(noGroups, 10, 1)[0].recurrent_state_bytes, null);
+  assert.throws(() => recurrentStateBytes(noGroups), /mamba layers need/);
+  const { layer_types: __, ...noTypes } = m;
+  assert.throws(() => kvCacheBytes(noTypes, 10), /without layer_types/);
 });

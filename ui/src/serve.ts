@@ -77,6 +77,7 @@ export function perUserFormula(r: ConcurrencyResult): string {
 export function errorText(msg: string): string {
   const map: [RegExp, string][] = [
     [/sliding-window|linear-attention/, `${HYBRID} (có layer sliding-window hoặc linear attention)`],
+    [/Mamba2 hybrid/, `${HYBRID} (có layer Mamba2)`],
     [/DSA indexer/, `${HYBRID} (có cache của DSA indexer)`],
     [/KV-shared/, `${HYBRID} (có layer dùng chung KV)`],
     [/Gated DeltaNet state needs torch_dtype/, "Hồ sơ model thiếu torch_dtype (hoặc mamba_ssm_dtype): chưa tính được kích thước trạng thái Gated DeltaNet trong vLLM"],

@@ -1,0 +1,134 @@
+{
+  "id": "formula-nemotron3-nano-30b-recurrent-llamacpp-1seq",
+  "kind": "formula",
+  "status": "provisional",
+  "note": "Bằng chứng ĐO THẬT (log khởi tạo llama.cpp b8351, n_ctx 1048576), kỳ vọng = số MiB trong log (47.62, làm tròn 0,01 MiB). Log là bản GGUF Nemotron-3-Nano-30B-A3B (Unsloth UD-Q4_K_XL); hình lấy từ config.json của nvidia/NVIDIA-Nemotron-3-Nano-30B-A3B-BF16 (cùng kiến trúc, cùng số layer). Ánh xạ HF -> GGUF (conversion/nemotron.py, granite.py): ssm_d_inner = mamba_num_heads x mamba_head_dim = 64 x 64 = 4096 (KHÔNG dùng expand), ssm_n_group = n_groups = 8 (không phải n_group = 1 của MoE), ssm_d_state = ssm_state_size = 128, ssm_d_conv = conv_kernel = 4. Mỗi layer Mamba2, mỗi sequence, f32: R = (4-1) x (4096 + 2 x 8 x 128) = 18432 phần tử; S = 128 x 4096 = 524288 phần tử; (R + S) x 4 = 2170880 byte. hybrid_override_pattern có 23 'M', 6 '*', còn lại 'E' (MoE, không giữ gì). 23 layer: R = 1695744 byte (1.62 MiB), S = 48234496 byte (46.00 MiB), tổng 49930240 byte mỗi sequence. n_seq_max 1: 49930240 byte = 47.6172 MiB (log: R 1.62, S 46.00).",
+  "input": {
+    "model": {
+      "attention": "hybrid",
+      "num_hidden_layers": 52,
+      "num_attention_heads": 32,
+      "num_key_value_heads": 2,
+      "head_dim": 128,
+      "layer_types": [
+        "mamba",
+        "moe",
+        "mamba",
+        "moe",
+        "mamba",
+        "attention",
+        "moe",
+        "mamba",
+        "moe",
+        "mamba",
+        "moe",
+        "mamba",
+        "attention",
+        "moe",
+        "mamba",
+        "moe",
+        "mamba",
+        "moe",
+        "mamba",
+        "attention",
+        "moe",
+        "mamba",
+        "moe",
+        "mamba",
+        "moe",
+        "mamba",
+        "attention",
+        "moe",
+        "mamba",
+        "moe",
+        "mamba",
+        "moe",
+        "mamba",
+        "attention",
+        "moe",
+        "mamba",
+        "moe",
+        "mamba",
+        "moe",
+        "mamba",
+        "moe",
+        "mamba",
+        "attention",
+        "moe",
+        "mamba",
+        "moe",
+        "mamba",
+        "moe",
+        "mamba",
+        "moe",
+        "mamba",
+        "moe"
+      ],
+      "mamba_num_heads": 64,
+      "mamba_head_dim": 64,
+      "ssm_state_size": 128,
+      "conv_kernel": 4,
+      "n_groups": 8
+    },
+    "runtime": "llama-cpp",
+    "sequences": 1
+  },
+  "expected": {
+    "metric": "recurrent_state_bytes",
+    "value": 49933189,
+    "unit": "bytes"
+  },
+  "tolerance_pct": 0.01,
+  "sources": [
+    {
+      "url": "https://github.com/ggml-org/llama.cpp/issues/20570",
+      "retrieved_at": "2026-12-09",
+      "excerpt": "llama_memory_recurrent: size =   47.62 MiB (     1 cells,  52 layers,  1 seqs), R (f32):    1.62 MiB, S (f32):   46.00 MiB"
+    },
+    {
+      "url": "https://github.com/ggml-org/llama.cpp/issues/20570",
+      "retrieved_at": "2026-12-09",
+      "excerpt": "llama_context: n_seq_max     = 1"
+    },
+    {
+      "url": "https://huggingface.co/nvidia/NVIDIA-Nemotron-3-Nano-30B-A3B-BF16/blob/bf77c3174f68ad409e1c2aa60daeb46e32d1c606/config.json",
+      "retrieved_at": "2026-12-09",
+      "excerpt": "\"hybrid_override_pattern\": \"MEMEM*EMEMEM*EMEMEM*EMEMEM*EMEMEM*EMEMEMEM*EMEMEMEME\", \"num_key_value_heads\": 2, \"mamba_num_heads\": 64, \"mamba_head_dim\": 64, \"ssm_state_size\": 128, \"conv_kernel\": 4, \"n_groups\": 8, \"head_dim\": 128"
+    },
+    {
+      "url": "https://github.com/ggml-org/llama.cpp/blob/a4e4ef8d00c417297e100ffa6a021b2f77b66663/src/llama-hparams.cpp",
+      "retrieved_at": "2026-12-09",
+      "excerpt": "L239 const uint32_t n_conv = (ssm_d_conv > 0 ? ssm_d_conv - 1 : 0) * (ssm_d_inner + 2*ssm_n_group*ssm_d_state); ... L272 return ssm_d_state * ssm_d_inner;"
+    },
+    {
+      "url": "https://github.com/ggml-org/llama.cpp/blob/a4e4ef8d00c417297e100ffa6a021b2f77b66663/src/llama-memory-recurrent.cpp",
+      "retrieved_at": "2026-12-09",
+      "excerpt": "L113 const uint32_t n_rows = mem_size * (this->rs_replay ? 1 : 1 + n_rs_seq);\nL114 ggml_tensor * r = ggml_new_tensor_2d(ctx, type_r, n_embd_r, n_rows);\nL115 ggml_tensor * s = ggml_new_tensor_2d(ctx, type_s, hparams.n_embd_s(), n_rows);"
+    },
+    {
+      "url": "https://github.com/ggml-org/llama.cpp/blob/a4e4ef8d00c417297e100ffa6a021b2f77b66663/src/llama-model.cpp",
+      "retrieved_at": "2026-12-09",
+      "excerpt": "L3475 } else if (arch == LLM_ARCH_NEMOTRON_H || arch == LLM_ARCH_NEMOTRON_H_MOE) {\n filter_attn = [&](uint32_t il) { return !hparams.is_recr(il) && hparams.n_ff(il) == 0; };\n filter_recr = [&](uint32_t il) { return hparams.is_recr(il) && hparams.n_ff(il) == 0; };"
+    },
+    {
+      "url": "https://github.com/ggml-org/llama.cpp/blob/a4e4ef8d00c417297e100ffa6a021b2f77b66663/src/models/nemotron-h.cpp",
+      "retrieved_at": "2026-12-09",
+      "excerpt": "L15 hparams.is_recr_impl[i] = i < hparams.n_layer() && hparams.n_head_kv(i) == 0 && hparams.n_ff(i) == 0;"
+    },
+    {
+      "url": "https://github.com/ggml-org/llama.cpp/blob/a4e4ef8d00c417297e100ffa6a021b2f77b66663/conversion/nemotron.py",
+      "retrieved_at": "2026-12-09",
+      "excerpt": "L469 # Don't use expand to calculate d_inner\nL470 self.d_inner = self.find_hparam([\"num_heads\"]) * self.d_model ... L481 self._ssm_layers = [i for i, val in enumerate(pattern) if val == \"M\"] ... L512 return [i for i, val in enumerate(pattern) if val == \"*\"]"
+    },
+    {
+      "url": "https://github.com/ggml-org/llama.cpp/blob/a4e4ef8d00c417297e100ffa6a021b2f77b66663/conversion/granite.py",
+      "retrieved_at": "2026-12-09",
+      "excerpt": "L469 self.d_model = self.find_hparam([f\"{self.hparam_prefixes[0]}_head_dim\", \"hidden_size\", \"d_model\"])\nL470 self.n_group = self.find_hparam([\"n_groups\", \"num_groups\"])"
+    },
+    {
+      "url": "https://github.com/ggml-org/llama.cpp/blob/a4e4ef8d00c417297e100ffa6a021b2f77b66663/conversion/granite.py",
+      "retrieved_at": "2026-12-09",
+      "excerpt": "L532 self.gguf_writer.add_ssm_conv_kernel(self.find_hparam([\"conv_kernel\", \"d_conv\"]))\nL533 self.gguf_writer.add_ssm_state_size(self.find_hparam([\"state_size\", \"d_state\", \"state_dim\", \"ssm_state_size\"]))"
+    }
+  ]
+}

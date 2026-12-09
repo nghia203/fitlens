@@ -49,6 +49,13 @@ export interface ModelShape {
   linear_key_head_dim?: number;
   linear_num_value_heads?: number;
   linear_value_head_dim?: number;
+  // Mamba2 layers (nemotron_h, layer_types "mamba"): config.json names. llama.cpp ssm_d_inner = mamba_num_heads * mamba_head_dim
+  // (conversion/nemotron.py L470, not expand * hidden_size), ssm_n_group = n_groups (not n_group, the MoE group count).
+  mamba_num_heads?: number;
+  mamba_head_dim?: number;
+  ssm_state_size?: number;
+  conv_kernel?: number;
+  n_groups?: number;
   // config.json dtype names ("bfloat16", "float32"). vLLM sizes the Gated DeltaNet state with them.
   torch_dtype?: string;
   mamba_ssm_dtype?: string;
@@ -110,14 +117,17 @@ export function activeParams(m: ModelShape): number {
   return m.params_total;
 }
 
-type LayerKind = "full" | "sliding" | "linear";
+type LayerKind = "full" | "sliding" | "linear" | "ffn";
 
-// full/sliding attention layers cache K and V per token; linear-attention layers (Gated DeltaNet in
-// Qwen3.5/3.6) keep a fixed-size recurrent state instead, so they add nothing to the per-token KV cache.
+// full/sliding attention layers cache K and V per token; linear layers keep a fixed-size per-sequence recurrent state
+// instead (Gated DeltaNet in Qwen3.5/3.6, or Mamba2 in nemotron_h: both live in llama_memory_recurrent, f32, no per-token KV).
+// nemotron_h "attention" layers are full attention (no sliding window); "moe"/"mlp" layers are feed-forward only and cache
+// nothing (llama-model.cpp L3475-3481 @a4e4ef8: both filters require n_ff == 0).
 function layerKind(t: string): LayerKind {
-  if (t.includes("linear")) return "linear";
+  if (t.includes("linear") || t === "mamba") return "linear";
   if (t.includes("sliding")) return "sliding";
-  if (t.includes("full")) return "full";
+  if (t.includes("full") || t === "attention") return "full";
+  if (t === "moe" || t === "mlp") return "ffn";
   throw new EngineError(`unknown layer type ${t}`);
 }
 
@@ -127,6 +137,8 @@ function layerKinds(m: ModelShape): LayerKind[] {
     if (m.layer_types.length !== n) throw new EngineError("layer_types length must equal num_hidden_layers");
     return m.layer_types.map(layerKind);
   }
+  // nemotron_h without its derived layer_types would count every layer (Mamba2, MoE) as full attention.
+  if (m.mamba_num_heads != null) throw new EngineError("mamba_* sizes without layer_types: profile incomplete");
   if (m.sliding_window && m.attention !== "hybrid") return Array(n).fill("sliding");
   return Array(n).fill("full");
 }
@@ -168,12 +180,12 @@ export interface LayerMemory {
   index: number;
   kind: LayerKind;
   // Tokens held per sequence: context for full, min(context, window) for sliding (llama.cpp: padded cells / sequences,
-  // see layerMemory), 0 for linear and KV-shared layers.
+  // see layerMemory), 0 for linear, ffn and KV-shared layers.
   // compressed (DeepSeek-V4): raw window cells + compressed cells (V4.1: only on kv source layers); ratio 0 layers are "sliding", others "full".
   tokens_cached: number;
   // KV (+ DSA indexer keys) for all sequences.
   kv_cache_bytes: number;
-  // Gated DeltaNet (or DeepSeek-V4 compressor) state for all sequences; 0 for attention layers, null when the profile lacks the sizes.
+  // Gated DeltaNet / Mamba2 (or DeepSeek-V4 compressor) state for all sequences; 0 for attention and ffn layers, null when the profile lacks the sizes.
   recurrent_state_bytes: number | null;
 }
 
@@ -205,14 +217,15 @@ export function layerMemory(
   const idx = indexerBytesPerTokenPerLayer(m, indexerDtype);
   // Per kind, computed only for kinds that occur (a full-only model may lack head_dim), as refmodel does.
   const per = (kind: "full" | "sliding") => kvElemsPerTokenPerLayer(m, kind === "full") * bytes + idx;
-  const rs = recurrentStatePerLayer(m);
   const win = m.sliding_window ?? null;
   const shared = m.num_kv_shared_layers ?? 0;
   // All layers shared = an assistant/drafter that reads the target model's cache; not a standalone model.
   if (shared >= kinds.length) throw new EngineError("num_kv_shared_layers covers every layer: KV lives in the target model");
   const firstShared = kinds.length - shared;
   return kinds.map((kind, index) => {
+    if (kind === "ffn") return { index, kind, tokens_cached: 0, kv_cache_bytes: 0, recurrent_state_bytes: 0 };
     if (kind === "linear") {
+      const rs = recurrentStatePerLayer(m, m.layer_types![index]);
       return { index, kind, tokens_cached: 0, kv_cache_bytes: 0, recurrent_state_bytes: rs == null ? null : rs * Math.max(1, sequences) };
     }
     if (index >= firstShared) return { index, kind, tokens_cached: 0, kv_cache_bytes: 0, recurrent_state_bytes: 0 };
@@ -279,25 +292,39 @@ function dsv4Layers(m: ModelShape, contextTokens: number, sequences: number, byt
   });
 }
 
-// llama.cpp keeps the recurrent state of every linear_attention layer in f32 (type_r = type_s = GGML_TYPE_F32),
-// one slot per sequence, independent of context length (llama-memory-recurrent.cpp, llama-hparams.cpp @230c2d5):
-//   conv state  (K - 1) * (Hv * Dv + 2 * Hk * Dk)   n_embd_r
-//   delta state Dk * Hv * Dv                          n_embd_s
+// llama.cpp keeps the recurrent state of every linear layer in f32 (type_r = type_s = GGML_TYPE_F32),
+// one slot per sequence, independent of context length (llama-memory-recurrent.cpp L113-115, llama-hparams.cpp L239 / L272 @a4e4ef8):
+//   n_embd_r (conv)  (ssm_d_conv - 1) * (ssm_d_inner + 2 * ssm_n_group * ssm_d_state)
+//   n_embd_s         ssm_d_state * ssm_d_inner
+// Gated DeltaNet (conversion/qwen.py): d_conv = K, d_state = Dk, n_group = Hk, d_inner = Hv * Dv.
+// Mamba2 (nemotron_h, conversion/nemotron.py + granite.py): d_conv = conv_kernel, d_state = ssm_state_size, n_group = n_groups,
+//   d_inner = mamba_num_heads * mamba_head_dim.
 // shortcut: assumes n_rs_seq = 0 (no speculative-decoding rollback snapshots, which multiply the state).
 export function recurrentStateBytes(m: ModelShape, sequences = 1): number {
   // The compressor state does not depend on context or n_ubatch, so any value works here.
   if (m.attention === "compressed") return layerMemory(m, 1, sequences, "f16", "f16", LLAMA_DEFAULT_N_UBATCH).reduce((s, l) => s + l.recurrent_state_bytes!, 0);
-  const nLinear = layerKinds(m).filter((k) => k === "linear").length;
-  if (nLinear === 0) return 0;
-  const perLayer = recurrentStatePerLayer(m);
-  if (perLayer == null) {
-    throw new EngineError("linear_attention layers need linear_conv_kernel_dim, linear_num_key_heads, linear_key_head_dim, linear_num_value_heads, linear_value_head_dim");
-  }
-  return nLinear * perLayer * Math.max(1, sequences);
+  let total = 0;
+  layerKinds(m).forEach((k, i) => {
+    if (k !== "linear") return;
+    const t = m.layer_types![i];
+    const perLayer = recurrentStatePerLayer(m, t);
+    if (perLayer == null) {
+      throw new EngineError(t === "mamba"
+        ? "mamba layers need mamba_num_heads, mamba_head_dim, ssm_state_size, conv_kernel, n_groups"
+        : "linear_attention layers need linear_conv_kernel_dim, linear_num_key_heads, linear_key_head_dim, linear_num_value_heads, linear_value_head_dim");
+    }
+    total += perLayer;
+  });
+  return total * Math.max(1, sequences);
 }
 
-// Bytes of one linear_attention layer's state for one sequence, or null when the profile lacks the sizes.
-function recurrentStatePerLayer(m: ModelShape): number | null {
+// Bytes of one linear layer's state (layer type t) for one sequence, or null when the profile lacks the sizes.
+function recurrentStatePerLayer(m: ModelShape, t: string): number | null {
+  if (t === "mamba") {
+    const { mamba_num_heads: h, mamba_head_dim: p, ssm_state_size: n, conv_kernel: k, n_groups: g } = m;
+    if (h == null || p == null || n == null || k == null || g == null) return null;
+    return ((k - 1) * (h * p + 2 * g * n) + n * h * p) * 4;
+  }
   const { linear_conv_kernel_dim: k, linear_num_key_heads: hk, linear_key_head_dim: dk } = m;
   const { linear_num_value_heads: hv, linear_value_head_dim: dv } = m;
   if (k == null || hk == null || dk == null || hv == null || dv == null) return null;

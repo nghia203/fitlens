@@ -23,6 +23,10 @@ Formulas follow the proposal ("Mô hình tính toán"):
     (tied: + a second copy of the embedding unless the output is on the CPU)
   Gated DeltaNet recurrent state (llama.cpp, f32, one slot per sequence, any context length):
     per linear layer = 4 bytes * [ (conv_kernel - 1) * (v_heads*v_dim + 2*k_heads*k_dim) + k_dim * v_heads*v_dim ]
+  Mamba2 recurrent state (nemotron_h "mamba" layers; llama.cpp @a4e4ef8, f32, one slot per sequence, any context length):
+    d_inner = mamba_num_heads * mamba_head_dim
+    per mamba layer = 4 bytes * [ (conv_kernel - 1) * (d_inner + 2 * n_groups * ssm_state_size) + ssm_state_size * d_inner ]
+    nemotron_h "attention" layers are full attention; "moe" / "mlp" layers cache nothing
   DeepSeek-V4 (attention "compressed", llama.cpp llama_kv_cache_dsv4 @d264076), K-only caches, one per sequence:
     every layer: raw window of GGML_PAD(min(T, sliding_window + n_ubatch), 256) cells x head_dim (n_ubatch required)
     ratio r in compress_ratios (4 or 128): + GGML_PAD(max(1, ceil(T / r)), 256) cells x head_dim
@@ -84,16 +88,20 @@ def _layer_kinds(model: dict) -> list[str]:
             raise EngineError("layer_types length must equal num_hidden_layers")
         out = []
         for k in kinds:
-            # Linear attention (Gated DeltaNet) holds a fixed-size state, not a per-token KV cache.
-            if "linear" in k:
+            # Linear attention (Gated DeltaNet) and Mamba2 hold a fixed-size state, not a per-token KV cache.
+            if "linear" in k or k == "mamba":
                 out.append("linear")
             elif "sliding" in k:
                 out.append("sliding")
-            elif "full" in k:
+            elif "full" in k or k == "attention":
                 out.append("full")
+            elif k in ("moe", "mlp"):  # nemotron_h feed-forward-only blocks: weights, no cache
+                out.append("ffn")
             else:
                 raise EngineError(f"unknown layer type {k!r}")
         return out
+    if model.get("mamba_num_heads") is not None:
+        raise EngineError("Mamba2 sizes but no layer_types: cannot tell mamba from attention layers")
     if model.get("sliding_window") and model.get("attention") != "hybrid":
         return ["sliding"] * layers
     return ["full"] * layers
@@ -234,14 +242,29 @@ def gguf_params(model: dict, include_mtp: bool = False) -> float:
     return float(lang + model["params_mtp"])
 
 
+def _mamba2_state(model: dict) -> int:
+    """Elements of one Mamba2 layer's state for one sequence: conv window of x, B, C plus the SSM state per head."""
+    names = ("mamba_num_heads", "mamba_head_dim", "ssm_state_size", "conv_kernel", "n_groups")
+    missing = [n for n in names if model.get(n) is None]
+    if missing:
+        raise EngineError(f"mamba layers need {', '.join(missing)}")
+    heads, head_dim, d_state, kernel, groups = (model[n] for n in names)
+    d_inner = heads * head_dim
+    conv = (kernel - 1) * (d_inner + 2 * groups * d_state)  # last kernel-1 columns of the x, B, C conv inputs
+    ssm = d_state * d_inner                                  # one head_dim x d_state matrix per head
+    return conv + ssm
+
+
 def recurrent_state_bytes(model: dict, sequences: int = 1) -> float:
     """Fixed-size Gated DeltaNet state of all linear_attention layers, as llama.cpp allocates it (f32).
-    DeepSeek-V4: the compressor state of every compressed layer instead."""
+    Mamba2 layers (layer type "mamba") use _mamba2_state. DeepSeek-V4: the compressor state of every compressed layer instead."""
     if model.get("attention") == "compressed":
         return sum(l["recurrent_state_bytes"] for l in _dsv4_layers(model, 1, sequences, "f16", "f16", 1))  # state ignores n_ubatch
-    linear_layers = _layer_kinds(model).count("linear")
+    n_mamba = (model.get("layer_types") or []).count("mamba")
+    linear_layers = _layer_kinds(model).count("linear") - n_mamba
+    mamba = n_mamba * _mamba2_state(model) * 4 * max(1, sequences) if n_mamba else 0.0
     if not linear_layers:
-        return 0.0
+        return float(mamba)
     names = ("linear_conv_kernel_dim", "linear_num_key_heads", "linear_key_head_dim",
              "linear_num_value_heads", "linear_value_head_dim")
     missing = [n for n in names if model.get(n) is None]
@@ -251,7 +274,7 @@ def recurrent_state_bytes(model: dict, sequences: int = 1) -> float:
     value_width = v_heads * v_dim
     conv = (kernel - 1) * (value_width + 2 * k_heads * k_dim)  # last kernel-1 inputs of q, k, v channels
     delta = k_dim * value_width                                # one k_dim x v_dim matrix per value head
-    return float(linear_layers * (conv + delta) * 4 * max(1, sequences))
+    return float(linear_layers * (conv + delta) * 4 * max(1, sequences) + mamba)
 
 
 def layer_memory(model: dict, context_tokens: int, sequences: int = 1, kv_dtype: str = "f16",
@@ -276,9 +299,20 @@ def layer_memory(model: dict, context_tokens: int, sequences: int = 1, kv_dtype:
         state_one = None
     window = model.get("sliding_window")
     out = []
+    types = model.get("layer_types") or []
     for i, kind in enumerate(kinds):
+        if kind == "ffn":
+            out.append({"index": i, "kind": kind, "tokens_cached": 0, "kv_cache_bytes": 0.0, "recurrent_state_bytes": 0.0})
+            continue
         if kind == "linear":
-            out.append({"index": i, "kind": kind, "tokens_cached": 0, "kv_cache_bytes": 0.0, "recurrent_state_bytes": state_one})
+            if types[i] == "mamba":
+                try:
+                    state = float(_mamba2_state(model) * 4 * max(1, sequences))
+                except EngineError:
+                    state = None
+            else:
+                state = state_one
+            out.append({"index": i, "kind": kind, "tokens_cached": 0, "kv_cache_bytes": 0.0, "recurrent_state_bytes": state})
             continue
         if not owns[i]:
             out.append({"index": i, "kind": kind, "tokens_cached": 0, "kv_cache_bytes": 0.0, "recurrent_state_bytes": 0.0})
@@ -412,6 +446,8 @@ def vllm_concurrency(model: dict, weight_bpw: float, kv_dtype: str, memory_gb: f
     if model.get("index_head_dim") is not None or (model.get("num_kv_shared_layers") or 0) > 0:
         raise EngineError("DSA indexer / KV-shared layers: not modelled")
     kinds = _layer_kinds(model)
+    if "ffn" in kinds or "mamba" in (model.get("layer_types") or []):
+        raise EngineError("nemotron_h Mamba2 hybrid: vLLM cache layout not modelled")
     n_full, n_sw, n_lin = kinds.count("full"), kinds.count("sliding"), kinds.count("linear")
     if model.get("linear_conv_kernel_dim") is not None and n_lin == 0:  # Gated DeltaNet model without layer_types
         raise EngineError("linear_* fields but no linear_attention layer_types: incomplete profile")

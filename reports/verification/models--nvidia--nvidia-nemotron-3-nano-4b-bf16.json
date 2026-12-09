@@ -1,0 +1,191 @@
+{
+  "record": "data/models/nvidia--nvidia-nemotron-3-nano-4b-bf16.json",
+  "verifier": "tools/verify_hf.py",
+  "date": "2026-12-09",
+  "verdict": "agree",
+  "fields": {
+    "num_hidden_layers": {
+      "file_value": 42,
+      "extracted": 42,
+      "match": true,
+      "source_url": "https://huggingface.co/nvidia/NVIDIA-Nemotron-3-Nano-4B-BF16/tree/dfaf35de3e30f1867dd8dbc38a7fc9fb52d3914f"
+    },
+    "hidden_size": {
+      "file_value": 3136,
+      "extracted": 3136,
+      "match": true,
+      "source_url": "https://huggingface.co/nvidia/NVIDIA-Nemotron-3-Nano-4B-BF16/tree/dfaf35de3e30f1867dd8dbc38a7fc9fb52d3914f"
+    },
+    "num_attention_heads": {
+      "file_value": 40,
+      "extracted": 40,
+      "match": true,
+      "source_url": "https://huggingface.co/nvidia/NVIDIA-Nemotron-3-Nano-4B-BF16/tree/dfaf35de3e30f1867dd8dbc38a7fc9fb52d3914f"
+    },
+    "vocab_size": {
+      "file_value": 131072,
+      "extracted": 131072,
+      "match": true,
+      "source_url": "https://huggingface.co/nvidia/NVIDIA-Nemotron-3-Nano-4B-BF16/tree/dfaf35de3e30f1867dd8dbc38a7fc9fb52d3914f"
+    },
+    "torch_dtype": {
+      "file_value": "bfloat16",
+      "extracted": "bfloat16",
+      "match": true,
+      "source_url": "https://huggingface.co/nvidia/NVIDIA-Nemotron-3-Nano-4B-BF16/tree/dfaf35de3e30f1867dd8dbc38a7fc9fb52d3914f"
+    },
+    "tie_word_embeddings": {
+      "file_value": false,
+      "extracted": false,
+      "match": true,
+      "source_url": "https://huggingface.co/nvidia/NVIDIA-Nemotron-3-Nano-4B-BF16/tree/dfaf35de3e30f1867dd8dbc38a7fc9fb52d3914f"
+    },
+    "num_key_value_heads": {
+      "file_value": 8,
+      "extracted": 8,
+      "match": true,
+      "source_url": "https://huggingface.co/nvidia/NVIDIA-Nemotron-3-Nano-4B-BF16/tree/dfaf35de3e30f1867dd8dbc38a7fc9fb52d3914f"
+    },
+    "head_dim": {
+      "file_value": 128,
+      "extracted": 128,
+      "match": true,
+      "source_url": "https://huggingface.co/nvidia/NVIDIA-Nemotron-3-Nano-4B-BF16/tree/dfaf35de3e30f1867dd8dbc38a7fc9fb52d3914f"
+    },
+    "max_context": {
+      "file_value": 262144,
+      "extracted": 262144,
+      "match": true,
+      "source_url": "https://huggingface.co/nvidia/NVIDIA-Nemotron-3-Nano-4B-BF16/tree/dfaf35de3e30f1867dd8dbc38a7fc9fb52d3914f"
+    },
+    "layer_types": {
+      "file_value": [
+        "mamba",
+        "mlp",
+        "mamba",
+        "mlp",
+        "mamba",
+        "mlp",
+        "mamba",
+        "mamba",
+        "mlp",
+        "mamba",
+        "mlp",
+        "mamba",
+        "attention",
+        "mlp",
+        "mamba",
+        "mlp",
+        "mamba",
+        "attention",
+        "mlp",
+        "mamba",
+        "mlp",
+        "mamba",
+        "mlp",
+        "mamba",
+        "attention",
+        "mlp",
+        "mamba",
+        "mlp",
+        "mamba",
+        "mlp",
+        "mamba",
+        "mamba",
+        "attention",
+        "mlp",
+        "mamba",
+        "mamba",
+        "mamba",
+        "mlp",
+        "mamba",
+        "mlp",
+        "mamba",
+        "mlp"
+      ],
+      "extracted": [
+        "mamba",
+        "mlp",
+        "mamba",
+        "mlp",
+        "mamba",
+        "mlp",
+        "mamba",
+        "mamba",
+        "mlp",
+        "mamba",
+        "mlp",
+        "mamba",
+        "attention",
+        "mlp",
+        "mamba",
+        "mlp",
+        "mamba",
+        "attention",
+        "mlp",
+        "mamba",
+        "mlp",
+        "mamba",
+        "mlp",
+        "mamba",
+        "attention",
+        "mlp",
+        "mamba",
+        "mlp",
+        "mamba",
+        "mlp",
+        "mamba",
+        "mamba",
+        "attention",
+        "mlp",
+        "mamba",
+        "mamba",
+        "mamba",
+        "mlp",
+        "mamba",
+        "mlp",
+        "mamba",
+        "mlp"
+      ],
+      "match": true,
+      "source_url": "https://huggingface.co/nvidia/NVIDIA-Nemotron-3-Nano-4B-BF16/tree/dfaf35de3e30f1867dd8dbc38a7fc9fb52d3914f"
+    },
+    "mamba_num_heads": {
+      "file_value": 96,
+      "extracted": 96,
+      "match": true,
+      "source_url": "https://huggingface.co/nvidia/NVIDIA-Nemotron-3-Nano-4B-BF16/tree/dfaf35de3e30f1867dd8dbc38a7fc9fb52d3914f"
+    },
+    "mamba_head_dim": {
+      "file_value": 80,
+      "extracted": 80,
+      "match": true,
+      "source_url": "https://huggingface.co/nvidia/NVIDIA-Nemotron-3-Nano-4B-BF16/tree/dfaf35de3e30f1867dd8dbc38a7fc9fb52d3914f"
+    },
+    "ssm_state_size": {
+      "file_value": 128,
+      "extracted": 128,
+      "match": true,
+      "source_url": "https://huggingface.co/nvidia/NVIDIA-Nemotron-3-Nano-4B-BF16/tree/dfaf35de3e30f1867dd8dbc38a7fc9fb52d3914f"
+    },
+    "conv_kernel": {
+      "file_value": 4,
+      "extracted": 4,
+      "match": true,
+      "source_url": "https://huggingface.co/nvidia/NVIDIA-Nemotron-3-Nano-4B-BF16/tree/dfaf35de3e30f1867dd8dbc38a7fc9fb52d3914f"
+    },
+    "n_groups": {
+      "file_value": 8,
+      "extracted": 8,
+      "match": true,
+      "source_url": "https://huggingface.co/nvidia/NVIDIA-Nemotron-3-Nano-4B-BF16/tree/dfaf35de3e30f1867dd8dbc38a7fc9fb52d3914f"
+    },
+    "params_total": {
+      "file_value": 3973556832,
+      "extracted": 3973556832,
+      "match": true,
+      "source_url": "https://huggingface.co/nvidia/NVIDIA-Nemotron-3-Nano-4B-BF16/tree/dfaf35de3e30f1867dd8dbc38a7fc9fb52d3914f"
+    }
+  },
+  "issues": []
+}

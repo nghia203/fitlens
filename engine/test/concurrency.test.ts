@@ -113,3 +113,9 @@ test("simulateConcurrency refuses DeepSeek-V4 compressed attention", () => {
     weightBpw: 16, kvDtype: "bf16", memoryGb: 80, gpuMemoryUtilization: 0.9, users: 1, promptTokens: 10, outputTokens: 10, relErr: 0,
   }), /compressed attention/);
 });
+
+test("simulateConcurrency: refuses nemotron_h Mamba2 hybrids (vLLM layout not modelled)", () => {
+  const nemotron = { ...base.model, attention: "hybrid" as const, num_hidden_layers: 2, layer_types: ["mamba", "attention"],
+    mamba_num_heads: 2, mamba_head_dim: 4, ssm_state_size: 2, conv_kernel: 3, n_groups: 1 };
+  assert.throws(() => simulateConcurrency({ ...base, model: nemotron }), /Mamba2/);
+});

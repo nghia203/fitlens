@@ -3,7 +3,7 @@
 import { fitMemory, type FitInput } from "../../engine/src/fit.ts";
 import { asRange, errFor, LLAMA_DEFAULT_N_UBATCH, sumRanges, weightParams, weightsBytes, type Part, type Range } from "../../engine/src/memory.ts";
 import { deviceMemory, deviceWeights, type Device } from "../../engine/src/split.ts";
-import { field, fmt, memoryDetails, OVERHEAD, relErrInput, shapeOf, UNVERIFIED, type Detail, type Input, type Source, type UiData, type Unit } from "./fitbar.ts";
+import { field, fmt, memoryDetails, OVERHEAD, recurrentLayers, relErrInput, shapeOf, UNVERIFIED, type Detail, type Input, type Source, type UiData, type Unit } from "./fitbar.ts";
 import { fmtSpan, type LayerConfig } from "./layers.ts";
 
 export const TITLE = "Chia nhiều GPU hoặc offload thế nào?";
@@ -96,13 +96,13 @@ export function cellText(d: UiData, c: GridConfig, cell: Cell, unit: Unit): Cell
   const n = cell.layers.length;
   const layers = n === 0 && !cell.hasOutput ? "Không có layer nào"
     : `${n} layer${n ? ` (${spans(cell.layers)})` : ""}${cell.hasOutput ? " + layer output" : ""}`;
-  const linear = (d.models.find((m) => m.id === c.model)!.fields.layer_types?.value as string[] | undefined)?.some((t) => t.includes("linear"));
+  const linear = recurrentLayers(d.models.find((m) => m.id === c.model)!);
   return {
     name: deviceName(d, c, cell.device),
     layers,
     weights: cell.weights ? fmtSpan(cell.weights, unit) : "chưa có theo thiết bị",
     kv: fmtSpan(cell.kv, unit),
-    recurrent: !linear ? null : cell.recurrent ? fmtSpan(cell.recurrent, unit) : "chưa có (hồ sơ model thiếu kích thước linear_*)",
+    recurrent: !linear ? null : cell.recurrent ? fmtSpan(cell.recurrent, unit) : `chưa có (hồ sơ model thiếu kích thước ${linear === "mamba" ? "Mamba2" : "linear_*"})`,
     overhead: "chưa mô hình hoá",
     capacity: cell.capacity == null ? "chưa nhập" : fmt(cell.capacity, unit),
     verdict: VERDICT_TEXT[cell.verdict],
@@ -144,7 +144,7 @@ export function cellDetails(d: UiData, c: GridConfig, g: GridResult, idx: number
     kv: { ...own(total.kv), title: `KV cache trên ${t.name}: ${t.kv}`,
       inputs: [...total.kv.inputs, ...run, { name: "KV đặt theo layer", value: "llama.cpp 1579b02", sources: [KV_SOURCE] }],
       note: "KV của một layer nằm trên thiết bị giữ layer đó." },
-    recurrent: { ...own(total.recurrent), formula: total.recurrent.formula.replace("n_layer_linear", "n_layer_linear_trên_thiết_bị"),
+    recurrent: { ...own(total.recurrent), formula: total.recurrent.formula.replace(/n_layer_(linear|mamba)/, "$&_trên_thiết_bị"),
       title: `Trạng thái hồi quy trên ${t.name}: ${t.recurrent ?? "không có"}`, inputs: [...total.recurrent.inputs, ...run] },
     overhead: OVERHEAD,
     capacity: {

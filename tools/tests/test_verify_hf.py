@@ -131,5 +131,32 @@ class Compare(unittest.TestCase):
         self.assertEqual(r["verdict"], "partial")
 
 
+class NemotronH(unittest.TestCase):
+    CFG = {"model_type": "nemotron_h", "num_hidden_layers": 5, "num_attention_heads": 4, "num_key_value_heads": 2,
+           "head_dim": 16, "max_position_embeddings": 4096, "mamba_num_heads": 8, "mamba_head_dim": 4,
+           "ssm_state_size": 16, "conv_kernel": 4, "n_groups": 2, "n_group": 1}
+
+    def test_pattern_and_list_agree_with_the_curator(self):
+        from hf_fetch import build_profile  # only to cross-check; verify_hf itself never imports the curator
+        sup = {"attention": ["hybrid"], "standard_attention": [], "model_types_with_golden_case": ["nemotron_h"]}
+        for extra in ({"hybrid_override_pattern": "ME*M-"},
+                      {"layers_block_type": ["mamba", "moe", "attention", "linear_attention", "mlp"]}):
+            cfg = {**self.CFG, **extra}
+            values, arch, issues = extract(cfg, [])
+            self.assertEqual(values["layer_types"], ["mamba", "moe", "attention", "mamba", "mlp"])
+            self.assertEqual(arch["attention"], "hybrid")
+            self.assertEqual(values["n_groups"], 2)
+            rec = build_profile("nvidia/x", "a" * 40, cfg, [{}], None, sup)
+            for f in rec["fields"].values():  # no headers here makes it candidate; compare skips candidates
+                f["status"] = "provisional"
+            report = compare(rec, values, {"model_type": "nemotron_h", "attention": "hybrid"}, issues, "https://x")
+            for name in ("layer_types", "mamba_num_heads", "mamba_head_dim", "ssm_state_size", "conv_kernel", "n_groups"):
+                self.assertTrue(report["fields"][name]["match"], name)
+
+    def test_bad_pattern_is_an_issue(self):
+        _, _, issues = extract({**self.CFG, "hybrid_override_pattern": "ME*M"}, [])
+        self.assertTrue(any("nemotron_h" in i for i in issues))
+
+
 if __name__ == "__main__":
     unittest.main()
