@@ -84,3 +84,25 @@ class SwaPadding(unittest.TestCase):
         model = json.loads((CASE.parent / "formula-layer-kv-compressed-csa.json").read_text())["input"]["model"]
         with self.assertRaises(refmodel.EngineError):
             refmodel.kv_cache_bytes(model, 300, 2)
+
+
+class Mamba2(unittest.TestCase):
+    MODEL = {"attention": "hybrid", "num_hidden_layers": 4, "num_key_value_heads": 1, "head_dim": 4,
+             "layer_types": ["mamba", "moe", "attention", "mlp"],
+             "mamba_num_heads": 2, "mamba_head_dim": 4, "ssm_state_size": 2, "conv_kernel": 3, "n_groups": 1}
+
+    def test_state_and_ffn_layers(self):
+        # d_inner 8; conv 2 * (8 + 2 * 1 * 2) = 24; ssm 2 * 8 = 16; 40 * 4 B = 160 B per sequence
+        layers = refmodel.layer_memory(self.MODEL, 10, 3)
+        self.assertEqual([l["kind"] for l in layers], ["linear", "ffn", "full", "ffn"])
+        self.assertEqual([l["recurrent_state_bytes"] for l in layers], [480, 0, 0, 0])
+        self.assertEqual(refmodel.recurrent_state_bytes(self.MODEL, 3), 480)
+        self.assertEqual(refmodel.kv_cache_bytes(self.MODEL, 10, 3), 2 * 4 * 2 * 10 * 3)
+
+    def test_missing_sizes_and_types(self):
+        no_groups = {k: v for k, v in self.MODEL.items() if k != "n_groups"}
+        self.assertIsNone(refmodel.layer_memory(no_groups, 10)[0]["recurrent_state_bytes"])
+        with self.assertRaises(refmodel.EngineError):
+            refmodel.recurrent_state_bytes(no_groups)
+        with self.assertRaises(refmodel.EngineError):
+            refmodel.kv_cache_bytes({k: v for k, v in self.MODEL.items() if k != "layer_types"}, 10)

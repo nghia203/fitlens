@@ -35,7 +35,7 @@
           "params_language", "params_mtp", "params_per_layer", "params_embedding", "params_output",
           "linear_conv_kernel_dim", "linear_num_key_heads", "linear_key_head_dim", "linear_num_value_heads", "linear_value_head_dim",
           "global_head_dim", "num_global_key_value_heads", "attention_k_eq_v", "num_kv_shared_layers", "mamba_ssm_dtype",
-          "compress_ratios"
+          "compress_ratios", "mamba_num_heads", "mamba_head_dim", "ssm_state_size", "conv_kernel", "n_groups"
         ]
       },
       "additionalProperties": { "$ref": "common.schema.json#/$defs/sourced" }

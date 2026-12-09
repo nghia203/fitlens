@@ -46,6 +46,13 @@ export const TITLE = "Có vừa không?";
 export const UNVERIFIED = "chưa xác minh";
 
 // Record-level warning: a known data problem still under review, shown on every view until it is fixed.
+// Fixed-state layers of the model: Gated DeltaNet (linear_attention) or Mamba2 (nemotron_h "mamba"); null = none.
+export function recurrentLayers(m: ModelRec): "linear" | "mamba" | null {
+  const t = (m.fields.layer_types?.value as string[] | undefined) ?? [];
+  return t.includes("mamba") ? "mamba" : t.some((x) => x.includes("linear")) ? "linear" : null;
+}
+export const MAMBA_FIELDS = ["mamba_num_heads", "mamba_head_dim", "ssm_state_size", "conv_kernel", "n_groups"];
+
 export const warnTag = (m: ModelRec) => (m.warning ? " ⚠ có cảnh báo" : "");
 export function renderWarning(d: UiData, modelId: string): void {
   const text = d.models.find((m) => m.id === modelId)?.warning;
@@ -144,7 +151,8 @@ export function memoryDetails(d: UiData, c: Omit<Config, "hw">, hasRecurrent: bo
   const q = d.quants.find((x) => x.id === c.quant)!;
   const errInput = relErrInput(d);
   const kvFields = KV_FIELDS[m.attention] ?? KV_FIELDS.other;
-  const linear = (m.fields.layer_types?.value as string[] | undefined)?.some((t) => t.includes("linear")) ?? false;
+  const rk = recurrentLayers(m);
+  const mamba = rk === "mamba";
   return {
     weights: {
       title: "Trọng số",
@@ -171,16 +179,19 @@ export function memoryDetails(d: UiData, c: Omit<Config, "hw">, hasRecurrent: bo
       ],
     },
     recurrent: {
-      title: "Trạng thái hồi quy (Gated DeltaNet)",
-      formula: "recurrentStateBytes = n_layer_linear × 4 × [(K − 1) × (Hv × Dv + 2 × Hk × Dk) + Dk × Hv × Dv] × sequences (f32, không phụ thuộc context)",
+      title: mamba ? "Trạng thái hồi quy (Mamba2)" : "Trạng thái hồi quy (Gated DeltaNet)",
+      formula: mamba
+        ? "recurrentStateBytes = n_layer_mamba × 4 × [(conv_kernel − 1) × (d_inner + 2 × n_groups × ssm_state_size) + ssm_state_size × d_inner] × sequences; d_inner = mamba_num_heads × mamba_head_dim (f32, không phụ thuộc context)"
+        : "recurrentStateBytes = n_layer_linear × 4 × [(K − 1) × (Hv × Dv + 2 × Hk × Dk) + Dk × Hv × Dv] × sequences (f32, không phụ thuộc context)",
       inputs: [
-        ...["layer_types", "linear_conv_kernel_dim", "linear_num_key_heads", "linear_key_head_dim", "linear_num_value_heads", "linear_value_head_dim"]
+        ...["layer_types", ...(mamba ? MAMBA_FIELDS : ["linear_conv_kernel_dim", "linear_num_key_heads", "linear_key_head_dim", "linear_num_value_heads", "linear_value_head_dim"])]
           .map((k) => field(m, k)).filter((x): x is Input => !!x),
         { name: "sequences", value: String(c.seq) },
         errInput,
       ],
-      note: !linear ? "Model không có layer linear_attention: không có trạng thái hồi quy."
+      note: !rk ? "Model không có layer linear_attention hay mamba: không có trạng thái hồi quy."
         : hasRecurrent ? "Mỗi sequence một bản trạng thái; llama.cpp nhân thêm khi bật speculative decoding có rollback (n_rs_seq > 0), chưa tính ở đây."
+        : mamba ? "Hồ sơ model chưa có kích thước Mamba2 (mamba_*, ssm_state_size, conv_kernel, n_groups): phần này CHƯA có trong thanh."
         : "Hồ sơ model chưa có kích thước Gated DeltaNet (linear_*): phần này CHƯA có trong thanh.",
     },
   };

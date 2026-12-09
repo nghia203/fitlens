@@ -90,6 +90,36 @@ def qwen3_next_layer_types(n_layers: int, interval: int) -> list[str]:
     return ["linear_attention" if (i + 1) % interval else "full_attention" for i in range(n_layers)]
 
 
+NEMOTRON_H_CONV_URL = ("https://github.com/ggml-org/llama.cpp/blob/a4e4ef8d00c417297e100ffa6a021b2f77b66663/"
+                       "conversion/nemotron.py")
+NEMOTRON_H_EXCERPT = ('# M: Mamba2, *: Attention, -: MLP ... E: Expert\n'
+                      'pattern = self.hparams.get("hybrid_override_pattern") or self.hparams.get("layers_block_type")\n'
+                      '_SSM_LAYER_TYPES = {"mamba", "linear_attention"}\n_ATTN_LAYER_TYPES = {"attention", "full_attention"}')
+NEMOTRON_H_DERIVED = {"formula": "hybrid_override_pattern char M -> mamba, * -> attention, E -> moe, - -> mlp; "
+                                 "layers_block_type names kept (linear_attention -> mamba, full_attention -> attention)",
+                      "inputs": ["hybrid_override_pattern", "layers_block_type"]}
+NEMOTRON_H_CHARS = {"M": "mamba", "*": "attention", "E": "moe", "-": "mlp"}
+NEMOTRON_H_NAMES = {"mamba": "mamba", "linear_attention": "mamba", "attention": "attention", "full_attention": "attention",
+                    "moe": "moe", "mlp": "mlp"}
+# config.json keys of the Mamba2 state sizes, as llama.cpp's converter reads them (granite.py L469-470, L532-533; nemotron.py L470).
+NEMOTRON_H_MAMBA_KEYS = ("mamba_num_heads", "mamba_head_dim", "ssm_state_size", "conv_kernel", "n_groups")
+
+
+def nemotron_h_layer_types(tc: dict) -> list[str]:
+    """Per-layer block kinds of a nemotron_h config, from hybrid_override_pattern (str) or layers_block_type (list).
+    Raises ValueError on an unknown kind or a length that is not num_hidden_layers."""
+    pattern = tc.get("hybrid_override_pattern") or tc.get("layers_block_type")
+    if not pattern:
+        raise ValueError("neither hybrid_override_pattern nor layers_block_type in config")
+    table = NEMOTRON_H_CHARS if isinstance(pattern, str) else NEMOTRON_H_NAMES
+    unknown = sorted({str(p) for p in pattern if p not in table})
+    if unknown:
+        raise ValueError(f"unknown block kinds {unknown}")
+    if len(pattern) != tc.get("num_hidden_layers"):
+        raise ValueError(f"{len(pattern)} block kinds for num_hidden_layers={tc.get('num_hidden_layers')}")
+    return [table[p] for p in pattern]
+
+
 def detect_attention(tc: dict) -> str:
     # DeepSeek-V4: 1 KV head, but K-only caches of a raw window + per-layer compressed entries, not MQA.
     if tc.get("compress_ratios"):
@@ -97,6 +127,9 @@ def detect_attention(tc: dict) -> str:
     if tc.get("kv_lora_rank") is not None:
         return "mla"
     if any(("sliding" in str(t)) or ("linear" in str(t)) for t in tc.get("layer_types") or []):
+        return "hybrid"
+    # nemotron_h: Mamba2 + attention (+ MoE/MLP) blocks; only a few layers cache KV.
+    if tc.get("hybrid_override_pattern") or tc.get("layers_block_type"):
         return "hybrid"
     heads = tc.get("num_attention_heads")
     kv = tc.get("num_key_value_heads", heads)
@@ -350,6 +383,23 @@ def build_profile(repo: str, sha: str, cfg: dict, headers: list[dict], api_total
             fields["num_experts_per_tok"] = fld(tc[key], excerpt=f"{key}: {tc[key]}")
             break
 
+    if tc.get("model_type") == "nemotron_h":
+        try:
+            lt = nemotron_h_layer_types(tc)
+            key = "hybrid_override_pattern" if tc.get("hybrid_override_pattern") else "layers_block_type"
+            f = fld(lt, method="derived", excerpt=f"{key}: {json.dumps(tc[key])}",
+                    note="config.json has no layer_types; one entry per block from the pattern, as llama.cpp's converter reads it.")
+            f["sources"].append({"url": NEMOTRON_H_CONV_URL, "retrieved_at": TODAY, "excerpt": NEMOTRON_H_EXCERPT})
+            f["derived_from"] = NEMOTRON_H_DERIVED
+            fields["layer_types"] = f
+        except ValueError as exc:
+            blockers.append(f"nemotron_h: {exc}; not guessing the layer kinds")
+        missing = [k for k in NEMOTRON_H_MAMBA_KEYS if tc.get(k) is None]
+        if missing:
+            blockers.append(f"nemotron_h: Mamba2 state sizes missing from config: {', '.join(missing)}")
+        for key in NEMOTRON_H_MAMBA_KEYS:
+            if tc.get(key) is not None:
+                fields[key] = fld(tc[key], excerpt=f"{key}: {tc[key]}")
     if tc.get("model_type") == "qwen3_next" and not tc.get("layer_types"):
         blockers.append("qwen3_next: neither layer_types nor full_attention_interval in config (transformers defaults to 4); not guessing")
     # Byte-level models (Bolmo): local xLSTM encoder/decoder layers keep recurrent state the engine does not model,

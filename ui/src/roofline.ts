@@ -5,7 +5,7 @@ import {
   activeParams, asRange, decodeTps, decodeUpperBoundTps, errFor, kvCacheBytes, LLAMA_DEFAULT_N_UBATCH, weightsBytes,
   type DecodeFit, type KvDtype, type ModelShape, type Range, type RelErr,
 } from "../../engine/src/memory.ts";
-import { field, fmtRange, rangeText, relErrInput, shapeOf, UNVERIFIED, type DecodeFitRec, type Detail, type Input, type UiData, type Unit } from "./fitbar.ts";
+import { field, fmtRange, rangeText, recurrentLayers, relErrInput, shapeOf, UNVERIFIED, type DecodeFitRec, type Detail, type Input, type UiData, type Unit } from "./fitbar.ts";
 
 export const TITLE = "Nhanh tới đâu, nghẽn ở đâu?";
 // The fits are measured with llama-bench defaults (f16 KV cache), so the view reads KV as f16.
@@ -106,7 +106,7 @@ export function caveats(d: UiData, c: RooflineConfig): string[] {
   const m = d.models.find((x) => x.id === c.model)!;
   const bw = d.hardware.find((x) => x.id === c.hw)!.fields.memory_bandwidth_gbs?.value as number;
   const out: string[] = [];
-  const linear = (m.fields.layer_types?.value as string[] | undefined)?.some((t) => t.includes("linear")) ?? false;
+  const linear = recurrentLayers(m) != null;
   if (!f) {
     const have = (d.decodeFits ?? []).map((x) => `${x.vendor} ${x.hardware_kind} + ${x.quant}`).join(", ");
     out.push(`${NO_FIT}. Hiện chỉ có fit cho: ${have || "không có"}.`);
@@ -120,7 +120,7 @@ export function caveats(d: UiData, c: RooflineConfig): string[] {
     else out.push("Chưa có sai số đo cho tốc độ: không vẽ đường dự đoán.");
   }
   if (m.fields.num_experts?.value && (m.fields.num_experts.value as number) > 1) out.push("MoE: chỉ tính trọng số của expert hoạt động (params_active) mỗi token.");
-  if (linear) out.push("Model có layer linear attention: chưa tính phần đọc trạng thái hồi quy mỗi token.");
+  if (linear) out.push("Model có layer linear attention / Mamba2: chưa tính phần đọc trạng thái hồi quy mỗi token.");
   return out;
 }
 

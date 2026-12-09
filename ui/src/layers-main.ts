@@ -93,7 +93,7 @@ async function update() {
 }
 
 const ROW = 20;
-const KIND_COLOR = { full: "kv", sliding: "sliding", linear: "recurrent" } as const;
+const KIND_COLOR = { full: "kv", sliding: "sliding", linear: "recurrent", ffn: "weights" } as const;
 
 function context(id: string, height: (w: number) => number) {
   const c = $(id) as HTMLCanvasElement;

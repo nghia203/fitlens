@@ -1,0 +1,300 @@
+{
+  "id": "nvidia/NVIDIA-Nemotron-3-Nano-4B-BF16",
+  "revision": "dfaf35de3e30f1867dd8dbc38a7fc9fb52d3914f",
+  "status": "verified",
+  "engine_supported": true,
+  "architecture": {
+    "model_type": "nemotron_h",
+    "architectures": [
+      "NemotronHForCausalLM"
+    ],
+    "attention": "hybrid"
+  },
+  "fields": {
+    "num_hidden_layers": {
+      "value": 42,
+      "method": "file_metadata",
+      "status": "verified",
+      "sources": [
+        {
+          "url": "https://huggingface.co/nvidia/NVIDIA-Nemotron-3-Nano-4B-BF16/blob/dfaf35de3e30f1867dd8dbc38a7fc9fb52d3914f/config.json",
+          "retrieved_at": "2026-12-09",
+          "excerpt": "num_hidden_layers: 42"
+        }
+      ],
+      "verified_by": "data-verifier",
+      "verified_at": "2026-12-09"
+    },
+    "hidden_size": {
+      "value": 3136,
+      "method": "file_metadata",
+      "status": "verified",
+      "sources": [
+        {
+          "url": "https://huggingface.co/nvidia/NVIDIA-Nemotron-3-Nano-4B-BF16/blob/dfaf35de3e30f1867dd8dbc38a7fc9fb52d3914f/config.json",
+          "retrieved_at": "2026-12-09",
+          "excerpt": "hidden_size: 3136"
+        }
+      ],
+      "verified_by": "data-verifier",
+      "verified_at": "2026-12-09"
+    },
+    "num_attention_heads": {
+      "value": 40,
+      "method": "file_metadata",
+      "status": "verified",
+      "sources": [
+        {
+          "url": "https://huggingface.co/nvidia/NVIDIA-Nemotron-3-Nano-4B-BF16/blob/dfaf35de3e30f1867dd8dbc38a7fc9fb52d3914f/config.json",
+          "retrieved_at": "2026-12-09",
+          "excerpt": "num_attention_heads: 40"
+        }
+      ],
+      "verified_by": "data-verifier",
+      "verified_at": "2026-12-09"
+    },
+    "vocab_size": {
+      "value": 131072,
+      "method": "file_metadata",
+      "status": "verified",
+      "sources": [
+        {
+          "url": "https://huggingface.co/nvidia/NVIDIA-Nemotron-3-Nano-4B-BF16/blob/dfaf35de3e30f1867dd8dbc38a7fc9fb52d3914f/config.json",
+          "retrieved_at": "2026-12-09",
+          "excerpt": "vocab_size: 131072"
+        }
+      ],
+      "verified_by": "data-verifier",
+      "verified_at": "2026-12-09"
+    },
+    "torch_dtype": {
+      "value": "bfloat16",
+      "method": "file_metadata",
+      "status": "verified",
+      "sources": [
+        {
+          "url": "https://huggingface.co/nvidia/NVIDIA-Nemotron-3-Nano-4B-BF16/blob/dfaf35de3e30f1867dd8dbc38a7fc9fb52d3914f/config.json",
+          "retrieved_at": "2026-12-09",
+          "excerpt": "torch_dtype: bfloat16"
+        }
+      ],
+      "verified_by": "data-verifier",
+      "verified_at": "2026-12-09"
+    },
+    "tie_word_embeddings": {
+      "value": false,
+      "method": "file_metadata",
+      "status": "verified",
+      "sources": [
+        {
+          "url": "https://huggingface.co/nvidia/NVIDIA-Nemotron-3-Nano-4B-BF16/blob/dfaf35de3e30f1867dd8dbc38a7fc9fb52d3914f/config.json",
+          "retrieved_at": "2026-12-09",
+          "excerpt": "tie_word_embeddings: False"
+        }
+      ],
+      "verified_by": "data-verifier",
+      "verified_at": "2026-12-09"
+    },
+    "num_key_value_heads": {
+      "value": 8,
+      "method": "file_metadata",
+      "status": "verified",
+      "sources": [
+        {
+          "url": "https://huggingface.co/nvidia/NVIDIA-Nemotron-3-Nano-4B-BF16/blob/dfaf35de3e30f1867dd8dbc38a7fc9fb52d3914f/config.json",
+          "retrieved_at": "2026-12-09",
+          "excerpt": "num_key_value_heads: 8"
+        }
+      ],
+      "verified_by": "data-verifier",
+      "verified_at": "2026-12-09"
+    },
+    "head_dim": {
+      "value": 128,
+      "method": "file_metadata",
+      "status": "verified",
+      "sources": [
+        {
+          "url": "https://huggingface.co/nvidia/NVIDIA-Nemotron-3-Nano-4B-BF16/blob/dfaf35de3e30f1867dd8dbc38a7fc9fb52d3914f/config.json",
+          "retrieved_at": "2026-12-09",
+          "excerpt": "head_dim: 128"
+        }
+      ],
+      "verified_by": "data-verifier",
+      "verified_at": "2026-12-09"
+    },
+    "max_context": {
+      "value": 262144,
+      "method": "file_metadata",
+      "status": "verified",
+      "sources": [
+        {
+          "url": "https://huggingface.co/nvidia/NVIDIA-Nemotron-3-Nano-4B-BF16/blob/dfaf35de3e30f1867dd8dbc38a7fc9fb52d3914f/config.json",
+          "retrieved_at": "2026-12-09",
+          "excerpt": "max_position_embeddings: 262144"
+        }
+      ],
+      "unit": "tokens",
+      "verified_by": "data-verifier",
+      "verified_at": "2026-12-09"
+    },
+    "layer_types": {
+      "value": [
+        "mamba",
+        "mlp",
+        "mamba",
+        "mlp",
+        "mamba",
+        "mlp",
+        "mamba",
+        "mamba",
+        "mlp",
+        "mamba",
+        "mlp",
+        "mamba",
+        "attention",
+        "mlp",
+        "mamba",
+        "mlp",
+        "mamba",
+        "attention",
+        "mlp",
+        "mamba",
+        "mlp",
+        "mamba",
+        "mlp",
+        "mamba",
+        "attention",
+        "mlp",
+        "mamba",
+        "mlp",
+        "mamba",
+        "mlp",
+        "mamba",
+        "mamba",
+        "attention",
+        "mlp",
+        "mamba",
+        "mamba",
+        "mamba",
+        "mlp",
+        "mamba",
+        "mlp",
+        "mamba",
+        "mlp"
+      ],
+      "method": "derived",
+      "status": "verified",
+      "sources": [
+        {
+          "url": "https://huggingface.co/nvidia/NVIDIA-Nemotron-3-Nano-4B-BF16/blob/dfaf35de3e30f1867dd8dbc38a7fc9fb52d3914f/config.json",
+          "retrieved_at": "2026-12-09",
+          "excerpt": "hybrid_override_pattern: \"M-M-M-MM-M-M*-M-M*-M-M-M*-M-M-MM*-MMM-M-M-\""
+        },
+        {
+          "url": "https://github.com/ggml-org/llama.cpp/blob/a4e4ef8d00c417297e100ffa6a021b2f77b66663/conversion/nemotron.py",
+          "retrieved_at": "2026-12-09",
+          "excerpt": "# M: Mamba2, *: Attention, -: MLP ... E: Expert\npattern = self.hparams.get(\"hybrid_override_pattern\") or self.hparams.get(\"layers_block_type\")\n_SSM_LAYER_TYPES = {\"mamba\", \"linear_attention\"}\n_ATTN_LAYER_TYPES = {\"attention\", \"full_attention\"}"
+        }
+      ],
+      "note": "config.json has no layer_types; one entry per block from the pattern, as llama.cpp's converter reads it.",
+      "derived_from": {
+        "formula": "hybrid_override_pattern char M -> mamba, * -> attention, E -> moe, - -> mlp; layers_block_type names kept (linear_attention -> mamba, full_attention -> attention)",
+        "inputs": [
+          "hybrid_override_pattern",
+          "layers_block_type"
+        ]
+      },
+      "verified_by": "data-verifier",
+      "verified_at": "2026-12-09"
+    },
+    "mamba_num_heads": {
+      "value": 96,
+      "method": "file_metadata",
+      "status": "verified",
+      "sources": [
+        {
+          "url": "https://huggingface.co/nvidia/NVIDIA-Nemotron-3-Nano-4B-BF16/blob/dfaf35de3e30f1867dd8dbc38a7fc9fb52d3914f/config.json",
+          "retrieved_at": "2026-12-09",
+          "excerpt": "mamba_num_heads: 96"
+        }
+      ],
+      "verified_by": "data-verifier",
+      "verified_at": "2026-12-09"
+    },
+    "mamba_head_dim": {
+      "value": 80,
+      "method": "file_metadata",
+      "status": "verified",
+      "sources": [
+        {
+          "url": "https://huggingface.co/nvidia/NVIDIA-Nemotron-3-Nano-4B-BF16/blob/dfaf35de3e30f1867dd8dbc38a7fc9fb52d3914f/config.json",
+          "retrieved_at": "2026-12-09",
+          "excerpt": "mamba_head_dim: 80"
+        }
+      ],
+      "verified_by": "data-verifier",
+      "verified_at": "2026-12-09"
+    },
+    "ssm_state_size": {
+      "value": 128,
+      "method": "file_metadata",
+      "status": "verified",
+      "sources": [
+        {
+          "url": "https://huggingface.co/nvidia/NVIDIA-Nemotron-3-Nano-4B-BF16/blob/dfaf35de3e30f1867dd8dbc38a7fc9fb52d3914f/config.json",
+          "retrieved_at": "2026-12-09",
+          "excerpt": "ssm_state_size: 128"
+        }
+      ],
+      "verified_by": "data-verifier",
+      "verified_at": "2026-12-09"
+    },
+    "conv_kernel": {
+      "value": 4,
+      "method": "file_metadata",
+      "status": "verified",
+      "sources": [
+        {
+          "url": "https://huggingface.co/nvidia/NVIDIA-Nemotron-3-Nano-4B-BF16/blob/dfaf35de3e30f1867dd8dbc38a7fc9fb52d3914f/config.json",
+          "retrieved_at": "2026-12-09",
+          "excerpt": "conv_kernel: 4"
+        }
+      ],
+      "verified_by": "data-verifier",
+      "verified_at": "2026-12-09"
+    },
+    "n_groups": {
+      "value": 8,
+      "method": "file_metadata",
+      "status": "verified",
+      "sources": [
+        {
+          "url": "https://huggingface.co/nvidia/NVIDIA-Nemotron-3-Nano-4B-BF16/blob/dfaf35de3e30f1867dd8dbc38a7fc9fb52d3914f/config.json",
+          "retrieved_at": "2026-12-09",
+          "excerpt": "n_groups: 8"
+        }
+      ],
+      "verified_by": "data-verifier",
+      "verified_at": "2026-12-09"
+    },
+    "params_total": {
+      "value": 3973556832,
+      "method": "file_metadata",
+      "status": "verified",
+      "sources": [
+        {
+          "url": "https://huggingface.co/nvidia/NVIDIA-Nemotron-3-Nano-4B-BF16/tree/dfaf35de3e30f1867dd8dbc38a7fc9fb52d3914f",
+          "retrieved_at": "2026-12-09"
+        }
+      ],
+      "note": "Parameters by storage dtype (MXFP4 *_blocks and ModelOpt NVFP4 U8 *.weight count 2 per byte, AWQ I32 *.qweight 32/bits per element; quantization scales and zero points excluded): {'BF16': 3973556832}",
+      "verified_by": "data-verifier",
+      "verified_at": "2026-12-09"
+    }
+  },
+  "notes": [
+    "No per-layer params (per-device weights unavailable): tensor backbone.embeddings.weight is not a layer, embedding or output tensor",
+    "Hub API parameter count agrees within 0.000%."
+  ]
+}

@@ -116,6 +116,7 @@ function planGroups(m: ModelShape, kvDtype: KvDtype, requestedBlockSize: number)
   if (m.attention === "compressed") throw new EngineError("DeepSeek-V4 compressed attention (compress_ratios): vLLM KV cache layout not modelled");
   if (m.index_head_dim != null) throw new EngineError("DSA indexer cache: vLLM hybrid KV cache groups not modelled");
   if ((m.num_kv_shared_layers ?? 0) > 0) throw new EngineError("KV-shared layers: vLLM hybrid KV cache groups not modelled");
+  if (m.layer_types?.some((t) => t === "mamba" || t === "moe" || t === "mlp")) throw new EngineError("Mamba2 hybrid (nemotron_h): vLLM cache layout not modelled");
   const kinds = layerMemory(m, 1, 1, kvDtype).map((l) => l.kind);
   const count = (k: KvGroup["kind"]) => kinds.filter((x) => x === k).length;
   // Profile has Gated DeltaNet sizes but no layer_types (e.g. qwen3_next): every layer would wrongly count as full attention.
