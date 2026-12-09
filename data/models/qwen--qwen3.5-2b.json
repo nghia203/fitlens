@@ -1,0 +1,379 @@
+{
+  "id": "Qwen/Qwen3.5-2B",
+  "revision": "15852e8c16360a2fea060d615a32b45270f8a8fc",
+  "status": "verified",
+  "engine_supported": true,
+  "architecture": {
+    "model_type": "qwen3_5_text",
+    "architectures": [
+      "Qwen3_5ForConditionalGeneration"
+    ],
+    "attention": "hybrid"
+  },
+  "fields": {
+    "num_hidden_layers": {
+      "value": 24,
+      "method": "file_metadata",
+      "status": "verified",
+      "sources": [
+        {
+          "url": "https://huggingface.co/Qwen/Qwen3.5-2B/blob/15852e8c16360a2fea060d615a32b45270f8a8fc/config.json",
+          "retrieved_at": "2026-12-09",
+          "excerpt": "num_hidden_layers: 24"
+        }
+      ],
+      "verified_by": "data-verifier",
+      "verified_at": "2026-12-09"
+    },
+    "hidden_size": {
+      "value": 2048,
+      "method": "file_metadata",
+      "status": "verified",
+      "sources": [
+        {
+          "url": "https://huggingface.co/Qwen/Qwen3.5-2B/blob/15852e8c16360a2fea060d615a32b45270f8a8fc/config.json",
+          "retrieved_at": "2026-12-09",
+          "excerpt": "hidden_size: 2048"
+        }
+      ],
+      "verified_by": "data-verifier",
+      "verified_at": "2026-12-09"
+    },
+    "num_attention_heads": {
+      "value": 8,
+      "method": "file_metadata",
+      "status": "verified",
+      "sources": [
+        {
+          "url": "https://huggingface.co/Qwen/Qwen3.5-2B/blob/15852e8c16360a2fea060d615a32b45270f8a8fc/config.json",
+          "retrieved_at": "2026-12-09",
+          "excerpt": "num_attention_heads: 8"
+        }
+      ],
+      "verified_by": "data-verifier",
+      "verified_at": "2026-12-09"
+    },
+    "vocab_size": {
+      "value": 248320,
+      "method": "file_metadata",
+      "status": "verified",
+      "sources": [
+        {
+          "url": "https://huggingface.co/Qwen/Qwen3.5-2B/blob/15852e8c16360a2fea060d615a32b45270f8a8fc/config.json",
+          "retrieved_at": "2026-12-09",
+          "excerpt": "vocab_size: 248320"
+        }
+      ],
+      "verified_by": "data-verifier",
+      "verified_at": "2026-12-09"
+    },
+    "tie_word_embeddings": {
+      "value": true,
+      "method": "file_metadata",
+      "status": "verified",
+      "sources": [
+        {
+          "url": "https://huggingface.co/Qwen/Qwen3.5-2B/blob/15852e8c16360a2fea060d615a32b45270f8a8fc/config.json",
+          "retrieved_at": "2026-12-09",
+          "excerpt": "tie_word_embeddings: True"
+        }
+      ],
+      "verified_by": "data-verifier",
+      "verified_at": "2026-12-09"
+    },
+    "linear_conv_kernel_dim": {
+      "value": 4,
+      "method": "file_metadata",
+      "status": "verified",
+      "sources": [
+        {
+          "url": "https://huggingface.co/Qwen/Qwen3.5-2B/blob/15852e8c16360a2fea060d615a32b45270f8a8fc/config.json",
+          "retrieved_at": "2026-12-09",
+          "excerpt": "linear_conv_kernel_dim: 4"
+        }
+      ],
+      "verified_by": "data-verifier",
+      "verified_at": "2026-12-09"
+    },
+    "linear_num_key_heads": {
+      "value": 16,
+      "method": "file_metadata",
+      "status": "verified",
+      "sources": [
+        {
+          "url": "https://huggingface.co/Qwen/Qwen3.5-2B/blob/15852e8c16360a2fea060d615a32b45270f8a8fc/config.json",
+          "retrieved_at": "2026-12-09",
+          "excerpt": "linear_num_key_heads: 16"
+        }
+      ],
+      "verified_by": "data-verifier",
+      "verified_at": "2026-12-09"
+    },
+    "linear_key_head_dim": {
+      "value": 128,
+      "method": "file_metadata",
+      "status": "verified",
+      "sources": [
+        {
+          "url": "https://huggingface.co/Qwen/Qwen3.5-2B/blob/15852e8c16360a2fea060d615a32b45270f8a8fc/config.json",
+          "retrieved_at": "2026-12-09",
+          "excerpt": "linear_key_head_dim: 128"
+        }
+      ],
+      "verified_by": "data-verifier",
+      "verified_at": "2026-12-09"
+    },
+    "linear_num_value_heads": {
+      "value": 16,
+      "method": "file_metadata",
+      "status": "verified",
+      "sources": [
+        {
+          "url": "https://huggingface.co/Qwen/Qwen3.5-2B/blob/15852e8c16360a2fea060d615a32b45270f8a8fc/config.json",
+          "retrieved_at": "2026-12-09",
+          "excerpt": "linear_num_value_heads: 16"
+        }
+      ],
+      "verified_by": "data-verifier",
+      "verified_at": "2026-12-09"
+    },
+    "linear_value_head_dim": {
+      "value": 128,
+      "method": "file_metadata",
+      "status": "verified",
+      "sources": [
+        {
+          "url": "https://huggingface.co/Qwen/Qwen3.5-2B/blob/15852e8c16360a2fea060d615a32b45270f8a8fc/config.json",
+          "retrieved_at": "2026-12-09",
+          "excerpt": "linear_value_head_dim: 128"
+        }
+      ],
+      "verified_by": "data-verifier",
+      "verified_at": "2026-12-09"
+    },
+    "torch_dtype": {
+      "value": "bfloat16",
+      "method": "file_metadata",
+      "status": "verified",
+      "sources": [
+        {
+          "url": "https://huggingface.co/Qwen/Qwen3.5-2B/blob/15852e8c16360a2fea060d615a32b45270f8a8fc/config.json",
+          "retrieved_at": "2026-12-09",
+          "excerpt": "dtype: bfloat16"
+        }
+      ],
+      "verified_by": "data-verifier",
+      "verified_at": "2026-12-09"
+    },
+    "mamba_ssm_dtype": {
+      "value": "float32",
+      "method": "file_metadata",
+      "status": "verified",
+      "sources": [
+        {
+          "url": "https://huggingface.co/Qwen/Qwen3.5-2B/blob/15852e8c16360a2fea060d615a32b45270f8a8fc/config.json",
+          "retrieved_at": "2026-12-09",
+          "excerpt": "mamba_ssm_dtype: float32"
+        }
+      ],
+      "verified_by": "data-verifier",
+      "verified_at": "2026-12-09"
+    },
+    "num_key_value_heads": {
+      "value": 2,
+      "method": "file_metadata",
+      "status": "verified",
+      "sources": [
+        {
+          "url": "https://huggingface.co/Qwen/Qwen3.5-2B/blob/15852e8c16360a2fea060d615a32b45270f8a8fc/config.json",
+          "retrieved_at": "2026-12-09",
+          "excerpt": "num_key_value_heads: 2"
+        }
+      ],
+      "verified_by": "data-verifier",
+      "verified_at": "2026-12-09"
+    },
+    "head_dim": {
+      "value": 256,
+      "method": "file_metadata",
+      "status": "verified",
+      "sources": [
+        {
+          "url": "https://huggingface.co/Qwen/Qwen3.5-2B/blob/15852e8c16360a2fea060d615a32b45270f8a8fc/config.json",
+          "retrieved_at": "2026-12-09",
+          "excerpt": "head_dim: 256"
+        }
+      ],
+      "verified_by": "data-verifier",
+      "verified_at": "2026-12-09"
+    },
+    "max_context": {
+      "value": 262144,
+      "method": "file_metadata",
+      "status": "verified",
+      "sources": [
+        {
+          "url": "https://huggingface.co/Qwen/Qwen3.5-2B/blob/15852e8c16360a2fea060d615a32b45270f8a8fc/config.json",
+          "retrieved_at": "2026-12-09",
+          "excerpt": "max_position_embeddings: 262144"
+        }
+      ],
+      "unit": "tokens",
+      "verified_by": "data-verifier",
+      "verified_at": "2026-12-09"
+    },
+    "layer_types": {
+      "value": [
+        "linear_attention",
+        "linear_attention",
+        "linear_attention",
+        "full_attention",
+        "linear_attention",
+        "linear_attention",
+        "linear_attention",
+        "full_attention",
+        "linear_attention",
+        "linear_attention",
+        "linear_attention",
+        "full_attention",
+        "linear_attention",
+        "linear_attention",
+        "linear_attention",
+        "full_attention",
+        "linear_attention",
+        "linear_attention",
+        "linear_attention",
+        "full_attention",
+        "linear_attention",
+        "linear_attention",
+        "linear_attention",
+        "full_attention"
+      ],
+      "method": "file_metadata",
+      "status": "verified",
+      "sources": [
+        {
+          "url": "https://huggingface.co/Qwen/Qwen3.5-2B/blob/15852e8c16360a2fea060d615a32b45270f8a8fc/config.json",
+          "retrieved_at": "2026-12-09"
+        }
+      ],
+      "verified_by": "data-verifier",
+      "verified_at": "2026-12-09"
+    },
+    "params_total": {
+      "value": 2274069824,
+      "method": "file_metadata",
+      "status": "verified",
+      "sources": [
+        {
+          "url": "https://huggingface.co/Qwen/Qwen3.5-2B/tree/15852e8c16360a2fea060d615a32b45270f8a8fc",
+          "retrieved_at": "2026-12-09"
+        }
+      ],
+      "note": "Parameters by storage dtype (MXFP4 *_blocks and ModelOpt NVFP4 U8 *.weight count 2 per byte, AWQ I32 *.qweight 32/bits per element; quantization scales and zero points excluded): {'F32': 2592, 'BF16': 2274067232} Multimodal repo: includes non-language towers (e.g. vision encoder, projector), which are loaded too.",
+      "verified_by": "data-verifier",
+      "verified_at": "2026-12-09"
+    },
+    "params_language": {
+      "value": 1881825088,
+      "method": "file_metadata",
+      "status": "verified",
+      "sources": [
+        {
+          "url": "https://huggingface.co/Qwen/Qwen3.5-2B/tree/15852e8c16360a2fea060d615a32b45270f8a8fc",
+          "retrieved_at": "2026-12-09"
+        }
+      ],
+      "note": "params_total minus vision-tower tensors (331416576) and MTP-head tensors mtp.* (60828160): what a llama.cpp GGUF of the language model holds.",
+      "verified_by": "data-verifier",
+      "verified_at": "2026-12-09"
+    },
+    "params_mtp": {
+      "value": 60828160,
+      "method": "file_metadata",
+      "status": "verified",
+      "sources": [
+        {
+          "url": "https://huggingface.co/Qwen/Qwen3.5-2B/tree/15852e8c16360a2fea060d615a32b45270f8a8fc",
+          "retrieved_at": "2026-12-09"
+        }
+      ],
+      "note": "MTP head tensors (mtp.*); recent GGUF conversions include them.",
+      "verified_by": "data-verifier",
+      "verified_at": "2026-12-09"
+    },
+    "params_per_layer": {
+      "value": [
+        58814624,
+        58814624,
+        58814624,
+        52433408,
+        58814624,
+        58814624,
+        58814624,
+        52433408,
+        58814624,
+        58814624,
+        58814624,
+        52433408,
+        58814624,
+        58814624,
+        58814624,
+        52433408,
+        58814624,
+        58814624,
+        58814624,
+        52433408,
+        58814624,
+        58814624,
+        58814624,
+        52433408
+      ],
+      "method": "file_metadata",
+      "status": "verified",
+      "sources": [
+        {
+          "url": "https://huggingface.co/Qwen/Qwen3.5-2B/tree/15852e8c16360a2fea060d615a32b45270f8a8fc",
+          "retrieved_at": "2026-12-09"
+        }
+      ],
+      "unit": "params",
+      "note": "Sum of tensors named *layers.N.* per N (vision and mtp.* excluded). llama.cpp placement: embedding on CPU, layers.N on layer N's device, final norm + lm_head on the output layer's device.",
+      "verified_by": "data-verifier",
+      "verified_at": "2026-12-09"
+    },
+    "params_embedding": {
+      "value": 508559360,
+      "method": "file_metadata",
+      "status": "verified",
+      "sources": [
+        {
+          "url": "https://huggingface.co/Qwen/Qwen3.5-2B/tree/15852e8c16360a2fea060d615a32b45270f8a8fc",
+          "retrieved_at": "2026-12-09"
+        }
+      ],
+      "unit": "params",
+      "note": "Tensor *embed_tokens.weight.",
+      "verified_by": "data-verifier",
+      "verified_at": "2026-12-09"
+    },
+    "params_output": {
+      "value": 2048,
+      "method": "file_metadata",
+      "status": "verified",
+      "sources": [
+        {
+          "url": "https://huggingface.co/Qwen/Qwen3.5-2B/tree/15852e8c16360a2fea060d615a32b45270f8a8fc",
+          "retrieved_at": "2026-12-09"
+        }
+      ],
+      "unit": "params",
+      "note": "Final norm.weight + lm_head.weight (no lm_head when tied).",
+      "verified_by": "data-verifier",
+      "verified_at": "2026-12-09"
+    }
+  },
+  "notes": [
+    "Hub API parameter count agrees within 0.000%."
+  ]
+}
