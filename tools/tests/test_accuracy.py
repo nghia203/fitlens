@@ -67,6 +67,12 @@ class LeaveOneOut(unittest.TestCase):
         self.assertAlmostEqual(fit["a"], 1.2)
         self.assertAlmostEqual(fit["b_s"], 0.005)
 
+    def test_one_slow_benchmark_does_not_move_the_fit(self):
+        others = self.others((50, 100, 200, 400, 600)) + [bench("slow", 150, tps(150) * 0.6)]
+        fit = self.fit(others, own=bench("own", 800, tps(800)))
+        self.assertAlmostEqual(fit["a"], 1.2)
+        self.assertAlmostEqual(fit["b_s"], 0.005)
+
     def test_needs_enough_samples_and_bandwidths(self):
         self.assertIsNone(self.fit(self.others((50, 100, 200)), own=bench("own", 800, tps(800))))
         self.assertIsNone(self.fit(self.others((100, 100, 200, 200)), own=bench("own", 800, tps(800))))
