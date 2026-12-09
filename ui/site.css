@@ -90,3 +90,21 @@ td a { color: var(--c-muted); }
 /* Legends read as one row; the ⓘ sits at the end of it. */
 ul#legend, ul#splitlegend, ul.legend { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem 1.25rem; list-style: none; padding: 0; margin: .75rem 0; max-width: none; }
 .row { display: flex; align-items: center; gap: .25rem; } .row > p { margin: .5rem 0; }
+
+/* Grouped dropdown (ui/src/picker.ts): a <details> list in place of a long <select>; vendors / families collapse. */
+.pick { position: relative; }
+.pick > summary { list-style: none; cursor: pointer; font-size: .92rem; font-weight: 400; color: var(--c-fg); background: var(--c-bg); border: 1px solid var(--c-rule);
+  border-radius: 6px; padding: .4rem 1.8rem .4rem .55rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  background-image: linear-gradient(45deg, transparent 50%, var(--c-muted) 50%), linear-gradient(135deg, var(--c-muted) 50%, transparent 50%);
+  background-position: right .9rem center, right .6rem center; background-size: .3rem .3rem; background-repeat: no-repeat; }
+.pick > summary::-webkit-details-marker { display: none; }
+.pick > summary:hover { border-color: var(--c-muted); }
+.pick-list { position: absolute; z-index: 6; top: calc(100% + .25rem); left: 0; min-width: 100%; width: max-content; max-width: min(28rem, 90vw);
+  max-height: 22rem; overflow: auto; background: var(--c-bg); border: 1px solid var(--c-rule); border-radius: 8px; padding: .3rem; box-shadow: 0 6px 20px rgb(0 0 0 / .12); }
+.pick-group > summary { cursor: pointer; font-size: .85rem; font-weight: 600; color: var(--c-fg); padding: .35rem .45rem; border-radius: 6px; }
+.pick-group > summary:hover { background: var(--c-panel); }
+.pick-item { display: block; width: 100%; text-align: left; border: none; background: none; border-radius: 6px; padding: .3rem .45rem .3rem 1.3rem; font-weight: 400; }
+.pick-item:hover { background: var(--c-panel); }
+.pick-item[aria-current] { font-weight: 600; box-shadow: inset 3px 0 0 var(--c-weights); }
+/* "Sao chép liên kết" sits at the end of the nav rail. */
+body > nav .copy-link { margin: .75rem 0 0 .75rem; align-self: flex-start; font-size: .82rem; color: var(--c-muted); }

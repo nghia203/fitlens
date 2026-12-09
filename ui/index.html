@@ -3,47 +3,34 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>FitLens</title>
+  <title>FitLens — Model nào chạy vừa phần cứng nào?</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap">
   <link rel="stylesheet" href="site.css">
   <style>
     /* Colours come from ui/src/theme.ts as --c-* variables; none are written here. Shared chrome: site.css. */
-    #bar { width: 100%; height: auto; }
-    #bar .seg { cursor: pointer; }
-    #bar .seg:focus, #bar .seg.sel { outline: none; stroke: var(--c-fg); stroke-width: 3; }
-    #bar text { fill: var(--c-fg); font-size: 13px; }
-    #bar .lbl-weights { fill: var(--c-onWeights); }
-    #bar .lbl-kv { fill: var(--c-onKv); }
-    #bar .lbl-recurrent { fill: var(--c-onRecurrent); }
-    ul#legend { list-style: none; padding: 0; }
-    button.legend { border: none; background: none; text-align: left; cursor: pointer; padding: .15rem 0; }
-    .sw { display: inline-block; width: 1em; height: 1em; margin-right: .5em; vertical-align: -.15em; border-radius: 2px; }
-    .sw-weights { background: var(--c-weights); } .sw-kv { background: var(--c-kv); }
-    .sw-recurrent { background: var(--c-recurrent); }
-    .sw-overhead { background: var(--c-overhead); } .sw-free { border: 1px dashed var(--c-freeStroke); }
+    .lead { font-size: 1.15rem; color: var(--c-muted); margin: 0 0 1.5rem; max-width: 40rem; }
+    #stats { margin: .75rem 0 0; }
+    ul#cards { list-style: none; padding: 0; margin: 2rem 0 0; max-width: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); gap: .9rem; }
+    #cards li { max-width: none; }
+    #cards a { display: block; height: 100%; box-sizing: border-box; padding: 1rem 1.1rem; border: 1px solid var(--c-rule); border-radius: 10px;
+      color: var(--c-fg); text-decoration: none; }
+    #cards a:hover { background: var(--c-panel); border-color: var(--c-muted); }
+    #cards b { display: block; font-size: 1.02rem; line-height: 1.3; margin-bottom: .3rem; }
+    #cards span { color: var(--c-muted); font-size: .88rem; line-height: 1.45; }
   </style>
 </head>
 <body>
-  <h1 id="title"></h1>
+  <h1>Model nào chạy vừa phần cứng nào?</h1>
+  <p class="lead">Chọn model và phần cứng, rồi xem VRAM chia thế nào và đổi ra sao theo context, batch và độ chính xác. Mỗi con số có nguồn và dải sai số.</p>
   <form onsubmit="return false">
     <label>Model <select id="model"></select></label>
     <label>Phần cứng <select id="hw"></select></label>
-    <label>Quant trọng số <select id="quant"></select></label>
-    <label>KV dtype <select id="kv"></select></label>
-    <label>Context (token) <input id="ctx" type="number" min="1" step="1"></label>
-    <label>Số sequence <input id="seq" type="number" min="1" step="1"></label>
-    <label>-ub (n_ubatch) <input id="ub" type="number" min="1" step="1"></label>
-    <button id="unit" type="button"></button>
-    <button id="theme" type="button"></button>
   </form>
-  <p id="verdict" role="status"></p>
-  <svg id="bar" role="img" aria-label="Thanh bộ nhớ xếp chồng"></svg>
-  <ul id="legend"></ul>
-  <p class="tip page"><small>Chưa tính overhead / activation. "Sát ngưỡng": dung lượng nằm trong khoảng sai số, kết quả tuỳ máy thật.</small><small>Bấm vào một đoạn hoặc mục chú thích để xem công thức, đầu vào và nguồn.</small></p>
-  <section id="details" aria-live="polite"></section>
+  <p id="stats"><small></small></p>
+  <ul id="cards"></ul>
   <script type="module" src="dist/site.js"></script>
-  <script type="module" src="dist/main.js"></script>
+  <script type="module" src="dist/home-main.js"></script>
 </body>
 </html>
