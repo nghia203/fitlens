@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import statistics
 import subprocess
 import sys
@@ -88,12 +89,21 @@ def hardware_kind(hardware_id: str) -> str:
     return load_json(path)["kind"]
 
 
+def same_build(a: dict, b: dict, within: int) -> bool:
+    """Same runtime, and builds 'b<number> ...' at most `within` apart (else the version strings must match)."""
+    if a["name"] != b["name"]:
+        return False
+    na, nb = (re.match(r"b(\d+)\b", r.get("version", "")) for r in (a, b))
+    return abs(int(na[1]) - int(nb[1])) <= within if na and nb else a.get("version") == b.get("version")
+
+
 def decode_fit_leave_one_out(case: dict, policy: dict) -> dict | None:
     """Least-squares fit of  seconds/token = a * roofline seconds + b_s  over OTHER benchmarks.
 
-    Grouped by (runtime, runtime version, hardware kind, quant): one flat efficiency factor per chip does not
+    Grouped by (runtime, nearby builds, hardware kind, quant): one flat efficiency factor per chip does not
     hold (llama.cpp 8e672ef, Apple Q4_0: measured/roofline ~0.80 at 68 GB/s, ~0.40 at 800 GB/s), while a fixed
-    per-token overhead on top of the roofline fits across chips. Newer builds are faster, so builds are not pooled.
+    per-token overhead on top of the roofline fits across chips. Newer builds are faster (Apple M5, c1d0e7a vs
+    8e672ef: 10-36%), so only builds within pool_builds_within of each other are pooled.
 
     The case's own benchmark is excluded so a speed case is never fitted to itself.
     Returns None unless the policy's min_samples and min_distinct_bandwidths are met and a > 0, b_s >= 0.
@@ -111,7 +121,7 @@ def decode_fit_leave_one_out(case: dict, policy: dict) -> dict | None:
     for b in benches:
         if b["status"] == "candidate" or b["id"] == own["id"] or b["quant"] != own["quant"]:
             continue
-        if (b["runtime"]["name"], b["runtime"].get("version")) != (own["runtime"]["name"], own["runtime"].get("version")):
+        if not same_build(b["runtime"], own["runtime"], rules["pool_builds_within"]):
             continue
         measured = b["metrics"].get("decode_tokens_per_s")
         if measured is None:

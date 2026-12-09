@@ -1,0 +1,59 @@
+{
+  "record": "data/hardware/apple-m1-max-24c.json",
+  "verifier": "data-verifier",
+  "date": "2026-12-08",
+  "verdict": "agree",
+  "fields": {
+    "memory_gb": {
+      "file_value": 64,
+      "file_unit": "GB",
+      "extracted": 64,
+      "match": true,
+      "source_url": "https://www.apple.com/newsroom/2021/10/introducing-m1-pro-and-m1-max-the-most-powerful-chips-apple-has-ever-built/",
+      "found_text": "This allows M1 Max to be configured with up to 64GB of fast unified memory. | 111900 (Mac Studio 2022, M1 Max): \"32GB unified memory / Configurable to / 64GB\"",
+      "conditional": "Tối đa.",
+      "excerpts_checked": {
+        "https://www.apple.com/newsroom/2021/10/introducing-m1-pro-and-m1-max-the-most-powerful-chips-apple-has-ever-built/": "khớp nguyên văn",
+        "https://support.apple.com/en-us/111900": "KHÔNG nguyên văn"
+      }
+    },
+    "memory_bandwidth_gbs": {
+      "file_value": 400,
+      "file_unit": "GB/s",
+      "extracted": 400,
+      "match": true,
+      "source_url": "https://support.apple.com/en-us/111900",
+      "found_text": "Apple M1 Max chip ... 24-core GPU ... 400GB/s memory bandwidth",
+      "conditional": "Newsroom \"up to 400GB/s\"; tech specs gắn 400GB/s với bản 24 nhân cơ sở.",
+      "excerpts_checked": {
+        "https://www.apple.com/newsroom/2021/10/introducing-m1-pro-and-m1-max-the-most-powerful-chips-apple-has-ever-built/": "khớp nguyên văn",
+        "https://support.apple.com/en-us/111900": "khớp nguyên văn"
+      }
+    },
+    "gpu_cores": {
+      "file_value": 24,
+      "file_unit": null,
+      "extracted": 24,
+      "match": true,
+      "source_url": "https://support.apple.com/en-us/111900",
+      "found_text": "24-core GPU",
+      "excerpts_checked": {
+        "https://support.apple.com/en-us/111900": "khớp nguyên văn"
+      }
+    },
+    "gpu_memory_fraction_default": {
+      "file_value": 0.75,
+      "file_status": "candidate",
+      "extracted": 0.75,
+      "match": true,
+      "source_url": "https://llmconfigurator.com/en/guides/troubleshooting/increase-metal-vram-limit-apple-silicon",
+      "found_text": "commonly around 75% of installed memory",
+      "conditional": "candidate; nguồn thứ cấp, không phải số Apple công bố."
+    }
+  },
+  "issues": [
+    "memory_gb: excerpt nguồn https://support.apple.com/en-us/111900 không nguyên văn: \"32GB unified memory, Configurable to: 64GB\" — trang ghi \"Configurable to\" không có dấu hai chấm và giá trị ở dòng riêng. Giá trị vẫn khớp.",
+    "gpu_memory_fraction_default (candidate, không tính vào verdict): llmconfigurator có nguyên văn \"commonly around 75% of installed memory\" và tự ghi \"not an Apple-documented value\"; discussion #2182 (vram_patcher) không nêu tỉ lệ mặc định nào trong thân bài và excerpt trong file rỗng; quy tắc \"25% khi RAM > 32 GiB, ~1/3 khi <= 32 GiB\" trong note không có trong hai nguồn đã mở.",
+    "Không nguồn nào thuộc blocked_sources (techpowerup.com, corsproxy.io)."
+  ]
+}

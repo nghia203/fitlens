@@ -70,11 +70,12 @@ datasets:
     path: data/benchmarks
     check_every: 14d                     # import định kỳ; bài gửi của người dùng đi vào liên tục
     # Tốc độ decode: giây/token = a × (byte đọc mỗi token / băng thông) + b_s, fit bình phương tối thiểu theo
-    # (runtime, build, loại phần cứng, quant). Một hệ số cố định mỗi chip không đúng: llama.cpp 8e672ef, Apple Q4_0,
+    # (runtime, các build gần nhau, loại phần cứng, quant). Một hệ số cố định mỗi chip không đúng: llama.cpp 8e672ef, Apple Q4_0,
     # tỷ lệ đo/trần ~0,80 ở 68 GB/s nhưng ~0,40 ở 800 GB/s. Leave-one-out: không kể chính ca đang test.
     use_in_decode_fit_when:
       min_samples: 5
       min_distinct_bandwidths: 3
+      pool_builds_within: 30             # build llama.cpp "b<số>" cách nhau <= 30 thì fit chung (b1550–b1575 trong #4167)
       log_required: true
 
   prices:

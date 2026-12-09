@@ -1,0 +1,46 @@
+{
+  "record": "data/hardware/apple-m2-pro-19c.json",
+  "verifier": "data-verifier",
+  "date": "2026-12-08",
+  "verdict": "agree",
+  "fields": {
+    "memory_gb": {
+      "file_value": 32,
+      "file_unit": "GB",
+      "extracted": 32,
+      "match": true,
+      "source_url": "https://support.apple.com/en-us/111340",
+      "found_text": "32GB (M2 Pro or M2 Max)",
+      "conditional": "Tối đa.",
+      "excerpts_checked": {
+        "https://support.apple.com/en-us/111340": "khớp nguyên văn"
+      }
+    },
+    "memory_bandwidth_gbs": {
+      "file_value": 200,
+      "file_unit": "GB/s",
+      "extracted": 200,
+      "match": true,
+      "source_url": "https://support.apple.com/en-us/111340",
+      "found_text": "200GB/s memory bandwidth",
+      "excerpts_checked": {
+        "https://www.apple.com/newsroom/2023/01/apple-unveils-m2-pro-and-m2-max-next-generation-chips-for-next-level-workflows/": "khớp nguyên văn",
+        "https://support.apple.com/en-us/111340": "khớp nguyên văn"
+      }
+    },
+    "gpu_cores": {
+      "file_value": 19,
+      "file_unit": null,
+      "extracted": 19,
+      "match": true,
+      "source_url": "https://support.apple.com/en-us/111340",
+      "found_text": "16-core GPU,19-core GPU | newsroom: \"The GPU in M2 Pro can be configured with up to 19 cores\"",
+      "excerpts_checked": {
+        "https://support.apple.com/en-us/111340": "khớp nguyên văn"
+      }
+    }
+  },
+  "issues": [
+    "Không nguồn nào thuộc blocked_sources (techpowerup.com, corsproxy.io)."
+  ]
+}

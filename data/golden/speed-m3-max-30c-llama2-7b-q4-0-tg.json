@@ -17,15 +17,15 @@
   },
   "expected": {
     "metric": "decode_tokens_per_s",
-    "value": 56.58,
+    "value": 56.85,
     "unit": "tokens/s"
   },
   "tolerance_pct": 25,
   "sources": [
     {
-      "url": "https://github.com/ggml-org/llama.cpp/discussions/4167",
+      "url": "https://github.com/ggml-org/llama.cpp/discussions/4167#discussioncomment-7931329",
       "retrieved_at": "2026-12-08",
-      "excerpt": "M3 Max 30c: Q4_0 TG 56.58 t/s"
+      "excerpt": "M3 Max 30c: Q4_0 tg 128 56.85 ± 0.37"
     }
   ]
 }

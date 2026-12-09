@@ -1,0 +1,48 @@
+{
+  "record": "data/hardware/apple-m1-pro-14c.json",
+  "verifier": "data-verifier",
+  "date": "2026-12-08",
+  "verdict": "agree",
+  "fields": {
+    "memory_gb": {
+      "file_value": 32,
+      "file_unit": "GB",
+      "extracted": 32,
+      "match": true,
+      "source_url": "https://www.apple.com/newsroom/2021/10/introducing-m1-pro-and-m1-max-the-most-powerful-chips-apple-has-ever-built/",
+      "found_text": "The chip can be configured with up to 32GB of fast unified memory. | 111902: \"Configurable to 32GB (M1 Pro or M1 Max) or 64GB (M1 Max)\"",
+      "conditional": "Tối đa (\"up to\"/\"Configurable to\"); bản cơ sở 16GB.",
+      "excerpts_checked": {
+        "https://www.apple.com/newsroom/2021/10/introducing-m1-pro-and-m1-max-the-most-powerful-chips-apple-has-ever-built/": "khớp nguyên văn",
+        "https://support.apple.com/en-us/111902": "khớp nguyên văn"
+      }
+    },
+    "memory_bandwidth_gbs": {
+      "file_value": 200,
+      "file_unit": "GB/s",
+      "extracted": 200,
+      "match": true,
+      "source_url": "https://support.apple.com/en-us/111902",
+      "found_text": "200GB/s memory bandwidth | newsroom: \"M1 Pro offers up to 200GB/s of memory bandwidth\"",
+      "conditional": "Newsroom dùng \"up to\"; tech specs ghi 200GB/s không điều kiện, cho cả bản 14 và 16 nhân.",
+      "excerpts_checked": {
+        "https://www.apple.com/newsroom/2021/10/introducing-m1-pro-and-m1-max-the-most-powerful-chips-apple-has-ever-built/": "khớp nguyên văn",
+        "https://support.apple.com/en-us/111902": "khớp nguyên văn"
+      }
+    },
+    "gpu_cores": {
+      "file_value": 14,
+      "file_unit": null,
+      "extracted": 14,
+      "match": true,
+      "source_url": "https://support.apple.com/en-us/111902",
+      "found_text": "Apple M1 Pro chip ... 14-core GPU; Configurable to: M1 Pro with 10-core CPU and 14-core GPU",
+      "excerpts_checked": {
+        "https://support.apple.com/en-us/111902": "khớp nguyên văn"
+      }
+    }
+  },
+  "issues": [
+    "Không nguồn nào thuộc blocked_sources (techpowerup.com, corsproxy.io)."
+  ]
+}

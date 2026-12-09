@@ -10,7 +10,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 import accuracy  # noqa: E402
 
 MODEL = {"attention": "gqa", "num_hidden_layers": 2, "num_key_value_heads": 2, "head_dim": 4, "params_total": 1e9}
-RULES = {"datasets": {"benchmarks": {"use_in_decode_fit_when": {"min_samples": 4, "min_distinct_bandwidths": 3}}}}
+RULES = {"datasets": {"benchmarks": {"use_in_decode_fit_when": {"min_samples": 4, "min_distinct_bandwidths": 3, "pool_builds_within": 30}}}}
 
 
 def write(folder: Path, rec: dict) -> Path:
@@ -19,7 +19,7 @@ def write(folder: Path, rec: dict) -> Path:
     return p
 
 
-def bench(bid: str, bw: float, tps: float, quant: str = "Q4_0", version: str = "b1") -> dict:
+def bench(bid: str, bw: float, tps: float, quant: str = "Q4_0", version: str = "b1550 (commit 8e672ef)") -> dict:
     # hardware_id carries the bandwidth so the mocked resolve_bandwidth can read it back
     return {"id": bid, "status": "provisional", "hardware_id": str(bw), "model_ref": "org/m",
             "quant": quant, "runtime": {"name": "llama.cpp", "version": version}, "metrics": {"decode_tokens_per_s": tps}}
@@ -73,9 +73,16 @@ class LeaveOneOut(unittest.TestCase):
 
     def test_other_quant_and_build_excluded(self):
         noise = [bench(f"q{bw}", bw, tps(bw, a=3), quant="F16") for bw in (50, 100)]
-        noise += [bench(f"v{bw}", bw, tps(bw, b_s=0.0), version="b2") for bw in (50, 100)]
+        noise += [bench(f"v{bw}", bw, tps(bw, b_s=0.0), version="b1600 (commit x)") for bw in (50, 100)]
         fit = self.fit(self.others() + noise, own=bench("own", 800, tps(800)))
         self.assertAlmostEqual(fit["a"], 1.2)
+
+    def test_nearby_builds_pooled(self):
+        others = [bench(f"b{bw}", bw, tps(bw), version=v) for bw, v in
+                  ((50, "b1555 (commit a)"), (100, "b1560 (commit b)"), (200, "b1575 (commit c)"), (400, "b1550 (commit d)"))]
+        self.assertAlmostEqual(self.fit(others, own=bench("own", 800, tps(800)))["a"], 1.2)
+        self.assertFalse(accuracy.same_build({"name": "llama.cpp", "version": "commit x"},
+                                             {"name": "llama.cpp", "version": "commit y"}, 30))
 
 
 if __name__ == "__main__":

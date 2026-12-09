@@ -1,0 +1,46 @@
+{
+  "record": "data/hardware/apple-m2-pro-16c.json",
+  "verifier": "data-verifier",
+  "date": "2026-12-08",
+  "verdict": "agree",
+  "fields": {
+    "memory_gb": {
+      "file_value": 32,
+      "file_unit": "GB",
+      "extracted": 32,
+      "match": true,
+      "source_url": "https://support.apple.com/en-us/111340",
+      "found_text": "Configurable to: 32GB (M2 Pro or M2 Max), 64GB (M2 Max), or 96GB (M2 Max with 38‑core GPU) | newsroom: \"up to 32GB of fast, low-latency unified memory\"",
+      "conditional": "Tối đa.",
+      "excerpts_checked": {
+        "https://support.apple.com/en-us/111340": "khớp nguyên văn"
+      }
+    },
+    "memory_bandwidth_gbs": {
+      "file_value": 200,
+      "file_unit": "GB/s",
+      "extracted": 200,
+      "match": true,
+      "source_url": "https://support.apple.com/en-us/111340",
+      "found_text": "16-core GPU,19-core GPU ... 200GB/s memory bandwidth | newsroom: \"M2 Pro features 40 billion transistors, 200GB/s of unified memory bandwidth\"",
+      "excerpts_checked": {
+        "https://www.apple.com/newsroom/2023/01/apple-unveils-m2-pro-and-m2-max-next-generation-chips-for-next-level-workflows/": "khớp nguyên văn",
+        "https://support.apple.com/en-us/111340": "khớp nguyên văn"
+      }
+    },
+    "gpu_cores": {
+      "file_value": 16,
+      "file_unit": null,
+      "extracted": 16,
+      "match": true,
+      "source_url": "https://support.apple.com/en-us/111340",
+      "found_text": "16-core GPU,19-core GPU",
+      "excerpts_checked": {
+        "https://support.apple.com/en-us/111340": "khớp nguyên văn"
+      }
+    }
+  },
+  "issues": [
+    "Không nguồn nào thuộc blocked_sources (techpowerup.com, corsproxy.io)."
+  ]
+}

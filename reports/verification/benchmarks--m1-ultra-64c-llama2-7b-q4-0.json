@@ -1,0 +1,71 @@
+{
+  "record": "data/benchmarks/m1-ultra-64c-llama2-7b-q4-0.json",
+  "verifier": "data-verifier",
+  "date": "2026-12-08",
+  "verdict": "agree",
+  "fields": {
+    "hardware_id": {
+      "file_value": "apple-m1-ultra-64c",
+      "extracted": "apple-m1-ultra-64c",
+      "match": true,
+      "source_url": "https://github.com/ggml-org/llama.cpp/discussions/4167",
+      "found_text": "✅ M1 Ultra [^1] | 800 | 64 | 1168.89 | 37.01 | 1042.95 | 59.87 | 1030.04 | 83.73 | 8e672ef",
+      "hardware_record_exists": true
+    },
+    "quant": {
+      "file_value": "Q4_0",
+      "extracted": "Q4_0",
+      "match": true,
+      "source_url": "https://github.com/ggml-org/llama.cpp/discussions/4167",
+      "found_text": "cột Q4_0 PP/TG có giá trị"
+    },
+    "metrics.prefill_tokens_per_s": {
+      "file_value": 1030.04,
+      "extracted": 1030.04,
+      "match": true,
+      "source_url": "https://github.com/ggml-org/llama.cpp/discussions/4167",
+      "found_text": "M1 Ultra | 800 | 64 | ... Q4_0 PP = 1030.04",
+      "primary_comment": "https://github.com/ggml-org/llama.cpp/discussions/4167#discussioncomment-8089048"
+    },
+    "metrics.decode_tokens_per_s": {
+      "file_value": 83.73,
+      "extracted": 83.73,
+      "match": true,
+      "source_url": "https://github.com/ggml-org/llama.cpp/discussions/4167",
+      "found_text": "M1 Ultra | 800 | 64 | ... Q4_0 TG = 83.73",
+      "primary_comment": "https://github.com/ggml-org/llama.cpp/discussions/4167#discussioncomment-8089048"
+    },
+    "runtime.version": {
+      "file_value": "b1550 (commit 8e672ef)",
+      "extracted": "b1550 (commit 8e672ef)",
+      "match": true,
+      "source_url": "https://github.com/ggml-org/llama.cpp/discussions/4167",
+      "found_text": "cột commit = 8e672ef",
+      "summary_value": "commit 8e672ef",
+      "primary_comment": "https://github.com/ggml-org/llama.cpp/discussions/4167#discussioncomment-8089048",
+      "primary_comment_build": null,
+      "note": "Comment gốc không ghi dòng \"build:\"; build chỉ dựa vào bảng Summary (8e672ef = b1550)."
+    },
+    "settings": {
+      "file_value": [
+        512,
+        128,
+        99
+      ],
+      "extracted": [
+        512,
+        128,
+        99
+      ],
+      "match": true,
+      "source_url": "https://github.com/ggml-org/llama.cpp/discussions/4167",
+      "found_text": "llama-bench ... -p 512 -n 128 -ngl 99 (lệnh benchmark của thread)"
+    }
+  },
+  "excerpt_verbatim": true,
+  "issues": [
+    "runtime.version: comment gốc (https://github.com/ggml-org/llama.cpp/discussions/4167#discussioncomment-8089048) không ghi build; \"b1550 (commit 8e672ef)\" chỉ dựa vào bảng Summary.",
+    "Nguồn github.com/ggml-org/llama.cpp không thuộc blocked_sources.",
+    "Bảng Summary là bản tổng hợp tay của người duy trì thread; runtime 8e672ef là build cũ (2023-11-21), số tuyệt đối thấp hơn llama.cpp hiện tại (thread tự ghi M2 Ultra Q4_0 TG 94.27 -> 125.21 ở c1d0e7a + FA)."
+  ]
+}

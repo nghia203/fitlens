@@ -7,7 +7,7 @@
   "quant": "Q8_0",
   "runtime": {
     "name": "llama.cpp",
-    "version": "commit 8e672ef",
+    "version": "b1570 (commit f3b2698)",
     "flags": "llama-bench -p 512 -n 128 -ngl 99"
   },
   "settings": {

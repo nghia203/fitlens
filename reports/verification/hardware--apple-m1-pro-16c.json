@@ -1,0 +1,48 @@
+{
+  "record": "data/hardware/apple-m1-pro-16c.json",
+  "verifier": "data-verifier",
+  "date": "2026-12-08",
+  "verdict": "agree",
+  "fields": {
+    "memory_gb": {
+      "file_value": 32,
+      "file_unit": "GB",
+      "extracted": 32,
+      "match": true,
+      "source_url": "https://www.apple.com/newsroom/2021/10/introducing-m1-pro-and-m1-max-the-most-powerful-chips-apple-has-ever-built/",
+      "found_text": "The chip can be configured with up to 32GB of fast unified memory.",
+      "conditional": "Tối đa.",
+      "excerpts_checked": {
+        "https://www.apple.com/newsroom/2021/10/introducing-m1-pro-and-m1-max-the-most-powerful-chips-apple-has-ever-built/": "khớp nguyên văn",
+        "https://support.apple.com/en-us/111902": "khớp nguyên văn"
+      }
+    },
+    "memory_bandwidth_gbs": {
+      "file_value": 200,
+      "file_unit": "GB/s",
+      "extracted": 200,
+      "match": true,
+      "source_url": "https://support.apple.com/en-us/111902",
+      "found_text": "200GB/s memory bandwidth",
+      "conditional": "Không tách theo số nhân GPU.",
+      "excerpts_checked": {
+        "https://www.apple.com/newsroom/2021/10/introducing-m1-pro-and-m1-max-the-most-powerful-chips-apple-has-ever-built/": "khớp nguyên văn",
+        "https://support.apple.com/en-us/111902": "khớp nguyên văn"
+      }
+    },
+    "gpu_cores": {
+      "file_value": 16,
+      "file_unit": null,
+      "extracted": 16,
+      "match": true,
+      "source_url": "https://support.apple.com/en-us/111902",
+      "found_text": "M1 Pro with 10-core CPU and 16-core GPU",
+      "excerpts_checked": {
+        "https://support.apple.com/en-us/111902": "khớp nguyên văn"
+      }
+    }
+  },
+  "issues": [
+    "Không nguồn nào thuộc blocked_sources (techpowerup.com, corsproxy.io)."
+  ]
+}

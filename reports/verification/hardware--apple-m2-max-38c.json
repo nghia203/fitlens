@@ -1,0 +1,56 @@
+{
+  "record": "data/hardware/apple-m2-max-38c.json",
+  "verifier": "data-verifier",
+  "date": "2026-12-08",
+  "verdict": "agree",
+  "fields": {
+    "memory_gb": {
+      "file_value": 96,
+      "file_unit": "GB",
+      "extracted": 96,
+      "match": true,
+      "source_url": "https://support.apple.com/en-us/111835",
+      "found_text": "64GB (M2 Max) or 96GB (M2 Max with 38‑core GPU)",
+      "conditional": "Tối đa; chỉ bản 38 nhân.",
+      "excerpts_checked": {
+        "https://support.apple.com/en-us/111835": "khớp nguyên văn"
+      }
+    },
+    "memory_bandwidth_gbs": {
+      "file_value": 400,
+      "file_unit": "GB/s",
+      "extracted": 400,
+      "match": true,
+      "source_url": "https://www.apple.com/newsroom/2023/01/apple-unveils-m2-pro-and-m2-max-next-generation-chips-for-next-level-workflows/",
+      "found_text": "Its 400GB/s of unified memory bandwidth is twice that of M2 Pro, 4x that of M2, and supports up to 96GB of fast unified memory",
+      "excerpts_checked": {
+        "https://www.apple.com/newsroom/2023/01/apple-unveils-m2-pro-and-m2-max-next-generation-chips-for-next-level-workflows/": "khớp nguyên văn",
+        "https://support.apple.com/en-us/111835": "khớp nguyên văn"
+      }
+    },
+    "gpu_cores": {
+      "file_value": 38,
+      "file_unit": null,
+      "extracted": 38,
+      "match": true,
+      "source_url": "https://support.apple.com/en-us/111340",
+      "found_text": "M2 Max with 12‑core CPU and 38‑core GPU",
+      "excerpts_checked": {
+        "https://support.apple.com/en-us/111340": "khớp nguyên văn"
+      }
+    },
+    "gpu_memory_fraction_default": {
+      "file_value": 0.75,
+      "file_status": "candidate",
+      "extracted": 0.75,
+      "match": true,
+      "source_url": "https://llmconfigurator.com/en/guides/troubleshooting/increase-metal-vram-limit-apple-silicon",
+      "found_text": "commonly around 75% of installed memory",
+      "conditional": "candidate; nguồn thứ cấp, không phải số Apple công bố."
+    }
+  },
+  "issues": [
+    "gpu_memory_fraction_default (candidate, không tính vào verdict): llmconfigurator có nguyên văn \"commonly around 75% of installed memory\" và tự ghi \"not an Apple-documented value\"; discussion #2182 (vram_patcher) không nêu tỉ lệ mặc định nào trong thân bài và excerpt trong file rỗng; quy tắc \"25% khi RAM > 32 GiB, ~1/3 khi <= 32 GiB\" trong note không có trong hai nguồn đã mở.",
+    "Không nguồn nào thuộc blocked_sources (techpowerup.com, corsproxy.io)."
+  ]
+}
