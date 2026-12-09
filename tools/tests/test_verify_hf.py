@@ -62,6 +62,19 @@ class Extract(unittest.TestCase):
         self.assertEqual((values["params_total"], values["params_language"], values["params_mtp"]), (2048 + 150, 2048, 50))
         self.assertEqual(values["linear_num_value_heads"], 4)
 
+    def test_deepseek_v41_engram_and_root_vision(self):
+        cfg = {"model_type": "deepseek_v41", "text_config": {"model_type": "deepseek_v41_text", "num_hidden_layers": 1,
+               "num_attention_heads": 4, "num_key_value_heads": 1, "head_dim": 16, "n_routed_experts": 2,
+               "num_experts_per_tok": 1}}
+        h = [{"embed.weight": t("BF16", 10, 4), "head.weight": t("BF16", 10, 4), "norm.weight": t("BF16", 4),
+              "layers.0.ffn.experts.0.w1.weight": t("BF16", 8), "layers.0.ffn.experts.1.w1.weight": t("BF16", 8),
+              "layers.0.engram.embed.weight": t("BF16", 500), "vision.norm.weight": t("BF16", 3),
+              "aligner.w1.bias": t("BF16", 2), "image_end": t("BF16", 4), "mtp.0.norm.weight": t("BF16", 6)}]
+        values, _, _ = extract(cfg, h)
+        self.assertEqual(values["params_language"], 40 + 40 + 4 + 16)
+        self.assertEqual((values["params_per_layer"], values["params_embedding"], values["params_output"]), ([16], 40, 44))
+        self.assertEqual(values["params_active"], values["params_total"] - 8 - 500)
+
     def test_params_by_llama_cpp_placement(self):
         cfg = {"tie_word_embeddings": False, "text_config": dict(CFG, num_hidden_layers=2)}
         h = [{"model.language_model.embed_tokens.weight": t("BF16", 10, 4), "lm_head.weight": t("BF16", 10, 4),

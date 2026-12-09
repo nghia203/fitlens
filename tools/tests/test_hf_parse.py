@@ -225,6 +225,31 @@ class ParseTests(unittest.TestCase):
         self.assertEqual((f["params_embedding"]["value"], f["params_output"]["value"]), (40, 44))
         self.assertEqual(sum(f["params_per_layer"]["value"]) + 40 + 44, f["params_language"]["value"])
 
+    def test_deepseek_v41_engram_vision_and_dspark_split(self):
+        # V4.1 root names: embed/head, vision.*/aligner.*/image_* (mmproj), mtp.* (--dspark GGUF), and the Engram
+        # table layers.N.engram.embed.weight, which llama.cpp reads lazily from disk: out of language and active params.
+        tc = {"model_type": "deepseek_v41_text", "num_hidden_layers": 2, "hidden_size": 4, "num_attention_heads": 2,
+              "num_key_value_heads": 1, "head_dim": 4, "compress_ratios": [0, 4], "max_position_embeddings": 4096,
+              "n_routed_experts": 4, "num_experts_per_tok": 1, "tie_word_embeddings": False}
+        bf = lambda *shape: {"dtype": "BF16", "shape": list(shape)}  # noqa: E731
+        h = {"embed.weight": bf(10, 4), "head.weight": bf(10, 4), "norm.weight": bf(4),
+             "layers.0.attn.wkv.weight": bf(4, 4), "layers.1.attn.wkv.weight": bf(4, 4),
+             **{f"layers.1.ffn.experts.{e}.w1.weight": bf(2, 4) for e in range(4)},
+             "layers.1.engram.wkv.weight": bf(3), "layers.1.engram.embed.weight": bf(1000),
+             "vision.blocks.0.attn.wqkv.weight": bf(7), "aligner.w1.bias": bf(2), "image_newline": bf(4),
+             "mtp.0.attn.wkv.weight": bf(5)}
+        rec = build_profile("x/y", SHA, {"model_type": "deepseek_v41", "text_config": tc}, [h], None,
+                            {**SUPPORTED, "attention": SUPPORTED["attention"] + ["compressed"],
+                             "model_types_with_golden_case": ["deepseek_v41_text"]})
+        f = rec["fields"]
+        self.assertEqual(rec["status"], "provisional", rec["notes"])
+        self.assertEqual(f["params_total"]["value"], 40 + 40 + 4 + 16 + 16 + 32 + 3 + 1000 + 7 + 2 + 4 + 5)
+        self.assertEqual(f["params_language"]["value"], 40 + 40 + 4 + 16 + 16 + 32 + 3)
+        self.assertEqual(f["params_per_layer"]["value"], [16, 16 + 32 + 3])
+        self.assertEqual((f["params_embedding"]["value"], f["params_output"]["value"]), (40, 44))
+        self.assertEqual(f["params_active"]["value"], f["params_total"]["value"] - 32 + 8 - 1000)
+        self.assertIn("--dspark", f["params_mtp"]["note"])
+
     def test_per_layer_params_not_guessed(self):
         cfg = {"num_hidden_layers": 2, "hidden_size": 64, "num_attention_heads": 4, "head_dim": 16,
                "max_position_embeddings": 4096, "tie_word_embeddings": True}

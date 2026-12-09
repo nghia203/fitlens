@@ -82,13 +82,13 @@ Cập nhật 2026-12-09. Số liệu lấy từ `freshness_report.py`, `accuracy
 - `validate_data`: 482 file, 0 lỗi. 65 test Python và 95 test TypeScript (engine + UI) qua. Cổng độ chính xác qua.
 - Dữ liệu model: 38 `verified`, 6 `provisional`, 15 `candidate`. Model chạy qua `hf_fetch.py` + `verify_hf.py` + `promote.py` (không cần LLM cho hồ sơ model).
 - Golden case: 64 ca đo bộ nhớ thật `verified` (log `llama_kv_cache` của llama.cpp; vượt cổng 1 của lộ trình, cần 30), 96 ca tốc độ `verified` (Apple Silicon, NVIDIA CUDA, AMD ROCm), 8 ca `formula` `verified`. Sai số trung vị: bộ nhớ 0,0%, tốc độ khoảng 4%.
-- Kiến trúc engine hỗ trợ (`engine/supported.json`): qwen3, qwen3_next, qwen3_5 (dense + MoE), deepseek_v3, deepseek_v32, deepseek_v4, gpt_oss, gemma4_text, olmo3, olmicro, aion_instruct. DeepSeek-V4 (attention `compressed`) và cache sliding window có đệm `n_ubatch` của llama.cpp đã có.
+- Kiến trúc engine hỗ trợ (`engine/supported.json`): qwen3, qwen3_next, qwen3_5 (dense + MoE), deepseek_v3, deepseek_v32, deepseek_v4, deepseek_v41_text, gpt_oss, gemma4_text, olmo3, olmicro, aion_instruct. DeepSeek-V4 (attention `compressed`) và cache sliding window có đệm `n_ubatch` của llama.cpp đã có.
 - Giao diện: 8 view, build được và deploy lên GitHub Pages.
 
 Chưa làm hoặc còn hạn chế:
 
-- Model bị chặn vì engine chưa hỗ trợ (xem `reports/needs/`, 17 file): `nemotron_h` (Nemotron 3 Super/Ultra/Nano/Lightning), `gemma4_unified_text` (Gemma 4 12B), `deepseek_v41` (V4.1), `qwen4_*`, `granite`, `mistral_large4`, kiến trúc byte-level của allenai (Bolmo, Bwen, Blama). Các bản "assistant" của Gemma 4 là drafter dùng chung KV với model chính, cần quyết định thiết kế trước.
-- Chưa có số đo thật cho DeepSeek-V4; 3 golden `formula` V4 ở `provisional`.
+- Model bị chặn vì engine chưa hỗ trợ (xem `reports/needs/`, 17 file): `nemotron_h` (Nemotron 3 Super/Ultra/Nano/Lightning), `gemma4_unified_text` (Gemma 4 12B), `qwen4_*`, `granite`, `mistral_large4`, kiến trúc byte-level của allenai (Bolmo, Bwen, Blama). Các bản "assistant" của Gemma 4 là drafter dùng chung KV với model chính, cần quyết định thiết kế trước.
+- Chưa có số đo thật cho DeepSeek-V4; 3 golden `formula` V4 ở `provisional`. DeepSeek-V4.1 Flash (2 hồ sơ) đã lên `provisional`, bảng engram đọc lazy từ đĩa nên không tính vào VRAM; cũng chưa có số đo thật.
 - Ca tốc độ AMD RX 7800 XT và RX 9070 vẫn `candidate`: hai build llama.cpp cách nhau 152, vượt `pool_builds_within` 150. Ca NVIDIA RTX 2060 SUPER lệch khoảng 42%, còn trong ngưỡng nhưng gần sát.
 - Chưa mô hình hoá: `-ub` do người dùng chọn (UI mặc định 512), `--swa-full`, `--no-kv-unified` nhiều chuỗi, speculative decoding, lớp MTP trong GGUF, vLLM cho attention `compressed`.
 - `data/prices` mới có hai bản ghi Azure H100.

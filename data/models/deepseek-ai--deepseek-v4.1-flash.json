@@ -1,24 +1,24 @@
 {
   "id": "deepseek-ai/DeepSeek-V4.1-Flash",
   "revision": "314113f8a7dadb388215396ba5fbee2c610a04d6",
-  "status": "candidate",
+  "status": "provisional",
   "engine_supported": true,
   "architecture": {
     "model_type": "deepseek_v41_text",
     "architectures": [
       "DeepseekV41ForCausalLM"
     ],
-    "attention": "mqa"
+    "attention": "compressed"
   },
   "fields": {
     "num_hidden_layers": {
       "value": 40,
       "method": "file_metadata",
-      "status": "candidate",
+      "status": "provisional",
       "sources": [
         {
           "url": "https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/blob/314113f8a7dadb388215396ba5fbee2c610a04d6/config.json",
-          "retrieved_at": "2026-12-07",
+          "retrieved_at": "2026-12-09",
           "excerpt": "num_hidden_layers: 40"
         }
       ]
@@ -26,11 +26,11 @@
     "hidden_size": {
       "value": 5120,
       "method": "file_metadata",
-      "status": "candidate",
+      "status": "provisional",
       "sources": [
         {
           "url": "https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/blob/314113f8a7dadb388215396ba5fbee2c610a04d6/config.json",
-          "retrieved_at": "2026-12-07",
+          "retrieved_at": "2026-12-09",
           "excerpt": "hidden_size: 5120"
         }
       ]
@@ -38,11 +38,11 @@
     "num_attention_heads": {
       "value": 64,
       "method": "file_metadata",
-      "status": "candidate",
+      "status": "provisional",
       "sources": [
         {
           "url": "https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/blob/314113f8a7dadb388215396ba5fbee2c610a04d6/config.json",
-          "retrieved_at": "2026-12-07",
+          "retrieved_at": "2026-12-09",
           "excerpt": "num_attention_heads: 64"
         }
       ]
@@ -50,11 +50,11 @@
     "vocab_size": {
       "value": 129280,
       "method": "file_metadata",
-      "status": "candidate",
+      "status": "provisional",
       "sources": [
         {
           "url": "https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/blob/314113f8a7dadb388215396ba5fbee2c610a04d6/config.json",
-          "retrieved_at": "2026-12-07",
+          "retrieved_at": "2026-12-09",
           "excerpt": "vocab_size: 129280"
         }
       ]
@@ -62,11 +62,11 @@
     "tie_word_embeddings": {
       "value": false,
       "method": "file_metadata",
-      "status": "candidate",
+      "status": "provisional",
       "sources": [
         {
           "url": "https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/blob/314113f8a7dadb388215396ba5fbee2c610a04d6/config.json",
-          "retrieved_at": "2026-12-07",
+          "retrieved_at": "2026-12-09",
           "excerpt": "tie_word_embeddings: False"
         }
       ]
@@ -74,11 +74,11 @@
     "qk_rope_head_dim": {
       "value": 64,
       "method": "file_metadata",
-      "status": "candidate",
+      "status": "provisional",
       "sources": [
         {
           "url": "https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/blob/314113f8a7dadb388215396ba5fbee2c610a04d6/config.json",
-          "retrieved_at": "2026-12-07",
+          "retrieved_at": "2026-12-09",
           "excerpt": "qk_rope_head_dim: 64"
         }
       ]
@@ -86,23 +86,96 @@
     "index_head_dim": {
       "value": 128,
       "method": "file_metadata",
-      "status": "candidate",
+      "status": "provisional",
       "sources": [
         {
           "url": "https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/blob/314113f8a7dadb388215396ba5fbee2c610a04d6/config.json",
-          "retrieved_at": "2026-12-07",
+          "retrieved_at": "2026-12-09",
           "excerpt": "index_head_dim: 128"
+        }
+      ]
+    },
+    "compress_ratios": {
+      "value": [
+        0,
+        0,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        0,
+        0,
+        0
+      ],
+      "method": "file_metadata",
+      "status": "provisional",
+      "sources": [
+        {
+          "url": "https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/blob/314113f8a7dadb388215396ba5fbee2c610a04d6/config.json",
+          "retrieved_at": "2026-12-09",
+          "excerpt": "compress_ratios: [0, 0, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0]"
+        }
+      ]
+    },
+    "kv_source_layer_ids": {
+      "value": [
+        2,
+        8,
+        14,
+        20
+      ],
+      "method": "file_metadata",
+      "status": "provisional",
+      "sources": [
+        {
+          "url": "https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/blob/314113f8a7dadb388215396ba5fbee2c610a04d6/config.json",
+          "retrieved_at": "2026-12-09",
+          "excerpt": "kv_source_layer_ids: [2, 8, 14, 20]"
         }
       ]
     },
     "num_key_value_heads": {
       "value": 1,
       "method": "file_metadata",
-      "status": "candidate",
+      "status": "provisional",
       "sources": [
         {
           "url": "https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/blob/314113f8a7dadb388215396ba5fbee2c610a04d6/config.json",
-          "retrieved_at": "2026-12-07",
+          "retrieved_at": "2026-12-09",
           "excerpt": "num_key_value_heads: 1"
         }
       ]
@@ -110,11 +183,11 @@
     "head_dim": {
       "value": 512,
       "method": "file_metadata",
-      "status": "candidate",
+      "status": "provisional",
       "sources": [
         {
           "url": "https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/blob/314113f8a7dadb388215396ba5fbee2c610a04d6/config.json",
-          "retrieved_at": "2026-12-07",
+          "retrieved_at": "2026-12-09",
           "excerpt": "head_dim: 512"
         }
       ]
@@ -122,11 +195,11 @@
     "max_context": {
       "value": 1048576,
       "method": "file_metadata",
-      "status": "candidate",
+      "status": "provisional",
       "sources": [
         {
           "url": "https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/blob/314113f8a7dadb388215396ba5fbee2c610a04d6/config.json",
-          "retrieved_at": "2026-12-07",
+          "retrieved_at": "2026-12-09",
           "excerpt": "max_position_embeddings: 1048576"
         }
       ],
@@ -135,11 +208,11 @@
     "sliding_window": {
       "value": 128,
       "method": "file_metadata",
-      "status": "candidate",
+      "status": "provisional",
       "sources": [
         {
           "url": "https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/blob/314113f8a7dadb388215396ba5fbee2c610a04d6/config.json",
-          "retrieved_at": "2026-12-07"
+          "retrieved_at": "2026-12-09"
         }
       ],
       "unit": "tokens"
@@ -147,11 +220,11 @@
     "num_experts": {
       "value": 384,
       "method": "file_metadata",
-      "status": "candidate",
+      "status": "provisional",
       "sources": [
         {
           "url": "https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/blob/314113f8a7dadb388215396ba5fbee2c610a04d6/config.json",
-          "retrieved_at": "2026-12-07",
+          "retrieved_at": "2026-12-09",
           "excerpt": "n_routed_experts: 384"
         }
       ]
@@ -159,64 +232,144 @@
     "num_experts_per_tok": {
       "value": 6,
       "method": "file_metadata",
-      "status": "candidate",
+      "status": "provisional",
       "sources": [
         {
           "url": "https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/blob/314113f8a7dadb388215396ba5fbee2c610a04d6/config.json",
-          "retrieved_at": "2026-12-07",
+          "retrieved_at": "2026-12-09",
           "excerpt": "num_experts_per_tok: 6"
         }
       ]
     },
     "params_total": {
-      "value": 508182659298,
+      "value": 763205315794,
       "method": "file_metadata",
-      "status": "candidate",
+      "status": "provisional",
       "sources": [
         {
           "url": "https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/tree/314113f8a7dadb388215396ba5fbee2c610a04d6",
-          "retrieved_at": "2026-12-07"
+          "retrieved_at": "2026-12-09"
         }
       ],
-      "note": "Parameters by storage dtype (MXFP4 *_blocks count 2 per byte, *_scales excluded): {'BF16': 1976441856, 'F32': 42307282, 'F8_E8M0': 23563015184, 'F8_E4M3': 204015223296, 'I8': 278585671680} Multimodal repo: includes non-language towers (e.g. vision encoder, projector), which are loaded too."
+      "note": "Parameters by storage dtype (MXFP4 *_blocks and ModelOpt NVFP4 U8 *.weight count 2 per byte, AWQ I32 *.qweight 32/bits per element; quantization scales and zero points excluded): {'BF16': 1976441856, 'F32': 42307282, 'F8_E4M3': 204015223296, 'fp8:I8': 557171343360} Multimodal repo: includes non-language towers (e.g. vision encoder, projector), which are loaded too."
     },
     "params_language": {
-      "value": 500326844544,
+      "value": 551880835184,
       "method": "file_metadata",
-      "status": "candidate",
+      "status": "provisional",
       "sources": [
         {
           "url": "https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/tree/314113f8a7dadb388215396ba5fbee2c610a04d6",
-          "retrieved_at": "2026-12-07"
+          "retrieved_at": "2026-12-09"
         }
       ],
-      "note": "params_total minus vision-tower tensors (0) and MTP-head tensors mtp.* (7855814754): what a llama.cpp GGUF of the language model holds."
+      "note": "params_total minus vision-tower tensors (485268480), MTP-head tensors mtp.* (14225362530) and Engram tables *.engram.embed.weight (196613849600), which llama.cpp reads lazily from disk (mmap, --lazy auto) instead of loading them: the weights llama.cpp loads for the language model."
     },
     "params_mtp": {
-      "value": 7855814754,
+      "value": 14225362530,
       "method": "file_metadata",
-      "status": "candidate",
+      "status": "provisional",
       "sources": [
         {
           "url": "https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/tree/314113f8a7dadb388215396ba5fbee2c610a04d6",
-          "retrieved_at": "2026-12-07"
+          "retrieved_at": "2026-12-09"
         }
       ],
-      "note": "MTP head tensors (mtp.*); recent GGUF conversions include them."
+      "note": "DSpark speculative draft (mtp.*): llama.cpp converts it to a separate --dspark GGUF, never into the main one."
+    },
+    "params_per_layer": {
+      "value": [
+        13754511990,
+        13911839350,
+        13765227766,
+        13754511990,
+        13754511990,
+        13754511990,
+        13754511990,
+        13754511990,
+        13765227766,
+        13754511990,
+        13754511990,
+        13754511990,
+        13754511990,
+        13754511990,
+        13922555126,
+        13754511990,
+        13754511990,
+        13754511990,
+        13754511990,
+        13754511990,
+        13762606326,
+        13754511990,
+        13754511990,
+        13754511990,
+        13759918710,
+        13754511990,
+        13754511990,
+        13754511990,
+        13759918710,
+        13754511990,
+        13754511990,
+        13754511990,
+        13759918710,
+        13754511990,
+        13754511990,
+        13754511990,
+        13759918710,
+        13754511990,
+        13754511990,
+        13754511990
+      ],
+      "method": "file_metadata",
+      "status": "provisional",
+      "sources": [
+        {
+          "url": "https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/tree/314113f8a7dadb388215396ba5fbee2c610a04d6",
+          "retrieved_at": "2026-12-09"
+        }
+      ],
+      "unit": "params",
+      "note": "Sum of tensors named *layers.N.* per N (vision, mtp.* and lazily read Engram tables excluded). llama.cpp placement: embedding on CPU, layers.N on layer N's device, final norm + lm_head on the output layer's device."
+    },
+    "params_embedding": {
+      "value": 661913600,
+      "method": "file_metadata",
+      "status": "provisional",
+      "sources": [
+        {
+          "url": "https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/tree/314113f8a7dadb388215396ba5fbee2c610a04d6",
+          "retrieved_at": "2026-12-09"
+        }
+      ],
+      "unit": "params",
+      "note": "Tensor *embed_tokens.weight (embed.weight in DeepSeek-V4)."
+    },
+    "params_output": {
+      "value": 661918720,
+      "method": "file_metadata",
+      "status": "provisional",
+      "sources": [
+        {
+          "url": "https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/tree/314113f8a7dadb388215396ba5fbee2c610a04d6",
+          "retrieved_at": "2026-12-09"
+        }
+      ],
+      "unit": "params",
+      "note": "Final norm.weight + lm_head.weight (head.weight in DeepSeek-V4; no lm_head when tied)."
     },
     "params_active": {
-      "value": 216810340578,
+      "value": 18125925074,
       "method": "derived",
-      "status": "candidate",
+      "status": "provisional",
       "sources": [
         {
           "url": "https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/tree/314113f8a7dadb388215396ba5fbee2c610a04d6",
-          "retrieved_at": "2026-12-07"
+          "retrieved_at": "2026-12-09"
         }
       ],
-      "note": "params_total - routed + routed * k / E with routed-expert elements=295997276160 (tensors named *.experts.*), k=6, E=384.",
+      "note": "params_total - routed + routed * k / E minus lazily read Engram tables (196613849600; a token gathers a few rows), with routed-expert elements=557171343360 (tensors named *.experts.*), k=6, E=384.",
       "derived_from": {
-        "formula": "params_total - routed_expert_params * (1 - num_experts_per_tok / num_experts)",
+        "formula": "params_total - routed_expert_params * (1 - num_experts_per_tok / num_experts) - lazy_engram_params",
         "inputs": [
           "params_total",
           "num_experts",
@@ -226,7 +379,6 @@
     }
   },
   "notes": [
-    "BLOCKER: packed dtypes ['I8'] in headers: element count is not the parameter count",
-    "BLOCKER: header params 508182659298 vs Hub API 763205315794 differ by 33.41%"
+    "Hub API parameter count agrees within 0.000%."
   ]
 }

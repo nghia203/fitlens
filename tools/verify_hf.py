@@ -76,12 +76,19 @@ def tensor_param_count(name: str, dtype: str, shape: list[int], quant: tuple[str
 
 
 def tensor_group(name: str) -> str:
-    """'vision' (not in a language GGUF), 'mtp' (multi-token-prediction head) or 'language'."""
+    """'vision' (not in a language GGUF), 'mtp' (multi-token-prediction head), 'lazy' (left on disk by llama.cpp)
+    or 'language'."""
     parts = name.split(".")
     if parts[0] == "mtp" or parts[:2] == ["model", "mtp"]:
         return "mtp"
     if any(p in ("visual", "vision_tower", "vision_model", "multi_modal_projector", "audio_tower", "embed_vision", "embed_audio") for p in parts):
         return "vision"
+    # DeepSeek-V4.1: root vision.* / aligner.* / image_* go to the mmproj (llama.cpp conversion/deepseek41.py)
+    if parts[0] in ("vision", "aligner") or name in ("image_start", "image_end", "image_newline"):
+        return "vision"
+    # DeepSeek-V4.1 Engram tables: TENSOR_READ_LAZY, read row by row from the mmapped file (src/models/deepseek41.cpp)
+    if parts[-3:] == ["engram", "embed", "weight"]:
+        return "lazy"
     return "language"
 
 
@@ -89,7 +96,7 @@ def count_parameters(headers: list[dict], quant: tuple = (None, None)) -> tuple[
     """(total, routed-expert, tensors with unknown packing, per-group counts). Routed experts = names with '.experts.'."""
     total = routed = 0
     unknown: list[str] = []
-    groups = {"language": 0, "vision": 0, "mtp": 0}
+    groups = {"language": 0, "vision": 0, "mtp": 0, "lazy": 0}
     for header in headers:
         for name, info in header.items():
             if name == "__metadata__":
@@ -121,9 +128,9 @@ def placement_counts(headers: list[dict], n_layers: int, quant: tuple = (None, N
                 continue
             if idx is not None and idx < n_layers:
                 layers[idx] += n
-            elif parts[-2:] == ["embed_tokens", "weight"]:
+            elif parts[-2:] == ["embed_tokens", "weight"] or name == "embed.weight":
                 embed += n
-            elif name in ("lm_head.weight", "norm.weight", "model.norm.weight", "model.language_model.norm.weight"):
+            elif name in ("lm_head.weight", "head.weight", "norm.weight", "model.norm.weight", "model.language_model.norm.weight"):
                 output += n
             else:
                 return None
@@ -232,7 +239,7 @@ def extract(cfg: dict, headers: list[dict]) -> tuple[dict, dict, list[str]]:
         issues.append(f"{len(unknown)} tensors with unknown packing (e.g. {unknown[0]}); params not checked")
     elif total:
         v["params_total"] = total
-        if groups["vision"] or groups["mtp"]:
+        if groups["vision"] or groups["mtp"] or groups["lazy"]:
             v["params_language"] = groups["language"]
         if groups["mtp"]:
             v["params_mtp"] = groups["mtp"]
@@ -241,7 +248,7 @@ def extract(cfg: dict, headers: list[dict]) -> tuple[dict, dict, list[str]]:
             v["params_per_layer"], v["params_embedding"], v["params_output"] = placed
         k = v.get("num_experts_per_tok")
         if experts and experts > 1 and k and routed:
-            v["params_active"] = round(total - routed * (1 - k / experts))
+            v["params_active"] = round(total - routed * (1 - k / experts)) - groups["lazy"]
     arch = {"model_type": tc.get("model_type") or cfg.get("model_type"), "attention": classify_attention(tc)}
     return v, arch, issues
 
