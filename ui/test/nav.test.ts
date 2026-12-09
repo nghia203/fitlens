@@ -1,0 +1,31 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { carry, PAGES } from "../src/nav.ts";
+
+const q = (s: string) => new URLSearchParams(s);
+
+test("8 pages, each with a title", () => {
+  assert.equal(PAGES.length, 8);
+  for (const [, t] of PAGES) assert.ok(t.length > 0);
+});
+
+test("shared keys carry over, view-only keys drop", () => {
+  const out = carry(q("model=m&hw=h&quant=q4&kv=q8_0&ctx=4096&seq=2&unit=GiB&theme=dark&part=kv&sel=x"), "curve.html");
+  assert.equal(out.toString(), "model=m&hw=h&quant=q4&kv=q8_0&ctx=4096&seq=2&unit=GiB&theme=dark");
+});
+
+test("to compare: one column from the current config", () => {
+  assert.equal(carry(q("model=m&hw=h&quant=q4&ctx=4096&theme=dark"), "compare.html").toString(), "c=m%2Ch%2Cq4%2C4096&theme=dark");
+  assert.equal(carry(q(""), "compare.html").toString(), "");
+});
+
+test("from compare: the pinned column", () => {
+  const out = carry(q("c=a,h1,q4,1024&c=b,h2,q8,2048&pin=1"), "index.html");
+  assert.equal(out.toString(), "model=b&hw=h2&quant=q8&ctx=2048");
+});
+
+test("gpu grid: hw becomes gpus and back", () => {
+  assert.equal(carry(q("model=m&hw=h"), "gpugrid.html").get("gpus"), "h");
+  assert.equal(carry(q("gpus=h1,h2"), "gpugrid.html").get("gpus"), "h1,h2");
+  assert.equal(carry(q("gpus=h1,h2"), "index.html").get("hw"), "h1");
+});
