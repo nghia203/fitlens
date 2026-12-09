@@ -1,7 +1,7 @@
 // View 8 "Chọn cấu hình nào?": 1–3 configurations side by side on one scale. Pure glue over views 1, 2 and 7:
 // buildView (fitbar.ts), buildCurve / maxContextText (curve.ts), buildRoofline / rooflineDetails (roofline.ts).
 // No formula here; only differences against the pinned configuration and the shared axis maxima.
-import { buildView, fmt, fmtRange, type Config, type Detail, type UiData, type Unit, type View } from "./fitbar.ts";
+import { buildView, fmt, fmtRange, rangeText, type Config, type Detail, type UiData, type Unit, type View } from "./fitbar.ts";
 import { maxContextText, tok, type CurveResult } from "./curve.ts";
 import { caveats, fmtTpsRange, KV_DTYPE, rooflineDetails, unverified as speedUnverified, type Roofline } from "./roofline.ts";
 
@@ -78,7 +78,7 @@ export function buildColumn(d: UiData, c: CompareConfig, curve: CurveResult, roo
         title: "Context tối đa",
         formula: "context lớn nhất trong [1, max_context] sao cho tổng dùng (trọng số + KV + trạng thái hồi quy) ≤ capacity; tìm bằng chia đôi trên engine fitMemory, mỗi cận low / typical / high một lần",
         inputs: [...(m.fields.max_context ? [{ name: "max_context", value: String(m.fields.max_context.value), status: m.fields.max_context.status, sources: m.fields.max_context.sources }] : []),
-          ...v.free.inputs, { name: "kết quả", value: mx.low == null ? "không vừa" : `${mx.high == null ? "—" : tok(mx.high)} – ${tok(mx.low)} (điển hình ${mx.typical == null ? "—" : tok(mx.typical)}) token` }],
+          ...v.free.inputs, { name: "kết quả", value: mx.low == null ? "không vừa" : `${rangeText(mx.high == null ? "—" : tok(mx.high), mx.typical == null ? "—" : tok(mx.typical), tok(mx.low))} token` }],
         note: "Cận low của bộ nhớ (lạc quan) cho context lớn nhất; cận high (bi quan) cho context nhỏ nhất.",
       },
       "speed.upper": sp.upper, "speed.predicted": sp.predicted, "speed.weights": sp.weights, "speed.kv": sp.kv, "speed.overhead": sp.overhead,

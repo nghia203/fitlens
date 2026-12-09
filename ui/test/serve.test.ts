@@ -54,7 +54,7 @@ test("view 6 snapshot: Qwen3-32B on H100 SXM, 10 users x (4000 + 1000) tokens", 
   // Curve runs past the pool-full point of the range's upper end.
   assert.equal(s.curve.at(-1)!.users, Math.max(10, Math.floor(r.totalBlocks.high / 79) + 1));
   assert.ok(s.curve.at(-1)!.tps.typical === r.perUserTps!.typical); // flat once the pool is full
-  assert.match(summary(data, cfg, s), /^Pool KV đầy: phục vụ cùng lúc \d+ – \d+ \(điển hình 6\) người, \d+ – \d+ \(điển hình 4\) người phải chờ — dùng dữ liệu chưa xác minh$/);
+  assert.match(summary(data, cfg, s), /^Phục vụ 6 \(\d+ – \d+\) người, 4 \(\d+ – \d+\) phải chờ — dùng dữ liệu chưa xác minh$/);
   assert.equal(userDetail(cfg, s, 1).title, "Người 2: block 80–158 (79 block)");
 });
 

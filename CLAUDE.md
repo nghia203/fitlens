@@ -9,11 +9,12 @@ Website trực quan hoá yêu cầu phần cứng khi self-host LLM: chọn mode
 - `data/` — dữ liệu có nguồn: `hardware/`, `models/`, `runtimes/`, `quant/`, `benchmarks/`, `golden/`. Schema ở `data/schema/`, chính sách ở `data/policy/freshness.yaml`.
 - `tools/` — validator, báo cáo độ tươi, diff guard, lấy dữ liệu Hugging Face, golden test, promote.
 - `reports/` — `verification/` (kết quả data-verifier, commit cùng PR), `runs/`, `needs/`, `proposals/`.
-- `ui/` — giao diện (chưa có; xem skill `/build-view`).
+- `ui/` — giao diện: 8 trang view, thanh nav chung `ui/src/site.ts` mang cấu hình sang view khác. Deploy lên GitHub Pages khi merge vào `main` (`.github/workflows/pages.yml`).
 
 ## Lệnh
 
 - `npm test` — test engine (Node ≥ 22.18 chạy thẳng file .ts)
+- `npm run ui:build` — build cả 8 view vào `ui/dist`; `npm run ui:dev` để chạy local
 - `uv run python3 tools/validate_data.py [--changed]` — schema + nguồn + khoảng hợp lý
 - `uv run python3 tools/accuracy.py [--baseline reports/accuracy-baseline.json]` — golden test, so TS với Python, áp cổng
 - `uv run python3 tools/freshness_report.py` — độ tươi so với SLO

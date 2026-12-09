@@ -232,11 +232,12 @@ function render() {
     ? [el("button", { type: "button", className: "part", onclick: () => show(key) }, el("span", { className: `sw sw-${cls}` }), text)]
     : [el("span", { className: `sw sw-${cls}` }), text]));
   $("legend").replaceChildren(
-    sw("weights", "Trọng số (thanh trên)", "weights"), sw("kv", "Pool KV (thanh trên)", "pool"), sw("free", "Phần vLLM không dùng (thanh trên) / block trống (lưới)", "reserve"),
-    el("li", {}, el("span", { className: "sw sw-user0" }), el("span", { className: "sw sw-user1" }), el("span", { className: "sw sw-user2" }),
-      "Block của từng người dùng: các sắc cam (KV) xen kẽ, người kề nhau khác độ sáng"),
-    sw("overhead", "Null block (vLLM giữ lại, không cấp)", "null"),
-    sw("band", "Dải mờ: khoảng sai số (trọng số trên thanh; block có thể có hoặc không trên lưới)"),
+    sw("weights", "Trọng số", "weights"), sw("kv", "Pool KV", "pool"), sw("free", "Không dùng / block trống", "reserve"),
+    el("li", {}, el("span", { className: "sw sw-user0" }), el("span", { className: "sw sw-user1" }), el("span", { className: "sw sw-user2" }), "Block của từng người"),
+    sw("overhead", "Null block", "null"),
+    sw("band", "Khoảng sai số"),
+    el("li", { className: "tip" }, "Thanh trên: trọng số, pool KV và phần vLLM không dùng. Lưới: mỗi ô là một block; các sắc cam xen kẽ, người kề nhau khác độ sáng. "
+      + "Null block: vLLM giữ lại, không cấp cho ai. Dải mờ: khoảng sai số (trọng số trên thanh; block có thể có hoặc không trên lưới)."),
   );
   memBar();
   drawPool();

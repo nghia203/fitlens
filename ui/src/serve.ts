@@ -2,7 +2,7 @@
 // (vLLM paged KV pool); buildServe and vllmSupport run in the worker, the rest only formats.
 import { simulateConcurrency, VLLM_DEFAULT_BLOCK_SIZE, type ConcurrencyInput, type ConcurrencyResult, type NotModelled } from "../../engine/src/concurrency.ts";
 import { EngineError, type KvDtype, type Range } from "../../engine/src/memory.ts";
-import { field, relErrInput, shapeOf, UNVERIFIED, type Detail, type Input, type Source, type UiData, type Unit } from "./fitbar.ts";
+import { field, rangeText, relErrInput, shapeOf, UNVERIFIED, type Detail, type Input, type Source, type UiData, type Unit } from "./fitbar.ts";
 import { fmtSpan } from "./layers.ts";
 
 export const TITLE = "Phục vụ được bao nhiêu người?";
@@ -117,8 +117,8 @@ export function serveInput(d: UiData, c: ServeConfig): ServeInput {
   };
 }
 
-export const fmtCount = (r: Range): string => (r.low === r.high ? `${r.typical}` : `${r.low} – ${r.high} (điển hình ${r.typical})`);
-export const fmtTps = (r: Range): string => `${r.low.toFixed(1)} – ${r.high.toFixed(1)} (điển hình ${r.typical.toFixed(1)}) tok/s`;
+export const fmtCount = (r: Range): string => rangeText(`${r.low}`, `${r.typical}`, `${r.high}`);
+export const fmtTps = (r: Range): string => rangeText(r.low.toFixed(1), r.typical.toFixed(1), r.high.toFixed(1)) + " tok/s";
 
 export const NOT_MODELLED_TEXT: Record<NotModelled, string> = {
   activation_peak: "đỉnh activation khi chạy profile",
@@ -142,12 +142,12 @@ export function isUnverified(d: UiData, c: ServeConfig): boolean {
 export function summary(d: UiData, c: ServeConfig, s: ServeResult): string {
   const r = s.r;
   const unv = isUnverified(d, c) ? ` — dùng dữ liệu ${UNVERIFIED}` : "";
-  if (r.kvPool.typical <= 0) return `Không chạy được: trọng số vượt phần bộ nhớ vLLM được cấp, không còn chỗ cho KV cache${unv}`;
+  if (r.kvPool.typical <= 0) return `Không chạy được: trọng số chiếm hết bộ nhớ vLLM${unv}`;
   const head = r.poolFull
-    ? `Pool KV đầy: phục vụ cùng lúc ${fmtCount(r.usersServed)} người, ${fmtCount(r.usersQueued)} người phải chờ`
+    ? `Phục vụ ${fmtCount(r.usersServed)} người, ${fmtCount(r.usersQueued)} phải chờ`
     : r.usersQueued.high > 0
-    ? `Có thể đầy: phục vụ ${fmtCount(r.usersServed)} người, có thể ${fmtCount(r.usersQueued)} người phải chờ`
-    : `Đủ chỗ cho cả ${c.users} người cùng lúc`;
+    ? `Phục vụ ${fmtCount(r.usersServed)} người, có thể ${fmtCount(r.usersQueued)} phải chờ`
+    : `Đủ chỗ cho cả ${c.users} người`;
   return `${head}${unv}`;
 }
 

@@ -183,7 +183,7 @@ function render() {
     marker(c.getContext("2d")!, k, 0, 0, 28, 14);
     return el("li", {}, el("button", { className: "legend", onclick: () => show(String(r.layers.find((l) => l.kind === k)!.index)) },
       c, ` ${KIND_LETTER[k]} = ${KIND_LABEL[k]}`));
-  }), el("li", {}, "Mỗi dải là một layer, từ trên xuống. Thanh: bộ nhớ riêng của layer (KV cache hoặc trạng thái hồi quy, chung một thang), dải mờ = khoảng sai số. Trọng số theo layer chưa có."));
+  }), el("li", { className: "tip" }, "Mỗi dải là một layer, từ trên xuống. Thanh: bộ nhớ riêng của layer (KV cache hoặc trạng thái hồi quy, chung một thang), dải mờ = khoảng sai số. Trọng số theo layer chưa có."));
   const ex = experts(data, cfg);
   $("moe").hidden = !ex;
   drawLayers(r.layers);

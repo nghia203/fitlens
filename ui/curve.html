@@ -4,20 +4,15 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>FitLens — Context tối đa là bao nhiêu?</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="site.css">
   <style>
-    /* Colours come from ui/src/theme.ts as --c-* variables; none are written here. */
-    body { font: 15px/1.5 system-ui, sans-serif; margin: 0 auto; max-width: 880px; padding: 1rem; background: var(--c-bg); color: var(--c-fg); }
-    form { display: flex; flex-wrap: wrap; gap: .75rem; align-items: end; }
-    label { display: flex; flex-direction: column; font-size: .85rem; color: var(--c-muted); }
-    select, input, button { font: inherit; color: var(--c-fg); background: var(--c-bg); border: 1px solid var(--c-muted); border-radius: 4px; padding: .25rem .4rem; }
-    input[type=number] { width: 7rem; }
-    #verdict { font-size: 1.2rem; font-weight: 600; }
-    #verdict[data-verdict=fits] { color: var(--c-fits); }
-    #verdict[data-verdict=tight] { color: var(--c-tight); }
-    #verdict[data-verdict=no_fit] { color: var(--c-no_fit); }
+    /* Colours come from ui/src/theme.ts as --c-* variables; none are written here. Shared chrome: site.css. */
     #bar { width: 100%; height: auto; }
     #bar .seg { cursor: pointer; }
-    #bar .seg:focus, #bar .seg.sel { outline: none; stroke: var(--c-fg); stroke-width: 3; }
+    #bar .seg:focus, #bar .seg.sel { outline: none; stroke: var(--c-fg); stroke-width: 2; }
     #bar text { fill: var(--c-fg); font-size: 13px; }
     #bar .lbl-weights { fill: var(--c-onWeights); }
     #bar .lbl-kv { fill: var(--c-onKv); }
@@ -28,10 +23,6 @@
     .sw-weights { background: var(--c-weights); } .sw-kv { background: var(--c-kv); }
     .sw-recurrent { background: var(--c-recurrent); }
     .sw-overhead { background: var(--c-overhead); } .sw-free { border: 1px dashed var(--c-freeStroke); }
-    table { border-collapse: collapse; width: 100%; font-size: .9rem; }
-    th, td { text-align: left; vertical-align: top; border-bottom: 1px solid var(--c-muted); padding: .3rem; }
-    a { color: var(--c-weights); }
-    .unv { font-weight: 600; color: var(--c-tight); }
   </style>
 </head>
 <body>
@@ -49,8 +40,9 @@
   <p id="verdict" role="status"></p>
   <svg id="bar" role="img" aria-label="Đường cong VRAM theo context"></svg>
   <ul id="legend"></ul>
-  <p><small>Bấm vào một vùng màu hoặc mục chú thích để xem công thức, đầu vào và nguồn.</small></p>
+  <p class="tip page"><small>Bấm vào một vùng màu hoặc mục chú thích để xem công thức, đầu vào và nguồn.</small></p>
   <section id="details" aria-live="polite"></section>
+  <script type="module" src="dist/site.js"></script>
   <script type="module" src="dist/curve-main.js"></script>
 </body>
 </html>

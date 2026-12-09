@@ -5,7 +5,7 @@ import {
   activeParams, asRange, decodeTps, decodeUpperBoundTps, errFor, kvCacheBytes, weightsBytes,
   type DecodeFit, type KvDtype, type ModelShape, type Range, type RelErr,
 } from "../../engine/src/memory.ts";
-import { field, fmtRange, relErrInput, shapeOf, UNVERIFIED, type DecodeFitRec, type Detail, type Input, type UiData, type Unit } from "./fitbar.ts";
+import { field, fmtRange, rangeText, relErrInput, shapeOf, UNVERIFIED, type DecodeFitRec, type Detail, type Input, type UiData, type Unit } from "./fitbar.ts";
 
 export const TITLE = "Nhanh tới đâu, nghẽn ở đâu?";
 // The fits are measured with llama-bench defaults (f16 KV cache), so the view reads KV as f16.
@@ -78,9 +78,9 @@ export function buildRoofline(i: RooflineInput, samples = 64): Roofline {
 }
 
 export const fmtTps = (x: number) => `${x.toFixed(1)} token/s`;
-export const fmtTpsRange = (r: Range) => `${fmtTps(r.low)} – ${fmtTps(r.high)} (điển hình ${fmtTps(r.typical)})`;
+export const fmtTpsRange = (r: Range) => rangeText(fmtTps(r.low), fmtTps(r.typical), fmtTps(r.high));
 const ms = (s: number) => `${(s * 1000).toFixed(2)} ms`;
-export const fmtMsRange = (r: Range) => (r.low === r.high ? ms(r.typical) : `${ms(r.low)} – ${ms(r.high)} (điển hình ${ms(r.typical)})`);
+export const fmtMsRange = (r: Range) => rangeText(ms(r.low), ms(r.typical), ms(r.high));
 export const PART_LABEL: Record<TimePart, string> = { weights: "Đọc trọng số", kv: "Đọc KV cache", overhead: "Overhead cố định mỗi token" };
 
 export function unverified(d: UiData, c: RooflineConfig): boolean {
@@ -94,10 +94,10 @@ export function unverified(d: UiData, c: RooflineConfig): boolean {
 export function summary(d: UiData, c: RooflineConfig, r: Roofline): string {
   const tag = unverified(d, c) ? ` — dùng dữ liệu ${UNVERIFIED}` : "";
   const total = r.split.weights.typical + r.split.kv.typical + r.split.overhead.typical;
-  const neck = `${PART_LABEL[r.bottleneck].toLowerCase()} (${Math.round((r.split[r.bottleneck].typical / total) * 100)}% thời gian mỗi token)`;
+  const neck = `nghẽn ở ${PART_LABEL[r.bottleneck].toLowerCase()} (${Math.round((r.split[r.bottleneck].typical / total) * 100)}%)`;
   return r.predicted
-    ? `Dự đoán ${fmtTpsRange(r.predicted)} tại ${c.ctx} token context; trần băng thông ${fmtTps(r.upper.typical)}. Nghẽn ở ${neck}${tag}`
-    : `Trần băng thông ${fmtTpsRange(r.upper)} tại ${c.ctx} token context — tốc độ thực sẽ thấp hơn. Trong thời gian đọc tối thiểu, phần lớn nhất là ${neck}${tag}`;
+    ? `≈ ${fmtTpsRange(r.predicted)}, ${neck}${tag}`
+    : `Tối đa ${fmtTpsRange(r.upper)}, thực tế chậm hơn; ${neck}${tag}`;
 }
 
 // What the numbers rest on, and where they are extrapolated. Shown as a list under the chart.

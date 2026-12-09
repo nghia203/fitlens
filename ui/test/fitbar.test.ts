@@ -5,7 +5,7 @@ import { readFileSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { fitMemory } from "../../engine/src/fit.ts";
-import { buildView, clampContext, fitInput, TITLE, type Config, type UiData } from "../src/fitbar.ts";
+import { buildView, clampContext, fitInput, rangeText, TITLE, type Config, type UiData } from "../src/fitbar.ts";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
 const read = (p: string) => JSON.parse(readFileSync(join(root, p), "utf8"));
@@ -50,12 +50,12 @@ test("view 1 snapshot on RTX 5090: tight", () => {
   const v = view("nvidia-rtx-5090");
   assert.equal(v.title, TITLE);
   assert.equal(v.verdict, "tight");
-  assert.equal(v.verdictText, "Sát ngưỡng — dung lượng nằm trong khoảng sai số");
+  assert.equal(v.verdictText, "Sát ngưỡng: tuỳ sai số");
   assert.equal(v.unverified, true); // Q8_0 bpw is still provisional
   assert.deepEqual(v.segments.map((s) => [s.part, s.label, s.text]), [
-    ["weights", "Trọng số", "20.0 GiB – 33.3 GiB (điển hình 26.6 GiB)"],
-    ["kv", "KV cache", "6.4 GiB – 10.6 GiB (điển hình 8.5 GiB)"],
-    ["recurrent", "Trạng thái hồi quy", "0.2 GiB – 0.4 GiB (điển hình 0.3 GiB)"],
+    ["weights", "Trọng số", "26.6 GiB (20.0 – 33.3)"],
+    ["kv", "KV cache", "8.5 GiB (6.4 – 10.6)"],
+    ["recurrent", "Trạng thái hồi quy", "0.3 GiB (0.2 – 0.4)"],
   ]); // used.typical > capacity, so no free segment
   assert.equal(v.details.overhead.formula, "chưa mô hình hoá");
   assert.deepEqual(v.details.overhead.inputs, []);
@@ -76,10 +76,10 @@ test("view 1 snapshot on H100: fits", () => {
   const v = view("nvidia-h100-sxm");
   assert.equal(v.verdict, "fits");
   assert.deepEqual(v.segments.map((s) => [s.part, s.text]), [
-    ["weights", "20.0 GiB – 33.3 GiB (điển hình 26.6 GiB)"],
-    ["kv", "6.4 GiB – 10.6 GiB (điển hình 8.5 GiB)"],
-    ["recurrent", "0.2 GiB – 0.4 GiB (điển hình 0.3 GiB)"],
-    ["free", "30.2 GiB – 47.9 GiB (điển hình 39.1 GiB)"],
+    ["weights", "26.6 GiB (20.0 – 33.3)"],
+    ["kv", "8.5 GiB (6.4 – 10.6)"],
+    ["recurrent", "0.3 GiB (0.2 – 0.4)"],
+    ["free", "39.1 GiB (30.2 – 47.9)"],
   ]);
   assert.equal(v.segments[3].to, v.capacity);
   assert.equal(v.segments[2].to, v.segments[3].from);
@@ -91,4 +91,11 @@ test("context above the model's max_context is cut, with a note", () => {
   assert.match(clampContext(data, c), /tối đa của model/);
   assert.equal(c.ctx, max);
   assert.equal(clampContext(data, c), "");
+});
+
+test("rangeText: typical first, shared unit once, one number when the ends match", () => {
+  assert.equal(rangeText("3.7 token/s", "3.9 token/s", "4.2 token/s"), "3.9 token/s (3.7 – 4.2)");
+  assert.equal(rangeText("921.6 kB", "1.0 MB", "1.1 MB"), "1.0 MB (921.6 kB – 1.1 MB)");
+  assert.equal(rangeText("2.2 MB", "2.2 MB", "2.2 MB"), "2.2 MB");
+  assert.equal(rangeText("3", "6", "8"), "6 (3 – 8)");
 });

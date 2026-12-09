@@ -62,9 +62,9 @@ export function renderWarning(d: UiData, modelId: string): void {
 }
 
 const VERDICT_TEXT: Record<Verdict, string> = {
-  fits: "Vừa — cả cận trên vẫn dưới dung lượng (chưa tính overhead)",
-  tight: "Sát ngưỡng — dung lượng nằm trong khoảng sai số",
-  no_fit: "Không vừa — cả cận dưới đã vượt dung lượng",
+  fits: "Vừa",
+  tight: "Sát ngưỡng: tuỳ sai số",
+  no_fit: "Không vừa",
 };
 
 export function shapeOf(m: ModelRec): ModelShape {
@@ -93,7 +93,7 @@ export function fitInput(d: UiData, c: Config): FitInput {
 export function clampContext(d: UiData, c: { model: string; ctx: number }): string {
   const max = d.models.find((m) => m.id === c.model)?.fields.max_context?.value as number | undefined;
   if (!max || c.ctx <= max) return "";
-  const note = ` — context đã giảm từ ${c.ctx} xuống ${max} token (tối đa của model)`;
+  const note = ` (context giảm còn ${max}, tối đa của model)`;
   c.ctx = max;
   return note;
 }
@@ -103,8 +103,17 @@ export function fmt(bytes: number, unit: Unit): string {
   return `${(bytes / div).toFixed(1)} ${unit}`;
 }
 
+// Typical value first, the low–high range after it; one number when the range collapses at this precision.
+// The unit is written once when all three share it: "3.9 token/s (3.7 – 4.2)".
+export function rangeText(low: string, typical: string, high: string): string {
+  if (low === high) return typical;
+  const unit = typical.includes(" ") ? typical.slice(typical.indexOf(" ")) : "";
+  const bare = (x: string) => (unit && x.endsWith(unit) ? x.slice(0, -unit.length) : x);
+  return unit && low.endsWith(unit) && high.endsWith(unit) ? `${typical} (${bare(low)} – ${bare(high)})` : `${typical} (${low} – ${high})`;
+}
+
 export function fmtRange(r: Range, unit: Unit): string {
-  return `${fmt(r.low, unit)} – ${fmt(r.high, unit)} (điển hình ${fmt(r.typical, unit)})`;
+  return rangeText(fmt(r.low, unit), fmt(r.typical, unit), fmt(r.high, unit));
 }
 
 export function field(rec: { fields: Record<string, Sourced> }, name: string): Input | null {

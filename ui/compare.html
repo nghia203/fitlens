@@ -4,18 +4,19 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>FitLens — Chọn cấu hình nào?</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="site.css">
   <style>
-    /* Colours come from ui/src/theme.ts as --c-* variables; none are written here. */
-    body { font: 15px/1.5 system-ui, sans-serif; margin: 0 auto; max-width: 1280px; padding: 1rem; background: var(--c-bg); color: var(--c-fg); }
-    form { display: flex; flex-wrap: wrap; gap: .75rem; align-items: end; }
-    label { display: flex; flex-direction: column; font-size: .85rem; color: var(--c-muted); }
-    select, input, button { font: inherit; color: var(--c-fg); background: var(--c-bg); border: 1px solid var(--c-muted); border-radius: 4px; padding: .25rem .4rem; }
+    :root { --content: 1280px; }
+    /* Colours come from ui/src/theme.ts as --c-* variables; none are written here. Shared chrome: site.css. */
     .col select { width: 100%; box-sizing: border-box; }
-    input[type=number] { width: 7rem; }
     #cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1rem; margin-top: 1rem; }
-    .col { border: 1px solid var(--c-muted); border-radius: 6px; padding: .75rem; min-width: 0; }
-    .col.pinned { border: 3px solid var(--c-fg); }
-    .col form { flex-direction: column; align-items: stretch; gap: .4rem; }
+    body > form { display: flex; flex-wrap: wrap; }
+    .col { border: 1px solid var(--c-rule); border-radius: 10px; padding: 1rem; min-width: 0; }
+    .col.pinned { border: 2px solid var(--c-fg); }
+    .col form { grid-template-columns: 1fr 1fr; gap: .6rem; background: none; padding: 0; }
     .col label.diff { color: var(--c-fg); font-weight: 600; }
     .col label.diff select, .col label.diff input { border: 2px dashed var(--c-fg); }
     .verdict { font-weight: 600; }
@@ -38,10 +39,6 @@
     .sw-overhead { background: var(--c-overhead); } .sw-free { border: 1px dashed var(--c-freeStroke); }
     .sw-upper { border-top: 3px dashed var(--c-capacity); height: 0; } .sw-predicted { background: var(--c-fg); }
     .sw-band { background: var(--c-band); opacity: .25; }
-    table { border-collapse: collapse; width: 100%; font-size: .9rem; }
-    th, td { text-align: left; vertical-align: top; border-bottom: 1px solid var(--c-muted); padding: .3rem; overflow-wrap: anywhere; }
-    a { color: var(--c-weights); }
-    .unv { font-weight: 600; color: var(--c-tight); }
     details small { display: block; }
   </style>
 </head>
@@ -52,7 +49,7 @@
     <button id="unit" type="button"></button>
     <button id="theme" type="button"></button>
   </form>
-  <p><small>Tối đa 3 cấu hình, cùng một thang đo. Ghim một cấu hình, bấm "Thêm cấu hình" để có bản sao rồi đổi một thông số: thông số khác cấu hình ghim có viền đứt, mọi con số kèm chênh lệch so với cấu hình ghim (theo giá trị điển hình). Batch 1, KV cache f16 (như lúc đo llama-bench); chưa tính overhead / activation.</small></p>
+  <p class="tip page"><small>Tối đa 3 cấu hình, cùng một thang đo. Ghim một cấu hình, bấm "Thêm cấu hình" để có bản sao rồi đổi một thông số: thông số khác cấu hình ghim có viền đứt, mọi con số kèm chênh lệch so với cấu hình ghim (theo giá trị điển hình). Batch 1, KV cache f16 (như lúc đo llama-bench); chưa tính overhead / activation.</small></p>
   <ul class="legend">
     <li><span class="sw sw-weights"></span>Trọng số</li>
     <li><span class="sw sw-kv"></span>KV cache</li>
@@ -63,8 +60,9 @@
     <li><span class="sw sw-upper"></span>Trần băng thông</li>
   </ul>
   <div id="cols"></div>
-  <p><small>Bấm vào một đoạn thanh, một thanh tốc độ hoặc tên một dòng để xem công thức, đầu vào và nguồn.</small></p>
+  <p class="tip page"><small>Bấm vào một đoạn thanh, một thanh tốc độ hoặc tên một dòng để xem công thức, đầu vào và nguồn.</small></p>
   <section id="details" aria-live="polite"></section>
+  <script type="module" src="dist/site.js"></script>
   <script type="module" src="dist/compare-main.js"></script>
 </body>
 </html>

@@ -6,7 +6,7 @@ import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { fitMemory } from "../../engine/src/fit.ts";
 import { fitInput, type Config, type UiData } from "../src/fitbar.ts";
-import { buildCurve, maxContext, TITLE } from "../src/curve.ts";
+import { buildCurve, maxContext, maxContextText, TITLE } from "../src/curve.ts";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
 const read = (p: string) => JSON.parse(readFileSync(join(root, p), "utf8"));
@@ -62,4 +62,12 @@ test("view 2 on H100: memory is not the limit, capped at model max_context", () 
   const c = buildCurve(fitInput(data, cfg("nvidia-h100-sxm")), modelMax);
   assert.equal(c.max.capped, true);
   assert.equal(c.xMax, modelMax);
+});
+
+test("headline when only the optimistic end of the band fits (typical is null)", () => {
+  const max = { low: 17306, typical: null, high: null, capped: false, modelMax: 262144 } as unknown as Parameters<typeof maxContextText>[0];
+  const t = maxContextText(max);
+  assert.equal(t.verdict, "tight");
+  assert.doesNotMatch(t.text, /null/);
+  assert.match(t.text, /16\.9K token/);
 });
