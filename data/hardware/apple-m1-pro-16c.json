@@ -12,7 +12,7 @@
       "value": 32,
       "unit": "GB",
       "method": "vendor_spec",
-      "status": "provisional",
+      "status": "verified",
       "sources": [
         {
           "url": "https://www.apple.com/newsroom/2021/10/introducing-m1-pro-and-m1-max-the-most-powerful-chips-apple-has-ever-built/",
@@ -27,13 +27,15 @@
           "excerpt": "32GB (M1 Pro or M1 Max) or 64GB (M1 Max)"
         }
       ],
-      "note": "Cấu hình tối đa của M1 Pro."
+      "note": "Cấu hình tối đa của M1 Pro.",
+      "verified_by": "nghia203",
+      "verified_at": "2026-12-09"
     },
     "memory_bandwidth_gbs": {
       "value": 200,
       "unit": "GB/s",
       "method": "vendor_spec",
-      "status": "provisional",
+      "status": "verified",
       "sources": [
         {
           "url": "https://www.apple.com/newsroom/2021/10/introducing-m1-pro-and-m1-max-the-most-powerful-chips-apple-has-ever-built/",
@@ -48,7 +50,9 @@
           "excerpt": "200GB/s memory bandwidth"
         }
       ],
-      "note": "Newsroom ghi 'up to 200GB/s' cho M1 Pro; trang tech specs MacBook Pro 14 (2021) ghi '200GB/s memory bandwidth' cho chip M1 Pro, không tách theo số nhân GPU."
+      "note": "Newsroom ghi 'up to 200GB/s' cho M1 Pro; trang tech specs MacBook Pro 14 (2021) ghi '200GB/s memory bandwidth' cho chip M1 Pro, không tách theo số nhân GPU.",
+      "verified_by": "nghia203",
+      "verified_at": "2026-12-09"
     },
     "gpu_cores": {
       "value": 16,

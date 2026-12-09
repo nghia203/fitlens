@@ -1,8 +1,8 @@
 {
   "id": "formula-decode-overhead-fit",
   "kind": "formula",
-  "status": "provisional",
-  "note": "Tốc độ decode batch 1 = trần băng thông cộng overhead cố định mỗi token: giây/token = a × (byte đọc mỗi token / băng thông) + b_s. a, b_s được fit theo (runtime, build, loại phần cứng, quant) từ benchmark. Model tổng hợp dạng Llama-2-7B: params_active = 6,74e9, F16 (16 bpw) → 13480000000 byte trọng số; KV f16 tại 64 token = 2 × 32 layer × 32 head × 128 × 2 byte × 64 = 33554432 byte. Băng thông 400 GB/s → x = 13513554432 / 4e11 = 0,03378388608 s. a = 1,1, b_s = 0,005 → 0,042162274688 s/token → 23,717885417710 token/s.",
+  "status": "verified",
+  "note": "Tốc độ decode batch 1 = trần băng thông cộng overhead cố định mỗi token: giây/token = a × (byte đọc mỗi token / băng thông) + b_s. a, b_s được fit theo (runtime, build, loại phần cứng, quant) từ benchmark. Model tổng hợp dạng Llama-2-7B: params_active = 6,74e9, F16 (16 bpw) → 13480000000 byte trọng số; KV f16 tại 64 token = 2 × 32 layer × 32 head × 128 × 2 byte × 64 = 33554432 byte. Băng thông 400 GB/s → x = 13513554432 / 4e11 = 0,03378388608 s. a = 1,1, b_s = 0,005 → 0,042162274688 s/token → 23,717885417710 token/s. Người duyệt nâng lên verified: nghia203, 2026-12-09.",
   "input": {
     "model": {
       "attention": "gqa",
@@ -18,7 +18,10 @@
     "context_tokens": 64,
     "sequences": 1,
     "bandwidth_gbs": 400,
-    "decode_fit": {"a": 1.1, "b_s": 0.005}
+    "decode_fit": {
+      "a": 1.1,
+      "b_s": 0.005
+    }
   },
   "expected": {
     "metric": "decode_tokens_per_s",

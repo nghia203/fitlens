@@ -12,7 +12,7 @@
       "value": 128,
       "unit": "GB",
       "method": "vendor_spec",
-      "status": "provisional",
+      "status": "verified",
       "sources": [
         {
           "url": "https://www.apple.com/newsroom/2023/10/apple-unveils-m3-m3-pro-and-m3-max-the-most-advanced-chips-for-a-personal-computer/",
@@ -27,7 +27,9 @@
           "excerpt": "or 48GB, 64GB, or 128GB (M3 Max with 16-core CPU)"
         }
       ],
-      "note": "Cấu hình tối đa, chỉ ở bản 16 nhân CPU / 40 nhân GPU."
+      "note": "Cấu hình tối đa, chỉ ở bản 16 nhân CPU / 40 nhân GPU.",
+      "verified_by": "nghia203",
+      "verified_at": "2026-12-09"
     },
     "memory_bandwidth_gbs": {
       "value": 400,
@@ -47,7 +49,7 @@
     "gpu_cores": {
       "value": 40,
       "method": "vendor_spec",
-      "status": "provisional",
+      "status": "verified",
       "sources": [
         {
           "url": "https://www.apple.com/newsroom/2023/10/apple-unveils-m3-m3-pro-and-m3-max-the-most-advanced-chips-for-a-personal-computer/",
@@ -61,7 +63,9 @@
           "retrieved_at": "2026-12-08",
           "excerpt": "M3 Max with 16-core CPU and 40-core GPU (400GB/s memory bandwidth)"
         }
-      ]
+      ],
+      "verified_by": "nghia203",
+      "verified_at": "2026-12-09"
     },
     "gpu_memory_fraction_default": {
       "value": 0.75,

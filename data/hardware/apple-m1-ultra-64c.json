@@ -12,7 +12,7 @@
       "value": 128,
       "unit": "GB",
       "method": "vendor_spec",
-      "status": "provisional",
+      "status": "verified",
       "sources": [
         {
           "url": "https://www.apple.com/newsroom/2022/03/apple-unveils-m1-ultra-the-worlds-most-powerful-chip-for-a-personal-computer/",
@@ -27,13 +27,15 @@
           "excerpt": "64GB unified memory, Configurable to: 128GB"
         }
       ],
-      "note": "Cấu hình tối đa của M1 Ultra."
+      "note": "Cấu hình tối đa của M1 Ultra.",
+      "verified_by": "nghia203",
+      "verified_at": "2026-12-09"
     },
     "memory_bandwidth_gbs": {
       "value": 800,
       "unit": "GB/s",
       "method": "vendor_spec",
-      "status": "provisional",
+      "status": "verified",
       "sources": [
         {
           "url": "https://www.apple.com/newsroom/2022/03/apple-unveils-m1-ultra-the-worlds-most-powerful-chip-for-a-personal-computer/",
@@ -48,7 +50,9 @@
           "excerpt": "800GB/s memory bandwidth"
         }
       ],
-      "note": "Apple ghi 800GB/s cho M1 Ultra, không tách theo số nhân GPU."
+      "note": "Apple ghi 800GB/s cho M1 Ultra, không tách theo số nhân GPU.",
+      "verified_by": "nghia203",
+      "verified_at": "2026-12-09"
     },
     "gpu_cores": {
       "value": 64,

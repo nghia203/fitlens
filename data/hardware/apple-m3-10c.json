@@ -12,7 +12,7 @@
       "value": 24,
       "unit": "GB",
       "method": "vendor_spec",
-      "status": "provisional",
+      "status": "verified",
       "sources": [
         {
           "url": "https://www.apple.com/newsroom/2023/10/apple-unveils-m3-m3-pro-and-m3-max-the-most-advanced-chips-for-a-personal-computer/",
@@ -27,7 +27,9 @@
           "excerpt": "16GB or 24GB"
         }
       ],
-      "note": "Cấu hình tối đa của M3."
+      "note": "Cấu hình tối đa của M3.",
+      "verified_by": "nghia203",
+      "verified_at": "2026-12-09"
     },
     "memory_bandwidth_gbs": {
       "value": 100,
@@ -47,7 +49,7 @@
     "gpu_cores": {
       "value": 10,
       "method": "vendor_spec",
-      "status": "provisional",
+      "status": "verified",
       "sources": [
         {
           "url": "https://www.apple.com/newsroom/2023/10/apple-unveils-m3-m3-pro-and-m3-max-the-most-advanced-chips-for-a-personal-computer/",
@@ -61,7 +63,9 @@
           "retrieved_at": "2026-12-08",
           "excerpt": "10-core GPU"
         }
-      ]
+      ],
+      "verified_by": "nghia203",
+      "verified_at": "2026-12-09"
     }
   }
 }

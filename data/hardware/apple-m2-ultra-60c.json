@@ -12,7 +12,7 @@
       "value": 192,
       "unit": "GB",
       "method": "vendor_spec",
-      "status": "provisional",
+      "status": "verified",
       "sources": [
         {
           "url": "https://www.apple.com/newsroom/2023/06/apple-introduces-m2-ultra/",
@@ -27,13 +27,15 @@
           "excerpt": "64GB unified memory, Configurable to: 128GB or 192GB"
         }
       ],
-      "note": "Cấu hình tối đa; trang tech specs Mac Studio (2023) không giới hạn 192GB theo số nhân GPU."
+      "note": "Cấu hình tối đa; trang tech specs Mac Studio (2023) không giới hạn 192GB theo số nhân GPU.",
+      "verified_by": "nghia203",
+      "verified_at": "2026-12-09"
     },
     "memory_bandwidth_gbs": {
       "value": 800,
       "unit": "GB/s",
       "method": "vendor_spec",
-      "status": "provisional",
+      "status": "verified",
       "sources": [
         {
           "url": "https://www.apple.com/newsroom/2023/06/apple-introduces-m2-ultra/",
@@ -48,12 +50,14 @@
           "excerpt": "800GB/s memory bandwidth"
         }
       ],
-      "note": "Apple ghi 800GB/s cho M2 Ultra, không tách theo số nhân GPU. Wikipedia ghi 819.2 GB/s (tính từ bus), không dùng."
+      "note": "Apple ghi 800GB/s cho M2 Ultra, không tách theo số nhân GPU. Wikipedia ghi 819.2 GB/s (tính từ bus), không dùng.",
+      "verified_by": "nghia203",
+      "verified_at": "2026-12-09"
     },
     "gpu_cores": {
       "value": 60,
       "method": "vendor_spec",
-      "status": "provisional",
+      "status": "verified",
       "sources": [
         {
           "url": "https://www.apple.com/newsroom/2023/06/apple-introduces-m2-ultra/",
@@ -67,7 +71,9 @@
           "retrieved_at": "2026-12-08",
           "excerpt": "60-core GPU"
         }
-      ]
+      ],
+      "verified_by": "nghia203",
+      "verified_at": "2026-12-09"
     },
     "gpu_memory_fraction_default": {
       "value": 0.75,

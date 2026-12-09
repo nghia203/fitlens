@@ -12,7 +12,7 @@
       "value": 64,
       "unit": "GB",
       "method": "vendor_spec",
-      "status": "provisional",
+      "status": "verified",
       "sources": [
         {
           "url": "https://www.apple.com/newsroom/2024/10/apple-introduces-m4-pro-and-m4-max/",
@@ -27,13 +27,15 @@
           "excerpt": "24GB unified memory, Configurable to: 48GB or 64GB"
         }
       ],
-      "note": "Cấu hình tối đa của M4 Pro (Mac mini 2024; MacBook Pro chỉ tới 48GB)."
+      "note": "Cấu hình tối đa của M4 Pro (Mac mini 2024; MacBook Pro chỉ tới 48GB).",
+      "verified_by": "nghia203",
+      "verified_at": "2026-12-09"
     },
     "memory_bandwidth_gbs": {
       "value": 273,
       "unit": "GB/s",
       "method": "vendor_spec",
-      "status": "provisional",
+      "status": "verified",
       "sources": [
         {
           "url": "https://www.apple.com/newsroom/2024/10/apple-introduces-m4-pro-and-m4-max/",
@@ -48,7 +50,9 @@
           "excerpt": "273GB/s memory bandwidth"
         }
       ],
-      "note": "Apple ghi 273GB/s cho M4 Pro, không tách theo số nhân GPU."
+      "note": "Apple ghi 273GB/s cho M4 Pro, không tách theo số nhân GPU.",
+      "verified_by": "nghia203",
+      "verified_at": "2026-12-09"
     },
     "gpu_cores": {
       "value": 20,

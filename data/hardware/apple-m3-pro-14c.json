@@ -12,7 +12,7 @@
       "value": 36,
       "unit": "GB",
       "method": "vendor_spec",
-      "status": "provisional",
+      "status": "verified",
       "sources": [
         {
           "url": "https://www.apple.com/newsroom/2023/10/apple-unveils-m3-m3-pro-and-m3-max-the-most-advanced-chips-for-a-personal-computer/",
@@ -27,7 +27,9 @@
           "excerpt": "36GB (M3 Pro or M3 Max with 14-core CPU)"
         }
       ],
-      "note": "Cấu hình tối đa của M3 Pro."
+      "note": "Cấu hình tối đa của M3 Pro.",
+      "verified_by": "nghia203",
+      "verified_at": "2026-12-09"
     },
     "memory_bandwidth_gbs": {
       "value": 150,

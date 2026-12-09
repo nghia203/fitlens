@@ -12,7 +12,7 @@
       "value": 64,
       "unit": "GB",
       "method": "vendor_spec",
-      "status": "provisional",
+      "status": "verified",
       "sources": [
         {
           "url": "https://www.apple.com/newsroom/2021/10/introducing-m1-pro-and-m1-max-the-most-powerful-chips-apple-has-ever-built/",
@@ -27,13 +27,15 @@
           "excerpt": "32GB unified memory, Configurable to: 64GB"
         }
       ],
-      "note": "Cấu hình tối đa của M1 Max (cả bản 24 và 32 nhân GPU trên Mac Studio 2022)."
+      "note": "Cấu hình tối đa của M1 Max (cả bản 24 và 32 nhân GPU trên Mac Studio 2022).",
+      "verified_by": "nghia203",
+      "verified_at": "2026-12-09"
     },
     "memory_bandwidth_gbs": {
       "value": 400,
       "unit": "GB/s",
       "method": "vendor_spec",
-      "status": "provisional",
+      "status": "verified",
       "sources": [
         {
           "url": "https://www.apple.com/newsroom/2021/10/introducing-m1-pro-and-m1-max-the-most-powerful-chips-apple-has-ever-built/",
@@ -48,7 +50,9 @@
           "excerpt": "400GB/s memory bandwidth"
         }
       ],
-      "note": "Newsroom ghi 'up to 400GB/s'; tech specs Mac Studio (2022) ghi '400GB/s memory bandwidth' cho M1 Max (bản cơ sở 24 nhân GPU, tuỳ chọn 32 nhân), không tách theo số nhân GPU."
+      "note": "Newsroom ghi 'up to 400GB/s'; tech specs Mac Studio (2022) ghi '400GB/s memory bandwidth' cho M1 Max (bản cơ sở 24 nhân GPU, tuỳ chọn 32 nhân), không tách theo số nhân GPU.",
+      "verified_by": "nghia203",
+      "verified_at": "2026-12-09"
     },
     "gpu_cores": {
       "value": 32,

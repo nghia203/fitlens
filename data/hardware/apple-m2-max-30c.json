@@ -27,7 +27,7 @@
       "value": 400,
       "unit": "GB/s",
       "method": "vendor_spec",
-      "status": "provisional",
+      "status": "verified",
       "sources": [
         {
           "url": "https://www.apple.com/newsroom/2023/01/apple-unveils-m2-pro-and-m2-max-next-generation-chips-for-next-level-workflows/",
@@ -42,7 +42,9 @@
           "excerpt": "400GB/s memory bandwidth"
         }
       ],
-      "note": "Apple ghi 400GB/s cho M2 Max, không tách theo số nhân GPU."
+      "note": "Apple ghi 400GB/s cho M2 Max, không tách theo số nhân GPU.",
+      "verified_by": "nghia203",
+      "verified_at": "2026-12-09"
     },
     "gpu_cores": {
       "value": 30,

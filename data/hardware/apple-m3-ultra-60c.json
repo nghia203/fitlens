@@ -27,7 +27,7 @@
       "value": 819,
       "unit": "GB/s",
       "method": "vendor_spec",
-      "status": "provisional",
+      "status": "verified",
       "sources": [
         {
           "url": "https://support.apple.com/en-us/122211",
@@ -42,12 +42,14 @@
           "excerpt": "over 800GB/s of memory bandwidth"
         }
       ],
-      "note": "Tech specs Mac Studio (2025) ghi 819GB/s; newsroom ghi 'over 800GB/s'. Bảng llama.cpp #4167 ghi 800 GB/s."
+      "note": "Tech specs Mac Studio (2025) ghi 819GB/s; newsroom ghi 'over 800GB/s'. Bảng llama.cpp #4167 ghi 800 GB/s.",
+      "verified_by": "nghia203",
+      "verified_at": "2026-12-09"
     },
     "gpu_cores": {
       "value": 60,
       "method": "vendor_spec",
-      "status": "provisional",
+      "status": "verified",
       "sources": [
         {
           "url": "https://support.apple.com/en-us/122211",
@@ -62,7 +64,9 @@
           "excerpt": "with up to 80 graphics cores"
         }
       ],
-      "note": "Tech specs Mac Studio (2025): bản M3 Ultra cơ sở 28 nhân CPU, 60 nhân GPU."
+      "note": "Tech specs Mac Studio (2025): bản M3 Ultra cơ sở 28 nhân CPU, 60 nhân GPU.",
+      "verified_by": "nghia203",
+      "verified_at": "2026-12-09"
     },
     "gpu_memory_fraction_default": {
       "value": 0.75,

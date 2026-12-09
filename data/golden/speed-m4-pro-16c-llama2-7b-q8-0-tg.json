@@ -1,8 +1,8 @@
 {
   "id": "speed-m4-pro-16c-llama2-7b-q8-0-tg",
   "kind": "speed",
-  "status": "candidate",
-  "note": "Ca đo thật (M4 Pro 16 nhân GPU, llama.cpp build 8e672ef), lấy từ bảng Summary của discussion 4167.",
+  "status": "verified",
+  "note": "Ca đo thật (M4 Pro 16 nhân GPU, llama.cpp build 8e672ef), lấy từ bảng Summary của discussion 4167. Người duyệt nâng lên verified: nghia203, 2026-12-09.",
   "input": {
     "model": {
       "ref": "NousResearch/Llama-2-7b-hf"
