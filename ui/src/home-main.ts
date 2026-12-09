@@ -1,4 +1,4 @@
-// Home page: the real fit tool in miniature (same engine and data as the "Có vừa không?" view), the eight views with a picture each, and
+// Home page: the real fit tool in miniature (same engine and data as the "Kiểm tra cấu hình" view), the eight views with a picture each, and
 // popular hardware to try. The choice made here is carried into whichever view opens next.
 import { fitMemory } from "../../engine/src/fit.ts";
 import { buildView, clampContext, fitInput, fmt, type Config, type UiData, type View } from "./fitbar.ts";

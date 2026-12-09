@@ -10,7 +10,7 @@ allowed-tools: Agent Bash(npm *) Bash(node *) Read Write Edit Grep Glob
 
 | # | View | Câu hỏi |
 | --- | --- | --- |
-| 1 | Thanh VRAM xếp chồng | Có vừa không? |
+| 1 | Thanh VRAM xếp chồng | Kiểm tra cấu hình |
 | 2 | Đường cong theo context | Context tối đa là bao nhiêu? |
 | 3 | Ma trận quant × context | Nên chọn quant nào? |
 | 4 | Giải phẫu model theo layer | Bộ nhớ nằm ở đâu trong model? |

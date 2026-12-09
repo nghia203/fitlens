@@ -33,7 +33,7 @@ jobs:
       - run: npm ci
       - run: npm run ui:build
       - name: Collect the site (pages + bundles + data, no sources)
-        run: mkdir _site && cp ui/*.html ui/site.css _site/ && cp -r ui/dist _site/dist
+        run: mkdir _site && cp ui/*.html ui/site.css ui/favicon.svg _site/ && cp -r ui/dist _site/dist
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _site

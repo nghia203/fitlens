@@ -10,7 +10,7 @@ import { TITLE as compare } from "./compare.ts";
 
 // [file, the question the page answers (its h1, the card title on home), short name for the nav rail]
 export const PAGES = [
-  ["index.html", "Trang chủ", "Trang chủ"], ["fit.html", fit, "Có vừa không"], ["curve.html", curve, "Context tối đa"], ["layers.html", layers, "Theo từng layer"],
+  ["index.html", "Trang chủ", "Trang chủ"], ["fit.html", fit, "Kiểm tra"], ["curve.html", curve, "Context tối đa"], ["layers.html", layers, "Theo từng layer"],
   ["gpugrid.html", gpugrid, "Nhiều GPU"], ["matrix.html", matrix, "Chọn quant"], ["serve.html", serve, "Phục vụ"], ["roofline.html", roofline, "Tốc độ"],
   ["compare.html", compare, "So sánh"],
 ] as const;
