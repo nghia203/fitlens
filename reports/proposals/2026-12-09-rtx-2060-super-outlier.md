@@ -4,7 +4,7 @@ Ngày: 2026-12-09 · Cần người duyệt (needs-human-review) · Chưa sửa 
 
 ## Quan sát
 
-`speed-rtx-2060-super-llama2-7b-q4-0-tg` (verified) có sai số leave-one-out 42,1%, cao nhất trong 96 ca tốc độ verified (trung vị 4,09%). Cổng cho phép (tốc độ trung vị ≤ 25%, không có ngưỡng tối đa cho tốc độ), nên cổng xanh, nhưng ca này gần sát.
+`speed-rtx-2060-super-llama2-7b-q4-0-tg` (verified) có sai số leave-one-out 42,1%, cao nhất trong 96 ca tốc độ verified (trung vị 4,09%). Policy chỉ giới hạn trung vị tốc độ (≤ 25%), không giới hạn từng ca, nên cổng xanh. Nhưng một ca lệch 42% sẽ kéo trung vị lên nếu có thêm nhiều ca tương tự.
 
 Phần trăm băng thông đỉnh mà llama.cpp đọc được khi decode (tg128 × 3,56 GiB ÷ băng thông), cùng workload Llama-2-7B Q4_0, không FA:
 
@@ -26,7 +26,7 @@ Fit dùng Theil-Sen nên chống ngoại lai. Bỏ mẫu này (đã thử tạm 
 
 ## Lựa chọn cho người duyệt
 
-1. **Giữ nguyên** (đề xuất): sai số 42% phản ánh thật độ không chắc chắn của một lần đo cộng đồng; ca vẫn dưới ngưỡng 50% của chính sách.
+1. **Giữ nguyên** (đề xuất): sai số 42% phản ánh thật độ không chắc chắn của một lần đo cộng đồng; trung vị tốc độ vẫn 4,09%, xa ngưỡng 25%.
 2. Chuyển ca sang `deprecated` kèm lý do "lần đo lệch so với RTX 2070 SUPER cùng băng thông". Mất một điểm dữ liệu NVIDIA.
 3. Thêm RTX 2070 SUPER làm điểm đối chứng. Chưa làm được trong cùng nhóm fit: build b6756 cách b6060–b6195 hơn 500, vượt `pool_builds_within` 150, nên sẽ thành nhóm fit riêng chỉ có một mẫu.
 
