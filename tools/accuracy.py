@@ -97,8 +97,16 @@ def same_build(a: dict, b: dict, within: int) -> bool:
     return abs(int(na[1]) - int(nb[1])) <= within if na and nb else a.get("version") == b.get("version")
 
 
+def theil_sen(xs: list[float], ys: list[float]) -> tuple[float, float]:
+    """Line y = a*x + b: a = median of pairwise slopes, b = median residual. One odd benchmark (CUDA #15013:
+    RTX 2060 SUPER at 51% of roofline vs ~70% for the rest) swings least squares; the medians barely move."""
+    slopes = [(ys[j] - ys[i]) / (xs[j] - xs[i]) for i in range(len(xs)) for j in range(i + 1, len(xs)) if xs[j] != xs[i]]
+    a = statistics.median(slopes)
+    return a, statistics.median(y - a * x for x, y in zip(xs, ys))
+
+
 def decode_fit(runtime: dict, kind: str, quant: str, policy: dict, exclude_id: str | None = None) -> dict | None:
-    """Least-squares fit of  seconds/token = a * roofline seconds + b_s  over benchmarks of one group.
+    """Robust (Theil-Sen) fit of  seconds/token = a * roofline seconds + b_s  over benchmarks of one group.
 
     Grouped by (runtime, nearby builds, hardware kind, quant): one flat efficiency factor per chip does not
     hold (llama.cpp 8e672ef, Apple Q4_0: measured/roofline ~0.80 at 68 GB/s, ~0.40 at 800 GB/s), while a fixed
@@ -132,7 +140,7 @@ def decode_fit(runtime: dict, kind: str, quant: str, policy: dict, exclude_id: s
         bandwidths.add(bw)
     if len(xs) < rules["min_samples"] or len(bandwidths) < rules["min_distinct_bandwidths"]:
         return None
-    a, b_s = statistics.linear_regression(xs, ys)
+    a, b_s = theil_sen(xs, ys)
     return {"a": a, "b_s": b_s, "samples": len(xs), "bandwidth_gbs": [min(bandwidths), max(bandwidths)]} if a > 0 and b_s >= 0 else None
 
 
