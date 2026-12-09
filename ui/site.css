@@ -11,7 +11,9 @@ body {
     linear-gradient(color-mix(in srgb, var(--c-rule) 28%, transparent) 1px, transparent 1px) 0 0 / 44px 44px,
     linear-gradient(90deg, color-mix(in srgb, var(--c-rule) 28%, transparent) 1px, transparent 1px) 0 0 / 44px 44px,
     var(--c-bg);
-  display: grid; grid-template-columns: var(--rail) minmax(0, var(--content, 56rem)); column-gap: 3rem; justify-content: start; /* start, not center: the rail stays at the same spot on every page whatever its content width */
+  /* The content column is fluid (1fr) up to a cap that does not depend on the rail, so collapsing the rail gives its width to the content, and a narrow window
+     shrinks it. Left-anchored: the rail stays at the same spot on every page whatever its content cap. */
+  display: grid; grid-template-columns: var(--rail) minmax(0, 1fr); column-gap: 3rem; max-width: calc(21.5rem + var(--content, 56rem));
   padding: 0 1.5rem 4rem; transition: grid-template-columns .25s ease; min-height: 100vh; box-sizing: border-box; align-content: start;
 }
 body.nav-collapsed { --rail: 3.25rem; column-gap: 2rem; }
@@ -79,7 +81,7 @@ th, td { text-align: left; vertical-align: top; border-bottom: 1px solid var(--c
 td a { color: var(--c-muted); }
 
 @media (max-width: 900px) {
-  body { display: block; padding: 0 1rem 3rem; }
+  body { display: block; padding: 0 1rem 3rem; max-width: none; }
   body > nav { position: sticky; z-index: 1; flex-direction: row; overflow-x: auto; padding: .6rem 0; margin: 0 -1rem; padding-inline: 1rem;
     background: var(--c-bg); border-bottom: 1px solid var(--c-rule); white-space: nowrap; scrollbar-width: none; }
   form { grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr)); padding: .85rem; }
