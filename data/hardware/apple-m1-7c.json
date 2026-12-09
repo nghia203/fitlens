@@ -27,7 +27,7 @@
       "value": 68,
       "unit": "GB/s",
       "method": "secondary_source",
-      "status": "provisional",
+      "status": "verified",
       "sources": [
         {
           "url": "https://www.apple.com/newsroom/2020/11/apple-unleashes-m1/",
@@ -47,13 +47,15 @@
           "excerpt": "✅ M1 [^1] | 68 | 7 |"
         },
         {
-          "url": "https://en.wikipedia.org/wiki/Apple_M1#Variants",
+          "url": "https://en.wikipedia.org/wiki/Apple_M1",
           "title": "Apple M1 (Wikipedia)",
           "retrieved_at": "2026-12-08",
           "excerpt": "68.25 GB/s"
         }
       ],
-      "note": "Apple không công bố băng thông bộ nhớ của M1 (newsroom chỉ ghi 'high-bandwidth', trang tech specs không có dòng băng thông). Dùng nguồn phụ theo quyết định người duyệt (nghia203, 2026-12-09): llama.cpp #4167 ghi 68 GB/s, Wikipedia ghi 68.25 GB/s (LPDDR4X-4266, bus 128 bit). Lấy 68 theo bảng benchmark."
+      "note": "Apple không công bố băng thông bộ nhớ của M1 (newsroom chỉ ghi 'high-bandwidth', trang tech specs không có dòng băng thông). Dùng nguồn phụ theo quyết định người duyệt (nghia203, 2026-12-09): llama.cpp #4167 ghi 68 GB/s, Wikipedia ghi 68.25 GB/s (LPDDR4X-4266, bus 128 bit). Lấy 68 theo bảng benchmark.",
+      "verified_by": "nghia203",
+      "verified_at": "2026-12-09"
     },
     "gpu_cores": {
       "value": 7,

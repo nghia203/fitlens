@@ -1,0 +1,52 @@
+{
+  "record": "data/hardware/apple-m1-8c.json",
+  "verifier": "data-verifier",
+  "date": "2026-12-09",
+  "verdict": "agree",
+  "fields": {
+    "memory_gb": {
+      "file_value": 16,
+      "file_unit": "GB",
+      "extracted": 16,
+      "match": true,
+      "source_url": "https://support.apple.com/en-us/111883",
+      "found_text": "Memory / 8GB unified memory / Configurable to / 16GB",
+      "conditional": "Tối đa (\"Configurable to\"); bản cơ sở 8GB. Trang không giới hạn tuỳ chọn 16GB theo số nhân GPU.",
+      "excerpts_checked": {
+        "https://support.apple.com/en-us/111883": "gần nguyên văn: trên trang là các dòng riêng 'Memory', '8GB unified memory', 'Configurable to', '16GB'; excerpt nối lại và thêm ', ' và ':'"
+      }
+    },
+    "memory_bandwidth_gbs": {
+      "file_value": 68,
+      "file_unit": "GB/s",
+      "extracted": 68,
+      "match": true,
+      "source_url": "https://github.com/ggml-org/llama.cpp/discussions/4167",
+      "found_text": "✅ M1 [^1] | 68 | 8 |   |   | ... (bảng Summary, cột BW [GB/s] = 68, GPU Cores = 8)",
+      "conditional": "Apple không công bố băng thông: newsroom chỉ ghi 'high-bandwidth, low-latency memory', trang tech specs 111883 không có dòng băng thông. Giá trị từ nguồn phụ.",
+      "excerpts_checked": {
+        "https://www.apple.com/newsroom/2020/11/apple-unleashes-m1/": "khớp nguyên văn (không có số GB/s)",
+        "https://support.apple.com/en-us/111883": "không có excerpt; xác nhận trang không ghi băng thông",
+        "https://github.com/ggml-org/llama.cpp/discussions/4167": "khớp nguyên văn với markdown gốc (dòng 7/8 của body)",
+        "https://en.wikipedia.org/wiki/Apple_M1#Variants": "'68.25 GB/s' có trong thân bài (mục bộ nhớ: 'While the M1 SoC has 68.25 GB/s memory bandwidth'), không nằm ở bảng Variants; bảng Variants ghi '68.3 GB/s' (LPDDR4X-4266, 128 bit)"
+      }
+    },
+    "gpu_cores": {
+      "file_value": 8,
+      "file_unit": null,
+      "extracted": 8,
+      "match": true,
+      "source_url": "https://support.apple.com/en-us/111883",
+      "found_text": "Apple M1 chip / 8-core CPU with 4 perform­ance cores and 4 efficiency cores / 7-core GPU, 8-core GPU",
+      "excerpts_checked": {
+        "https://support.apple.com/en-us/111883": "khớp nguyên văn"
+      }
+    }
+  },
+  "issues": [
+    "Không nguồn nào thuộc blocked_sources (techpowerup.com, corsproxy.io).",
+    "memory_bandwidth_gbs = 68 khớp tuyệt đối với llama.cpp #4167; Wikipedia ghi 68.25 (thân bài) và 68.3 (bảng Variants) = LPDDR4X-4266 x 128 bit = 68.256 GB/s. Chênh lệch là do làm tròn của nguồn phụ, đã ghi trong note của hồ sơ; Apple không có số chính thức.",
+    "Anchor #Variants của nguồn Wikipedia trỏ tới bảng ghi 68.3 GB/s, còn excerpt '68.25 GB/s' lấy từ thân bài; nên sửa excerpt hoặc bỏ anchor (không ảnh hưởng giá trị).",
+    "Excerpt memory_gb nối các dòng riêng trên trang Apple, không đúng nguyên văn từng ký tự (giá trị vẫn khớp)."
+  ]
+}

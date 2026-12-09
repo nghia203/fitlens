@@ -25,7 +25,7 @@
       "url": "https://github.com/ggml-org/llama.cpp/discussions/4167#discussioncomment-11233679",
       "title": "Performance of llama.cpp on Apple Silicon M-series (comment)",
       "retrieved_at": "2026-12-05",
-      "excerpt": "M4 Max (Macbook Pro 16\" 2024), 12+4 CPU, 40GPU, 128 GB Memory | llama 7B mostly Q8_0 | 6.67 GiB | 6.74 B | Metal | 99 | tg 128 | 54.05 | build: 8e672efe (1550)"
+      "excerpt": "### M4 Max (Macbook Pro 16\" 2024), 12+4 CPU, 40GPU, 128 GB Memory ✅\n| llama 7B mostly Q8_0           |   6.67 GiB |     6.74 B | Metal      |  99 | tg 128     |     54.05 ± 0.16 |"
     }
   ]
 }

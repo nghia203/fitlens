@@ -7,3 +7,4 @@ reports/accuracy-latest.json
 .claude/settings.local.json
 .venv/
 ui/dist/
+.playwright-mcp/
