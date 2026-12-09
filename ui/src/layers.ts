@@ -4,7 +4,7 @@ import {
   asRange, EngineError, errFor, kvCacheBytes, layerMemory, recurrentStateBytes, weightParams, weightsBytes,
   type KvDtype, type LayerMemory, type ModelShape, type Part, type Range, type RelErr,
 } from "../../engine/src/memory.ts";
-import { field, memoryDetails, relErrInput, shapeOf, UNVERIFIED, type Config, type Detail, type Input, type UiData, type Unit } from "./fitbar.ts";
+import { field, memoryDetails, rangeText, relErrInput, shapeOf, UNVERIFIED, type Config, type Detail, type Input, type UiData, type Unit } from "./fitbar.ts";
 
 export const TITLE = "Bộ nhớ nằm ở đâu trong model?";
 export const NO_LAYER_WEIGHTS = "Chưa có kích thước trọng số của từng layer: hồ sơ model chỉ có tổng, nên không chia đều và không ước đoán.";
@@ -58,7 +58,7 @@ export function fmtBytes(bytes: number, unit: Unit): string {
   return `${(bytes / base ** (k + 1)).toFixed(1)} ${names[k]}`;
 }
 export const fmtSpan = (r: Range, unit: Unit): string =>
-  r.high === 0 ? `0 ${unit}` : `${fmtBytes(r.low, unit)} – ${fmtBytes(r.high, unit)} (điển hình ${fmtBytes(r.typical, unit)})`;
+  r.high === 0 ? `0 ${unit}` : rangeText(fmtBytes(r.low, unit), fmtBytes(r.typical, unit), fmtBytes(r.high, unit));
 
 export function rowText(l: Layer, unit: Unit): string {
   if (l.kind !== "linear") return `KV ${fmtSpan(l.kv, unit)}`;

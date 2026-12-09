@@ -116,8 +116,8 @@ function render(c: CurveResult, v: View) {
   s.setAttribute("viewBox", `0 0 ${W} ${H}`);
   s.replaceChildren();
   // Axes and ticks.
-  s.append(svg("line", { x1: L, x2: W - R, y1: H - B, y2: H - B, stroke: "var(--c-muted)" }),
-    svg("line", { x1: L, x2: L, y1: T, y2: H - B, stroke: "var(--c-muted)" }));
+  s.append(svg("line", { x1: L, x2: W - R, y1: H - B, y2: H - B, stroke: "var(--c-rule)" }),
+    svg("line", { x1: L, x2: L, y1: T, y2: H - B, stroke: "var(--c-rule)" }));
   for (let k = 0; k <= 4; k++) {
     s.append(svg("text", { x: x((xMax * k) / 4), y: H - B + 16, "text-anchor": "middle", class: "cap" }, tok(Math.round((xMax * k) / 4))));
     s.append(svg("text", { x: L - 6, y: y((yMax * k) / 4) + 4, "text-anchor": "end", class: "cap" }, fmt((yMax * k) / 4, unit)));
@@ -133,7 +133,7 @@ function render(c: CurveResult, v: View) {
   for (const l of layers) {
     const d = points.map((p) => `${x(p.ctx)},${y(l.hi(p))}`).concat([...points].reverse().map((p) => `${x(p.ctx)},${y(l.lo(p))}`)).join(" ");
     const poly = svg("polygon", { points: d, fill: `var(--c-${l.part})`, tabindex: 0, role: "button", "data-part": l.part,
-      "aria-label": l.label, class: "seg", stroke: "none" });
+      "aria-label": l.label, class: "seg", stroke: "var(--c-bg)", "stroke-width": 2 });
     poly.append(svg("title", {}, l.label));
     poly.addEventListener("click", () => show(l.part));
     poly.addEventListener("keydown", (e) => { if ((e as KeyboardEvent).key === "Enter") show(l.part); });
@@ -143,7 +143,7 @@ function render(c: CurveResult, v: View) {
   const band = points.map((p) => `${x(p.ctx)},${y(p.used.high)}`).concat([...points].reverse().map((p) => `${x(p.ctx)},${y(p.used.low)}`)).join(" ");
   s.append(svg("polygon", { points: band, fill: "var(--c-band)", opacity: 0.15, "pointer-events": "none" }));
   // Hardware capacity line (clickable: shows how capacity is derived).
-  const cap = svg("line", { x1: L, x2: W - R, y1: y(v.capacity), y2: y(v.capacity), stroke: "var(--c-capacity)", "stroke-width": 3,
+  const cap = svg("line", { x1: L, x2: W - R, y1: y(v.capacity), y2: y(v.capacity), stroke: "var(--c-capacity)", "stroke-width": 2,
     "stroke-dasharray": "8 4", class: "seg", tabindex: 0, role: "button", "data-part": "free", "aria-label": `Dung lượng ${fmt(v.capacity, unit)}` });
   cap.addEventListener("click", () => show("free"));
   cap.addEventListener("keydown", (e) => { if ((e as KeyboardEvent).key === "Enter") show("free"); });

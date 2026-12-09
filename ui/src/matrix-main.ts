@@ -133,7 +133,7 @@ function show(c: Cell) {
   const parts = ["weights", "kv", "recurrent", "free"].map((p) => c.details[p]).filter((d): d is Detail => !!d);
   $("details").replaceChildren(
     el("h2", { textContent: `${c.quant} × ${ctxLabel(c.ctx)} token` }),
-    el("p", { textContent: `${VERDICT_LABEL[c.verdict]}. Tổng dùng ${c.range} (điển hình ${c.typical}); overhead/activation chưa được tính.` }),
+    el("p", { textContent: `${VERDICT_LABEL[c.verdict]}. Tổng dùng ${c.typical} (${c.range}); overhead/activation chưa được tính.` }),
     ...(c.unverified ? [el("p", { className: "unv", textContent: `Có đầu vào ${UNVERIFIED}.` })] : []),
     ...parts.flatMap((d) => [el("h3", { textContent: d.title }), el("p", {}, "Công thức: ", el("code", { textContent: d.formula })),
       ...(d.note ? [el("p", { textContent: d.note })] : []),

@@ -48,5 +48,6 @@ export const tok = (n: number) => (n >= 1024 ? `${+(n / 1024).toFixed(1)}K` : St
 export function maxContextText(max: MaxContext): { verdict: "fits" | "tight" | "no_fit"; text: string } {
   return max.low == null ? { verdict: "no_fit", text: "Không vừa ngay cả với 1 token context" }
     : max.capped ? { verdict: "fits", text: `Vừa đủ cho toàn bộ context của model (${tok(max.modelMax)} token) — bộ nhớ không phải giới hạn` }
-    : { verdict: "tight", text: `Context tối đa: khoảng ${tok(max.typical!)} token (${max.high == null ? "cận trên của dải sai số đã không vừa" : `từ ${tok(max.high)}`} đến ${tok(max.low)} token theo dải sai số)` };
+    : max.typical == null ? { verdict: "tight", text: `Theo ước tính điển hình thì không vừa; chỉ phía lạc quan của dải sai số mới vừa, tối đa ${tok(max.low)} token` }
+    : { verdict: "tight", text: `Context tối đa: khoảng ${tok(max.typical)} token (${max.high == null ? "cận trên của dải sai số đã không vừa" : `từ ${tok(max.high)}`} đến ${tok(max.low)} token theo dải sai số)` };
 }

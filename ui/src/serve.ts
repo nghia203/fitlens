@@ -2,7 +2,7 @@
 // (vLLM paged KV pool); buildServe and vllmSupport run in the worker, the rest only formats.
 import { simulateConcurrency, VLLM_DEFAULT_BLOCK_SIZE, type ConcurrencyInput, type ConcurrencyResult, type NotModelled } from "../../engine/src/concurrency.ts";
 import { EngineError, type KvDtype, type Range } from "../../engine/src/memory.ts";
-import { field, relErrInput, shapeOf, UNVERIFIED, type Detail, type Input, type Source, type UiData, type Unit } from "./fitbar.ts";
+import { field, rangeText, relErrInput, shapeOf, UNVERIFIED, type Detail, type Input, type Source, type UiData, type Unit } from "./fitbar.ts";
 import { fmtSpan } from "./layers.ts";
 
 export const TITLE = "Phục vụ được bao nhiêu người?";
@@ -117,8 +117,8 @@ export function serveInput(d: UiData, c: ServeConfig): ServeInput {
   };
 }
 
-export const fmtCount = (r: Range): string => (r.low === r.high ? `${r.typical}` : `${r.low} – ${r.high} (điển hình ${r.typical})`);
-export const fmtTps = (r: Range): string => `${r.low.toFixed(1)} – ${r.high.toFixed(1)} (điển hình ${r.typical.toFixed(1)}) tok/s`;
+export const fmtCount = (r: Range): string => rangeText(`${r.low}`, `${r.typical}`, `${r.high}`);
+export const fmtTps = (r: Range): string => rangeText(r.low.toFixed(1), r.typical.toFixed(1), r.high.toFixed(1)) + " tok/s";
 
 export const NOT_MODELLED_TEXT: Record<NotModelled, string> = {
   activation_peak: "đỉnh activation khi chạy profile",

@@ -103,8 +103,11 @@ export function fmt(bytes: number, unit: Unit): string {
   return `${(bytes / div).toFixed(1)} ${unit}`;
 }
 
+// Typical value first, the low–high range after it; one number when the range collapses at this precision.
+export const rangeText = (low: string, typical: string, high: string): string => (low === high ? typical : `${typical} (${low} – ${high})`);
+
 export function fmtRange(r: Range, unit: Unit): string {
-  return `${fmt(r.low, unit)} – ${fmt(r.high, unit)} (điển hình ${fmt(r.typical, unit)})`;
+  return rangeText(fmt(r.low, unit), fmt(r.typical, unit), fmt(r.high, unit));
 }
 
 export function field(rec: { fields: Record<string, Sourced> }, name: string): Input | null {

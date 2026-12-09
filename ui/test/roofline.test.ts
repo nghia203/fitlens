@@ -55,7 +55,7 @@ test("view 7 snapshot: formula-decode-overhead-fit at 64 tokens", () => {
   assert.equal(r.split.overhead.typical, 0.005);
   // Longer context reads more KV: both curves fall.
   assert.ok(r.points.at(-1)!.predicted!.typical < r.points[0].predicted!.typical);
-  assert.match(summary(data, c, r), /^Dự đoán 20\.9 token\/s – 26\.6 token\/s \(điển hình 23\.7 token\/s\) tại 64 token context; trần băng thông 29\.6 token\/s\. Nghẽn ở đọc trọng số \(\d+% thời gian mỗi token\) — dùng dữ liệu chưa xác minh$/);
+  assert.match(summary(data, c, r), /^Dự đoán 23\.7 token\/s \(20\.9 token\/s – 26\.6 token\/s\) tại 64 token context; trần băng thông 29\.6 token\/s\. Nghẽn ở đọc trọng số \(\d+% thời gian mỗi token\) — dùng dữ liệu chưa xác minh$/);
   const cv = caveats(data, c);
   assert.match(cv[0], /đo trên NousResearch\/Llama-2-7b-hf, batch 1, llama-bench tg128/);
   assert.ok(cv.some((x) => x.startsWith("Model đang chọn không nằm trong số đo")));

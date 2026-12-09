@@ -38,7 +38,7 @@ test("view 5 snapshot: split-layer goldens", () => {
   const t = g.cells.map((c) => cellText(data, cfg, c, "GB"));
   assert.deepEqual(t.map((x) => x.layers), ["3 layer (0–2)", "2 layer (3–4)", "5 layer (5–9) + layer output"]);
   assert.equal(t[1].name, `GPU 0: ${rtx.name} (chưa xác minh)`); // rtx-5090 record is provisional
-  assert.equal(t[1].kv, "921.6 kB – 1.1 MB (điển hình 1.0 MB)");
+  assert.equal(t[1].kv, "1.0 MB (921.6 kB – 1.1 MB)");
   assert.equal(t[0].capacity, "chưa nhập");
   assert.deepEqual(g.cells.map((c) => c.verdict), ["no_capacity", "open", "open"]);
   assert.equal(t[1].weights, "chưa có theo thiết bị");

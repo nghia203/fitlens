@@ -53,9 +53,9 @@ test("view 1 snapshot on RTX 5090: tight", () => {
   assert.equal(v.verdictText, "Sát ngưỡng — dung lượng nằm trong khoảng sai số");
   assert.equal(v.unverified, true); // Q8_0 bpw is still provisional
   assert.deepEqual(v.segments.map((s) => [s.part, s.label, s.text]), [
-    ["weights", "Trọng số", "20.0 GiB – 33.3 GiB (điển hình 26.6 GiB)"],
-    ["kv", "KV cache", "6.4 GiB – 10.6 GiB (điển hình 8.5 GiB)"],
-    ["recurrent", "Trạng thái hồi quy", "0.2 GiB – 0.4 GiB (điển hình 0.3 GiB)"],
+    ["weights", "Trọng số", "26.6 GiB (20.0 GiB – 33.3 GiB)"],
+    ["kv", "KV cache", "8.5 GiB (6.4 GiB – 10.6 GiB)"],
+    ["recurrent", "Trạng thái hồi quy", "0.3 GiB (0.2 GiB – 0.4 GiB)"],
   ]); // used.typical > capacity, so no free segment
   assert.equal(v.details.overhead.formula, "chưa mô hình hoá");
   assert.deepEqual(v.details.overhead.inputs, []);
@@ -76,10 +76,10 @@ test("view 1 snapshot on H100: fits", () => {
   const v = view("nvidia-h100-sxm");
   assert.equal(v.verdict, "fits");
   assert.deepEqual(v.segments.map((s) => [s.part, s.text]), [
-    ["weights", "20.0 GiB – 33.3 GiB (điển hình 26.6 GiB)"],
-    ["kv", "6.4 GiB – 10.6 GiB (điển hình 8.5 GiB)"],
-    ["recurrent", "0.2 GiB – 0.4 GiB (điển hình 0.3 GiB)"],
-    ["free", "30.2 GiB – 47.9 GiB (điển hình 39.1 GiB)"],
+    ["weights", "26.6 GiB (20.0 GiB – 33.3 GiB)"],
+    ["kv", "8.5 GiB (6.4 GiB – 10.6 GiB)"],
+    ["recurrent", "0.3 GiB (0.2 GiB – 0.4 GiB)"],
+    ["free", "39.1 GiB (30.2 GiB – 47.9 GiB)"],
   ]);
   assert.equal(v.segments[3].to, v.capacity);
   assert.equal(v.segments[2].to, v.segments[3].from);
