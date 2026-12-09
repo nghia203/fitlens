@@ -17,4 +17,4 @@ Trạng thái hồ sơ: `candidate`. Ghim revision `6e5aaaf4c42b98394530b8fda2e9
 
 1. Quyết định có liệt kê model assistant như một model riêng không, hay gắn vào model chính làm tuỳ chọn speculative decoding (cần thay đổi schema/engine).
 2. Nếu gắn vào model chính: cần thêm vào engine phần drafter (trọng số + không thêm KV).
-- (2026-12-08) Hub hiện gắn `pipeline_tag = any-to-any` cho repo này, nên `hf_fetch.py profile` từ chối (ngoài phạm vi `text-generation` / `image-text-to-text`). Bản ghi cũ trong `data/models/` vẫn để nguyên.
+- (2026-12-09) Policy đã cho phép `any-to-any`, nên `hf_fetch.py profile` không còn từ chối vì tag. Lý do còn lại: đây là drafter dùng chung KV với model chính (xem trên).
