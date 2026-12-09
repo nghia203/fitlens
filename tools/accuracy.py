@@ -97,6 +97,16 @@ def same_build(a: dict, b: dict, within: int) -> bool:
     return abs(int(na[1]) - int(nb[1])) <= within if na and nb else a.get("version") == b.get("version")
 
 
+def regressions(summary: dict, base: dict, max_pts: float) -> list[str]:
+    """Memory and speed median errors may not grow by more than max_pts over the baseline (main)."""
+    out = []
+    for kind in ("memory", "speed"):
+        now, was = summary.get(f"{kind}_median_error_pct"), base.get(f"{kind}_median_error_pct")
+        if now is not None and was is not None and now - was > max_pts:
+            out.append(f"{kind} median regressed {was:.2f}% -> {now:.2f}% (max +{max_pts} pts)")
+    return out
+
+
 def theil_sen(xs: list[float], ys: list[float]) -> tuple[float, float]:
     """Line y = a*x + b: a = median of pairwise slopes, b = median residual. One odd benchmark (CUDA #15013:
     RTX 2060 SUPER at 51% of roofline vs ~70% for the rest) swings least squares; the medians barely move."""
@@ -258,10 +268,8 @@ def main() -> int:
         failures.append(f"memory median error {mm:.1f}% > {gates['memory_median_abs_error_pct_max']}%")
     if sm is not None and sm > gates["speed_median_abs_error_pct_max"]:
         failures.append(f"speed median error {sm:.1f}% > {gates['speed_median_abs_error_pct_max']}%")
-    if args.baseline and Path(args.baseline).exists() and mm is not None:
-        base = load_json(Path(args.baseline)).get("summary", {}).get("memory_median_error_pct")
-        if base is not None and mm - base > gates["max_regression_pct_points"]:
-            failures.append(f"memory median regressed {base:.2f}% -> {mm:.2f}% (max +{gates['max_regression_pct_points']} pts)")
+    if args.baseline and Path(args.baseline).exists():
+        failures += regressions(summary, load_json(Path(args.baseline)).get("summary", {}), gates["max_regression_pct_points"])
     if args.release and summary["memory_cases_verified"] < GATE1_MIN_MEMORY_CASES:
         failures.append(f"gate 1 needs >= {GATE1_MIN_MEMORY_CASES} verified measured memory cases, have {summary['memory_cases_verified']}")
 

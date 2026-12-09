@@ -1,14 +1,191 @@
 {
   "summary": {
-    "memory_cases_verified": 0,
-    "speed_cases_verified": 0,
-    "memory_median_error_pct": null,
-    "speed_median_error_pct": null,
+    "memory_cases_verified": 64,
+    "speed_cases_verified": 92,
+    "memory_median_error_pct": 0.0,
+    "speed_median_error_pct": 4.090047085324738,
     "not_gated": [
-      "speed-m2-ultra-llama2-7b-q4-0-tg"
+      "formula-aion-instruct-swa-f16-32k",
+      "formula-deepseek-v32-dsa-llamacpp-f16-32k",
+      "formula-deepseek-v32-dsa-vllm-bf16-32k",
+      "formula-gemma4-26b-a4b-kv-global-heads-f16-32k",
+      "formula-gemma4-e4b-kv-shared-f16-32k",
+      "formula-layer-kv-sliding-indexer",
+      "formula-layer-recurrent-state",
+      "formula-olmicro-recurrent-state-1seq",
+      "formula-olmo3-swa-f16-32k",
+      "formula-qwen3-5-linear-hybrid-f16-262k",
+      "formula-qwen3-5-recurrent-state-27b-1seq",
+      "formula-qwen3-5-recurrent-state-9b-4seq",
+      "formula-qwen3-5-weights-language-mtp",
+      "formula-qwen3-next-kv-f16-262k",
+      "formula-qwen3-next-recurrent-state-1seq",
+      "formula-split-layer-kv-cpu",
+      "formula-split-layer-kv-gpu0",
+      "formula-split-weights-cpu",
+      "formula-split-weights-gpu1-output",
+      "formula-split-weights-tied-gpu1",
+      "formula-vllm-olmo31-32b-sliding-users-queued-h100",
+      "formula-vllm-qwen3-32b-decode-per-user-h100",
+      "formula-vllm-qwen3-32b-pool-blocks-h100",
+      "formula-vllm-qwen3-32b-users-queued-h100",
+      "formula-vllm-qwen3-coder-next-gdn-pool-blocks-h200",
+      "formula-vllm-qwen3-coder-next-gdn-users-queued-h200",
+      "formula-vllm-synthetic-mla-pool-blocks",
+      "memory-llamacpp-devstral-small-2505-f16-32000",
+      "memory-llamacpp-magistral-small-2506-f16-40000",
+      "memory-llamacpp-magistral-small-2509-f16-20224",
+      "memory-llamacpp-mistral-small-3-2-24b-q8-0-32768",
+      "memory-llamacpp-qwen2-5-coder-32b-f16-32768x3",
+      "memory-llamacpp-qwen3-0-6b-f16-34304",
+      "memory-llamacpp-qwen3-30b-a3b-2507-f16-32768",
+      "memory-llamacpp-qwen3-30b-a3b-2507-f16-60160",
+      "memory-llamacpp-qwen3-30b-a3b-2507-f16-65536",
+      "memory-llamacpp-qwen3-30b-a3b-2507-q8-0-100864",
+      "memory-llamacpp-qwen3-32b-f16-40960-ollama",
+      "memory-llamacpp-qwen3-32b-q4-0-32k",
+      "memory-llamacpp-qwen3-32b-q8-0-32k",
+      "memory-llamacpp-qwen3-4b-f16-40960",
+      "memory-llamacpp-qwen3-4b-thinking-2507-f16-262k",
+      "memory-llamacpp-qwen3-coder-30b-a3b-f16-262k",
+      "memory-llamacpp-qwen3-coder-30b-a3b-f16-30976",
+      "memory-llamacpp-qwen3-coder-30b-a3b-f16-32k-ollama",
+      "memory-llamacpp-qwen3-coder-30b-a3b-q8-0-131072",
+      "speed-rtx-2000-ada-llama2-7b-q4-0-tg",
+      "speed-rtx-3060-12gb-llama2-7b-q4-0-tg"
     ]
   },
   "cases": [
+    {
+      "id": "formula-aion-instruct-swa-f16-32k",
+      "kind": "formula",
+      "status": "provisional",
+      "expected": 1115684864,
+      "python": 1115684864.0,
+      "error_pct": 0.0,
+      "typescript": 1115684864,
+      "crosscheck_diff_pct": 0.0
+    },
+    {
+      "id": "formula-decode-overhead-fit",
+      "kind": "formula",
+      "status": "verified",
+      "expected": 23.71788541771,
+      "python": 23.71788541771003,
+      "error_pct": 1.1983239201072154e-13,
+      "typescript": 23.71788541771003,
+      "crosscheck_diff_pct": 0.0
+    },
+    {
+      "id": "formula-deepseek-v3-mla-f16-32k",
+      "kind": "formula",
+      "status": "verified",
+      "expected": 2302672896,
+      "python": 2302672896.0,
+      "error_pct": 0.0,
+      "typescript": 2302672896,
+      "crosscheck_diff_pct": 0.0
+    },
+    {
+      "id": "formula-deepseek-v32-dsa-llamacpp-f16-32k",
+      "kind": "formula",
+      "status": "candidate",
+      "expected": 2814377984,
+      "python": 2814377984.0,
+      "error_pct": 0.0,
+      "typescript": 2814377984,
+      "crosscheck_diff_pct": 0.0
+    },
+    {
+      "id": "formula-deepseek-v32-dsa-vllm-bf16-32k",
+      "kind": "formula",
+      "status": "candidate",
+      "expected": 2566520832,
+      "python": 2566520832.0,
+      "error_pct": 0.0,
+      "typescript": 2566520832,
+      "crosscheck_diff_pct": 0.0
+    },
+    {
+      "id": "formula-gemma4-26b-a4b-kv-global-heads-f16-32k",
+      "kind": "formula",
+      "status": "provisional",
+      "expected": 880803840,
+      "python": 880803840.0,
+      "error_pct": 0.0,
+      "typescript": 880803840,
+      "crosscheck_diff_pct": 0.0
+    },
+    {
+      "id": "formula-gemma4-e4b-kv-shared-f16-32k",
+      "kind": "formula",
+      "status": "provisional",
+      "expected": 557842432,
+      "python": 557842432.0,
+      "error_pct": 0.0,
+      "typescript": 557842432,
+      "crosscheck_diff_pct": 0.0
+    },
+    {
+      "id": "formula-gpt-oss-20b-swa-f16-32k",
+      "kind": "formula",
+      "status": "verified",
+      "expected": 808452096,
+      "python": 808452096.0,
+      "error_pct": 0.0,
+      "typescript": 808452096,
+      "crosscheck_diff_pct": 0.0
+    },
+    {
+      "id": "formula-layer-kv-sliding-indexer",
+      "kind": "formula",
+      "status": "candidate",
+      "expected": 786432,
+      "python": 786432.0,
+      "error_pct": 0.0,
+      "typescript": 786432,
+      "crosscheck_diff_pct": 0.0
+    },
+    {
+      "id": "formula-layer-recurrent-state",
+      "kind": "formula",
+      "status": "candidate",
+      "expected": 11264,
+      "python": 11264.0,
+      "error_pct": 0.0,
+      "typescript": 11264,
+      "crosscheck_diff_pct": 0.0
+    },
+    {
+      "id": "formula-moe-active-weights",
+      "kind": "formula",
+      "status": "verified",
+      "expected": 1687500000,
+      "python": 1687500000.0,
+      "error_pct": 0.0,
+      "typescript": 1687500000,
+      "crosscheck_diff_pct": 0.0
+    },
+    {
+      "id": "formula-olmicro-recurrent-state-1seq",
+      "kind": "formula",
+      "status": "provisional",
+      "expected": 52690944,
+      "python": 52690944.0,
+      "error_pct": 0.0,
+      "typescript": 52690944,
+      "crosscheck_diff_pct": 0.0
+    },
+    {
+      "id": "formula-olmo3-swa-f16-32k",
+      "kind": "formula",
+      "status": "provisional",
+      "expected": 2952790016,
+      "python": 2952790016.0,
+      "error_pct": 0.0,
+      "typescript": 2952790016,
+      "crosscheck_diff_pct": 0.0
+    },
     {
       "id": "formula-q8-kv-ratio",
       "kind": "formula",
@@ -27,6 +204,116 @@
       "python": 8589934592.0,
       "error_pct": 0.0,
       "typescript": 8589934592,
+      "crosscheck_diff_pct": 0.0
+    },
+    {
+      "id": "formula-qwen3-5-linear-hybrid-f16-262k",
+      "kind": "formula",
+      "status": "candidate",
+      "expected": 8589934592,
+      "python": 8589934592.0,
+      "error_pct": 0.0,
+      "typescript": 8589934592,
+      "crosscheck_diff_pct": 0.0
+    },
+    {
+      "id": "formula-qwen3-5-recurrent-state-27b-1seq",
+      "kind": "formula",
+      "status": "candidate",
+      "expected": 156893184,
+      "python": 156893184.0,
+      "error_pct": 0.0,
+      "typescript": 156893184,
+      "crosscheck_diff_pct": 0.0
+    },
+    {
+      "id": "formula-qwen3-5-recurrent-state-9b-4seq",
+      "kind": "formula",
+      "status": "candidate",
+      "expected": 210763776,
+      "python": 210763776.0,
+      "error_pct": 0.0,
+      "typescript": 210763776,
+      "crosscheck_diff_pct": 0.0
+    },
+    {
+      "id": "formula-qwen3-5-weights-language-mtp",
+      "kind": "formula",
+      "status": "candidate",
+      "expected": 54641395712,
+      "python": 54641395712.0,
+      "error_pct": 0.0,
+      "typescript": 54641395712,
+      "crosscheck_diff_pct": 0.0
+    },
+    {
+      "id": "formula-qwen3-next-kv-f16-262k",
+      "kind": "formula",
+      "status": "provisional",
+      "expected": 6442450944,
+      "python": 6442450944.0,
+      "error_pct": 0.0,
+      "typescript": 6442450944,
+      "crosscheck_diff_pct": 0.0
+    },
+    {
+      "id": "formula-qwen3-next-recurrent-state-1seq",
+      "kind": "formula",
+      "status": "provisional",
+      "expected": 79036416,
+      "python": 79036416.0,
+      "error_pct": 0.0,
+      "typescript": 79036416,
+      "crosscheck_diff_pct": 0.0
+    },
+    {
+      "id": "formula-split-layer-kv-cpu",
+      "kind": "formula",
+      "status": "candidate",
+      "expected": 1536000,
+      "python": 1536000.0,
+      "error_pct": 0.0,
+      "typescript": 1536000,
+      "crosscheck_diff_pct": 0.0
+    },
+    {
+      "id": "formula-split-layer-kv-gpu0",
+      "kind": "formula",
+      "status": "candidate",
+      "expected": 1024000,
+      "python": 1024000.0,
+      "error_pct": 0.0,
+      "typescript": 1024000,
+      "crosscheck_diff_pct": 0.0
+    },
+    {
+      "id": "formula-split-weights-cpu",
+      "kind": "formula",
+      "status": "candidate",
+      "expected": 6187500,
+      "python": 6187500.0,
+      "error_pct": 0.0,
+      "typescript": 6187500,
+      "crosscheck_diff_pct": 0.0
+    },
+    {
+      "id": "formula-split-weights-gpu1-output",
+      "kind": "formula",
+      "status": "candidate",
+      "expected": 25875000,
+      "python": 25875000.0,
+      "error_pct": 0.0,
+      "typescript": 25875000,
+      "crosscheck_diff_pct": 0.0
+    },
+    {
+      "id": "formula-split-weights-tied-gpu1",
+      "kind": "formula",
+      "status": "candidate",
+      "expected": 25314804,
+      "python": 25314804.0,
+      "error_pct": 0.0,
+      "typescript": 25314804,
       "crosscheck_diff_pct": 0.0
     },
     {
@@ -50,11 +337,1841 @@
       "crosscheck_diff_pct": 0.0
     },
     {
+      "id": "formula-vllm-olmo31-32b-sliding-users-queued-h100",
+      "kind": "formula",
+      "status": "provisional",
+      "expected": 6,
+      "python": 6.0,
+      "error_pct": 0.0,
+      "typescript": 6,
+      "crosscheck_diff_pct": 0.0
+    },
+    {
+      "id": "formula-vllm-qwen3-32b-decode-per-user-h100",
+      "kind": "formula",
+      "status": "provisional",
+      "expected": 45.64743744820076,
+      "python": 45.64743744820076,
+      "error_pct": 0.0,
+      "typescript": 45.64743744820076,
+      "crosscheck_diff_pct": 0.0
+    },
+    {
+      "id": "formula-vllm-qwen3-32b-pool-blocks-h100",
+      "kind": "formula",
+      "status": "provisional",
+      "expected": 480,
+      "python": 480.0,
+      "error_pct": 0.0,
+      "typescript": 480,
+      "crosscheck_diff_pct": 0.0
+    },
+    {
+      "id": "formula-vllm-qwen3-32b-users-queued-h100",
+      "kind": "formula",
+      "status": "provisional",
+      "expected": 6,
+      "python": 6.0,
+      "error_pct": 0.0,
+      "typescript": 6,
+      "crosscheck_diff_pct": 0.0
+    },
+    {
+      "id": "formula-vllm-qwen3-coder-next-gdn-pool-blocks-h200",
+      "kind": "formula",
+      "status": "provisional",
+      "expected": 3534,
+      "python": 3534.0,
+      "error_pct": 0.0,
+      "typescript": 3534,
+      "crosscheck_diff_pct": 0.0
+    },
+    {
+      "id": "formula-vllm-qwen3-coder-next-gdn-users-queued-h200",
+      "kind": "formula",
+      "status": "provisional",
+      "expected": 147,
+      "python": 147.0,
+      "error_pct": 0.0,
+      "typescript": 147,
+      "crosscheck_diff_pct": 0.0
+    },
+    {
+      "id": "formula-vllm-synthetic-mla-pool-blocks",
+      "kind": "formula",
+      "status": "provisional",
+      "expected": 3389,
+      "python": 3389.0,
+      "error_pct": 0.0,
+      "typescript": 3389,
+      "crosscheck_diff_pct": 0.0
+    },
+    {
+      "id": "memory-llamacpp-devstral-small-2505-f16-32000",
+      "kind": "memory",
+      "status": "deprecated",
+      "expected": 5242880000,
+      "python": 5242880000.0,
+      "error_pct": 0.0,
+      "typescript": 5242880000,
+      "crosscheck_diff_pct": 0.0
+    },
+    {
+      "id": "memory-llamacpp-magistral-small-2506-f16-40000",
+      "kind": "memory",
+      "status": "deprecated",
+      "expected": 6553600000,
+      "python": 6553600000.0,
+      "error_pct": 0.0,
+      "typescript": 6553600000,
+      "crosscheck_diff_pct": 0.0
+    },
+    {
+      "id": "memory-llamacpp-magistral-small-2509-f16-20224",
+      "kind": "memory",
+      "status": "deprecated",
+      "expected": 3313500160,
+      "python": 3313500160.0,
+      "error_pct": 0.0,
+      "typescript": 3313500160,
+      "crosscheck_diff_pct": 0.0
+    },
+    {
+      "id": "memory-llamacpp-mistral-small-3-2-24b-q8-0-32768",
+      "kind": "memory",
+      "status": "deprecated",
+      "expected": 2852126720,
+      "python": 2852126720.0,
+      "error_pct": 0.0,
+      "typescript": 2852126720,
+      "crosscheck_diff_pct": 0.0
+    },
+    {
+      "id": "memory-llamacpp-qwen2-5-coder-32b-f16-32768x3",
+      "kind": "memory",
+      "status": "deprecated",
+      "expected": 25769803776,
+      "python": 25769803776.0,
+      "error_pct": 0.0,
+      "typescript": 25769803776,
+      "crosscheck_diff_pct": 0.0
+    },
+    {
+      "id": "memory-llamacpp-qwen3-0-6b-f16-34304",
+      "kind": "memory",
+      "status": "deprecated",
+      "expected": 3934257152,
+      "python": 3934257152.0,
+      "error_pct": 0.0,
+      "typescript": 3934257152,
+      "crosscheck_diff_pct": 0.0
+    },
+    {
+      "id": "memory-llamacpp-qwen3-30b-a3b-2507-f16-32768",
+      "kind": "memory",
+      "status": "deprecated",
+      "expected": 3221225472,
+      "python": 3221225472.0,
+      "error_pct": 0.0,
+      "typescript": 3221225472,
+      "crosscheck_diff_pct": 0.0
+    },
+    {
+      "id": "memory-llamacpp-qwen3-30b-a3b-2507-f16-60160",
+      "kind": "memory",
+      "status": "deprecated",
+      "expected": 5913968640,
+      "python": 5913968640.0,
+      "error_pct": 0.0,
+      "typescript": 5913968640,
+      "crosscheck_diff_pct": 0.0
+    },
+    {
+      "id": "memory-llamacpp-qwen3-30b-a3b-2507-f16-65536",
+      "kind": "memory",
+      "status": "deprecated",
+      "expected": 6442450944,
+      "python": 6442450944.0,
+      "error_pct": 0.0,
+      "typescript": 6442450944,
+      "crosscheck_diff_pct": 0.0
+    },
+    {
+      "id": "memory-llamacpp-qwen3-30b-a3b-2507-q8-0-100864",
+      "kind": "memory",
+      "status": "deprecated",
+      "expected": 5267521536,
+      "python": 5267521536.0,
+      "error_pct": 0.0,
+      "typescript": 5267521536,
+      "crosscheck_diff_pct": 0.0
+    },
+    {
+      "id": "memory-llamacpp-qwen3-32b-f16-40960-ollama",
+      "kind": "memory",
+      "status": "deprecated",
+      "expected": 10737418240,
+      "python": 10737418240.0,
+      "error_pct": 0.0,
+      "typescript": 10737418240,
+      "crosscheck_diff_pct": 0.0
+    },
+    {
+      "id": "memory-llamacpp-qwen3-32b-q4-0-32k",
+      "kind": "memory",
+      "status": "deprecated",
+      "expected": 2415919104,
+      "python": 2415919104.0,
+      "error_pct": 0.0,
+      "typescript": 2415919104,
+      "crosscheck_diff_pct": 0.0
+    },
+    {
+      "id": "memory-llamacpp-qwen3-32b-q8-0-32k",
+      "kind": "memory",
+      "status": "deprecated",
+      "expected": 4563402752,
+      "python": 4563402752.0,
+      "error_pct": 0.0,
+      "typescript": 4563402752,
+      "crosscheck_diff_pct": 0.0
+    },
+    {
+      "id": "memory-llamacpp-qwen3-4b-f16-40960",
+      "kind": "memory",
+      "status": "deprecated",
+      "expected": 6039797760,
+      "python": 6039797760.0,
+      "error_pct": 0.0,
+      "typescript": 6039797760,
+      "crosscheck_diff_pct": 0.0
+    },
+    {
+      "id": "memory-llamacpp-qwen3-4b-thinking-2507-f16-262k",
+      "kind": "memory",
+      "status": "deprecated",
+      "expected": 38654705664,
+      "python": 38654705664.0,
+      "error_pct": 0.0,
+      "typescript": 38654705664,
+      "crosscheck_diff_pct": 0.0
+    },
+    {
+      "id": "memory-llamacpp-qwen3-5-122b-a10b-f16-262144",
+      "kind": "memory",
+      "status": "verified",
+      "expected": 6442450944,
+      "python": 6442450944.0,
+      "error_pct": 0.0,
+      "typescript": 6442450944,
+      "crosscheck_diff_pct": 0.0
+    },
+    {
+      "id": "memory-llamacpp-qwen3-5-122b-a10b-recurrent-4seq-20998",
+      "kind": "memory",
+      "status": "verified",
+      "expected": 625213440,
+      "python": 625213440.0,
+      "error_pct": 0.0,
+      "typescript": 625213440,
+      "crosscheck_diff_pct": 0.0
+    },
+    {
+      "id": "memory-llamacpp-qwen3-5-27b-f16-131072",
+      "kind": "memory",
+      "status": "verified",
+      "expected": 8589934592,
+      "python": 8589934592.0,
+      "error_pct": 0.0,
+      "typescript": 8589934592,
+      "crosscheck_diff_pct": 0.0
+    },
+    {
+      "id": "memory-llamacpp-qwen3-5-27b-f16-211712",
+      "kind": "memory",
+      "status": "verified",
+      "expected": 13874757632,
+      "python": 13874757632.0,
+      "error_pct": 0.0,
+      "typescript": 13874757632,
+      "crosscheck_diff_pct": 0.0
+    },
+    {
+      "id": "memory-llamacpp-qwen3-5-27b-f16-32768",
+      "kind": "memory",
+      "status": "verified",
+      "expected": 2147483648,
+      "python": 2147483648.0,
+      "error_pct": 0.0,
+      "typescript": 2147483648,
+      "crosscheck_diff_pct": 0.0
+    },
+    {
+      "id": "memory-llamacpp-qwen3-5-27b-f16-60160",
+      "kind": "memory",
+      "status": "verified",
+      "expected": 3942645760,
+      "python": 3942645760.0,
+      "error_pct": 0.0,
+      "typescript": 3942645760,
+      "crosscheck_diff_pct": 0.0
+    },
+    {
+      "id": "memory-llamacpp-qwen3-5-27b-recurrent-1seq-22105",
+      "kind": "memory",
+      "status": "verified",
+      "expected": 156887941,
+      "python": 156893184.0,
+      "error_pct": 0.0033418757149728923,
+      "typescript": 156893184,
+      "crosscheck_diff_pct": 0.0
+    },
+    {
+      "id": "memory-llamacpp-qwen3-5-27b-recurrent-4seq-20153",
+      "kind": "memory",
+      "status": "verified",
+      "expected": 627572736,
+      "python": 627572736.0,
+      "error_pct": 0.0,
+      "typescript": 627572736,
+      "crosscheck_diff_pct": 0.0
+    },
+    {
+      "id": "memory-llamacpp-qwen3-5-27b-weights-bf16-20338",
+      "kind": "memory",
+      "status": "verified",
+      "expected": 53794465382,
+      "python": 53791996928.0,
+      "error_pct": 0.004588676516201538,
+      "typescript": 53791996928,
+      "crosscheck_diff_pct": 0.0
+    },
+    {
+      "id": "memory-llamacpp-qwen3-5-27b-weights-q5-k-m-22105",
+      "kind": "memory",
+      "status": "verified",
+      "expected": 19595788288,
+      "python": 19175502104.9088,
+      "error_pct": 2.144778137598961,
+      "typescript": 19175502104.9088,
+      "crosscheck_diff_pct": 0.0
+    },
+    {
+      "id": "memory-llamacpp-qwen3-5-27b-weights-q8-0-20153",
+      "kind": "memory",
+      "status": "verified",
+      "expected": 28658169283,
+      "python": 28579687967.8464,
+      "error_pct": 0.2738532052713982,
+      "typescript": 28579687967.8464,
+      "crosscheck_diff_pct": 0.0
+    },
+    {
+      "id": "memory-llamacpp-qwen3-5-35b-a3b-f16-203520",
+      "kind": "memory",
+      "status": "verified",
+      "expected": 4168089600,
+      "python": 4168089600.0,
+      "error_pct": 0.0,
+      "typescript": 4168089600,
+      "crosscheck_diff_pct": 0.0
+    },
+    {
+      "id": "memory-llamacpp-qwen3-5-35b-a3b-f16-204544",
+      "kind": "memory",
+      "status": "verified",
+      "expected": 4189061120,
+      "python": 4189061120.0,
+      "error_pct": 0.0,
+      "typescript": 4189061120,
+      "crosscheck_diff_pct": 0.0
+    },
+    {
+      "id": "memory-llamacpp-qwen3-5-35b-a3b-f16-262144",
+      "kind": "memory",
+      "status": "verified",
+      "expected": 5368709120,
+      "python": 5368709120.0,
+      "error_pct": 0.0,
+      "typescript": 5368709120,
+      "crosscheck_diff_pct": 0.0
+    },
+    {
+      "id": "memory-llamacpp-qwen3-5-35b-a3b-q8-0-200192",
+      "kind": "memory",
+      "status": "verified",
+      "expected": 2178091581,
+      "python": 2178088960.0,
+      "error_pct": 0.00012033470139013406,
+      "typescript": 2178088960,
+      "crosscheck_diff_pct": 0.0
+    },
+    {
+      "id": "memory-llamacpp-qwen3-5-35b-a3b-q8-0-262144",
+      "kind": "memory",
+      "status": "verified",
+      "expected": 2852126720,
+      "python": 2852126720.0,
+      "error_pct": 0.0,
+      "typescript": 2852126720,
+      "crosscheck_diff_pct": 0.0
+    },
+    {
+      "id": "memory-llamacpp-qwen3-5-35b-a3b-recurrent-1seq-20097",
+      "kind": "memory",
+      "status": "verified",
+      "expected": 65861059,
+      "python": 65863680.0,
+      "error_pct": 0.0039795898210504025,
+      "typescript": 65863680,
+      "crosscheck_diff_pct": 0.0
+    },
+    {
+      "id": "memory-llamacpp-qwen3-5-35b-a3b-recurrent-4seq-20024",
+      "kind": "memory",
+      "status": "verified",
+      "expected": 263454720,
+      "python": 263454720.0,
+      "error_pct": 0.0,
+      "typescript": 263454720,
+      "crosscheck_diff_pct": 0.0
+    },
+    {
+      "id": "memory-llamacpp-qwen3-5-35b-a3b-weights-q4-k-m-20075",
+      "kind": "memory",
+      "status": "verified",
+      "expected": 22000969974,
+      "python": 21205361618.9184,
+      "error_pct": 3.616242174876031,
+      "typescript": 21205361618.9184,
+      "crosscheck_diff_pct": 0.0
+    },
+    {
+      "id": "memory-llamacpp-qwen3-5-35b-a3b-weights-q4-k-m-20097",
+      "kind": "memory",
+      "status": "verified",
+      "expected": 21163451351,
+      "python": 21205361618.9184,
+      "error_pct": 0.1980313476441521,
+      "typescript": 21205361618.9184,
+      "crosscheck_diff_pct": 0.0
+    },
+    {
+      "id": "memory-llamacpp-qwen3-5-35b-a3b-weights-q5-k-m-20651",
+      "kind": "memory",
+      "status": "verified",
+      "expected": 26242250179,
+      "python": 24711282390.009598,
+      "error_pct": 5.8339806173158815,
+      "typescript": 24711282390.009598,
+      "crosscheck_diff_pct": 0.0
+    },
+    {
+      "id": "memory-llamacpp-qwen3-5-35b-a3b-weights-q8-0-20024",
+      "kind": "memory",
+      "status": "verified",
+      "expected": 36893769073,
+      "python": 36830364917.0688,
+      "error_pct": 0.171856000414984,
+      "typescript": 36830364917.0688,
+      "crosscheck_diff_pct": 0.0
+    },
+    {
+      "id": "memory-llamacpp-qwen3-5-397b-a17b-f16-196608",
+      "kind": "memory",
+      "status": "verified",
+      "expected": 6039797760,
+      "python": 6039797760.0,
+      "error_pct": 0.0,
+      "typescript": 6039797760,
+      "crosscheck_diff_pct": 0.0
+    },
+    {
+      "id": "memory-llamacpp-qwen3-5-397b-a17b-f16-262144",
+      "kind": "memory",
+      "status": "verified",
+      "expected": 8053063680,
+      "python": 8053063680.0,
+      "error_pct": 0.0,
+      "typescript": 8053063680,
+      "crosscheck_diff_pct": 0.0
+    },
+    {
+      "id": "memory-llamacpp-qwen3-5-397b-a17b-recurrent-4seq-20308",
+      "kind": "memory",
+      "status": "verified",
+      "expected": 781514179,
+      "python": 781516800.0,
+      "error_pct": 0.0003353745933763794,
+      "typescript": 781516800,
+      "crosscheck_diff_pct": 0.0
+    },
+    {
+      "id": "memory-llamacpp-qwen3-5-397b-a17b-weights-q4-k-m-20308",
+      "kind": "memory",
+      "status": "verified",
+      "expected": 240582593085,
+      "python": 242484697135.56482,
+      "error_pct": 0.7906241370890823,
+      "typescript": 242484697135.56482,
+      "crosscheck_diff_pct": 0.0
+    },
+    {
+      "id": "memory-llamacpp-qwen3-5-4b-bf16-262144",
+      "kind": "memory",
+      "status": "verified",
+      "expected": 8589934592,
+      "python": 8589934592.0,
+      "error_pct": 0.0,
+      "typescript": 8589934592,
+      "crosscheck_diff_pct": 0.0
+    },
+    {
+      "id": "memory-llamacpp-qwen3-5-4b-f16-214528",
+      "kind": "memory",
+      "status": "verified",
+      "expected": 7029653504,
+      "python": 7029653504.0,
+      "error_pct": 0.0,
+      "typescript": 7029653504,
+      "crosscheck_diff_pct": 0.0
+    },
+    {
+      "id": "memory-llamacpp-qwen3-5-4b-f16-262144",
+      "kind": "memory",
+      "status": "verified",
+      "expected": 8589934592,
+      "python": 8589934592.0,
+      "error_pct": 0.0,
+      "typescript": 8589934592,
+      "crosscheck_diff_pct": 0.0
+    },
+    {
+      "id": "memory-llamacpp-qwen3-5-4b-recurrent-1seq-20713",
+      "kind": "memory",
+      "status": "verified",
+      "expected": 52690944,
+      "python": 52690944.0,
+      "error_pct": 0.0,
+      "typescript": 52690944,
+      "crosscheck_diff_pct": 0.0
+    },
+    {
+      "id": "memory-llamacpp-qwen3-5-4b-recurrent-4seq-75",
+      "kind": "memory",
+      "status": "verified",
+      "expected": 210763776,
+      "python": 210763776.0,
+      "error_pct": 0.0,
+      "typescript": 210763776,
+      "crosscheck_diff_pct": 0.0
+    },
+    {
+      "id": "memory-llamacpp-qwen3-5-4b-weights-q4-k-m-20713",
+      "kind": "memory",
+      "status": "verified",
+      "expected": 2856153252,
+      "python": 2573078642.8928,
+      "error_pct": 9.911044125835309,
+      "typescript": 2573078642.8928,
+      "crosscheck_diff_pct": 0.0
+    },
+    {
+      "id": "memory-llamacpp-qwen3-5-4b-weights-q6-k-75",
+      "kind": "memory",
+      "status": "verified",
+      "expected": 3511135764,
+      "python": 3450450935.1296,
+      "error_pct": 1.7283532437739126,
+      "typescript": 3450450935.1296,
+      "crosscheck_diff_pct": 0.0
+    },
+    {
+      "id": "memory-llamacpp-qwen3-5-4b-weights-q8-0-22673",
+      "kind": "memory",
+      "status": "verified",
+      "expected": 4595615007,
+      "python": 4597180411.0848,
+      "error_pct": 0.03406299445047849,
+      "typescript": 4597180411.0848,
+      "crosscheck_diff_pct": 0.0
+    },
+    {
+      "id": "memory-llamacpp-qwen3-5-9b-f16-246272",
+      "kind": "memory",
+      "status": "verified",
+      "expected": 8069840896,
+      "python": 8069840896.0,
+      "error_pct": 0.0,
+      "typescript": 8069840896,
+      "crosscheck_diff_pct": 0.0
+    },
+    {
+      "id": "memory-llamacpp-qwen3-5-9b-f16-262144",
+      "kind": "memory",
+      "status": "verified",
+      "expected": 8589934592,
+      "python": 8589934592.0,
+      "error_pct": 0.0,
+      "typescript": 8589934592,
+      "crosscheck_diff_pct": 0.0
+    },
+    {
+      "id": "memory-llamacpp-qwen3-5-9b-q8-0-256000",
+      "kind": "memory",
+      "status": "verified",
+      "expected": 4456448000,
+      "python": 4456448000.0,
+      "error_pct": 0.0,
+      "typescript": 4456448000,
+      "crosscheck_diff_pct": 0.0
+    },
+    {
+      "id": "memory-llamacpp-qwen3-5-9b-q8-0-262144",
+      "kind": "memory",
+      "status": "verified",
+      "expected": 4563402752,
+      "python": 4563402752.0,
+      "error_pct": 0.0,
+      "typescript": 4563402752,
+      "crosscheck_diff_pct": 0.0
+    },
+    {
+      "id": "memory-llamacpp-qwen3-5-9b-recurrent-1seq-22546",
+      "kind": "memory",
+      "status": "verified",
+      "expected": 52690944,
+      "python": 52690944.0,
+      "error_pct": 0.0,
+      "typescript": 52690944,
+      "crosscheck_diff_pct": 0.0
+    },
+    {
+      "id": "memory-llamacpp-qwen3-5-9b-recurrent-4seq-20761",
+      "kind": "memory",
+      "status": "verified",
+      "expected": 210763776,
+      "python": 210763776.0,
+      "error_pct": 0.0,
+      "typescript": 210763776,
+      "crosscheck_diff_pct": 0.0
+    },
+    {
+      "id": "memory-llamacpp-qwen3-5-9b-weights-bf16-20761",
+      "kind": "memory",
+      "status": "verified",
+      "expected": 17910013624,
+      "python": 17907606528.0,
+      "error_pct": 0.013439945108553201,
+      "typescript": 17907606528,
+      "crosscheck_diff_pct": 0.0
+    },
+    {
+      "id": "memory-llamacpp-qwen3-5-9b-weights-q6-k-20169",
+      "kind": "memory",
+      "status": "verified",
+      "expected": 7451768259,
+      "python": 7345812120.3264,
+      "error_pct": 1.4218925628239965,
+      "typescript": 7345812120.3264,
+      "crosscheck_diff_pct": 0.0
+    },
+    {
+      "id": "memory-llamacpp-qwen3-5-9b-weights-q8-0-22546",
+      "kind": "memory",
+      "status": "verified",
+      "expected": 9513352561,
+      "python": 9514311348.3264,
+      "error_pct": 0.010078332746032209,
+      "typescript": 9514311348.3264,
+      "crosscheck_diff_pct": 0.0
+    },
+    {
+      "id": "memory-llamacpp-qwen3-6-27b-f16-131072x2",
+      "kind": "memory",
+      "status": "verified",
+      "expected": 17179869184,
+      "python": 17179869184.0,
+      "error_pct": 0.0,
+      "typescript": 17179869184,
+      "crosscheck_diff_pct": 0.0
+    },
+    {
+      "id": "memory-llamacpp-qwen3-6-27b-f16-163840",
+      "kind": "memory",
+      "status": "verified",
+      "expected": 10737418240,
+      "python": 10737418240.0,
+      "error_pct": 0.0,
+      "typescript": 10737418240,
+      "crosscheck_diff_pct": 0.0
+    },
+    {
+      "id": "memory-llamacpp-qwen3-6-27b-f16-81920",
+      "kind": "memory",
+      "status": "verified",
+      "expected": 5368709120,
+      "python": 5368709120.0,
+      "error_pct": 0.0,
+      "typescript": 5368709120,
+      "crosscheck_diff_pct": 0.0
+    },
+    {
+      "id": "memory-llamacpp-qwen3-6-27b-q4-0-131072",
+      "kind": "memory",
+      "status": "verified",
+      "expected": 2415919104,
+      "python": 2415919104.0,
+      "error_pct": 0.0,
+      "typescript": 2415919104,
+      "crosscheck_diff_pct": 0.0
+    },
+    {
+      "id": "memory-llamacpp-qwen3-6-27b-q8-0-131072x2",
+      "kind": "memory",
+      "status": "verified",
+      "expected": 9126805504,
+      "python": 9126805504.0,
+      "error_pct": 0.0,
+      "typescript": 9126805504,
+      "crosscheck_diff_pct": 0.0
+    },
+    {
+      "id": "memory-llamacpp-qwen3-6-27b-q8-0-262144",
+      "kind": "memory",
+      "status": "verified",
+      "expected": 9126805504,
+      "python": 9126805504.0,
+      "error_pct": 0.0,
+      "typescript": 9126805504,
+      "crosscheck_diff_pct": 0.0
+    },
+    {
+      "id": "memory-llamacpp-qwen3-6-27b-q8-0-85248",
+      "kind": "memory",
+      "status": "verified",
+      "expected": 2967994368,
+      "python": 2967994368.0,
+      "error_pct": 0.0,
+      "typescript": 2967994368,
+      "crosscheck_diff_pct": 0.0
+    },
+    {
+      "id": "memory-llamacpp-qwen3-6-27b-recurrent-1seq-22105",
+      "kind": "memory",
+      "status": "verified",
+      "expected": 156887941,
+      "python": 156893184.0,
+      "error_pct": 0.0033418757149728923,
+      "typescript": 156893184,
+      "crosscheck_diff_pct": 0.0
+    },
+    {
+      "id": "memory-llamacpp-qwen3-6-27b-recurrent-2seq-22817",
+      "kind": "memory",
+      "status": "verified",
+      "expected": 313786368,
+      "python": 313786368.0,
+      "error_pct": 0.0,
+      "typescript": 313786368,
+      "crosscheck_diff_pct": 0.0
+    },
+    {
+      "id": "memory-llamacpp-qwen3-6-27b-recurrent-3seq-23792",
+      "kind": "memory",
+      "status": "verified",
+      "expected": 470684795,
+      "python": 470679552.0,
+      "error_pct": 0.001113908937721262,
+      "typescript": 470679552,
+      "crosscheck_diff_pct": 0.0
+    },
+    {
+      "id": "memory-llamacpp-qwen3-6-27b-weights-q4-k-m-22673",
+      "kind": "memory",
+      "status": "verified",
+      "expected": 17255031112,
+      "python": 16714802948.3008,
+      "error_pct": 3.1308443328363427,
+      "typescript": 16714802948.3008,
+      "crosscheck_diff_pct": 0.0
+    },
+    {
+      "id": "memory-llamacpp-qwen3-6-27b-weights-q6-k-22105",
+      "kind": "memory",
+      "status": "verified",
+      "expected": 23826331075,
+      "python": 22065813339.8464,
+      "error_pct": 7.3889585837277245,
+      "typescript": 22065813339.8464,
+      "crosscheck_diff_pct": 0.0
+    },
+    {
+      "id": "memory-llamacpp-qwen3-6-35b-a3b-f16-1010176",
+      "kind": "memory",
+      "status": "verified",
+      "expected": 20688404480,
+      "python": 20688404480.0,
+      "error_pct": 0.0,
+      "typescript": 20688404480,
+      "crosscheck_diff_pct": 0.0
+    },
+    {
+      "id": "memory-llamacpp-qwen3-6-35b-a3b-f16-131072",
+      "kind": "memory",
+      "status": "verified",
+      "expected": 2684354560,
+      "python": 2684354560.0,
+      "error_pct": 0.0,
+      "typescript": 2684354560,
+      "crosscheck_diff_pct": 0.0
+    },
+    {
+      "id": "memory-llamacpp-qwen3-6-35b-a3b-f16-256000",
+      "kind": "memory",
+      "status": "verified",
+      "expected": 5242880000,
+      "python": 5242880000.0,
+      "error_pct": 0.0,
+      "typescript": 5242880000,
+      "crosscheck_diff_pct": 0.0
+    },
+    {
+      "id": "memory-llamacpp-qwen3-6-35b-a3b-f16-262144",
+      "kind": "memory",
+      "status": "verified",
+      "expected": 5368709120,
+      "python": 5368709120.0,
+      "error_pct": 0.0,
+      "typescript": 5368709120,
+      "crosscheck_diff_pct": 0.0
+    },
+    {
+      "id": "memory-llamacpp-qwen3-6-35b-a3b-q8-0-262144",
+      "kind": "memory",
+      "status": "verified",
+      "expected": 2852126720,
+      "python": 2852126720.0,
+      "error_pct": 0.0,
+      "typescript": 2852126720,
+      "crosscheck_diff_pct": 0.0
+    },
+    {
+      "id": "memory-llamacpp-qwen3-6-35b-a3b-recurrent-1seq-17751",
+      "kind": "memory",
+      "status": "verified",
+      "expected": 65861059,
+      "python": 65863680.0,
+      "error_pct": 0.0039795898210504025,
+      "typescript": 65863680,
+      "crosscheck_diff_pct": 0.0
+    },
+    {
+      "id": "memory-llamacpp-qwen3-6-35b-a3b-recurrent-4seq-15142",
+      "kind": "memory",
+      "status": "verified",
+      "expected": 263454720,
+      "python": 263454720.0,
+      "error_pct": 0.0,
+      "typescript": 263454720,
+      "crosscheck_diff_pct": 0.0
+    },
+    {
+      "id": "memory-llamacpp-qwen3-6-35b-a3b-weights-q8-0-17751",
+      "kind": "memory",
+      "status": "verified",
+      "expected": 36893769073,
+      "python": 36830364917.0688,
+      "error_pct": 0.171856000414984,
+      "typescript": 36830364917.0688,
+      "crosscheck_diff_pct": 0.0
+    },
+    {
+      "id": "memory-llamacpp-qwen3-6-35b-a3b-weights-q8-0-22052",
+      "kind": "memory",
+      "status": "verified",
+      "expected": 36904506491,
+      "python": 36830364917.0688,
+      "error_pct": 0.2009011391312853,
+      "typescript": 36830364917.0688,
+      "crosscheck_diff_pct": 0.0
+    },
+    {
+      "id": "memory-llamacpp-qwen3-coder-30b-a3b-f16-262k",
+      "kind": "memory",
+      "status": "deprecated",
+      "expected": 25769803776,
+      "python": 25769803776.0,
+      "error_pct": 0.0,
+      "typescript": 25769803776,
+      "crosscheck_diff_pct": 0.0
+    },
+    {
+      "id": "memory-llamacpp-qwen3-coder-30b-a3b-f16-30976",
+      "kind": "memory",
+      "status": "deprecated",
+      "expected": 3045064704,
+      "python": 3045064704.0,
+      "error_pct": 0.0,
+      "typescript": 3045064704,
+      "crosscheck_diff_pct": 0.0
+    },
+    {
+      "id": "memory-llamacpp-qwen3-coder-30b-a3b-f16-32k-ollama",
+      "kind": "memory",
+      "status": "deprecated",
+      "expected": 3221225472,
+      "python": 3221225472.0,
+      "error_pct": 0.0,
+      "typescript": 3221225472,
+      "crosscheck_diff_pct": 0.0
+    },
+    {
+      "id": "memory-llamacpp-qwen3-coder-30b-a3b-q8-0-131072",
+      "kind": "memory",
+      "status": "deprecated",
+      "expected": 6845104128,
+      "python": 6845104128.0,
+      "error_pct": 0.0,
+      "typescript": 6845104128,
+      "crosscheck_diff_pct": 0.0
+    },
+    {
+      "id": "speed-m1-7c-llama2-7b-q4-0-tg",
+      "kind": "speed",
+      "status": "verified",
+      "expected": 14.19,
+      "python": 15.132747976533057,
+      "error_pct": 6.643748953721337,
+      "typescript": 15.132747976533057,
+      "crosscheck_diff_pct": 0.0
+    },
+    {
+      "id": "speed-m1-7c-llama2-7b-q8-0-tg",
+      "kind": "speed",
+      "status": "verified",
+      "expected": 7.92,
+      "python": 8.418557654840534,
+      "error_pct": 6.294919884350174,
+      "typescript": 8.418557654840534,
+      "crosscheck_diff_pct": 0.0
+    },
+    {
+      "id": "speed-m1-8c-llama2-7b-q4-0-tg",
+      "kind": "speed",
+      "status": "verified",
+      "expected": 14.15,
+      "python": 15.132747976533057,
+      "error_pct": 6.945215381859058,
+      "typescript": 15.132747976533057,
+      "crosscheck_diff_pct": 0.0
+    },
+    {
+      "id": "speed-m1-8c-llama2-7b-q8-0-tg",
+      "kind": "speed",
+      "status": "verified",
+      "expected": 7.91,
+      "python": 8.418557654840534,
+      "error_pct": 6.429300314039614,
+      "typescript": 8.418557654840534,
+      "crosscheck_diff_pct": 0.0
+    },
+    {
+      "id": "speed-m1-max-24c-llama2-7b-f16-tg",
+      "kind": "speed",
+      "status": "verified",
+      "expected": 22.55,
+      "python": 23.804527059211114,
+      "error_pct": 5.563312901157932,
+      "typescript": 23.804527059211114,
+      "crosscheck_diff_pct": 0.0
+    },
+    {
+      "id": "speed-m1-max-24c-llama2-7b-q4-0-tg",
+      "kind": "speed",
+      "status": "verified",
+      "expected": 54.61,
+      "python": 64.3052747950983,
+      "error_pct": 17.75366195769694,
+      "typescript": 64.3052747950983,
+      "crosscheck_diff_pct": 0.0
+    },
+    {
+      "id": "speed-m1-max-24c-llama2-7b-q8-0-tg",
+      "kind": "speed",
+      "status": "verified",
+      "expected": 37.81,
+      "python": 40.47966821944124,
+      "error_pct": 7.060746414814162,
+      "typescript": 40.47966821944124,
+      "crosscheck_diff_pct": 0.0
+    },
+    {
+      "id": "speed-m1-max-32c-llama2-7b-f16-tg",
+      "kind": "speed",
+      "status": "verified",
+      "expected": 23.03,
+      "python": 23.804527059211114,
+      "error_pct": 3.363122271867622,
+      "typescript": 23.804527059211114,
+      "crosscheck_diff_pct": 0.0
+    },
+    {
+      "id": "speed-m1-max-32c-llama2-7b-q4-0-tg",
+      "kind": "speed",
+      "status": "verified",
+      "expected": 61.19,
+      "python": 64.3052747950983,
+      "error_pct": 5.091150179928585,
+      "typescript": 64.3052747950983,
+      "crosscheck_diff_pct": 0.0
+    },
+    {
+      "id": "speed-m1-max-32c-llama2-7b-q8-0-tg",
+      "kind": "speed",
+      "status": "verified",
+      "expected": 40.2,
+      "python": 40.475522444338814,
+      "error_pct": 0.6853792147731631,
+      "typescript": 40.475522444338814,
+      "crosscheck_diff_pct": 0.0
+    },
+    {
+      "id": "speed-m1-pro-14c-llama2-7b-f16-tg",
+      "kind": "speed",
+      "status": "verified",
+      "expected": 12.75,
+      "python": 12.90688366110957,
+      "error_pct": 1.2304600871338778,
+      "typescript": 12.90688366110957,
+      "crosscheck_diff_pct": 0.0
+    },
+    {
+      "id": "speed-m1-pro-14c-llama2-7b-q4-0-tg",
+      "kind": "speed",
+      "status": "verified",
+      "expected": 35.52,
+      "python": 38.33660543487077,
+      "error_pct": 7.92963241799202,
+      "typescript": 38.33660543487077,
+      "crosscheck_diff_pct": 0.0
+    },
+    {
+      "id": "speed-m1-pro-14c-llama2-7b-q8-0-tg",
+      "kind": "speed",
+      "status": "verified",
+      "expected": 21.95,
+      "python": 22.7,
+      "error_pct": 3.416856492027335,
+      "typescript": 22.7,
+      "crosscheck_diff_pct": 0.0
+    },
+    {
+      "id": "speed-m1-pro-16c-llama2-7b-f16-tg",
+      "kind": "speed",
+      "status": "verified",
+      "expected": 12.75,
+      "python": 12.90688366110957,
+      "error_pct": 1.2304600871338778,
+      "typescript": 12.90688366110957,
+      "crosscheck_diff_pct": 0.0
+    },
+    {
+      "id": "speed-m1-pro-16c-llama2-7b-q4-0-tg",
+      "kind": "speed",
+      "status": "verified",
+      "expected": 36.41,
+      "python": 38.33660543487077,
+      "error_pct": 5.2914183874506255,
+      "typescript": 38.33660543487077,
+      "crosscheck_diff_pct": 0.0
+    },
+    {
+      "id": "speed-m1-pro-16c-llama2-7b-q8-0-tg",
+      "kind": "speed",
+      "status": "verified",
+      "expected": 22.34,
+      "python": 22.694410108585185,
+      "error_pct": 1.586437370569315,
+      "typescript": 22.694410108585185,
+      "crosscheck_diff_pct": 0.0
+    },
+    {
+      "id": "speed-m1-ultra-48c-llama2-7b-f16-tg",
+      "kind": "speed",
+      "status": "verified",
+      "expected": 33.92,
+      "python": 41.78527423151207,
+      "error_pct": 23.18771884290114,
+      "typescript": 41.78527423151207,
+      "crosscheck_diff_pct": 0.0
+    },
+    {
+      "id": "speed-m1-ultra-48c-llama2-7b-q4-0-tg",
+      "kind": "speed",
+      "status": "verified",
+      "expected": 74.93,
+      "python": 99.85730347405716,
+      "error_pct": 33.26745425604852,
+      "typescript": 99.85730347405716,
+      "crosscheck_diff_pct": 0.0
+    },
+    {
+      "id": "speed-m1-ultra-48c-llama2-7b-q8-0-tg",
+      "kind": "speed",
+      "status": "verified",
+      "expected": 55.69,
+      "python": 67.15404521500855,
+      "error_pct": 20.58546456277349,
+      "typescript": 67.15404521500855,
+      "crosscheck_diff_pct": 0.0
+    },
+    {
+      "id": "speed-m1-ultra-64c-llama2-7b-f16-tg",
+      "kind": "speed",
+      "status": "verified",
+      "expected": 37.01,
+      "python": 41.78527423151207,
+      "error_pct": 12.90265936642008,
+      "typescript": 41.78527423151207,
+      "crosscheck_diff_pct": 0.0
+    },
+    {
+      "id": "speed-m1-ultra-64c-llama2-7b-q4-0-tg",
+      "kind": "speed",
+      "status": "verified",
+      "expected": 83.73,
+      "python": 99.25985227957297,
+      "error_pct": 18.547536461928775,
+      "typescript": 99.25985227957297,
+      "crosscheck_diff_pct": 0.0
+    },
+    {
+      "id": "speed-m1-ultra-64c-llama2-7b-q8-0-tg",
+      "kind": "speed",
+      "status": "verified",
+      "expected": 59.87,
+      "python": 67.01195748400143,
+      "error_pct": 11.929108875900168,
+      "typescript": 67.01195748400143,
+      "crosscheck_diff_pct": 0.0
+    },
+    {
+      "id": "speed-m2-10c-llama2-7b-f16-tg",
+      "kind": "speed",
+      "status": "verified",
+      "expected": 6.72,
+      "python": 6.7395397836987065,
+      "error_pct": 0.29077059075456535,
+      "typescript": 6.7395397836987065,
+      "crosscheck_diff_pct": 0.0
+    },
+    {
+      "id": "speed-m2-10c-llama2-7b-q4-0-tg",
+      "kind": "speed",
+      "status": "verified",
+      "expected": 21.91,
+      "python": 21.05811395329822,
+      "error_pct": 3.8881152291272425,
+      "typescript": 21.05811395329822,
+      "crosscheck_diff_pct": 0.0
+    },
+    {
+      "id": "speed-m2-10c-llama2-7b-q8-0-tg",
+      "kind": "speed",
+      "status": "verified",
+      "expected": 12.21,
+      "python": 12.034864730248014,
+      "error_pct": 1.4343592936280671,
+      "typescript": 12.034864730248014,
+      "crosscheck_diff_pct": 0.0
+    },
+    {
+      "id": "speed-m2-8c-llama2-7b-q4-0-tg",
+      "kind": "speed",
+      "status": "verified",
+      "expected": 21.7,
+      "python": 21.06249911636022,
+      "error_pct": 2.937792090505887,
+      "typescript": 21.06249911636022,
+      "crosscheck_diff_pct": 0.0
+    },
+    {
+      "id": "speed-m2-8c-llama2-7b-q8-0-tg",
+      "kind": "speed",
+      "status": "verified",
+      "expected": 12.18,
+      "python": 12.05411207489694,
+      "error_pct": 1.0335626034733956,
+      "typescript": 12.05411207489694,
+      "crosscheck_diff_pct": 0.0
+    },
+    {
+      "id": "speed-m2-max-30c-llama2-7b-f16-tg",
+      "kind": "speed",
+      "status": "verified",
+      "expected": 24.16,
+      "python": 23.770137754460965,
+      "error_pct": 1.6136682348470002,
+      "typescript": 23.770137754460965,
+      "crosscheck_diff_pct": 0.0
+    },
+    {
+      "id": "speed-m2-max-30c-llama2-7b-q4-0-tg",
+      "kind": "speed",
+      "status": "verified",
+      "expected": 60.99,
+      "python": 64.3052747950983,
+      "error_pct": 5.435767822755037,
+      "typescript": 64.3052747950983,
+      "crosscheck_diff_pct": 0.0
+    },
+    {
+      "id": "speed-m2-max-30c-llama2-7b-q8-0-tg",
+      "kind": "speed",
+      "status": "verified",
+      "expected": 39.97,
+      "python": 40.47487535470378,
+      "error_pct": 1.2631357385633666,
+      "typescript": 40.47487535470378,
+      "crosscheck_diff_pct": 0.0
+    },
+    {
+      "id": "speed-m2-max-38c-llama2-7b-f16-tg",
+      "kind": "speed",
+      "status": "verified",
+      "expected": 24.65,
+      "python": 23.75585193687875,
+      "error_pct": 3.6273755096196756,
+      "typescript": 23.75585193687875,
+      "crosscheck_diff_pct": 0.0
+    },
+    {
+      "id": "speed-m2-max-38c-llama2-7b-q4-0-tg",
+      "kind": "speed",
+      "status": "verified",
+      "expected": 65.95,
+      "python": 63.259755891750366,
+      "error_pct": 4.079217753221586,
+      "typescript": 63.259755891750366,
+      "crosscheck_diff_pct": 0.0
+    },
+    {
+      "id": "speed-m2-max-38c-llama2-7b-q8-0-tg",
+      "kind": "speed",
+      "status": "verified",
+      "expected": 41.83,
+      "python": 40.44606047321612,
+      "error_pct": 3.3084856007264567,
+      "typescript": 40.44606047321612,
+      "crosscheck_diff_pct": 0.0
+    },
+    {
+      "id": "speed-m2-pro-16c-llama2-7b-f16-tg",
+      "kind": "speed",
+      "status": "verified",
+      "expected": 12.47,
+      "python": 12.924591482412076,
+      "error_pct": 3.6454810137295532,
+      "typescript": 12.924591482412076,
+      "crosscheck_diff_pct": 0.0
+    },
+    {
+      "id": "speed-m2-pro-16c-llama2-7b-q4-0-tg",
+      "kind": "speed",
+      "status": "verified",
+      "expected": 37.87,
+      "python": 38.43363913244006,
+      "error_pct": 1.4883526074466837,
+      "typescript": 38.43363913244006,
+      "crosscheck_diff_pct": 0.0
+    },
+    {
+      "id": "speed-m2-pro-16c-llama2-7b-q8-0-tg",
+      "kind": "speed",
+      "status": "verified",
+      "expected": 22.7,
+      "python": 22.667106286214768,
+      "error_pct": 0.1449062281287728,
+      "typescript": 22.667106286214768,
+      "crosscheck_diff_pct": 0.0
+    },
+    {
+      "id": "speed-m2-pro-19c-llama2-7b-f16-tg",
+      "kind": "speed",
+      "status": "verified",
+      "expected": 13.06,
+      "python": 12.880797704581083,
+      "error_pct": 1.3721462130085593,
+      "typescript": 12.880797704581083,
+      "crosscheck_diff_pct": 0.0
+    },
+    {
+      "id": "speed-m2-pro-19c-llama2-7b-q4-0-tg",
+      "kind": "speed",
+      "status": "verified",
+      "expected": 38.86,
+      "python": 38.111294995470466,
+      "error_pct": 1.9266726827831533,
+      "typescript": 38.111294995470466,
+      "crosscheck_diff_pct": 0.0
+    },
+    {
+      "id": "speed-m2-pro-19c-llama2-7b-q8-0-tg",
+      "kind": "speed",
+      "status": "verified",
+      "expected": 23.01,
+      "python": 22.667106286214768,
+      "error_pct": 1.4901943232735058,
+      "typescript": 22.667106286214768,
+      "crosscheck_diff_pct": 0.0
+    },
+    {
+      "id": "speed-m2-ultra-60c-llama2-7b-f16-tg",
+      "kind": "speed",
+      "status": "verified",
+      "expected": 39.86,
+      "python": 41.44899324495738,
+      "error_pct": 3.9864356371233796,
+      "typescript": 41.44899324495738,
+      "crosscheck_diff_pct": 0.0
+    },
+    {
+      "id": "speed-m2-ultra-60c-llama2-7b-q4-0-tg",
+      "kind": "speed",
+      "status": "verified",
+      "expected": 88.64,
+      "python": 99.2068490972162,
+      "error_pct": 11.921084270325142,
+      "typescript": 99.2068490972162,
+      "crosscheck_diff_pct": 0.0
+    },
+    {
+      "id": "speed-m2-ultra-60c-llama2-7b-q8-0-tg",
+      "kind": "speed",
+      "status": "verified",
+      "expected": 62.14,
+      "python": 66.93866734469455,
+      "error_pct": 7.722348478748874,
+      "typescript": 66.93866734469455,
+      "crosscheck_diff_pct": 0.0
+    },
+    {
+      "id": "speed-m2-ultra-llama2-7b-f16-tg",
+      "kind": "speed",
+      "status": "verified",
+      "expected": 41.02,
+      "python": 41.371771525742275,
+      "error_pct": 0.8575610086354759,
+      "typescript": 41.371771525742275,
+      "crosscheck_diff_pct": 0.0
+    },
+    {
       "id": "speed-m2-ultra-llama2-7b-q4-0-tg",
       "kind": "speed",
-      "status": "candidate",
+      "status": "verified",
       "expected": 94.27,
-      "not_evaluable": "no model profile for meta-llama/Llama-2-7b-hf"
+      "python": 97.89632119807158,
+      "error_pct": 3.8467393636062157,
+      "typescript": 97.89632119807158,
+      "crosscheck_diff_pct": 0.0
+    },
+    {
+      "id": "speed-m2-ultra-llama2-7b-q8-0-tg",
+      "kind": "speed",
+      "status": "verified",
+      "expected": 66.64,
+      "python": 66.71581449475755,
+      "error_pct": 0.11376724903594183,
+      "typescript": 66.71581449475755,
+      "crosscheck_diff_pct": 0.0
+    },
+    {
+      "id": "speed-m3-10c-llama2-7b-q4-0-tg",
+      "kind": "speed",
+      "status": "verified",
+      "expected": 21.34,
+      "python": 21.241522661443238,
+      "error_pct": 0.46146831563618607,
+      "typescript": 21.241522661443238,
+      "crosscheck_diff_pct": 0.0
+    },
+    {
+      "id": "speed-m3-10c-llama2-7b-q8-0-tg",
+      "kind": "speed",
+      "status": "verified",
+      "expected": 12.27,
+      "python": 12.023681029840409,
+      "error_pct": 2.0074895693528156,
+      "typescript": 12.023681029840409,
+      "crosscheck_diff_pct": 0.0
+    },
+    {
+      "id": "speed-m3-max-30c-llama2-7b-f16-tg",
+      "kind": "speed",
+      "status": "verified",
+      "expected": 19.54,
+      "python": 18.54131316570037,
+      "error_pct": 5.110986869496569,
+      "typescript": 18.54131316570037,
+      "crosscheck_diff_pct": 0.0
+    },
+    {
+      "id": "speed-m3-max-30c-llama2-7b-q4-0-tg",
+      "kind": "speed",
+      "status": "verified",
+      "expected": 56.85,
+      "python": 51.83239601110935,
+      "error_pct": 8.826040437802373,
+      "typescript": 51.83239601110935,
+      "crosscheck_diff_pct": 0.0
+    },
+    {
+      "id": "speed-m3-max-30c-llama2-7b-q8-0-tg",
+      "kind": "speed",
+      "status": "verified",
+      "expected": 34.3,
+      "python": 32.067337061247834,
+      "error_pct": 6.509221395778902,
+      "typescript": 32.067337061247834,
+      "crosscheck_diff_pct": 0.0
+    },
+    {
+      "id": "speed-m3-max-40c-llama2-7b-f16-tg",
+      "kind": "speed",
+      "status": "verified",
+      "expected": 25.09,
+      "python": 23.75585193687875,
+      "error_pct": 5.31744943452073,
+      "typescript": 23.75585193687875,
+      "crosscheck_diff_pct": 0.0
+    },
+    {
+      "id": "speed-m3-max-40c-llama2-7b-q4-0-tg",
+      "kind": "speed",
+      "status": "verified",
+      "expected": 66.31,
+      "python": 63.259755891750366,
+      "error_pct": 4.599976034157195,
+      "typescript": 63.259755891750366,
+      "crosscheck_diff_pct": 0.0
+    },
+    {
+      "id": "speed-m3-max-40c-llama2-7b-q8-0-tg",
+      "kind": "speed",
+      "status": "verified",
+      "expected": 42.75,
+      "python": 40.4178401658311,
+      "error_pct": 5.455344641330756,
+      "typescript": 40.4178401658311,
+      "crosscheck_diff_pct": 0.0
+    },
+    {
+      "id": "speed-m3-pro-14c-llama2-7b-q4-0-tg",
+      "kind": "speed",
+      "status": "verified",
+      "expected": 30.65,
+      "python": 30.076696517230637,
+      "error_pct": 1.8704844462295644,
+      "typescript": 30.076696517230637,
+      "crosscheck_diff_pct": 0.0
+    },
+    {
+      "id": "speed-m3-pro-14c-llama2-7b-q8-0-tg",
+      "kind": "speed",
+      "status": "verified",
+      "expected": 17.44,
+      "python": 17.552256359580635,
+      "error_pct": 0.6436717865862045,
+      "typescript": 17.552256359580635,
+      "crosscheck_diff_pct": 0.0
+    },
+    {
+      "id": "speed-m3-pro-18c-llama2-7b-f16-tg",
+      "kind": "speed",
+      "status": "verified",
+      "expected": 9.89,
+      "python": 9.885402615324942,
+      "error_pct": 0.04648518377207721,
+      "typescript": 9.885402615324942,
+      "crosscheck_diff_pct": 0.0
+    },
+    {
+      "id": "speed-m3-pro-18c-llama2-7b-q4-0-tg",
+      "kind": "speed",
+      "status": "verified",
+      "expected": 30.74,
+      "python": 30.04050761245476,
+      "error_pct": 2.2755119959181456,
+      "typescript": 30.04050761245476,
+      "crosscheck_diff_pct": 0.0
+    },
+    {
+      "id": "speed-m3-pro-18c-llama2-7b-q8-0-tg",
+      "kind": "speed",
+      "status": "verified",
+      "expected": 17.53,
+      "python": 17.536816153158103,
+      "error_pct": 0.038882790405601324,
+      "typescript": 17.536816153158103,
+      "crosscheck_diff_pct": 0.0
+    },
+    {
+      "id": "speed-m3-ultra-60c-llama2-7b-f16-tg",
+      "kind": "speed",
+      "status": "verified",
+      "expected": 42.24,
+      "python": 41.78487023266197,
+      "error_pct": 1.077485244644955,
+      "typescript": 41.78487023266197,
+      "crosscheck_diff_pct": 0.0
+    },
+    {
+      "id": "speed-m3-ultra-60c-llama2-7b-q4-0-tg",
+      "kind": "speed",
+      "status": "verified",
+      "expected": 88.4,
+      "python": 100.42123128175636,
+      "error_pct": 13.598677920538865,
+      "typescript": 100.42123128175636,
+      "crosscheck_diff_pct": 0.0
+    },
+    {
+      "id": "speed-m3-ultra-60c-llama2-7b-q8-0-tg",
+      "kind": "speed",
+      "status": "verified",
+      "expected": 63.55,
+      "python": 67.96419889976092,
+      "error_pct": 6.946025019293342,
+      "typescript": 67.96419889976092,
+      "crosscheck_diff_pct": 0.0
+    },
+    {
+      "id": "speed-m3-ultra-80c-llama2-7b-f16-tg",
+      "kind": "speed",
+      "status": "verified",
+      "expected": 39.78,
+      "python": 42.17105477398654,
+      "error_pct": 6.0106957616554535,
+      "typescript": 42.17105477398654,
+      "crosscheck_diff_pct": 0.0
+    },
+    {
+      "id": "speed-m3-ultra-80c-llama2-7b-q4-0-tg",
+      "kind": "speed",
+      "status": "verified",
+      "expected": 92.14,
+      "python": 98.99901883210549,
+      "error_pct": 7.444127232586814,
+      "typescript": 98.99901883210549,
+      "crosscheck_diff_pct": 0.0
+    },
+    {
+      "id": "speed-m3-ultra-80c-llama2-7b-q8-0-tg",
+      "kind": "speed",
+      "status": "verified",
+      "expected": 63.93,
+      "python": 67.96419889976092,
+      "error_pct": 6.310337712749751,
+      "typescript": 67.96419889976092,
+      "crosscheck_diff_pct": 0.0
+    },
+    {
+      "id": "speed-m4-10c-llama2-7b-f16-tg",
+      "kind": "speed",
+      "status": "verified",
+      "expected": 7.43,
+      "python": 8.046217199541589,
+      "error_pct": 8.293636602174823,
+      "typescript": 8.046217199541589,
+      "crosscheck_diff_pct": 0.0
+    },
+    {
+      "id": "speed-m4-10c-llama2-7b-q4-0-tg",
+      "kind": "speed",
+      "status": "verified",
+      "expected": 24.11,
+      "python": 25.036943101449648,
+      "error_pct": 3.8446416484846466,
+      "typescript": 25.036943101449648,
+      "crosscheck_diff_pct": 0.0
+    },
+    {
+      "id": "speed-m4-10c-llama2-7b-q8-0-tg",
+      "kind": "speed",
+      "status": "verified",
+      "expected": 13.54,
+      "python": 14.332424434131749,
+      "error_pct": 5.852469971430943,
+      "typescript": 14.332424434131749,
+      "crosscheck_diff_pct": 0.0
+    },
+    {
+      "id": "speed-m4-max-32c-llama2-7b-f16-tg",
+      "kind": "speed",
+      "status": "verified",
+      "expected": 24.29,
+      "python": 24.306921849858917,
+      "error_pct": 0.06966591131707463,
+      "typescript": 24.306921849858917,
+      "crosscheck_diff_pct": 0.0
+    },
+    {
+      "id": "speed-m4-max-32c-llama2-7b-q4-0-tg",
+      "kind": "speed",
+      "status": "verified",
+      "expected": 69.95,
+      "python": 64.30767655716487,
+      "error_pct": 8.066223649514132,
+      "typescript": 64.30767655716487,
+      "crosscheck_diff_pct": 0.0
+    },
+    {
+      "id": "speed-m4-max-32c-llama2-7b-q8-0-tg",
+      "kind": "speed",
+      "status": "verified",
+      "expected": 43.87,
+      "python": 41.14759192089673,
+      "error_pct": 6.205625892644787,
+      "typescript": 41.14759192089673,
+      "crosscheck_diff_pct": 0.0
+    },
+    {
+      "id": "speed-m4-max-40c-llama2-7b-f16-a-tg",
+      "kind": "speed",
+      "status": "verified",
+      "expected": 31.64,
+      "python": 30.68491841156641,
+      "error_pct": 3.018589091130182,
+      "typescript": 30.68491841156641,
+      "crosscheck_diff_pct": 0.0
+    },
+    {
+      "id": "speed-m4-max-40c-llama2-7b-f16-b-tg",
+      "kind": "speed",
+      "status": "verified",
+      "expected": 31.61,
+      "python": 30.68491841156641,
+      "error_pct": 2.926547258568771,
+      "typescript": 30.68491841156641,
+      "crosscheck_diff_pct": 0.0
+    },
+    {
+      "id": "speed-m4-max-40c-llama2-7b-f16-c-tg",
+      "kind": "speed",
+      "status": "verified",
+      "expected": 31.56,
+      "python": 30.684944422174215,
+      "error_pct": 2.7726729335417724,
+      "typescript": 30.684944422174215,
+      "crosscheck_diff_pct": 0.0
+    },
+    {
+      "id": "speed-m4-max-40c-llama2-7b-q4-0-a-tg",
+      "kind": "speed",
+      "status": "verified",
+      "expected": 83.06,
+      "python": 76.78063286098414,
+      "error_pct": 7.560037489785529,
+      "typescript": 76.78063286098414,
+      "crosscheck_diff_pct": 0.0
+    },
+    {
+      "id": "speed-m4-max-40c-llama2-7b-q4-0-b-tg",
+      "kind": "speed",
+      "status": "verified",
+      "expected": 82.52,
+      "python": 76.76883645057804,
+      "error_pct": 6.969417776807998,
+      "typescript": 76.76883645057804,
+      "crosscheck_diff_pct": 0.0
+    },
+    {
+      "id": "speed-m4-max-40c-llama2-7b-q4-0-c-tg",
+      "kind": "speed",
+      "status": "verified",
+      "expected": 82.36,
+      "python": 76.76434727840365,
+      "error_pct": 6.7941388071835265,
+      "typescript": 76.76434727840365,
+      "crosscheck_diff_pct": 0.0
+    },
+    {
+      "id": "speed-m4-max-40c-llama2-7b-q8-0-a-tg",
+      "kind": "speed",
+      "status": "verified",
+      "expected": 54.05,
+      "python": 51.06945583715962,
+      "error_pct": 5.5144202827759,
+      "typescript": 51.06945583715962,
+      "crosscheck_diff_pct": 0.0
+    },
+    {
+      "id": "speed-m4-max-40c-llama2-7b-q8-0-b-tg",
+      "kind": "speed",
+      "status": "verified",
+      "expected": 53.06,
+      "python": 51.221442993708386,
+      "error_pct": 3.465052782306098,
+      "typescript": 51.221442993708386,
+      "crosscheck_diff_pct": 0.0
+    },
+    {
+      "id": "speed-m4-max-40c-llama2-7b-q8-0-c-tg",
+      "kind": "speed",
+      "status": "verified",
+      "expected": 53.75,
+      "python": 51.180332909318366,
+      "error_pct": 4.780775982663505,
+      "typescript": 51.180332909318366,
+      "crosscheck_diff_pct": 0.0
+    },
+    {
+      "id": "speed-m4-pro-16c-llama2-7b-f16-tg",
+      "kind": "speed",
+      "status": "verified",
+      "expected": 17.19,
+      "python": 17.076263270769424,
+      "error_pct": 0.6616447308352387,
+      "typescript": 17.076263270769424,
+      "crosscheck_diff_pct": 0.0
+    },
+    {
+      "id": "speed-m4-pro-16c-llama2-7b-q4-0-tg",
+      "kind": "speed",
+      "status": "verified",
+      "expected": 49.64,
+      "python": 48.39243072896835,
+      "error_pct": 2.513233825607677,
+      "typescript": 48.39243072896835,
+      "crosscheck_diff_pct": 0.0
+    },
+    {
+      "id": "speed-m4-pro-16c-llama2-7b-q8-0-tg",
+      "kind": "speed",
+      "status": "verified",
+      "expected": 30.54,
+      "python": 29.633353971263723,
+      "error_pct": 2.968716531552966,
+      "typescript": 29.633353971263723,
+      "crosscheck_diff_pct": 0.0
+    },
+    {
+      "id": "speed-m4-pro-20c-llama2-7b-f16-tg",
+      "kind": "speed",
+      "status": "verified",
+      "expected": 17.18,
+      "python": 17.076263270769424,
+      "error_pct": 0.6038226381290802,
+      "typescript": 17.076263270769424,
+      "crosscheck_diff_pct": 0.0
+    },
+    {
+      "id": "speed-m4-pro-20c-llama2-7b-q4-0-tg",
+      "kind": "speed",
+      "status": "verified",
+      "expected": 50.74,
+      "python": 48.38242481377965,
+      "error_pct": 4.6463838908560335,
+      "typescript": 48.38242481377965,
+      "crosscheck_diff_pct": 0.0
+    },
+    {
+      "id": "speed-m4-pro-20c-llama2-7b-q8-0-tg",
+      "kind": "speed",
+      "status": "verified",
+      "expected": 30.69,
+      "python": 29.633472108491915,
+      "error_pct": 3.442580291652284,
+      "typescript": 29.633472108491915,
+      "crosscheck_diff_pct": 0.0
+    },
+    {
+      "id": "speed-rtx-2000-ada-llama2-7b-q4-0-tg",
+      "kind": "speed",
+      "status": "candidate",
+      "expected": 50.62,
+      "python": 39.97747235304141,
+      "error_pct": 21.02435331283799,
+      "typescript": 39.97747235304141,
+      "crosscheck_diff_pct": 0.0
+    },
+    {
+      "id": "speed-rtx-2060-super-llama2-7b-q4-0-tg",
+      "kind": "speed",
+      "status": "verified",
+      "expected": 60.04,
+      "python": 85.30742913376851,
+      "error_pct": 42.08432567249918,
+      "typescript": 85.30742913376851,
+      "crosscheck_diff_pct": 0.0
+    },
+    {
+      "id": "speed-rtx-2080-ti-llama2-7b-q4-0-tg",
+      "kind": "speed",
+      "status": "verified",
+      "expected": 107.51,
+      "python": 111.79588220452976,
+      "error_pct": 3.986496330136504,
+      "typescript": 111.79588220452976,
+      "crosscheck_diff_pct": 0.0
+    },
+    {
+      "id": "speed-rtx-3060-12gb-llama2-7b-q4-0-tg",
+      "kind": "speed",
+      "status": "candidate",
+      "expected": 75.57,
+      "not_evaluable": "nvidia-rtx-3060-12gb has no memory_bandwidth_gbs"
+    },
+    {
+      "id": "speed-rtx-3080-10gb-llama2-7b-q4-0-tg",
+      "kind": "speed",
+      "status": "verified",
+      "expected": 139.65,
+      "python": 133.92312608306196,
+      "error_pct": 4.100876417427888,
+      "typescript": 133.92312608306196,
+      "crosscheck_diff_pct": 0.0
+    },
+    {
+      "id": "speed-rtx-3090-ti-llama2-7b-q4-0-tg",
+      "kind": "speed",
+      "status": "verified",
+      "expected": 171.19,
+      "python": 178.8273278390051,
+      "error_pct": 4.461316571648525,
+      "typescript": 178.8273278390051,
+      "crosscheck_diff_pct": 0.0
+    },
+    {
+      "id": "speed-rtx-4090-llama2-7b-q4-0-tg",
+      "kind": "speed",
+      "status": "verified",
+      "expected": 186.21,
+      "python": 165.1090827472639,
+      "error_pct": 11.331785217086145,
+      "typescript": 165.1090827472639,
+      "crosscheck_diff_pct": 0.0
+    },
+    {
+      "id": "speed-rtx-a4000-llama2-7b-q4-0-tg",
+      "kind": "speed",
+      "status": "verified",
+      "expected": 83.77,
+      "python": 79.0315832572617,
+      "error_pct": 5.656460239630292,
+      "typescript": 79.0315832572617,
+      "crosscheck_diff_pct": 0.0
+    },
+    {
+      "id": "speed-rtx-a5000-llama2-7b-q4-0-tg",
+      "kind": "speed",
+      "status": "verified",
+      "expected": 130.07,
+      "python": 141.05739475230075,
+      "error_pct": 8.44729357446049,
+      "typescript": 141.05739475230075,
+      "crosscheck_diff_pct": 0.0
     }
   ],
   "failures": []
