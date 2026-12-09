@@ -1,0 +1,39 @@
+{
+  "id": "formula-decode-overhead-fit",
+  "kind": "formula",
+  "status": "verified",
+  "note": "Tốc độ decode batch 1 = trần băng thông cộng overhead cố định mỗi token: giây/token = a × (byte đọc mỗi token / băng thông) + b_s. a, b_s được fit theo (runtime, build, loại phần cứng, quant) từ benchmark. Model tổng hợp dạng Llama-2-7B: params_active = 6,74e9, F16 (16 bpw) → 13480000000 byte trọng số; KV f16 tại 64 token = 2 × 32 layer × 32 head × 128 × 2 byte × 64 = 33554432 byte. Băng thông 400 GB/s → x = 13513554432 / 4e11 = 0,03378388608 s. a = 1,1, b_s = 0,005 → 0,042162274688 s/token → 23,717885417710 token/s. Người duyệt nâng lên verified: nghia203, 2026-12-09.",
+  "input": {
+    "model": {
+      "attention": "gqa",
+      "num_hidden_layers": 32,
+      "num_attention_heads": 32,
+      "num_key_value_heads": 32,
+      "head_dim": 128,
+      "params_total": 6740000000,
+      "params_active": 6740000000
+    },
+    "weight_bpw": 16,
+    "kv_dtype": "f16",
+    "context_tokens": 64,
+    "sequences": 1,
+    "bandwidth_gbs": 400,
+    "decode_fit": {
+      "a": 1.1,
+      "b_s": 0.005
+    }
+  },
+  "expected": {
+    "metric": "decode_tokens_per_s",
+    "value": 23.71788541771,
+    "unit": "tokens/s"
+  },
+  "tolerance_pct": 0.01,
+  "sources": [
+    {
+      "url": "https://github.com/ggml-org/llama.cpp/discussions/4167",
+      "retrieved_at": "2026-12-08",
+      "excerpt": "M1 Pro 200 GB/s: Q4_0 TG 36.41 t/s; M2 Ultra 800 GB/s: Q4_0 TG 94.27 t/s (4× bandwidth, 2.6× speed: a fixed per-token overhead on top of the bandwidth roofline)"
+    }
+  ]
+}

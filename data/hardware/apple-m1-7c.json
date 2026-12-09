@@ -1,0 +1,72 @@
+{
+  "id": "apple-m1-7c",
+  "vendor": "apple",
+  "name": "Apple M1 (GPU 7 nhân)",
+  "kind": "apple_silicon",
+  "status": "provisional",
+  "notes": [
+    "Hồ sơ phục vụ fit mô hình tốc độ decode (llama.cpp #4167). Mỗi biến thể số nhân GPU một hồ sơ; memory_gb là cấu hình tối đa của biến thể."
+  ],
+  "fields": {
+    "memory_gb": {
+      "value": 16,
+      "unit": "GB",
+      "method": "vendor_spec",
+      "status": "provisional",
+      "sources": [
+        {
+          "url": "https://support.apple.com/en-us/111883",
+          "title": "MacBook Air (M1, 2020) - Tech Specs",
+          "retrieved_at": "2026-12-08",
+          "excerpt": "8GB unified memory, Configurable to: 16GB"
+        }
+      ],
+      "note": "Cấu hình tối đa 16 GB (MacBook Air M1: 8GB, tuỳ chọn 16GB)."
+    },
+    "memory_bandwidth_gbs": {
+      "value": 68,
+      "unit": "GB/s",
+      "method": "secondary_source",
+      "status": "provisional",
+      "sources": [
+        {
+          "url": "https://www.apple.com/newsroom/2020/11/apple-unleashes-m1/",
+          "title": "Apple unleashes M1",
+          "retrieved_at": "2026-12-08",
+          "excerpt": "brings together high-bandwidth, low-latency memory into a single pool"
+        },
+        {
+          "url": "https://support.apple.com/en-us/111883",
+          "title": "MacBook Air (M1, 2020) - Tech Specs",
+          "retrieved_at": "2026-12-08"
+        },
+        {
+          "url": "https://github.com/ggml-org/llama.cpp/discussions/4167",
+          "title": "Performance of llama.cpp on Apple Silicon M-series",
+          "retrieved_at": "2026-12-08",
+          "excerpt": "✅ M1 [^1] | 68 | 7 |"
+        },
+        {
+          "url": "https://en.wikipedia.org/wiki/Apple_M1#Variants",
+          "title": "Apple M1 (Wikipedia)",
+          "retrieved_at": "2026-12-08",
+          "excerpt": "68.25 GB/s"
+        }
+      ],
+      "note": "Apple không công bố băng thông bộ nhớ của M1 (newsroom chỉ ghi 'high-bandwidth', trang tech specs không có dòng băng thông). Dùng nguồn phụ theo quyết định người duyệt (nghia203, 2026-12-09): llama.cpp #4167 ghi 68 GB/s, Wikipedia ghi 68.25 GB/s (LPDDR4X-4266, bus 128 bit). Lấy 68 theo bảng benchmark."
+    },
+    "gpu_cores": {
+      "value": 7,
+      "method": "vendor_spec",
+      "status": "provisional",
+      "sources": [
+        {
+          "url": "https://support.apple.com/en-us/111883",
+          "title": "MacBook Air (M1, 2020) - Tech Specs",
+          "retrieved_at": "2026-12-08",
+          "excerpt": "7-core GPU, 8-core GPU"
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,71 @@
+{
+  "id": "apple-m1-pro-14c",
+  "vendor": "apple",
+  "name": "Apple M1 Pro (GPU 14 nhân)",
+  "kind": "apple_silicon",
+  "status": "provisional",
+  "notes": [
+    "Hồ sơ phục vụ fit mô hình tốc độ decode (llama.cpp #4167). Mỗi biến thể số nhân GPU một hồ sơ; memory_gb là cấu hình tối đa của biến thể."
+  ],
+  "fields": {
+    "memory_gb": {
+      "value": 32,
+      "unit": "GB",
+      "method": "vendor_spec",
+      "status": "verified",
+      "sources": [
+        {
+          "url": "https://www.apple.com/newsroom/2021/10/introducing-m1-pro-and-m1-max-the-most-powerful-chips-apple-has-ever-built/",
+          "title": "Introducing M1 Pro and M1 Max: the most powerful chips Apple has ever built",
+          "retrieved_at": "2026-12-08",
+          "excerpt": "The chip can be configured with up to 32GB of fast unified memory."
+        },
+        {
+          "url": "https://support.apple.com/en-us/111902",
+          "title": "MacBook Pro (14-inch, 2021) - Tech Specs",
+          "retrieved_at": "2026-12-08",
+          "excerpt": "32GB (M1 Pro or M1 Max) or 64GB (M1 Max)"
+        }
+      ],
+      "note": "Cấu hình tối đa của M1 Pro.",
+      "verified_by": "nghia203",
+      "verified_at": "2026-12-09"
+    },
+    "memory_bandwidth_gbs": {
+      "value": 200,
+      "unit": "GB/s",
+      "method": "vendor_spec",
+      "status": "verified",
+      "sources": [
+        {
+          "url": "https://www.apple.com/newsroom/2021/10/introducing-m1-pro-and-m1-max-the-most-powerful-chips-apple-has-ever-built/",
+          "title": "Introducing M1 Pro and M1 Max: the most powerful chips Apple has ever built",
+          "retrieved_at": "2026-12-08",
+          "excerpt": "M1 Pro offers up to 200GB/s of memory bandwidth with support for up to 32GB of unified memory."
+        },
+        {
+          "url": "https://support.apple.com/en-us/111902",
+          "title": "MacBook Pro (14-inch, 2021) - Tech Specs",
+          "retrieved_at": "2026-12-08",
+          "excerpt": "200GB/s memory bandwidth"
+        }
+      ],
+      "note": "Newsroom ghi 'up to 200GB/s' cho M1 Pro; trang tech specs MacBook Pro 14 (2021) ghi '200GB/s memory bandwidth' cho chip M1 Pro, không tách theo số nhân GPU.",
+      "verified_by": "nghia203",
+      "verified_at": "2026-12-09"
+    },
+    "gpu_cores": {
+      "value": 14,
+      "method": "vendor_spec",
+      "status": "provisional",
+      "sources": [
+        {
+          "url": "https://support.apple.com/en-us/111902",
+          "title": "MacBook Pro (14-inch, 2021) - Tech Specs",
+          "retrieved_at": "2026-12-08",
+          "excerpt": "14-core GPU"
+        }
+      ]
+    }
+  }
+}

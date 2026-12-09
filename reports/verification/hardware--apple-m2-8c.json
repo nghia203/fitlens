@@ -1,0 +1,47 @@
+{
+  "record": "data/hardware/apple-m2-8c.json",
+  "verifier": "data-verifier",
+  "date": "2026-12-08",
+  "verdict": "agree",
+  "fields": {
+    "memory_gb": {
+      "file_value": 24,
+      "file_unit": "GB",
+      "extracted": 24,
+      "match": true,
+      "source_url": "https://www.apple.com/newsroom/2022/06/apple-unveils-m2-with-breakthrough-performance-and-capabilities/",
+      "found_text": "M2 delivers 100GB/s of unified memory bandwidth — 50 percent more than M1 — and can be configured with up to 24GB of fast unified memory | 111867: \"8GB unified memory / Configurable to: / 16GB or 24GB\"",
+      "conditional": "Tối đa.",
+      "excerpts_checked": {
+        "https://www.apple.com/newsroom/2022/06/apple-unveils-m2-with-breakthrough-performance-and-capabilities/": "khớp nguyên văn",
+        "https://support.apple.com/en-us/111867": "các dòng có trên trang nhưng excerpt nối nhiều dòng bằng \", \" (không nguyên văn liền mạch)"
+      }
+    },
+    "memory_bandwidth_gbs": {
+      "file_value": 100,
+      "file_unit": "GB/s",
+      "extracted": 100,
+      "match": true,
+      "source_url": "https://www.apple.com/newsroom/2022/06/apple-unveils-m2-with-breakthrough-performance-and-capabilities/",
+      "found_text": "M2 delivers 100GB/s of unified memory bandwidth | 111867: \"100GB/s memory bandwidth\"",
+      "excerpts_checked": {
+        "https://www.apple.com/newsroom/2022/06/apple-unveils-m2-with-breakthrough-performance-and-capabilities/": "khớp nguyên văn",
+        "https://support.apple.com/en-us/111867": "khớp nguyên văn"
+      }
+    },
+    "gpu_cores": {
+      "file_value": 8,
+      "file_unit": null,
+      "extracted": 8,
+      "match": true,
+      "source_url": "https://support.apple.com/en-us/111867",
+      "found_text": "8-core GPU",
+      "excerpts_checked": {
+        "https://support.apple.com/en-us/111867": "khớp nguyên văn"
+      }
+    }
+  },
+  "issues": [
+    "Không nguồn nào thuộc blocked_sources (techpowerup.com, corsproxy.io)."
+  ]
+}

@@ -10,7 +10,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 import accuracy  # noqa: E402
 
 MODEL = {"attention": "gqa", "num_hidden_layers": 2, "num_key_value_heads": 2, "head_dim": 4, "params_total": 1e9}
-RULES = {"datasets": {"benchmarks": {"use_in_efficiency_factor_when": {"min_samples": 3, "max_spread_pct": 15}}}}
+RULES = {"datasets": {"benchmarks": {"use_in_decode_fit_when": {"min_samples": 4, "min_distinct_bandwidths": 3, "pool_builds_within": 30}}}}
 
 
 def write(folder: Path, rec: dict) -> Path:
@@ -19,9 +19,14 @@ def write(folder: Path, rec: dict) -> Path:
     return p
 
 
-def bench(bid: str, tps: float, quant: str = "Q4_0") -> dict:
-    return {"id": bid, "status": "provisional", "hardware_id": "hw", "model_ref": "org/m",
-            "quant": quant, "runtime": {"name": "llama.cpp"}, "metrics": {"decode_tokens_per_s": tps}}
+def bench(bid: str, bw: float, tps: float, quant: str = "Q4_0", version: str = "b1550 (commit 8e672ef)") -> dict:
+    # hardware_id carries the bandwidth so the mocked resolve_bandwidth can read it back
+    return {"id": bid, "status": "provisional", "hardware_id": str(bw), "model_ref": "org/m",
+            "quant": quant, "runtime": {"name": "llama.cpp", "version": version}, "metrics": {"decode_tokens_per_s": tps}}
+
+
+def tps(bw: float, a: float = 1.2, b_s: float = 0.005) -> float:
+    return 1 / (a * 1e9 / (bw * 1e9) + b_s)  # 1e9 weight bytes per token (1e9 params at 8 bpw)
 
 
 class TypeScriptSeesReferencedModels(unittest.TestCase):
@@ -42,30 +47,42 @@ class TypeScriptSeesReferencedModels(unittest.TestCase):
 
 
 class LeaveOneOut(unittest.TestCase):
-    def efficiency(self, others: list[float], own: float, other_quant: list[float] = ()) -> float | None:
-        case = {"input": {"benchmark_id": "own", "hardware_id": "hw", "runtime": "llama-cpp", "quant": "Q4_0"},
-                "expected": {"value": own}}
+    def fit(self, benches: list[dict], own: dict) -> dict | None:
+        case = {"input": {"benchmark_id": own["id"]}, "expected": {"value": own["metrics"]["decode_tokens_per_s"]}}
         with tempfile.TemporaryDirectory() as d:
-            paths = [write(Path(d), bench(f"b{i}", t)) for i, t in enumerate(others)] + [write(Path(d), bench("own", own))]
-            paths += [write(Path(d), bench(f"q{i}", t, "F16")) for i, t in enumerate(other_quant)]
+            paths = [write(Path(d), b) for b in benches + [own]]
             with mock.patch.object(accuracy, "iter_data_files", lambda ds=None: paths), \
                  mock.patch.object(accuracy, "resolve_model", lambda ref: dict(MODEL)), \
                  mock.patch.object(accuracy, "resolve_bpw", lambda q: 8.0), \
-                 mock.patch.object(accuracy, "resolve_bandwidth", lambda hw: 1.0):  # upper bound = 1 tok/s
-                return accuracy.efficiency_leave_one_out(case, RULES)
+                 mock.patch.object(accuracy, "hardware_kind", lambda hw: "apple_silicon"), \
+                 mock.patch.object(accuracy, "resolve_bandwidth", float):
+                return accuracy.decode_fit_leave_one_out(case, RULES)
 
-    def test_own_benchmark_excluded_by_id(self):
-        # The own measurement (0.5) is an outlier; if it leaked in, spread > 15% -> None.
-        self.assertAlmostEqual(self.efficiency([0.90, 0.92, 0.94], own=0.5), 0.92)
+    def others(self, bws=(50, 100, 200, 400), **kw) -> list[dict]:
+        return [bench(f"b{bw}", bw, tps(bw), **kw) for bw in bws]
 
-    def test_other_benchmark_with_same_value_is_kept(self):
-        self.assertAlmostEqual(self.efficiency([0.90, 0.92, 0.92], own=0.92), 0.92)
-        self.assertIsNone(self.efficiency([0.92, 0.90], own=0.92))  # only 2 others -> not enough
+    def test_recovers_a_and_b_and_excludes_own(self):
+        # The own measurement is a 2x outlier; if it leaked in, a and b_s would move.
+        fit = self.fit(self.others(), own=bench("own", 800, tps(800) * 2))
+        self.assertAlmostEqual(fit["a"], 1.2)
+        self.assertAlmostEqual(fit["b_s"], 0.005)
 
-    def test_other_quant_excluded(self):
-        # F16 ratios would both add samples and blow the spread; they must be ignored.
-        self.assertAlmostEqual(self.efficiency([0.45, 0.46, 0.47], own=0.45, other_quant=[0.69, 0.70]), 0.46)
-        self.assertIsNone(self.efficiency([0.45, 0.46], own=0.45, other_quant=[0.69, 0.70, 0.71]))
+    def test_needs_enough_samples_and_bandwidths(self):
+        self.assertIsNone(self.fit(self.others((50, 100, 200)), own=bench("own", 800, tps(800))))
+        self.assertIsNone(self.fit(self.others((100, 100, 200, 200)), own=bench("own", 800, tps(800))))
+
+    def test_other_quant_and_build_excluded(self):
+        noise = [bench(f"q{bw}", bw, tps(bw, a=3), quant="F16") for bw in (50, 100)]
+        noise += [bench(f"v{bw}", bw, tps(bw, b_s=0.0), version="b1600 (commit x)") for bw in (50, 100)]
+        fit = self.fit(self.others() + noise, own=bench("own", 800, tps(800)))
+        self.assertAlmostEqual(fit["a"], 1.2)
+
+    def test_nearby_builds_pooled(self):
+        others = [bench(f"b{bw}", bw, tps(bw), version=v) for bw, v in
+                  ((50, "b1555 (commit a)"), (100, "b1560 (commit b)"), (200, "b1575 (commit c)"), (400, "b1550 (commit d)"))]
+        self.assertAlmostEqual(self.fit(others, own=bench("own", 800, tps(800)))["a"], 1.2)
+        self.assertFalse(accuracy.same_build({"name": "llama.cpp", "version": "commit x"},
+                                             {"name": "llama.cpp", "version": "commit y"}, 30))
 
 
 if __name__ == "__main__":

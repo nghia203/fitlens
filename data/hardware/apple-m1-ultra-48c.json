@@ -1,0 +1,89 @@
+{
+  "id": "apple-m1-ultra-48c",
+  "vendor": "apple",
+  "name": "Apple M1 Ultra (GPU 48 nhân)",
+  "kind": "apple_silicon",
+  "status": "provisional",
+  "notes": [
+    "Hồ sơ phục vụ fit mô hình tốc độ decode (llama.cpp #4167). Mỗi biến thể số nhân GPU một hồ sơ; memory_gb là cấu hình tối đa của biến thể."
+  ],
+  "fields": {
+    "memory_gb": {
+      "value": 128,
+      "unit": "GB",
+      "method": "vendor_spec",
+      "status": "verified",
+      "sources": [
+        {
+          "url": "https://www.apple.com/newsroom/2022/03/apple-unveils-m1-ultra-the-worlds-most-powerful-chip-for-a-personal-computer/",
+          "title": "Apple unveils M1 Ultra, the world's most powerful chip for a personal computer",
+          "retrieved_at": "2026-12-08",
+          "excerpt": "M1 Ultra can be configured with up to 128GB of high-bandwidth, low-latency unified memory"
+        },
+        {
+          "url": "https://support.apple.com/en-us/111900",
+          "title": "Mac Studio (2022) - Tech Specs",
+          "retrieved_at": "2026-12-08",
+          "excerpt": "64GB unified memory, Configurable to: 128GB"
+        }
+      ],
+      "note": "Cấu hình tối đa của M1 Ultra.",
+      "verified_by": "nghia203",
+      "verified_at": "2026-12-09"
+    },
+    "memory_bandwidth_gbs": {
+      "value": 800,
+      "unit": "GB/s",
+      "method": "vendor_spec",
+      "status": "verified",
+      "sources": [
+        {
+          "url": "https://www.apple.com/newsroom/2022/03/apple-unveils-m1-ultra-the-worlds-most-powerful-chip-for-a-personal-computer/",
+          "title": "Apple unveils M1 Ultra, the world's most powerful chip for a personal computer",
+          "retrieved_at": "2026-12-08",
+          "excerpt": "Memory bandwidth is increased to 800GB/s, more than 10x the latest PC desktop chip"
+        },
+        {
+          "url": "https://support.apple.com/en-us/111900",
+          "title": "Mac Studio (2022) - Tech Specs",
+          "retrieved_at": "2026-12-08",
+          "excerpt": "800GB/s memory bandwidth"
+        }
+      ],
+      "note": "Apple ghi 800GB/s cho M1 Ultra, không tách theo số nhân GPU.",
+      "verified_by": "nghia203",
+      "verified_at": "2026-12-09"
+    },
+    "gpu_cores": {
+      "value": 48,
+      "method": "vendor_spec",
+      "status": "provisional",
+      "sources": [
+        {
+          "url": "https://support.apple.com/en-us/111900",
+          "title": "Mac Studio (2022) - Tech Specs",
+          "retrieved_at": "2026-12-08",
+          "excerpt": "48-core GPU"
+        }
+      ]
+    },
+    "gpu_memory_fraction_default": {
+      "value": 0.75,
+      "method": "secondary_source",
+      "status": "candidate",
+      "note": "Áp cho cấu hình bộ nhớ tối đa (> 32 GiB): macOS giữ lại 25% khi RAM > 32 GiB và khoảng 1/3 khi RAM <= 32 GiB, nên cấu hình nhỏ hơn của chip này có thể khác. Apple không công bố số này; nâng được bằng sysctl iogpu.wired_limit_mb. Cách làm chép từ apple-m4-max; cả hai nguồn không chính thức.",
+      "sources": [
+        {
+          "url": "https://llmconfigurator.com/en/guides/troubleshooting/increase-metal-vram-limit-apple-silicon",
+          "title": "Increase Metal VRAM limit on Apple Silicon",
+          "retrieved_at": "2026-12-08",
+          "excerpt": "commonly around 75% of installed memory"
+        },
+        {
+          "url": "https://github.com/ggml-org/llama.cpp/discussions/2182",
+          "retrieved_at": "2026-12-08"
+        }
+      ]
+    }
+  }
+}

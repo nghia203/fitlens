@@ -1,0 +1,48 @@
+{
+  "record": "data/hardware/apple-m3-10c.json",
+  "verifier": "data-verifier",
+  "date": "2026-12-08",
+  "verdict": "agree",
+  "fields": {
+    "memory_gb": {
+      "file_value": 24,
+      "file_unit": "GB",
+      "extracted": 24,
+      "match": true,
+      "source_url": "https://www.apple.com/newsroom/2023/10/apple-unveils-m3-m3-pro-and-m3-max-the-most-advanced-chips-for-a-personal-computer/",
+      "found_text": "And it supports up to 24GB of unified memory. | 117735: \"Configurable to: 16GB or 24GB\"",
+      "conditional": "Tối đa.",
+      "excerpts_checked": {
+        "https://www.apple.com/newsroom/2023/10/apple-unveils-m3-m3-pro-and-m3-max-the-most-advanced-chips-for-a-personal-computer/": "khớp nguyên văn",
+        "https://support.apple.com/en-us/117735": "khớp nguyên văn"
+      }
+    },
+    "memory_bandwidth_gbs": {
+      "file_value": 100,
+      "file_unit": "GB/s",
+      "extracted": 100,
+      "match": true,
+      "source_url": "https://support.apple.com/en-us/117735",
+      "found_text": "10-core GPU ... 100GB/s memory bandwidth",
+      "conditional": "Newsroom M3 không ghi GB/s.",
+      "excerpts_checked": {
+        "https://support.apple.com/en-us/117735": "khớp nguyên văn"
+      }
+    },
+    "gpu_cores": {
+      "file_value": 10,
+      "file_unit": null,
+      "extracted": 10,
+      "match": true,
+      "source_url": "https://support.apple.com/en-us/117735",
+      "found_text": "10-core GPU | newsroom: \"It has a 10-core GPU featuring the next-generation architecture\"",
+      "excerpts_checked": {
+        "https://www.apple.com/newsroom/2023/10/apple-unveils-m3-m3-pro-and-m3-max-the-most-advanced-chips-for-a-personal-computer/": "khớp nguyên văn",
+        "https://support.apple.com/en-us/117735": "khớp nguyên văn"
+      }
+    }
+  },
+  "issues": [
+    "Không nguồn nào thuộc blocked_sources (techpowerup.com, corsproxy.io)."
+  ]
+}

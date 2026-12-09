@@ -2,7 +2,7 @@
 // Used by tools/accuracy.py to cross-check the TypeScript engine against tools/refmodel.py.
 import { simulateConcurrency } from "./concurrency.ts";
 import { deviceMemory, deviceWeights, type Device } from "./split.ts";
-import { activeParams, kvCacheBytes, layerMemory, recurrentStateBytes, weightParams, weightsBytes, type IndexerDtype, type KvDtype, type ModelShape } from "./memory.ts";
+import { activeParams, decodeTps, kvCacheBytes, layerMemory, recurrentStateBytes, weightParams, weightsBytes, type DecodeFit, type IndexerDtype, type KvDtype, type ModelShape } from "./memory.ts";
 
 interface Job {
   id: string;
@@ -26,6 +26,7 @@ interface Job {
     prompt_tokens?: number;
     output_tokens?: number;
     bandwidth_gbs?: number;
+    decode_fit?: DecodeFit;
   };
 }
 
@@ -62,6 +63,10 @@ for (const job of jobs) {
       out[job.id] = d.weights_bytes;
     } else if (job.metric === "active_weights_bytes") {
       out[job.id] = weightsBytes(activeParams(i.model), i.weight_bpw ?? NaN);
+    } else if (job.metric === "decode_tokens_per_s") {
+      if (!i.decode_fit) throw new Error("no decode fit available for this runtime/hardware/quant");
+      const kv = kvCacheBytes(i.model, i.context_tokens ?? 4096, i.sequences ?? 1, i.kv_dtype ?? "f16", i.indexer_dtype);
+      out[job.id] = decodeTps(weightsBytes(activeParams(i.model), i.weight_bpw ?? NaN), kv, i.bandwidth_gbs ?? NaN, i.decode_fit);
     } else if (job.metric.startsWith("vllm_")) {
       const r = simulateConcurrency({
         model: i.model, weightBpw: i.weight_bpw ?? NaN, includeMtp: i.include_mtp, kvDtype: i.kv_dtype ?? "f16",

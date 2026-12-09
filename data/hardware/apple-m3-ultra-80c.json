@@ -1,0 +1,91 @@
+{
+  "id": "apple-m3-ultra-80c",
+  "vendor": "apple",
+  "name": "Apple M3 Ultra (GPU 80 nhân)",
+  "kind": "apple_silicon",
+  "status": "provisional",
+  "notes": [
+    "Hồ sơ phục vụ fit mô hình tốc độ decode (llama.cpp #4167). Mỗi biến thể số nhân GPU một hồ sơ; memory_gb là cấu hình tối đa của biến thể."
+  ],
+  "fields": {
+    "memory_gb": {
+      "value": 512,
+      "unit": "GB",
+      "method": "vendor_spec",
+      "status": "provisional",
+      "sources": [
+        {
+          "url": "https://www.apple.com/newsroom/2025/03/apple-reveals-m3-ultra-taking-apple-silicon-to-a-new-extreme/",
+          "title": "Apple reveals M3 Ultra, taking Apple silicon to a new extreme",
+          "retrieved_at": "2026-12-08",
+          "excerpt": "Starting at 96GB, it can be configured up to 512GB, or over half a terabyte."
+        },
+        {
+          "url": "https://support.apple.com/en-us/122211",
+          "title": "Mac Studio (2025) - Tech Specs",
+          "retrieved_at": "2026-12-08",
+          "excerpt": "96GB unified memory, Configurable to: 256GB"
+        }
+      ],
+      "note": "Newsroom 03/2025 ghi tối đa 512GB; tech specs Mac Studio (2025) hiện chỉ còn tuỳ chọn 256GB (tuỳ chọn 512GB không còn liệt kê). Ghi 512 là cấu hình lớn nhất từng bán."
+    },
+    "memory_bandwidth_gbs": {
+      "value": 819,
+      "unit": "GB/s",
+      "method": "vendor_spec",
+      "status": "provisional",
+      "sources": [
+        {
+          "url": "https://support.apple.com/en-us/122211",
+          "title": "Mac Studio (2025) - Tech Specs",
+          "retrieved_at": "2026-12-08",
+          "excerpt": "M3 Ultra with 32‑core CPU, 80‑core GPU, and 32‑core Neural Engine (819GB/s memory bandwidth)"
+        },
+        {
+          "url": "https://www.apple.com/newsroom/2025/03/apple-reveals-m3-ultra-taking-apple-silicon-to-a-new-extreme/",
+          "title": "Apple reveals M3 Ultra, taking Apple silicon to a new extreme",
+          "retrieved_at": "2026-12-08",
+          "excerpt": "over 800GB/s of memory bandwidth"
+        }
+      ],
+      "note": "Tech specs Mac Studio (2025) ghi 819GB/s; newsroom ghi 'over 800GB/s'. Bảng llama.cpp #4167 ghi 800 GB/s."
+    },
+    "gpu_cores": {
+      "value": 80,
+      "method": "vendor_spec",
+      "status": "provisional",
+      "sources": [
+        {
+          "url": "https://support.apple.com/en-us/122211",
+          "title": "Mac Studio (2025) - Tech Specs",
+          "retrieved_at": "2026-12-08",
+          "excerpt": "M3 Ultra with 32‑core CPU, 80‑core GPU, and 32‑core Neural Engine (819GB/s memory bandwidth)"
+        },
+        {
+          "url": "https://www.apple.com/newsroom/2025/03/apple-reveals-m3-ultra-taking-apple-silicon-to-a-new-extreme/",
+          "title": "Apple reveals M3 Ultra, taking Apple silicon to a new extreme",
+          "retrieved_at": "2026-12-08",
+          "excerpt": "with up to 80 graphics cores"
+        }
+      ]
+    },
+    "gpu_memory_fraction_default": {
+      "value": 0.75,
+      "method": "secondary_source",
+      "status": "candidate",
+      "note": "Áp cho cấu hình bộ nhớ tối đa (> 32 GiB): macOS giữ lại 25% khi RAM > 32 GiB và khoảng 1/3 khi RAM <= 32 GiB, nên cấu hình nhỏ hơn của chip này có thể khác. Apple không công bố số này; nâng được bằng sysctl iogpu.wired_limit_mb. Cách làm chép từ apple-m4-max; cả hai nguồn không chính thức.",
+      "sources": [
+        {
+          "url": "https://llmconfigurator.com/en/guides/troubleshooting/increase-metal-vram-limit-apple-silicon",
+          "title": "Increase Metal VRAM limit on Apple Silicon",
+          "retrieved_at": "2026-12-08",
+          "excerpt": "commonly around 75% of installed memory"
+        },
+        {
+          "url": "https://github.com/ggml-org/llama.cpp/discussions/2182",
+          "retrieved_at": "2026-12-08"
+        }
+      ]
+    }
+  }
+}

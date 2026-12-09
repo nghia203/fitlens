@@ -1,0 +1,71 @@
+{
+  "id": "apple-m2-8c",
+  "vendor": "apple",
+  "name": "Apple M2 (GPU 8 nhân)",
+  "kind": "apple_silicon",
+  "status": "provisional",
+  "notes": [
+    "Hồ sơ phục vụ fit mô hình tốc độ decode (llama.cpp #4167). Mỗi biến thể số nhân GPU một hồ sơ; memory_gb là cấu hình tối đa của biến thể."
+  ],
+  "fields": {
+    "memory_gb": {
+      "value": 24,
+      "unit": "GB",
+      "method": "vendor_spec",
+      "status": "verified",
+      "sources": [
+        {
+          "url": "https://www.apple.com/newsroom/2022/06/apple-unveils-m2-with-breakthrough-performance-and-capabilities/",
+          "title": "Apple unveils M2, taking the breakthrough performance and capabilities of M1 even further",
+          "retrieved_at": "2026-12-08",
+          "excerpt": "and can be configured with up to 24GB of fast unified memory."
+        },
+        {
+          "url": "https://support.apple.com/en-us/111867",
+          "title": "MacBook Air (M2, 2022) - Tech Specs",
+          "retrieved_at": "2026-12-08",
+          "excerpt": "8GB unified memory, Configurable to: 16GB or 24GB"
+        }
+      ],
+      "note": "Cấu hình tối đa của M2. Trang tech specs MacBook Air M2 không ghi rõ ràng buộc giữa số nhân GPU và dung lượng; bản 8GB (thường là GPU 8 nhân) nâng được lên 24GB.",
+      "verified_by": "nghia203",
+      "verified_at": "2026-12-09"
+    },
+    "memory_bandwidth_gbs": {
+      "value": 100,
+      "unit": "GB/s",
+      "method": "vendor_spec",
+      "status": "verified",
+      "sources": [
+        {
+          "url": "https://www.apple.com/newsroom/2022/06/apple-unveils-m2-with-breakthrough-performance-and-capabilities/",
+          "title": "Apple unveils M2, taking the breakthrough performance and capabilities of M1 even further",
+          "retrieved_at": "2026-12-08",
+          "excerpt": "M2 delivers 100GB/s of unified memory bandwidth — 50 percent more than M1"
+        },
+        {
+          "url": "https://support.apple.com/en-us/111867",
+          "title": "MacBook Air (M2, 2022) - Tech Specs",
+          "retrieved_at": "2026-12-08",
+          "excerpt": "100GB/s memory bandwidth"
+        }
+      ],
+      "note": "Apple ghi 100GB/s cho M2, không tách theo số nhân GPU.",
+      "verified_by": "nghia203",
+      "verified_at": "2026-12-09"
+    },
+    "gpu_cores": {
+      "value": 8,
+      "method": "vendor_spec",
+      "status": "provisional",
+      "sources": [
+        {
+          "url": "https://support.apple.com/en-us/111867",
+          "title": "MacBook Air (M2, 2022) - Tech Specs",
+          "retrieved_at": "2026-12-08",
+          "excerpt": "8-core GPU"
+        }
+      ]
+    }
+  }
+}

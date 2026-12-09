@@ -1,0 +1,31 @@
+{
+  "id": "speed-m2-pro-19c-llama2-7b-q4-0-tg",
+  "kind": "speed",
+  "status": "verified",
+  "note": "Ca đo thật (M2 Pro 19 nhân GPU, llama.cpp build 8e672ef), lấy từ bảng Summary của discussion 4167. Người duyệt nâng lên verified: nghia203, 2026-12-09.",
+  "input": {
+    "model": {
+      "ref": "NousResearch/Llama-2-7b-hf"
+    },
+    "benchmark_id": "m2-pro-19c-llama2-7b-q4-0",
+    "hardware_id": "apple-m2-pro-19c",
+    "runtime": "llama-cpp",
+    "quant": "Q4_0",
+    "kv_dtype": "f16",
+    "context_tokens": 64,
+    "sequences": 1
+  },
+  "expected": {
+    "metric": "decode_tokens_per_s",
+    "value": 38.86,
+    "unit": "tokens/s"
+  },
+  "tolerance_pct": 25,
+  "sources": [
+    {
+      "url": "https://github.com/ggml-org/llama.cpp/discussions/4167",
+      "retrieved_at": "2026-12-08",
+      "excerpt": "M2 Pro 19c: Q4_0 TG 38.86 t/s"
+    }
+  ]
+}

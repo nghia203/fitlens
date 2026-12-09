@@ -54,7 +54,7 @@ def build_record(rows: list[dict], hardware_id: str, model_ids: list[str], sourc
         "quant": quant,
         "runtime": {
             "name": "llama.cpp",
-            "version": f"commit {pp['build_commit']}",
+            "version": f"b{pp['build_number']} (commit {pp['build_commit']})",
             "flags": f"llama-bench -m {Path(pp['model_filename']).name} -p {pp['n_prompt']} -n {tg['n_gen']} -r {len(pp['samples_ts'])} -ngl {ngl}",
         },
         "settings": {"prompt_tokens": pp["n_prompt"], "gen_tokens": tg["n_gen"], "batch": 1, "gpu_layers": ngl},

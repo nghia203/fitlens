@@ -1,0 +1,69 @@
+{
+  "record": "data/benchmarks/m4-pro-20c-llama2-7b-f16.json",
+  "verifier": "data-verifier",
+  "date": "2026-12-08",
+  "verdict": "agree",
+  "fields": {
+    "hardware_id": {
+      "file_value": "apple-m4-pro-20c",
+      "extracted": "apple-m4-pro-20c",
+      "match": true,
+      "source_url": "https://github.com/ggml-org/llama.cpp/discussions/4167",
+      "found_text": "✅ M4 Pro [^4] | 273 | 20 | 464.48 | 17.18 | 449.62 | 30.69 | 439.78 | 50.74 | 8e672ef",
+      "hardware_record_exists": true
+    },
+    "quant": {
+      "file_value": "F16",
+      "extracted": "F16",
+      "match": true,
+      "source_url": "https://github.com/ggml-org/llama.cpp/discussions/4167",
+      "found_text": "cột F16 PP/TG có giá trị"
+    },
+    "metrics.prefill_tokens_per_s": {
+      "file_value": 464.48,
+      "extracted": 464.48,
+      "match": true,
+      "source_url": "https://github.com/ggml-org/llama.cpp/discussions/4167",
+      "found_text": "M4 Pro | 273 | 20 | ... F16 PP = 464.48",
+      "primary_comment": "https://github.com/ggml-org/llama.cpp/discussions/4167#discussioncomment-11185614"
+    },
+    "metrics.decode_tokens_per_s": {
+      "file_value": 17.18,
+      "extracted": 17.18,
+      "match": true,
+      "source_url": "https://github.com/ggml-org/llama.cpp/discussions/4167",
+      "found_text": "M4 Pro | 273 | 20 | ... F16 TG = 17.18",
+      "primary_comment": "https://github.com/ggml-org/llama.cpp/discussions/4167#discussioncomment-11185614"
+    },
+    "runtime.version": {
+      "file_value": "b1550 (commit 8e672ef)",
+      "extracted": "b1550 (commit 8e672ef)",
+      "match": true,
+      "source_url": "https://github.com/ggml-org/llama.cpp/discussions/4167",
+      "found_text": "Comment gốc https://github.com/ggml-org/llama.cpp/discussions/4167#discussioncomment-11185614: \"build: 8e672ef... (1550)\"",
+      "summary_value": "commit 8e672ef",
+      "primary_comment": "https://github.com/ggml-org/llama.cpp/discussions/4167#discussioncomment-11185614",
+      "primary_comment_build": "8e672ef"
+    },
+    "settings": {
+      "file_value": [
+        512,
+        128,
+        99
+      ],
+      "extracted": [
+        512,
+        128,
+        99
+      ],
+      "match": true,
+      "source_url": "https://github.com/ggml-org/llama.cpp/discussions/4167",
+      "found_text": "llama-bench ... -p 512 -n 128 -ngl 99 (lệnh benchmark của thread)"
+    }
+  },
+  "excerpt_verbatim": true,
+  "issues": [
+    "Nguồn github.com/ggml-org/llama.cpp không thuộc blocked_sources.",
+    "Bảng Summary là bản tổng hợp tay của người duy trì thread; runtime 8e672ef là build cũ (2023-11-21), số tuyệt đối thấp hơn llama.cpp hiện tại (thread tự ghi M2 Ultra Q4_0 TG 94.27 -> 125.21 ở c1d0e7a + FA)."
+  ]
+}
