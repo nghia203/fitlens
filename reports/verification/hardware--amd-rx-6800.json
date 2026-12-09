@@ -1,0 +1,67 @@
+{
+  "record": "data/hardware/amd-rx-6800.json",
+  "verifier": "data-verifier",
+  "date": "2026-12-09",
+  "verdict": "agree",
+  "fields": {
+    "memory_gb": {
+      "file_value": 16,
+      "file_unit": "GB",
+      "extracted": 16,
+      "match": true,
+      "source_url": "https://www.amd.com/en/products/graphics/desktops/radeon/6000-series/amd-radeon-rx-6800.html",
+      "found_text": "Max Memory Size | 16 GB",
+      "method": "vendor_spec"
+    },
+    "memory_type": {
+      "file_value": "GDDR6",
+      "file_unit": null,
+      "extracted": "GDDR6",
+      "match": true,
+      "source_url": "https://www.amd.com/en/products/graphics/desktops/radeon/6000-series/amd-radeon-rx-6800.html",
+      "found_text": "Memory Type | GDDR6",
+      "method": "vendor_spec"
+    },
+    "memory_bus_bits": {
+      "file_value": 256,
+      "file_unit": "bit",
+      "extracted": 256,
+      "match": true,
+      "source_url": "https://www.amd.com/en/products/graphics/desktops/radeon/6000-series/amd-radeon-rx-6800.html",
+      "found_text": "Memory Interface | 256-bit",
+      "method": "vendor_spec"
+    },
+    "memory_bandwidth_gbs": {
+      "file_value": 512,
+      "file_unit": "GB/s",
+      "extracted": 512,
+      "match": true,
+      "source_url": "https://www.amd.com/en/products/graphics/desktops/radeon/6000-series/amd-radeon-rx-6800.html",
+      "found_text": "Memory Speed | Up to 16 Gbps ... Memory Bandwidth | Up to 512 GB/s (trang không có dòng 'Effective Memory Bandwidth')",
+      "method": "vendor_spec"
+    },
+    "fp16_tflops_dense": {
+      "file_value": 32.33,
+      "file_unit": "TFLOPS",
+      "extracted": 32.33,
+      "match": true,
+      "source_url": "https://www.amd.com/en/products/graphics/desktops/radeon/6000-series/amd-radeon-rx-6800.html",
+      "found_text": "Peak Half Precision (FP16 Vector) Performance | 32.33 TFLOPs (không có dòng FP16 Matrix)",
+      "method": "vendor_spec"
+    },
+    "tdp_w": {
+      "file_value": 250,
+      "file_unit": "W",
+      "extracted": 250,
+      "match": true,
+      "source_url": "https://www.amd.com/en/products/graphics/desktops/radeon/6000-series/amd-radeon-rx-6800.html",
+      "found_text": "Typical Board Power (Desktop) | 250 W",
+      "method": "vendor_spec"
+    }
+  },
+  "issues": [
+    "Không nguồn nào thuộc blocked_sources (techpowerup.com, corsproxy.io); nguồn là amd.com (lấy bằng curl + UA trình duyệt).",
+    "fp16_tflops_dense = 32.33 là số FP16 Vector; note ghi đúng là Vector. Lưu ý so sánh: 5 hồ sơ RDNA3/RDNA4 còn lại dùng FP16 Matrix, nên trường này không cùng ngữ nghĩa giữa các card (RDNA2 không có số Matrix trên trang AMD).",
+    "memory_bandwidth_gbs là băng thông thô 'Memory Bandwidth', không phải băng thông hiệu dụng Infinity Cache. 'Up to' khớp 16 Gbps x 256-bit / 8."
+  ]
+}

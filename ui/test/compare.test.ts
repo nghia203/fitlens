@@ -24,9 +24,9 @@ const data: UiData = {
   relErr: { value: 0.07, label: "test", source: "test" },
   speedRelErr: { value: 0.12, label: "test", source: "test" },
   models: [{ id: llama.id, status: llama.status, attention: llama.architecture.attention, fields: llama.fields }],
-  hardware: hw.map((h) => ({ id: h.id, name: h.name, kind: h.kind, status: h.status, fields: h.fields })),
+  hardware: hw.map((h) => ({ id: h.id, name: h.name, vendor: h.vendor, kind: h.kind, status: h.status, fields: h.fields })),
   quants: ["Q4_0", "Q8_0", "F16"].map((id) => ({ id, measured_on: quant.measured_on, entry: quant.entries[id] })),
-  decodeFits: [{ runtime: "llama.cpp", versions: ["b1550"], hardware_kind: "apple_silicon", quant: "Q4_0", ...overhead.input.decode_fit, samples: 25,
+  decodeFits: [{ runtime: "llama.cpp", versions: ["b1550"], vendor: "apple", hardware_kind: "apple_silicon", quant: "Q4_0", ...overhead.input.decode_fit, samples: 25,
     bandwidth_gbs: [100, 819], models: [llama.id], batches: [1], gen_tokens: [128], status: "provisional", sources: overhead.sources }],
 };
 const pinned: CompareConfig = { model: llama.id, hw: speed.input.hardware_id, quant: speed.input.quant, ctx: speed.input.context_tokens };

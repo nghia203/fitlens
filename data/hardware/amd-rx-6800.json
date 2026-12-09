@@ -1,0 +1,89 @@
+{
+  "id": "amd-rx-6800",
+  "vendor": "amd",
+  "name": "AMD Radeon RX 6800",
+  "kind": "discrete_gpu",
+  "status": "provisional",
+  "fields": {
+    "memory_gb": {
+      "value": 16,
+      "unit": "GB",
+      "method": "vendor_spec",
+      "status": "provisional",
+      "sources": [
+        {
+          "url": "https://www.amd.com/en/products/graphics/desktops/radeon/6000-series/amd-radeon-rx-6800.html",
+          "retrieved_at": "2026-12-09",
+          "excerpt": "Max Memory Size 16 GB Memory Type GDDR6"
+        }
+      ]
+    },
+    "memory_type": {
+      "value": "GDDR6",
+      "method": "vendor_spec",
+      "status": "provisional",
+      "sources": [
+        {
+          "url": "https://www.amd.com/en/products/graphics/desktops/radeon/6000-series/amd-radeon-rx-6800.html",
+          "retrieved_at": "2026-12-09",
+          "excerpt": "Memory Type GDDR6"
+        }
+      ]
+    },
+    "memory_bus_bits": {
+      "value": 256,
+      "unit": "bit",
+      "method": "vendor_spec",
+      "status": "provisional",
+      "sources": [
+        {
+          "url": "https://www.amd.com/en/products/graphics/desktops/radeon/6000-series/amd-radeon-rx-6800.html",
+          "retrieved_at": "2026-12-09",
+          "excerpt": "Memory Interface 256-bit"
+        }
+      ]
+    },
+    "memory_bandwidth_gbs": {
+      "value": 512,
+      "unit": "GB/s",
+      "method": "vendor_spec",
+      "status": "provisional",
+      "note": "Băng thông bộ nhớ thô (Memory Bandwidth), khớp 16 Gbps x 256-bit / 8 = 512 GB/s.",
+      "sources": [
+        {
+          "url": "https://www.amd.com/en/products/graphics/desktops/radeon/6000-series/amd-radeon-rx-6800.html",
+          "retrieved_at": "2026-12-09",
+          "excerpt": "Memory Speed Up to 16 Gbps Max Memory Size 16 GB Memory Type GDDR6 Memory Interface 256-bit Memory Bandwidth Up to 512 GB/s"
+        }
+      ]
+    },
+    "fp16_tflops_dense": {
+      "value": 32.33,
+      "unit": "TFLOPS",
+      "method": "vendor_spec",
+      "status": "provisional",
+      "note": "Số FP16 Vector (shader). RDNA 2 không có lệnh ma trận WMMA; trang AMD không ghi số FP16 Matrix.",
+      "sources": [
+        {
+          "url": "https://www.amd.com/en/products/graphics/desktops/radeon/6000-series/amd-radeon-rx-6800.html",
+          "retrieved_at": "2026-12-09",
+          "excerpt": "Peak Half Precision (FP16 Vector) Performance 32.33 TFLOPs"
+        }
+      ]
+    },
+    "tdp_w": {
+      "value": 250,
+      "unit": "W",
+      "method": "vendor_spec",
+      "status": "provisional",
+      "note": "Typical Board Power do AMD công bố.",
+      "sources": [
+        {
+          "url": "https://www.amd.com/en/products/graphics/desktops/radeon/6000-series/amd-radeon-rx-6800.html",
+          "retrieved_at": "2026-12-09",
+          "excerpt": "Typical Board Power (Desktop) 250 W"
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,103 @@
+{
+  "id": "amd-rx-9070",
+  "vendor": "amd",
+  "name": "AMD Radeon RX 9070",
+  "kind": "discrete_gpu",
+  "status": "provisional",
+  "fields": {
+    "memory_gb": {
+      "value": 16,
+      "unit": "GB",
+      "method": "vendor_spec",
+      "status": "provisional",
+      "sources": [
+        {
+          "url": "https://www.amd.com/en/products/graphics/desktops/radeon/9000-series/amd-radeon-rx-9070.html",
+          "retrieved_at": "2026-12-09",
+          "excerpt": "Max Memory Size 16 GB"
+        }
+      ]
+    },
+    "memory_type": {
+      "value": "GDDR6",
+      "method": "vendor_spec",
+      "status": "provisional",
+      "sources": [
+        {
+          "url": "https://www.amd.com/en/products/graphics/desktops/radeon/9000-series/amd-radeon-rx-9070.html",
+          "retrieved_at": "2026-12-09",
+          "excerpt": "Memory Type GDDR6"
+        }
+      ]
+    },
+    "memory_bus_bits": {
+      "value": 256,
+      "unit": "bit",
+      "method": "vendor_spec",
+      "status": "provisional",
+      "sources": [
+        {
+          "url": "https://www.amd.com/en/products/graphics/desktops/radeon/9000-series/amd-radeon-rx-9070.html",
+          "retrieved_at": "2026-12-09",
+          "excerpt": "Memory Interface 256-bit"
+        }
+      ]
+    },
+    "memory_bandwidth_gbs": {
+      "value": 640,
+      "unit": "GB/s",
+      "method": "vendor_spec",
+      "status": "provisional",
+      "note": "Băng thông bộ nhớ thô (GDDR6). Không dùng 'Effective Memory Bandwidth' (tính cả Infinity Cache). Kiểm chéo: 20 Gbps x 256-bit / 8 = 640.",
+      "sources": [
+        {
+          "url": "https://www.amd.com/en/products/graphics/desktops/radeon/9000-series/amd-radeon-rx-9070.html",
+          "retrieved_at": "2026-12-09",
+          "excerpt": "Memory Speed Up to 20 Gbps Max Memory Size 16 GB Memory Type GDDR6 Memory Interface 256-bit Memory Bandwidth Up to 640 GB/s"
+        }
+      ]
+    },
+    "fp16_tflops_dense": {
+      "value": 145,
+      "unit": "TFLOPS",
+      "method": "vendor_spec",
+      "status": "provisional",
+      "note": "Số 'FP16 Matrix' (dense) do AMD công bố, đỉnh lý thuyết. FP16 Vector là 36.1 TFLOPS.",
+      "sources": [
+        {
+          "url": "https://www.amd.com/en/products/graphics/desktops/radeon/9000-series/amd-radeon-rx-9070.html",
+          "retrieved_at": "2026-12-09",
+          "excerpt": "Peak Half Precision (FP16 Vector) Performance 36.1 TFLOPs Peak Half Precision (FP16 Matrix) Performance 145 TFLOPs"
+        }
+      ]
+    },
+    "fp16_tflops_sparse": {
+      "value": 289,
+      "unit": "TFLOPS",
+      "method": "vendor_spec",
+      "status": "provisional",
+      "note": "With structured sparsity.",
+      "sources": [
+        {
+          "url": "https://www.amd.com/en/products/graphics/desktops/radeon/9000-series/amd-radeon-rx-9070.html",
+          "retrieved_at": "2026-12-09",
+          "excerpt": "Peak Half Precision (FP16 Matrix) Performance with Structured Sparsity 289 TFLOPs"
+        }
+      ]
+    },
+    "tdp_w": {
+      "value": 220,
+      "unit": "W",
+      "method": "vendor_spec",
+      "status": "provisional",
+      "note": "Typical Board Power (TBP) của bản tham chiếu AMD; card đối tác có thể khác.",
+      "sources": [
+        {
+          "url": "https://www.amd.com/en/products/graphics/desktops/radeon/9000-series/amd-radeon-rx-9070.html",
+          "retrieved_at": "2026-12-09",
+          "excerpt": "Typical Board Power (Desktop) 220W"
+        }
+      ]
+    }
+  }
+}

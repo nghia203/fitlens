@@ -1,0 +1,65 @@
+{
+  "record": "data/benchmarks/rx-7900-xtx-llama2-7b-q4-0.json",
+  "verifier": "data-verifier",
+  "date": "2026-12-09",
+  "verdict": "agree",
+  "fields": {
+    "hardware_id": {
+      "file_value": "amd-rx-7900-xtx",
+      "extracted": "amd-rx-7900-xtx",
+      "match": true,
+      "source_url": "https://github.com/ggml-org/llama.cpp/discussions/15021#discussioncomment-14045285",
+      "found_text": "Device 0: AMD Radeon RX 7900 XTX ...",
+      "hardware_record_exists": true
+    },
+    "quant": {
+      "file_value": "Q4_0",
+      "extracted": "Q4_0",
+      "match": true,
+      "source_url": "https://github.com/ggml-org/llama.cpp/discussions/15021#discussioncomment-14045285",
+      "found_text": "model = llama 7B Q4_0, 3.56 GiB, 6.74 B"
+    },
+    "metrics.prefill_tokens_per_s": {
+      "file_value": 3386.75,
+      "extracted": 3386.75,
+      "match": true,
+      "source_url": "https://github.com/ggml-org/llama.cpp/discussions/15021#discussioncomment-14045285",
+      "found_text": "| llama 7B Q4_0 | ... | ROCm | 99 | 0 | pp512 | 3386.75 ± 5.33 |"
+    },
+    "metrics.decode_tokens_per_s": {
+      "file_value": 128.25,
+      "extracted": 128.25,
+      "match": true,
+      "source_url": "https://github.com/ggml-org/llama.cpp/discussions/15021#discussioncomment-14045285",
+      "found_text": "| llama 7B Q4_0 | ... | ROCm | 99 | 0 | tg128 | 128.25 ± 0.24 |"
+    },
+    "runtime.version": {
+      "file_value": "b6118 (commit 6c7e9a54)",
+      "extracted": "b6118 (commit 6c7e9a54)",
+      "match": true,
+      "source_url": "https://github.com/ggml-org/llama.cpp/discussions/15021#discussioncomment-14045285",
+      "found_text": "build: 6c7e9a54 (6118)"
+    },
+    "settings": {
+      "file_value": [
+        512,
+        128,
+        99
+      ],
+      "extracted": [
+        512,
+        128,
+        99
+      ],
+      "match": true,
+      "source_url": "https://github.com/ggml-org/llama.cpp/discussions/15021#discussioncomment-14045285",
+      "found_text": "test pp512 / tg128, cột ngl = 99"
+    }
+  },
+  "excerpt_verbatim": true,
+  "issues": [
+    "Nguồn github.com/ggml-org/llama.cpp (discussion #15021, đọc qua GitHub GraphQL API) không thuộc blocked_sources.",
+    "Mọi dòng của excerpt có nguyên văn trong comment.",
+    "Lệnh nguyên văn: './build/bin/llama-bench -m .../llama-2-7b.Q4_0.gguf -ngl 99 -fa 0,1'. Card ASUS TUF (card đối tác, có thể OC), Ubuntu 24.04.2, ROCm 6.4.2. fa=1 là 3674.25/124.61."
+  ]
+}

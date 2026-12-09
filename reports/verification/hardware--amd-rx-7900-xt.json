@@ -1,0 +1,68 @@
+{
+  "record": "data/hardware/amd-rx-7900-xt.json",
+  "verifier": "data-verifier",
+  "date": "2026-12-09",
+  "verdict": "agree",
+  "fields": {
+    "memory_gb": {
+      "file_value": 20,
+      "file_unit": "GB",
+      "extracted": 20,
+      "match": true,
+      "source_url": "https://www.amd.com/en/products/graphics/desktops/radeon/7000-series/amd-radeon-rx-7900xt.html",
+      "found_text": "Max Memory Size | 20 GB",
+      "method": "vendor_spec"
+    },
+    "memory_type": {
+      "file_value": "GDDR6",
+      "file_unit": null,
+      "extracted": "GDDR6",
+      "match": true,
+      "source_url": "https://www.amd.com/en/products/graphics/desktops/radeon/7000-series/amd-radeon-rx-7900xt.html",
+      "found_text": "Memory Type | GDDR6",
+      "method": "vendor_spec"
+    },
+    "memory_bus_bits": {
+      "file_value": 320,
+      "file_unit": "bit",
+      "extracted": 320,
+      "match": true,
+      "source_url": "https://www.amd.com/en/partner/articles/radeon-rx-7900-series-graphics.html",
+      "found_text": "(bài partner) AMD Radeon™ RX 7900 XT | 84 | 20 GB | 2.0 | Up to 2.4 | 320-bit | 80 MB | 315W | $899",
+      "method": "vendor_spec"
+    },
+    "memory_bandwidth_gbs": {
+      "file_value": 800,
+      "file_unit": "GB/s",
+      "extracted": 800,
+      "match": true,
+      "source_url": "https://www.amd.com/en/products/graphics/desktops/radeon/7000-series/amd-radeon-rx-7900xt.html",
+      "found_text": "Memory Speed | Up to 20 Gbps ... Memory Bandwidth | Up to 800 GB/s; Effective Memory Bandwidth | Up to 2900 GB/s",
+      "method": "vendor_spec"
+    },
+    "fp16_tflops_dense": {
+      "file_value": 103,
+      "file_unit": "TFLOPS",
+      "extracted": 103,
+      "match": true,
+      "source_url": "https://www.amd.com/en/products/graphics/desktops/radeon/7000-series/amd-radeon-rx-7900xt.html",
+      "found_text": "Peak Half Precision (FP16 Vector) Performance | 51.6 TFLOPs; Peak Half Precision (FP16 Matrix) Performance | 103 TFLOPs",
+      "method": "vendor_spec"
+    },
+    "tdp_w": {
+      "file_value": 315,
+      "file_unit": "W",
+      "extracted": 315,
+      "match": true,
+      "source_url": "https://www.amd.com/en/products/graphics/desktops/radeon/7000-series/amd-radeon-rx-7900xt.html",
+      "found_text": "Typical Board Power (Desktop) | 315 W; bài partner: TBP 315W",
+      "method": "vendor_spec"
+    }
+  },
+  "issues": [
+    "Không nguồn nào thuộc blocked_sources (techpowerup.com, corsproxy.io); nguồn là amd.com (lấy bằng curl + UA trình duyệt).",
+    "Trang sản phẩm không có dòng 'Memory Interface' (đã xác nhận); bus 320-bit lấy từ bảng trong bài partner AMD, khớp 800 GB/s = 20 Gbps x 320 / 8.",
+    "memory_bandwidth_gbs = 800 là băng thông thô, không phải 'Effective Memory Bandwidth' 2900 GB/s.",
+    "fp16_tflops_dense = FP16 Matrix (dense), note ghi đúng. Trang còn có INT8 Matrix 103 TOPs nhưng hồ sơ không ghi int8_tops (bỏ sót, không phải lỗi)."
+  ]
+}

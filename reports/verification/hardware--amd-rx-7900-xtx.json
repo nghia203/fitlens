@@ -1,0 +1,68 @@
+{
+  "record": "data/hardware/amd-rx-7900-xtx.json",
+  "verifier": "data-verifier",
+  "date": "2026-12-09",
+  "verdict": "agree",
+  "fields": {
+    "memory_gb": {
+      "file_value": 24,
+      "file_unit": "GB",
+      "extracted": 24,
+      "match": true,
+      "source_url": "https://www.amd.com/en/products/graphics/desktops/radeon/7000-series/amd-radeon-rx-7900xtx.html",
+      "found_text": "Max Memory Size | 24 GB",
+      "method": "vendor_spec"
+    },
+    "memory_type": {
+      "file_value": "GDDR6",
+      "file_unit": null,
+      "extracted": "GDDR6",
+      "match": true,
+      "source_url": "https://www.amd.com/en/products/graphics/desktops/radeon/7000-series/amd-radeon-rx-7900xtx.html",
+      "found_text": "Memory Type | GDDR6",
+      "method": "vendor_spec"
+    },
+    "memory_bus_bits": {
+      "file_value": 384,
+      "file_unit": "bit",
+      "extracted": 384,
+      "match": true,
+      "source_url": "https://www.amd.com/en/partner/articles/radeon-rx-7900-series-graphics.html",
+      "found_text": "(bài partner) AMD Radeon™ RX 7900 XTX | 96 | 24 GB | 2.3 | Up to 2.5 | 384-bit | 96 MB | 355W | $999",
+      "method": "vendor_spec"
+    },
+    "memory_bandwidth_gbs": {
+      "file_value": 960,
+      "file_unit": "GB/s",
+      "extracted": 960,
+      "match": true,
+      "source_url": "https://www.amd.com/en/products/graphics/desktops/radeon/7000-series/amd-radeon-rx-7900xtx.html",
+      "found_text": "Memory Speed | Up to 20 Gbps ... Memory Bandwidth | Up to 960 GB/s; Effective Memory Bandwidth | Up to 3500 GB/s",
+      "method": "vendor_spec"
+    },
+    "fp16_tflops_dense": {
+      "file_value": 123,
+      "file_unit": "TFLOPS",
+      "extracted": 123,
+      "match": true,
+      "source_url": "https://www.amd.com/en/products/graphics/desktops/radeon/7000-series/amd-radeon-rx-7900xtx.html",
+      "found_text": "Peak Half Precision (FP16 Vector) Performance | 61.4 TFLOPs; Peak Half Precision (FP16 Matrix) Performance | 123 TFLOPs",
+      "method": "vendor_spec"
+    },
+    "tdp_w": {
+      "file_value": 355,
+      "file_unit": "W",
+      "extracted": 355,
+      "match": true,
+      "source_url": "https://www.amd.com/en/products/graphics/desktops/radeon/7000-series/amd-radeon-rx-7900xtx.html",
+      "found_text": "Typical Board Power (Desktop) | 355 W; bài partner: TBP 355W",
+      "method": "vendor_spec"
+    }
+  },
+  "issues": [
+    "Không nguồn nào thuộc blocked_sources (techpowerup.com, corsproxy.io); nguồn là amd.com (lấy bằng curl + UA trình duyệt).",
+    "Trang sản phẩm không có dòng 'Memory Interface' (đã xác nhận); bus 384-bit lấy từ bảng bài partner AMD, chú thích RX-818 cũng ghi '384-bit GDDR6 memory'.",
+    "memory_bandwidth_gbs = 960 là băng thông thô, không phải 'Effective Memory Bandwidth' 3500 GB/s.",
+    "fp16_tflops_dense = FP16 Matrix (dense), note ghi đúng. Trang có INT8 Matrix 123 TOPs nhưng hồ sơ không ghi int8_tops (bỏ sót, không phải lỗi)."
+  ]
+}

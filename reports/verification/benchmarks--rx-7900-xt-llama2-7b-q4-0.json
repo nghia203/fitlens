@@ -1,0 +1,65 @@
+{
+  "record": "data/benchmarks/rx-7900-xt-llama2-7b-q4-0.json",
+  "verifier": "data-verifier",
+  "date": "2026-12-09",
+  "verdict": "agree",
+  "fields": {
+    "hardware_id": {
+      "file_value": "amd-rx-7900-xt",
+      "extracted": "amd-rx-7900-xt",
+      "match": true,
+      "source_url": "https://github.com/ggml-org/llama.cpp/discussions/15021#discussioncomment-13963609",
+      "found_text": "Device 0: AMD Radeon RX 7900 XT ...",
+      "hardware_record_exists": true
+    },
+    "quant": {
+      "file_value": "Q4_0",
+      "extracted": "Q4_0",
+      "match": true,
+      "source_url": "https://github.com/ggml-org/llama.cpp/discussions/15021#discussioncomment-13963609",
+      "found_text": "model = llama 7B Q4_0, 3.56 GiB, 6.74 B"
+    },
+    "metrics.prefill_tokens_per_s": {
+      "file_value": 2967.12,
+      "extracted": 2967.12,
+      "match": true,
+      "source_url": "https://github.com/ggml-org/llama.cpp/discussions/15021#discussioncomment-13963609",
+      "found_text": "| llama 7B Q4_0 | ... | ROCm | 99 | 0 | pp512 | 2967.12 ± 31.25 |"
+    },
+    "metrics.decode_tokens_per_s": {
+      "file_value": 116,
+      "extracted": 116,
+      "match": true,
+      "source_url": "https://github.com/ggml-org/llama.cpp/discussions/15021#discussioncomment-13963609",
+      "found_text": "| llama 7B Q4_0 | ... | ROCm | 99 | 0 | tg128 | 116.00 ± 0.10 |"
+    },
+    "runtime.version": {
+      "file_value": "b6060 (commit 9c35706b)",
+      "extracted": "b6060 (commit 9c35706b)",
+      "match": true,
+      "source_url": "https://github.com/ggml-org/llama.cpp/discussions/15021#discussioncomment-13963609",
+      "found_text": "build: 9c35706b (6060)"
+    },
+    "settings": {
+      "file_value": [
+        512,
+        128,
+        99
+      ],
+      "extracted": [
+        512,
+        128,
+        99
+      ],
+      "match": true,
+      "source_url": "https://github.com/ggml-org/llama.cpp/discussions/15021#discussioncomment-13963609",
+      "found_text": "test pp512 / tg128, cột ngl = 99"
+    }
+  },
+  "excerpt_verbatim": true,
+  "issues": [
+    "Nguồn github.com/ggml-org/llama.cpp (discussion #15021, đọc qua GitHub GraphQL API) không thuộc blocked_sources.",
+    "Mọi dòng của excerpt có nguyên văn trong comment.",
+    "Đã chọn dòng fa=0; fa=1 là 3163.24/112.75. Linux; nguồn không ghi phiên bản ROCm hay công suất."
+  ]
+}

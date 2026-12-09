@@ -1,0 +1,90 @@
+{
+  "id": "amd-rx-7900-xtx",
+  "vendor": "amd",
+  "name": "AMD Radeon RX 7900 XTX",
+  "kind": "discrete_gpu",
+  "status": "provisional",
+  "fields": {
+    "memory_gb": {
+      "value": 24,
+      "unit": "GB",
+      "method": "vendor_spec",
+      "status": "provisional",
+      "sources": [
+        {
+          "url": "https://www.amd.com/en/products/graphics/desktops/radeon/7000-series/amd-radeon-rx-7900xtx.html",
+          "retrieved_at": "2026-12-09",
+          "excerpt": "Max Memory Size 24 GB"
+        }
+      ]
+    },
+    "memory_type": {
+      "value": "GDDR6",
+      "method": "vendor_spec",
+      "status": "provisional",
+      "sources": [
+        {
+          "url": "https://www.amd.com/en/products/graphics/desktops/radeon/7000-series/amd-radeon-rx-7900xtx.html",
+          "retrieved_at": "2026-12-09",
+          "excerpt": "Memory Type GDDR6"
+        }
+      ]
+    },
+    "memory_bus_bits": {
+      "value": 384,
+      "unit": "bit",
+      "method": "vendor_spec",
+      "status": "provisional",
+      "note": "Trang sản phẩm không ghi bus; lấy từ bảng thông số trong bài partner của AMD.",
+      "sources": [
+        {
+          "url": "https://www.amd.com/en/partner/articles/radeon-rx-7900-series-graphics.html",
+          "retrieved_at": "2026-12-09",
+          "excerpt": "Model | Compute Units | GDDR6 | Game Clock | (GHz) | Boost Clock | 6 | (GHz) | Memory Interface | Infinity Cache | TBP ... AMD Radeon™ RX 7900 XTX | 96 | 24 GB | 2.3 | Up to 2.5 | 384-bit | 96 MB | 355W"
+        }
+      ]
+    },
+    "memory_bandwidth_gbs": {
+      "value": 960,
+      "unit": "GB/s",
+      "method": "vendor_spec",
+      "status": "provisional",
+      "note": "Băng thông bộ nhớ thô (GDDR6). Không dùng 'Effective Memory Bandwidth' (3500 GB/s, tính cả Infinity Cache). Kiểm chéo: 20 Gbps x 384-bit / 8 = 960.",
+      "sources": [
+        {
+          "url": "https://www.amd.com/en/products/graphics/desktops/radeon/7000-series/amd-radeon-rx-7900xtx.html",
+          "retrieved_at": "2026-12-09",
+          "excerpt": "Memory Speed Up to 20 Gbps Max Memory Size 24 GB Memory Type GDDR6 Memory Bandwidth Up to 960 GB/s"
+        }
+      ]
+    },
+    "fp16_tflops_dense": {
+      "value": 123,
+      "unit": "TFLOPS",
+      "method": "vendor_spec",
+      "status": "provisional",
+      "note": "Số 'FP16 Matrix' (dense) do AMD công bố, đỉnh lý thuyết. FP16 Vector là 61.4 TFLOPS.",
+      "sources": [
+        {
+          "url": "https://www.amd.com/en/products/graphics/desktops/radeon/7000-series/amd-radeon-rx-7900xtx.html",
+          "retrieved_at": "2026-12-09",
+          "excerpt": "Peak Half Precision (FP16 Vector) Performance 61.4 TFLOPs Peak Half Precision (FP16 Matrix) Performance 123 TFLOPs"
+        }
+      ]
+    },
+    "tdp_w": {
+      "value": 355,
+      "unit": "W",
+      "method": "vendor_spec",
+      "status": "provisional",
+      "note": "Typical Board Power (TBP) của bản tham chiếu AMD; card đối tác có thể khác.",
+      "sources": [
+        {
+          "url": "https://www.amd.com/en/products/graphics/desktops/radeon/7000-series/amd-radeon-rx-7900xtx.html",
+          "retrieved_at": "2026-12-09",
+          "excerpt": "Typical Board Power (Desktop) 355 W"
+        }
+      ]
+    }
+  }
+}

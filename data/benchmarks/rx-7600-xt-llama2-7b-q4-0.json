@@ -1,0 +1,31 @@
+{
+  "id": "rx-7600-xt-llama2-7b-q4-0",
+  "status": "provisional",
+  "origin": "community_thread",
+  "hardware_id": "amd-rx-7600-xt",
+  "model_ref": "NousResearch/Llama-2-7b-hf (GGUF TheBloke/Llama-2-7B-GGUF llama-2-7b.Q4_0.gguf, theo hướng dẫn của discussion 15021)",
+  "quant": "Q4_0",
+  "runtime": {
+    "name": "llama.cpp",
+    "version": "b6060 (commit 9c35706b)",
+    "flags": "llama-bench -ngl 99, fa 0, backend ROCm"
+  },
+  "settings": {
+    "prompt_tokens": 512,
+    "gen_tokens": 128,
+    "batch": 1,
+    "gpu_layers": 99
+  },
+  "metrics": {
+    "prefill_tokens_per_s": 1099.64,
+    "decode_tokens_per_s": 48.58
+  },
+  "sources": [
+    {
+      "url": "https://github.com/ggml-org/llama.cpp/discussions/15021#discussioncomment-13964669",
+      "title": "Performance of llama.cpp on AMD ROCm (HIP) (comment)",
+      "retrieved_at": "2026-12-09",
+      "excerpt": "# RX 7600 XT\nDevice 0: AMD Radeon RX 7600 XT, gfx1102 (0x1102), VMM: no, Wave Size: 32\n| llama 7B Q4_0                  |   3.56 GiB |     6.74 B | ROCm       |  99 |  0 |           tg128 |         48.58 ± 0.06 |"
+    }
+  ]
+}

@@ -1,0 +1,32 @@
+{
+  "id": "speed-rx-7900-xtx-llama2-7b-q4-0-tg",
+  "kind": "speed",
+  "status": "verified",
+  "note": "Ca đo thật (RX 7900 XTX, llama.cpp ROCm build b6118, không FA), từ discussion 15021. Đo bằng llama-bench tg 128 từ cache rỗng nên context_tokens = 64 (trung bình). Tốc độ dự đoán dùng fit a, b_s leave-one-out theo (runtime, build, hãng + loại phần cứng, quant). Người duyệt nâng lên verified: nghia203, 2026-12-09.",
+  "input": {
+    "model": {
+      "ref": "NousResearch/Llama-2-7b-hf"
+    },
+    "benchmark_id": "rx-7900-xtx-llama2-7b-q4-0",
+    "hardware_id": "amd-rx-7900-xtx",
+    "runtime": "llama-cpp",
+    "quant": "Q4_0",
+    "kv_dtype": "f16",
+    "context_tokens": 64,
+    "sequences": 1
+  },
+  "expected": {
+    "metric": "decode_tokens_per_s",
+    "value": 128.25,
+    "unit": "tokens/s"
+  },
+  "tolerance_pct": 25,
+  "sources": [
+    {
+      "url": "https://github.com/ggml-org/llama.cpp/discussions/15021#discussioncomment-14045285",
+      "title": "Performance of llama.cpp on AMD ROCm (HIP) (comment)",
+      "retrieved_at": "2026-12-09",
+      "excerpt": "Device 0: AMD Radeon RX 7900 XTX, gfx1100 (0x1100), VMM: no, Wave Size: 32\n| llama 7B Q4_0                  |   3.56 GiB |     6.74 B | ROCm       |  99 |  0 |           tg128 |        128.25 ± 0.24 |"
+    }
+  ]
+}

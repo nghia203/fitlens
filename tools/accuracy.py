@@ -81,12 +81,15 @@ def resolve_bpw(quant: str) -> float:
     raise refmodel.EngineError(f"no bpw entry for quant {quant}")
 
 
-def hardware_kind(hardware_id: str) -> str:
+def hardware_group(hardware_id: str) -> tuple[str, str]:
+    """(vendor, kind): decode speed is fitted per group. Same kind, other vendor is another backend
+    (CUDA vs ROCm, #15013 vs #15021) with another efficiency: ~70% vs ~55-62% of roofline for Q4_0."""
     from common import DATA
     path = DATA / "hardware" / f"{hardware_id}.json"
     if not path.exists():
         raise refmodel.EngineError(f"no hardware profile {hardware_id}")
-    return load_json(path)["kind"]
+    rec = load_json(path)
+    return rec["vendor"], rec["kind"]
 
 
 def same_build(a: dict, b: dict, within: int) -> bool:
@@ -115,10 +118,10 @@ def theil_sen(xs: list[float], ys: list[float]) -> tuple[float, float]:
     return a, statistics.median(y - a * x for x, y in zip(xs, ys))
 
 
-def decode_fit(runtime: dict, kind: str, quant: str, policy: dict, exclude_id: str | None = None) -> dict | None:
+def decode_fit(runtime: dict, group: tuple[str, str], quant: str, policy: dict, exclude_id: str | None = None) -> dict | None:
     """Robust (Theil-Sen) fit of  seconds/token = a * roofline seconds + b_s  over benchmarks of one group.
 
-    Grouped by (runtime, nearby builds, hardware kind, quant): one flat efficiency factor per chip does not
+    Grouped by (runtime, nearby builds, hardware vendor and kind, quant): one flat efficiency factor per chip does not
     hold (llama.cpp 8e672ef, Apple Q4_0: measured/roofline ~0.80 at 68 GB/s, ~0.40 at 800 GB/s), while a fixed
     per-token overhead on top of the roofline fits across chips. Newer builds are faster (Apple M5, c1d0e7a vs
     8e672ef: 10-36%), so only builds within pool_builds_within of each other are pooled.
@@ -136,7 +139,7 @@ def decode_fit(runtime: dict, kind: str, quant: str, policy: dict, exclude_id: s
         if measured is None:
             continue
         try:
-            if hardware_kind(b["hardware_id"]) != kind:
+            if hardware_group(b["hardware_id"]) != group:
                 continue
             model = resolve_model(b["model_ref"])
             bw = resolve_bandwidth(b["hardware_id"])
@@ -161,10 +164,10 @@ def decode_fit_leave_one_out(case: dict, policy: dict) -> dict | None:
     if own is None:
         return None
     try:
-        kind = hardware_kind(own["hardware_id"])
+        group = hardware_group(own["hardware_id"])
     except refmodel.EngineError:
         return None
-    return decode_fit(own["runtime"], kind, own["quant"], policy, exclude_id=own_id)
+    return decode_fit(own["runtime"], group, own["quant"], policy, exclude_id=own_id)
 
 
 def resolve_case_input(case: dict, policy: dict) -> dict:
