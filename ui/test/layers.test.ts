@@ -84,3 +84,19 @@ test("view 4 Gemma 4: full layers show global_head_dim, KV-shared layers say the
   assert.match(layerDetails(d, c, lr, 0, "GB")[0].formula, /2 × num_key_value_heads × head_dim/);
   assert.match(layerDetails(d, c, lr, 30, "GB")[0].formula, /dùng lại K\/V/);
 });
+
+test("view 4 DeepSeek-V4: per-layer compressed formula, totals match formula-deepseek-v4-flash-llamacpp-f16-32k", () => {
+  const g = read("data/golden/formula-deepseek-v4-flash-llamacpp-f16-32k.json");
+  const m = read("data/models/deepseek-ai--deepseek-v4-flash.json");
+  const d: UiData = { ...data, models: [{ id: m.id, status: m.status, attention: m.architecture.attention, fields: m.fields }] };
+  const c: LayerConfig = { model: m.id, quant: "Q8_0", kv: g.input.kv_dtype, ctx: g.input.context_tokens, seq: g.input.sequences };
+  const res = buildLayers(layersInput(d, c));
+  assert.equal(res.kv.typical, g.expected.value);
+  const [csa] = layerDetails(d, c, res, 2, "GB");
+  assert.match(csa.formula, /index_head_dim/);
+  assert.match(csa.formula, /compress_ratios\[2\] = 4/);
+  assert.doesNotMatch(csa.formula, /2 × /);
+  assert.ok(csa.inputs.find((i) => i.name === "compress_ratios[2]")?.sources?.length);
+  const [swa] = layerDetails(d, c, res, 0, "GB");
+  assert.match(swa.formula, /r = compress_ratios\[0\] = 0 \(0: chỉ có cửa sổ trượt\)/);
+});

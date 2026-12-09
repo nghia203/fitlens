@@ -98,6 +98,16 @@ class ParseTests(unittest.TestCase):
                "layer_types": ["linear_attention"] * 3 + ["full_attention"]}
         self.assertEqual(detect_attention(cfg), "hybrid")
 
+    def test_deepseek_v4_is_compressed_not_mqa(self):
+        # DeepSeek-V4: num_key_value_heads 1, but the cache is a raw window + per-layer compressed K, not MQA K+V.
+        cfg = {"model_type": "deepseek_v4", "num_hidden_layers": 3, "hidden_size": 1024, "num_attention_heads": 8,
+               "num_key_value_heads": 1, "head_dim": 512, "sliding_window": 128, "index_head_dim": 128,
+               "compress_ratios": [0, 4, 128, 0], "max_position_embeddings": 4096}
+        self.assertEqual(detect_attention(cfg), "compressed")
+        rec = build_profile("x/y", SHA, cfg, [header(1, 512, 1024, layers=3)], None, SUPPORTED)
+        self.assertEqual(rec["fields"]["compress_ratios"]["value"], [0, 4, 128, 0])
+        self.assertFalse(rec["engine_supported"])  # SUPPORTED here has no "compressed"
+
     def test_dsa_index_head_dim_is_read(self):
         cfg = {"model_type": "deepseek_v32", "num_hidden_layers": 2, "hidden_size": 1024, "num_attention_heads": 8,
                "kv_lora_rank": 512, "qk_rope_head_dim": 64, "index_head_dim": 128, "max_position_embeddings": 4096}
@@ -115,6 +125,15 @@ class ParseTests(unittest.TestCase):
         self.assertFalse(any(is_packed(n, i) for n, i in h[0].items()))
         h = unpack_quantized({"quantization_config": {"quant_method": "gptq", "bits": 4}}, awq)
         self.assertTrue(any(is_packed(n, i) for n, i in h[0].items()))
+
+    def test_deepseek_v4_fp4_experts_unpack(self):
+        # DeepSeek-V4-Flash: Hub counts I8 x2 (I8 283467841536) and has no F8_E8M0 entry for the block scales.
+        dsv4 = [{"l.ffn.experts.0.w1.weight": {"dtype": "I8", "shape": [8, 32]}, "l.ffn.experts.0.w1.scale": {"dtype": "F8_E8M0", "shape": [8, 2]},
+                 "l.attn.wkv.weight": {"dtype": "F8_E4M3", "shape": [4, 64]}, "l.attn.wkv.scale": {"dtype": "F8_E8M0", "shape": [1, 1]}}]
+        h = unpack_quantized({"expert_dtype": "fp4", "quantization_config": {"quant_method": "fp8"}}, dsv4)
+        self.assertEqual(count_params(h)[0], 512 + 256)
+        self.assertFalse(any(is_packed(n, i) for n, i in h[0].items()))
+        self.assertEqual(unpack_quantized({"quantization_config": {"quant_method": "fp8"}}, dsv4), dsv4)  # no expert_dtype: untouched
 
     def test_qwen3_next_layer_types_derived_from_interval(self):
         tc = {"model_type": "qwen3_next", "num_hidden_layers": 8, "hidden_size": 1024, "num_attention_heads": 8,

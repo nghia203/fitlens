@@ -113,6 +113,7 @@ function gdnStateBytes(m: ModelShape): number {
 function planGroups(m: ModelShape, kvDtype: KvDtype, requestedBlockSize: number): Plan {
   if (!VLLM_KV_DTYPES.includes(kvDtype)) throw new EngineError(`vLLM KV cache dtype must be one of ${VLLM_KV_DTYPES.join(", ")}`);
   if (m.attention === "mla" && kvDtype === "fp8") throw new EngineError("vLLM fp8 MLA cache (fp8_ds_mla) layout is not modelled");
+  if (m.attention === "compressed") throw new EngineError("DeepSeek-V4 compressed attention (compress_ratios): vLLM KV cache layout not modelled");
   if (m.index_head_dim != null) throw new EngineError("DSA indexer cache: vLLM hybrid KV cache groups not modelled");
   if ((m.num_kv_shared_layers ?? 0) > 0) throw new EngineError("KV-shared layers: vLLM hybrid KV cache groups not modelled");
   const kinds = layerMemory(m, 1, 1, kvDtype).map((l) => l.kind);

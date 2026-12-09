@@ -91,6 +91,9 @@ def qwen3_next_layer_types(n_layers: int, interval: int) -> list[str]:
 
 
 def detect_attention(tc: dict) -> str:
+    # DeepSeek-V4: 1 KV head, but K-only caches of a raw window + per-layer compressed entries, not MQA.
+    if tc.get("compress_ratios"):
+        return "compressed"
     if tc.get("kv_lora_rank") is not None:
         return "mla"
     if any(("sliding" in str(t)) or ("linear" in str(t)) for t in tc.get("layer_types") or []):
@@ -145,6 +148,9 @@ def tensor_params(name: str, info: dict) -> int:
 #     weight_scale_2 and input_scale (F32 per-tensor) are scales, not parameters. FP8 layers in the same repo keep
 #     F8 *.weight (1 per element) with F32 weight_scale/input_scale.
 #   awq (AutoAWQ GEMM): I32 *.qweight packs 32 // bits values per element; qzeros and scales are not parameters.
+#   fp8 + expert_dtype fp4 (DeepSeek-V4): I8 *.weight holds two FP4 E2M1 values per byte (inference/model.py: weight
+#     [out, in//2] float4_e2m1fn_x2); every *.scale is the F8_E8M0 block scale of its *.weight. The Hub API counts I8 x2
+#     and leaves the E8M0 scales out.
 # This matches the per-dtype counts the Hub API reports for these repos.
 def unpack_quantized(cfg: dict, headers: list[dict]) -> list[dict]:
     """Headers rewritten so element count = parameter count for known formats (dtype renamed, scales dropped)."""
@@ -152,6 +158,8 @@ def unpack_quantized(cfg: dict, headers: list[dict]) -> list[dict]:
     method = q.get("quant_method")
     if method == "modelopt":
         pack, suffix, drop = {"U8": 2}, "weight", {"weight_scale", "weight_scale_2", "input_scale"}
+    elif method == "fp8" and (q.get("expert_dtype") or cfg.get("expert_dtype") or text_config(cfg).get("expert_dtype")) == "fp4":
+        pack, suffix, drop = {"I8": 2}, "weight", {"scale"}
     elif method == "awq" and q.get("bits") in (2, 4, 8):
         pack, suffix, drop = {"I32": 32 // q["bits"]}, "qweight", {"qzeros", "scales"}
     else:
@@ -282,7 +290,7 @@ def build_profile(repo: str, sha: str, cfg: dict, headers: list[dict], api_total
                      ("num_attention_heads", "num_attention_heads"), ("vocab_size", "vocab_size"),
                      ("torch_dtype", "torch_dtype"), ("tie_word_embeddings", "tie_word_embeddings"),
                      ("kv_lora_rank", "kv_lora_rank"), ("qk_rope_head_dim", "qk_rope_head_dim"),
-                     ("index_head_dim", "index_head_dim"),
+                     ("index_head_dim", "index_head_dim"), ("compress_ratios", "compress_ratios"),
                      # Gated DeltaNet (linear_attention layers): sizes of the fixed per-sequence recurrent state.
                      ("linear_conv_kernel_dim", "linear_conv_kernel_dim"), ("linear_num_key_heads", "linear_num_key_heads"),
                      ("linear_key_head_dim", "linear_key_head_dim"), ("linear_num_value_heads", "linear_num_value_heads"),

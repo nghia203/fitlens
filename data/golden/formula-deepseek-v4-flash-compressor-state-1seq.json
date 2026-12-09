@@ -1,0 +1,94 @@
+{
+  "id": "formula-deepseek-v4-flash-compressor-state-1seq",
+  "kind": "formula",
+  "status": "provisional",
+  "note": "Trạng thái compressor cố định mỗi chuỗi của DeepSeek-V4-Flash trong llama.cpp (llama_dsv4_comp_state): mỗi layer sở hữu 2 tensor f32 (kv, score) cỡ n_embd_state x state_size x n_stream*(1 + n_rs_seq); 1 chuỗi, n_rs_seq = 0. CSA (tỷ lệ 4, có overlap): state_size 2*4 = 8, n_embd_state 2*512 = 1024 -> 2 x 1024 x 8 x 4 = 65536 byte; indexer (lid, chỉ layer tỷ lệ 4): state_size 8, n_embd_state 2*128 = 256 -> 2 x 256 x 8 x 4 = 16384 byte; HCA (tỷ lệ 128, không overlap): state_size 128, n_embd_state 512 -> 2 x 512 x 128 x 4 = 524288 byte. 21 layer CSA x (65536 + 16384) = 1720320; 20 layer HCA x 524288 = 10485760; tổng 12206080 byte. Layer tỷ lệ 0 không có state.",
+  "input": {
+    "model": {
+      "attention": "compressed",
+      "num_hidden_layers": 43,
+      "num_attention_heads": 64,
+      "num_key_value_heads": 1,
+      "head_dim": 512,
+      "sliding_window": 128,
+      "index_head_dim": 128,
+      "compress_ratios": [
+        0,
+        0,
+        4,
+        128,
+        4,
+        128,
+        4,
+        128,
+        4,
+        128,
+        4,
+        128,
+        4,
+        128,
+        4,
+        128,
+        4,
+        128,
+        4,
+        128,
+        4,
+        128,
+        4,
+        128,
+        4,
+        128,
+        4,
+        128,
+        4,
+        128,
+        4,
+        128,
+        4,
+        128,
+        4,
+        128,
+        4,
+        128,
+        4,
+        128,
+        4,
+        128,
+        4,
+        0
+      ]
+    },
+    "kv_dtype": "f16",
+    "context_tokens": 32768,
+    "sequences": 1
+  },
+  "expected": {
+    "metric": "recurrent_state_bytes",
+    "value": 12206080,
+    "unit": "bytes"
+  },
+  "tolerance_pct": 0.01,
+  "sources": [
+    {
+      "url": "https://huggingface.co/deepseek-ai/DeepSeek-V4-Flash/blob/60d8d70770c6776ff598c94bb586a859a38244f1/config.json",
+      "retrieved_at": "2026-12-09",
+      "excerpt": "\"head_dim\": 512, \"index_head_dim\": 128, \"num_hidden_layers\": 43, \"num_key_value_heads\": 1, \"num_nextn_predict_layers\": 1, \"sliding_window\": 128, \"compress_ratios\": [0, 0, 4, 128, 4, 128, ..., 4, 128, 4, 0]"
+    },
+    {
+      "url": "https://github.com/ggml-org/llama.cpp/blob/d2640767401fd480bd939b18209b460b57a648a4/src/llama-kv-cache-dsv4.cpp",
+      "retrieved_at": "2026-12-09",
+      "excerpt": "L989 n_planes = n_stream*(1 + n_rs_seq); kv = ggml_new_tensor_3d(ctx, GGML_TYPE_F32, n_embd_state, state_size, n_planes); score = same shape"
+    },
+    {
+      "url": "https://github.com/ggml-org/llama.cpp/blob/d2640767401fd480bd939b18209b460b57a648a4/src/llama-kv-cache-dsv4.cpp",
+      "retrieved_at": "2026-12-09",
+      "excerpt": "L1400 csa_state_size = 2*ratio_csa; csa_state_embd = 2*n_embd_head_k(); hca_state(..., ratio_hca, ratio_hca, n_embd_head_k()); lid_state(..., DSV4_CSA_RATIO, 2*DSV4_CSA_RATIO, 2*indexer_head_size)"
+    },
+    {
+      "url": "https://huggingface.co/deepseek-ai/DeepSeek-V4-Flash/blob/60d8d70770c6776ff598c94bb586a859a38244f1/inference/model.py",
+      "retrieved_at": "2026-12-09",
+      "excerpt": "self.register_buffer(\"kv_state\", torch.zeros(args.max_batch_size, coff * compress_ratio, coff * self.head_dim, dtype=torch.float32)); self.register_buffer(\"score_state\", ...)"
+    }
+  ]
+}

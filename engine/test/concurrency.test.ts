@@ -106,3 +106,10 @@ test("simulateConcurrency refuses hybrid allocator layouts and llama.cpp dtypes"
   assert.throws(() => simulateConcurrency({ ...base, model: mla, kvDtype: "fp8" }), EngineError);
   assert.throws(() => simulateConcurrency({ ...base, model: { ...mla, index_head_dim: 128 }, kvDtype: "bf16" }), EngineError);
 });
+
+test("simulateConcurrency refuses DeepSeek-V4 compressed attention", () => {
+  assert.throws(() => simulateConcurrency({
+    model: { attention: "compressed", num_hidden_layers: 2, head_dim: 512, sliding_window: 128, compress_ratios: [0, 128], params_total: 1e9 },
+    weightBpw: 16, kvDtype: "bf16", memoryGb: 80, gpuMemoryUtilization: 0.9, users: 1, promptTokens: 10, outputTokens: 10, relErr: 0,
+  }), /compressed attention/);
+});

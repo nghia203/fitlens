@@ -21,6 +21,12 @@ Formulas follow the proposal ("Mô hình tính toán"):
     (tied: + a second copy of the embedding unless the output is on the CPU)
   Gated DeltaNet recurrent state (llama.cpp, f32, one slot per sequence, any context length):
     per linear layer = 4 bytes * [ (conv_kernel - 1) * (v_heads*v_dim + 2*k_heads*k_dim) + k_dim * v_heads*v_dim ]
+  DeepSeek-V4 (attention "compressed", llama.cpp llama_kv_cache_dsv4 @d264076), K-only caches, one per sequence:
+    every layer: raw window of GGML_PAD(min(T, sliding_window + n_ubatch 512), 256) cells x head_dim
+    ratio r in compress_ratios (4 or 128): + GGML_PAD(max(1, ceil(T / r)), 256) cells x head_dim
+    ratio 4 also: the same number of indexer-key cells x index_head_dim
+    compressor state (f32, any context): 2 buffers (kv, score) of rows x width;
+      r=4: 8 x 2*head_dim and indexer 8 x 2*index_head_dim; r=128: 128 x head_dim
   vLLM paged KV pool (e9316b5, full-attention-only models: one KV cache group):
     pool = ceil(memory * gpu_memory_utilization) - weights   (activations / CUDA graphs not modelled)
     block bytes = layers * block_size * kv_heads * (head + head_v) * dtype   (MLA: 1 head of 576, head_v = 0)
@@ -139,6 +145,40 @@ def indexer_key_bytes(model: dict, indexer_dtype: str) -> float:
     return dim * KV_BYTES[indexer_dtype]
 
 
+def _pad256(n: int) -> int:
+    return -(-n // 256) * 256
+
+
+def _dsv4_layers(model: dict, context_tokens: int, sequences: int, kv_dtype: str, indexer_dtype: str) -> list[dict]:
+    """DeepSeek-V4 per-layer memory (see module docstring); MTP entries past num_hidden_layers are ignored."""
+    for key in ("head_dim", "sliding_window", "compress_ratios"):
+        if model.get(key) is None:
+            raise EngineError(f"compressed attention needs {key}")
+    layers = int(model["num_hidden_layers"])
+    ratios = model["compress_ratios"]
+    if len(ratios) < layers:
+        raise EngineError("compress_ratios shorter than num_hidden_layers")
+    width = model["head_dim"]
+    window_cells = _pad256(min(context_tokens, model["sliding_window"] + 512))  # llama.cpp default n_ubatch
+    out = []
+    for i, ratio in enumerate(ratios[:layers]):
+        if ratio not in (0, 4, 128):
+            raise EngineError(f"compress ratio {ratio} not in llama.cpp's 0 / 4 / 128")
+        comp_cells = _pad256(max(1, -(-context_tokens // ratio))) if ratio else 0
+        per_seq = (window_cells + comp_cells) * width * KV_BYTES[kv_dtype]
+        state = 0
+        if ratio == 4:
+            if model.get("index_head_dim") is None:
+                raise EngineError("ratio-4 layers need index_head_dim")
+            per_seq += comp_cells * indexer_key_bytes(model, indexer_dtype)
+            state = 2 * 4 * (8 * 2 * width + 8 * 2 * model["index_head_dim"])
+        elif ratio == 128:
+            state = 2 * 4 * 128 * width
+        out.append({"index": i, "kind": "full" if ratio else "sliding", "tokens_cached": window_cells + comp_cells,
+                    "kv_cache_bytes": float(per_seq * sequences), "recurrent_state_bytes": float(state * max(1, sequences))})
+    return out
+
+
 def kv_cache_bytes(model: dict, context_tokens: int, sequences: int = 1, kv_dtype: str = "f16",
                    indexer_dtype: str | None = None) -> float:
     return sum(l["kv_cache_bytes"] for l in layer_memory(model, context_tokens, sequences, kv_dtype, indexer_dtype))
@@ -157,7 +197,10 @@ def gguf_params(model: dict, include_mtp: bool = False) -> float:
 
 
 def recurrent_state_bytes(model: dict, sequences: int = 1) -> float:
-    """Fixed-size Gated DeltaNet state of all linear_attention layers, as llama.cpp allocates it (f32)."""
+    """Fixed-size Gated DeltaNet state of all linear_attention layers, as llama.cpp allocates it (f32).
+    DeepSeek-V4: the compressor state of every compressed layer instead."""
+    if model.get("attention") == "compressed":
+        return sum(l["recurrent_state_bytes"] for l in _dsv4_layers(model, 1, sequences, "f16", "f16"))
     linear_layers = _layer_kinds(model).count("linear")
     if not linear_layers:
         return 0.0
@@ -179,6 +222,8 @@ def layer_memory(model: dict, context_tokens: int, sequences: int = 1, kv_dtype:
     recurrent_state_bytes is None on linear layers when the Gated DeltaNet sizes are missing."""
     if kv_dtype not in KV_BYTES:
         raise EngineError(f"unknown kv dtype {kv_dtype!r}")
+    if model.get("attention") == "compressed":
+        return _dsv4_layers(model, context_tokens, sequences, kv_dtype, indexer_dtype or kv_dtype)
     kinds = _layer_kinds(model)
     owns = _owns_kv(model)
     index_bytes = indexer_key_bytes(model, indexer_dtype or kv_dtype)
@@ -311,6 +356,8 @@ def vllm_concurrency(model: dict, weight_bpw: float, kv_dtype: str, memory_gb: f
     if kv_dtype not in VLLM_KV_BYTES:
         raise EngineError(f"vLLM kv dtype {kv_dtype!r} not modelled")
     attn = model.get("attention", "gqa")
+    if attn == "compressed":
+        raise EngineError("DeepSeek-V4 compressed attention: vLLM cache layout not modelled")
     if attn == "mla" and kv_dtype == "fp8":
         raise EngineError("fp8_ds_mla layout not modelled")
     if model.get("index_head_dim") is not None or (model.get("num_kv_shared_layers") or 0) > 0:

@@ -1,0 +1,55 @@
+{
+  "id": "formula-layer-kv-compressed-csa",
+  "kind": "formula",
+  "status": "provisional",
+  "note": "Bộ nhớ của MỘT layer tỷ lệ nén 4 (layer_index 1) trong cấu hình tổng hợp 4 layer, compress_ratios [0, 4, 128, 4], head_dim 512, 1 KV head, cửa sổ 128, index_head_dim 128; 300 token, 2 chuỗi, f16, n_ubatch 512. Cửa sổ thô: GGML_PAD(min(300, 128 + 512), 256) = 512 ô x 512 x 2 = 524288; cache nén: GGML_PAD(max(1, ceil(300/4) = 75), 256) = 256 ô x 512 x 2 = 262144; indexer: 256 ô x 128 x 2 = 65536. Mỗi chuỗi 851968; 2 chuỗi (mỗi chuỗi một stream riêng) = 1703936 byte. Đối chiếu: layer 0 (tỷ lệ 0) = 2 x 524288 = 1048576; layer 2 (tỷ lệ 128, ceil(300/128) = 3 -> 256 ô) = 2 x (524288 + 262144) = 1572864.",
+  "input": {
+    "model": {
+      "attention": "compressed",
+      "num_hidden_layers": 4,
+      "num_attention_heads": 8,
+      "num_key_value_heads": 1,
+      "head_dim": 512,
+      "sliding_window": 128,
+      "index_head_dim": 128,
+      "compress_ratios": [
+        0,
+        4,
+        128,
+        4
+      ]
+    },
+    "layer_index": 1,
+    "kv_dtype": "f16",
+    "context_tokens": 300,
+    "sequences": 2
+  },
+  "expected": {
+    "metric": "layer_kv_cache_bytes",
+    "value": 1703936,
+    "unit": "bytes"
+  },
+  "tolerance_pct": 0.01,
+  "sources": [
+    {
+      "url": "https://github.com/ggml-org/llama.cpp/blob/d2640767401fd480bd939b18209b460b57a648a4/src/llama-kv-cache-dsv4.cpp",
+      "retrieved_at": "2026-12-09",
+      "excerpt": "L28 return std::max<uint32_t>(1, (kv_size + ratio - 1)/ratio); L1273 kv_raw = llama_kv_cache_iswa(..., unified_raw, kv_size, n_seq_max, n_ubatch, ...); L1377 kv_csa = llama_kv_cache(..., GGML_PAD(dsv4_comp_size(kv_size, ratio_csa), 256u), n_seq_max, ...); kv_hca, kv_lid likewise"
+    },
+    {
+      "url": "https://github.com/ggml-org/llama.cpp/blob/d2640767401fd480bd939b18209b460b57a648a4/src/llama-kv-cache-dsv4.cpp",
+      "retrieved_at": "2026-12-09",
+      "excerpt": "L906 dsv4_make_k_only: K-only storage; hparams_lid: n_head_kv_arr = 1, n_embd_head_k_full = indexer_head_size; filter_lid = !is_v41 && filter_csa(il)"
+    },
+    {
+      "url": "https://github.com/ggml-org/llama.cpp/blob/d2640767401fd480bd939b18209b460b57a648a4/src/llama-kv-cache-iswa.cpp",
+      "retrieved_at": "2026-12-09",
+      "excerpt": "L73 uint32_t size_swa = GGML_PAD(std::min(size_base, hparams.n_swa*(unified ? n_seq_max : 1) + n_ubatch), 256);"
+    },
+    {
+      "url": "https://github.com/ggml-org/llama.cpp/blob/d2640767401fd480bd939b18209b460b57a648a4/src/llama-kv-cache.cpp",
+      "retrieved_at": "2026-12-09",
+      "excerpt": "L230 const bool has_v = !is_mla; L233 ggml_tensor * k = has_k ? ggml_new_tensor_3d(ctx, type_k, n_embd_k_gqa, kv_size, n_stream) : nullptr;"
+    }
+  ]
+}

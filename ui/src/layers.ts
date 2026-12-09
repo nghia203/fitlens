@@ -84,7 +84,22 @@ export function layerDetails(d: UiData, c: LayerConfig, r: LayersResult, index: 
   const nShared = Number(m.fields.num_kv_shared_layers?.value ?? 0);
   const shared = nShared > 0 && index >= r.layers.length - nShared;
 
-  const kv: Detail = l.kind === "linear"
+  // DeepSeek-V4: engine dsv4Layers (llama.cpp llama_kv_cache_dsv4), one K-only latent vector per cell.
+  const ratio = (m.fields.compress_ratios?.value as number[] | undefined)?.[index];
+  const v4: Detail[] = m.attention !== "compressed" ? [] : [{
+    title: `KV cache của layer ${index}: ${fmtSpan(l.kv, unit)}`,
+    formula: `kv = (pad256(min(context, sliding_window + 512)) + pad256(ceil(context / r))) × head_dim × bytes(kv_dtype) × sequences`
+      + `${ratio === 4 ? " + pad256(ceil(context / 4)) × index_head_dim × bytes(kv_dtype) × sequences" : ""}; r = compress_ratios[${index}] = ${ratio}`
+      + `${ratio ? "" : " (0: chỉ có cửa sổ trượt)"}; ô cache = ${l.tokens}`,
+    inputs: [{ name: `compress_ratios[${index}]`, value: String(ratio), status: m.fields.compress_ratios?.status, sources: m.fields.compress_ratios?.sources },
+      ...fields("head_dim", "sliding_window", ...(ratio === 4 ? ["index_head_dim"] : [])),
+      { name: "kv_dtype", value: c.kv, note: "byte/phần tử theo engine KV_BYTES (định dạng khối llama.cpp)" },
+      { name: "context_tokens", value: String(c.ctx) }, ...run],
+    note: "Mỗi ô giữ một vector latent dùng chung cho K và V (không nhân 2). llama.cpp làm tròn mỗi cache lên bội của 256 ô; cửa sổ thô = sliding_window + n_ubatch (mặc định 512). "
+      + `Bộ nén giữ thêm trạng thái f32 cố định mỗi chuỗi: ${l.recurrent ? fmtSpan(l.recurrent, unit) : "0"} ở layer này, tính vào phần trạng thái hồi quy.`,
+  }];
+
+  const kv: Detail = v4.length ? v4[0] : l.kind === "linear"
     ? { title: `KV cache của layer ${index}: ${fmtSpan(l.kv, unit)}`, formula: "layer linear_attention không giữ K/V theo token: KV = 0",
         inputs: type }
     : shared
