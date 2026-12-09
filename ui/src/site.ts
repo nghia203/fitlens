@@ -35,10 +35,10 @@ if (typeof document !== "undefined") {
   }
   const nav = document.createElement("nav");
   nav.setAttribute("aria-label", "Các view");
-  const links = PAGES.map(([href, title]) => {
+  const links = PAGES.map(([href, title, label]) => {
     const a = Object.assign(document.createElement("a"), { href, title });
     a.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${ICONS[href] ?? ""}"/></svg><span class="lbl"></span>`;
-    a.querySelector(".lbl")!.textContent = title;
+    a.querySelector(".lbl")!.textContent = label; // the nav gets the short name, the tooltip the full question
     if (href === here) a.setAttribute("aria-current", "page");
     return a;
   });
@@ -46,7 +46,8 @@ if (typeof document !== "undefined") {
   // Brand row with the collapse button; the state is kept per browser.
   const brand = document.createElement("div");
   brand.className = "brand";
-  brand.innerHTML = `<svg class="mark" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5L21 21M8 11h6M11 8v6"/></svg><span class="name">FitLens</span>`;
+  brand.innerHTML = `<a class="home" href="./" aria-label="FitLens, về trang chủ"><svg class="mark" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5L21 21M8 11h6M11 8v6"/></svg><span class="name">FitLens</span></a>`;
+  const homeLink = brand.querySelector<HTMLAnchorElement>("a.home")!;
   const toggle = Object.assign(document.createElement("button"), { type: "button", className: "nav-toggle" });
   const setNav = (collapsed: boolean) => {
     document.body.classList.toggle("nav-collapsed", collapsed);
@@ -60,7 +61,7 @@ if (typeof document !== "undefined") {
   nav.prepend(brand);
   setNav(localStorage.getItem("fitlens:nav") === "collapsed");
   // Views rewrite the URL with replaceState, so read it when a link is about to be used.
-  const refresh = () => links.forEach((a, i) => { const q = carry(stored(), PAGES[i][0]).toString(); a.href = (PAGES[i][0] === "index.html" ? "./" : PAGES[i][0]) + (q ? `?${q}` : ""); });
+  const refresh = () => links.forEach((a, i) => { const q = carry(stored(), PAGES[i][0]).toString(); a.href = (PAGES[i][0] === "index.html" ? "./" : PAGES[i][0]) + (q ? `?${q}` : ""); if (PAGES[i][0] === "index.html") homeLink.href = a.href; });
   for (const ev of ["pointerover", "focusin", "click"]) nav.addEventListener(ev, refresh, { capture: true });
   refresh();
   const copy = Object.assign(document.createElement("button"), { type: "button", className: "copy-link", textContent: "Sao chép liên kết" });

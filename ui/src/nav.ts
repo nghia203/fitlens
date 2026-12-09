@@ -8,9 +8,11 @@ import { TITLE as serve } from "./serve.ts";
 import { TITLE as roofline } from "./roofline.ts";
 import { TITLE as compare } from "./compare.ts";
 
+// [file, the question the page answers (its h1, the card title on home), short name for the nav rail]
 export const PAGES = [
-  ["index.html", "Trang chủ"], ["fit.html", fit], ["curve.html", curve], ["layers.html", layers], ["gpugrid.html", gpugrid],
-  ["matrix.html", matrix], ["serve.html", serve], ["roofline.html", roofline], ["compare.html", compare],
+  ["index.html", "Trang chủ", "Trang chủ"], ["fit.html", fit, "Có vừa không"], ["curve.html", curve, "Context tối đa"], ["layers.html", layers, "Theo từng layer"],
+  ["gpugrid.html", gpugrid, "Nhiều GPU"], ["matrix.html", matrix, "Chọn quant"], ["serve.html", serve, "Phục vụ"], ["roofline.html", roofline, "Tốc độ"],
+  ["compare.html", compare, "So sánh"],
 ] as const;
 
 const SHARED = ["model", "hw", "quant", "kv", "ctx", "seq", "ub", "unit", "theme"];
