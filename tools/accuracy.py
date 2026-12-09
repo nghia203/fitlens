@@ -289,8 +289,9 @@ def main() -> int:
             (REPORTS / "accuracy-baseline.json").write_text(json.dumps(report, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
 
     if not args.quiet:
+        failed = {f.split(":")[0] for f in failures}
         for r in rows:
-            state = "skip " if r["status"] != "verified" else ("ok   " if r["id"] not in " ".join(failures) else "FAIL ")
+            state = "skip " if r["status"] != "verified" else ("FAIL " if r["id"] in failed else "ok   ")
             err = f"{r['error_pct']:.4f}%" if "error_pct" in r else r.get("not_evaluable", "")
             print(f"{state}{r['kind']:<8}{r['id']:<44}{err}")
         print(json.dumps(summary, ensure_ascii=False))

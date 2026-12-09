@@ -73,3 +73,32 @@ class PolicyKeys(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class RenameIsADeletion(unittest.TestCase):
+    def test_renamed_record_reports_the_old_path_deleted(self):
+        import diff_guard
+        with tempfile.TemporaryDirectory() as d:
+            run = lambda *a: subprocess.run(["git", "-c", "user.name=t", "-c", "user.email=t@t", *a], cwd=d, check=True, capture_output=True)
+            run("init", "-q", "-b", "main")
+            Path(d, "data/hardware").mkdir(parents=True)
+            Path(d, "data/hardware/a.json").write_text('{"id": "a", "fields": {"x": {"value": 1}}}\n')
+            run("add", ".")
+            run("commit", "-qm", "a")
+            run("checkout", "-qb", "pr")
+            run("mv", "data/hardware/a.json", "data/hardware/b.json")
+            run("commit", "-qm", "rename")
+            old_root, diff_guard.ROOT = diff_guard.ROOT, Path(d)
+            try:
+                files = dict(diff_guard.changed("main"))
+            finally:
+                diff_guard.ROOT = old_root
+        self.assertEqual(files.get("data/hardware/a.json"), "D")
+
+
+class IndependentSources(unittest.TestCase):
+    def test_two_pages_of_one_vendor_are_not_independent(self):
+        from promote import independent_sources
+        src = lambda *urls: {"method": "vendor_spec", "sources": [{"url": u} for u in urls]}
+        self.assertFalse(independent_sources(src("https://www.apple.com/a", "https://support.apple.com/b")))
+        self.assertTrue(independent_sources(src("https://www.apple.com/a", "https://www.anandtech.com/b")))

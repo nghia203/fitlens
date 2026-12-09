@@ -23,8 +23,10 @@ from common import ROOT, dataset_of, load_json, load_policy, sourced_fields, ver
 def independent_sources(field: dict) -> bool:
     if field.get("method") == "measured":
         return True
-    hosts = {urlparse(s["url"]).hostname for s in field.get("sources", [])}
-    return len(hosts) >= 2
+    # Compare sites, not hosts: www.apple.com and support.apple.com are one vendor.
+    # shortcut: last two labels only, wrong for suffixes like .co.uk; upgrade if a source uses one.
+    sites = {".".join((urlparse(s["url"]).hostname or "").split(".")[-2:]) for s in field.get("sources", [])}
+    return len(sites) >= 2
 
 
 def main() -> int:
