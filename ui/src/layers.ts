@@ -16,7 +16,8 @@ export const KIND_LETTER: Record<LayerKind, string> = { full: "F", sliding: "S",
 
 export type LayerConfig = Omit<Config, "hw">;
 export interface LayersInput { model: ModelShape; weightBpw: number; kvDtype: KvDtype; contextTokens: number; sequences: number; nUbatch?: number; relErr: RelErr }
-export interface Layer { index: number; kind: LayerKind; tokens: number; kv: Range; recurrent: Range | null }
+// ratio: DeepSeek-V4 compress ratio of the layer (0 = sliding window only); undefined for other attention kinds.
+export interface Layer { index: number; kind: LayerKind; tokens: number; kv: Range; recurrent: Range | null; ratio?: number }
 export interface LayersResult { layers: Layer[]; weights: Range; kv: Range; recurrent: Range | null; max: number }
 
 // Indexer dtype is left at the engine default (= kv dtype), as in engine/src/fit.ts used by the other views.
@@ -24,6 +25,7 @@ export function buildLayers(i: LayersInput): LayersResult {
   const range = (v: number, part: Part) => asRange(v, errFor(i.relErr, part));
   const layers = layerMemory(i.model, i.contextTokens, i.sequences, i.kvDtype, i.kvDtype, i.nUbatch).map((l) => ({
     index: l.index, kind: l.kind, tokens: l.tokens_cached, kv: range(l.kv_cache_bytes, "kv"),
+    ratio: i.model.attention === "compressed" ? i.model.compress_ratios?.[l.index] : undefined,
     recurrent: l.recurrent_state_bytes == null ? null : range(l.recurrent_state_bytes, "recurrent"),
   }));
   let rec: Range | null = null;
@@ -46,7 +48,7 @@ export function layersInput(d: UiData, c: LayerConfig): LayersInput {
   const q = d.quants.find((x) => x.id === c.quant);
   if (!m || !q) throw new Error("cấu hình không có trong dữ liệu");
   // shortcut: llama.cpp default -ub, see fitInput.
-  return { model: shapeOf(m), weightBpw: q.entry.value as number, kvDtype: c.kv, contextTokens: c.ctx, sequences: c.seq, nUbatch: LLAMA_DEFAULT_N_UBATCH, relErr: d.relErr.value };
+  return { model: shapeOf(m), weightBpw: q.entry.value as number, kvDtype: c.kv, contextTokens: c.ctx, sequences: c.seq, nUbatch: c.ub ?? LLAMA_DEFAULT_N_UBATCH, relErr: d.relErr.value };
 }
 
 // One layer is orders of magnitude below the model total, so the prefix follows the size.
@@ -108,7 +110,7 @@ export function layerDetails(d: UiData, c: LayerConfig, r: LayersResult, index: 
         formula: "layer nằm trong num_kv_shared_layers layer cuối, dùng lại K/V của layer cùng loại phía trước: KV = 0",
         inputs: [...type, ...fields("num_kv_shared_layers", "num_hidden_layers")] }
     : { title: `KV cache của layer ${index}: ${fmtSpan(l.kv, unit)}`,
-        formula: `kv = ${perToken} × bytes(kv_dtype) × tokens × sequences; tokens = ${l.kind === "sliding" ? "pad256(min(context × sequences, sliding_window × sequences + n_ubatch 512)) / sequences (llama.cpp)" : "context"} = ${l.tokens}`,
+        formula: `kv = ${perToken} × bytes(kv_dtype) × tokens × sequences; tokens = ${l.kind === "sliding" ? `pad256(min(context × sequences, sliding_window × sequences + n_ubatch ${c.ub ?? LLAMA_DEFAULT_N_UBATCH})) / sequences (llama.cpp)` : "context"} = ${l.tokens}`,
         inputs: [...type, ...fields(...heads, ...(l.kind === "sliding" ? ["sliding_window"] : []), "index_head_dim"),
           { name: "kv_dtype", value: c.kv, note: "byte/phần tử theo engine KV_BYTES (định dạng khối llama.cpp)" },
           { name: "context_tokens", value: String(c.ctx) }, ...run],
@@ -163,8 +165,12 @@ export function isUnverified(d: UiData, c: LayerConfig): boolean {
 }
 
 export function summary(r: LayersResult, unit: Unit, unverified: boolean): string {
-  const count = (["full", "sliding", "linear"] as const)
-    .map((k) => [k, r.layers.filter((l) => l.kind === k).length] as const).filter(([, n]) => n > 0)
-    .map(([k, n]) => `${n} ${KIND_LABEL[k]}`).join(", ");
+  // DeepSeek-V4 layers are not "full attention": name them by compression (CSA = ratio 4 with indexer, HCA = ratio 128).
+  const label = (l: Layer) => l.ratio === undefined ? KIND_LABEL[l.kind] : l.ratio === 0 ? "chỉ cửa sổ trượt (không nén)" : `nén ${l.ratio}${l.ratio === 4 ? " + indexer (CSA)" : " (HCA)"}`;
+  const count = (["full", "sliding", "linear"] as const).flatMap((k) => {
+    const n = new Map<string, number>();
+    for (const l of r.layers) if (l.kind === k) n.set(label(l), (n.get(label(l)) ?? 0) + 1);
+    return [...n].map(([name, c]) => `${c} ${name}`);
+  }).join(", ");
   return `${r.layers.length} layer: ${count}${unverified ? ` — dùng dữ liệu ${UNVERIFIED}` : ""}`;
 }

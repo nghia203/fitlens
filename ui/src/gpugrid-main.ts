@@ -1,5 +1,5 @@
 import type { KvDtype } from "../../engine/src/memory.ts";
-import { clampContext, UNVERIFIED, type Detail, type UiData, type Unit, renderWarning, warnTag } from "./fitbar.ts";
+import { parseUb, clampContext, UNVERIFIED, type Detail, type UiData, type Unit, renderWarning, warnTag } from "./fitbar.ts";
 import { cellDetails, cellText, gridInput, summary, TITLE, type GridConfig, type GridResult, type PartKey } from "./gpugrid.ts";
 import { applyTheme, type ThemeName } from "./theme.ts";
 
@@ -49,6 +49,7 @@ const cfg: GridConfig = {
   kv: pick("kv", ["f16", ...kvDtypes]) as KvDtype,
   ctx: Number(q.get("ctx")) > 0 ? Math.floor(Number(q.get("ctx"))) : 8192,
   seq: Number(q.get("seq")) > 0 ? Math.floor(Number(q.get("seq"))) : 1,
+  ub: parseUb(q),
   gpus: gpus.length ? gpus : [hwIds[0]],
   ts: parseList(q.get("ts")),
   // llama.cpp convention: any ngl above n_layer offloads every layer and the output.
@@ -75,7 +76,7 @@ const select = (id: string, opts: { id: string; label: string }[], value: string
 select("model", data.models.map((m) => ({ id: m.id, label: m.id + tag(m.status) + warnTag(m) })), cfg.model, (v) => { cfg.model = v; sel = null; update(); });
 select("quant", data.quants.map((x) => ({ id: x.id, label: `${x.id} (${x.entry.value} bpw)` + tag(x.entry.status) })), cfg.quant, (v) => { cfg.quant = v; update(); });
 select("kv", kvDtypes.map((k) => ({ id: k, label: k })), cfg.kv, (v) => { cfg.kv = v as KvDtype; update(); });
-for (const k of ["ctx", "seq"] as const) {
+for (const k of ["ctx", "seq", "ub"] as const) {
   const i = $(k) as HTMLInputElement;
   i.value = String(cfg[k]);
   i.onchange = () => { if (Number(i.value) >= 1) { cfg[k] = Math.floor(Number(i.value)); update(); } };
@@ -107,7 +108,7 @@ function drawGpus() {
 drawGpus();
 
 function syncUrl() {
-  const p = new URLSearchParams({ model: cfg.model, quant: cfg.quant, kv: cfg.kv, ctx: String(cfg.ctx), seq: String(cfg.seq),
+  const p = new URLSearchParams({ model: cfg.model, quant: cfg.quant, kv: cfg.kv, ctx: String(cfg.ctx), seq: String(cfg.seq), ub: String(cfg.ub),
     gpus: cfg.gpus.join(","), ngl: String(cfg.ngl), unit, theme });
   if (cfg.ts) p.set("ts", cfg.ts.join(","));
   if (cfg.ram != null) p.set("ram", String(cfg.ram));

@@ -24,7 +24,9 @@ export interface UiData {
   decodeFits?: DecodeFitRec[]; speedRelErr?: SpeedRelErr | null;
 }
 
-export interface Config { model: string; hw: string; quant: string; kv: KvDtype; ctx: number; seq: number }
+// ub = llama.cpp -ub (n_ubatch): sizes the padded sliding-window cache; absent = llama.cpp's default (512).
+export interface Config { model: string; hw: string; quant: string; kv: KvDtype; ctx: number; seq: number; ub?: number }
+export const parseUb = (q: URLSearchParams): number => (Number(q.get("ub")) >= 1 ? Math.floor(Number(q.get("ub"))) : LLAMA_DEFAULT_N_UBATCH);
 export type Unit = "GB" | "GiB";
 
 export interface Input { name: string; value: string; status?: string; sources?: Source[]; note?: string }
@@ -72,7 +74,6 @@ export function shapeOf(m: ModelRec): ModelShape {
   return { ...v, attention: m.attention } as ModelShape;
 }
 
-// shortcut: llama.cpp's default -ub (n_ubatch 512) for its padded SWA cache; the UI has no -ub control yet, add one to Config when it does.
 export function fitInput(d: UiData, c: Config): FitInput {
   const m = d.models.find((x) => x.id === c.model);
   const h = d.hardware.find((x) => x.id === c.hw);
@@ -84,7 +85,7 @@ export function fitInput(d: UiData, c: Config): FitInput {
     kvDtype: c.kv,
     contextTokens: c.ctx,
     sequences: c.seq,
-    nUbatch: LLAMA_DEFAULT_N_UBATCH,
+    nUbatch: c.ub ?? LLAMA_DEFAULT_N_UBATCH,
     memoryGb: h.fields.memory_gb.value as number,
     gpuMemoryFraction: h.fields.gpu_memory_fraction_default?.value as number | undefined,
     relErr: d.relErr.value,
@@ -159,7 +160,7 @@ export function memoryDetails(d: UiData, c: Omit<Config, "hw">, hasRecurrent: bo
       title: "KV cache",
       formula: m.attention === "mla"
         ? "kvCacheBytes = Σ_layer (kv_lora_rank + qk_rope_head_dim) × bytes(kv_dtype) × tokens × sequences"
-        : "kvCacheBytes = Σ_layer 2 × n_kv_heads × head_dim × bytes(kv_dtype) × tokens_layer × sequences; tokens_layer = min(context, sliding_window) với layer sliding; llama.cpp cấp cho cả nhóm sliding pad256(min(context × sequences, sliding_window × sequences + n_ubatch)) ô (n_ubatch mặc định 512)"
+        : "kvCacheBytes = Σ_layer 2 × n_kv_heads × head_dim × bytes(kv_dtype) × tokens_layer × sequences; tokens_layer = min(context, sliding_window) với layer sliding; llama.cpp cấp cho cả nhóm sliding pad256(min(context × sequences, sliding_window × sequences + n_ubatch)) ô (n_ubatch = ô -ub, mặc định 512)"
           + (m.fields.global_head_dim ? "; layer full dùng head_dim = global_head_dim, n_kv_heads = num_global_key_value_heads khi attention_k_eq_v" : "")
           + (m.fields.num_kv_shared_layers?.value ? "; num_kv_shared_layers layer cuối dùng lại KV của layer trước: 0" : ""),
       inputs: [

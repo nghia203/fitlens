@@ -29,3 +29,7 @@ test("gpu grid: hw becomes gpus and back", () => {
   assert.equal(carry(q("gpus=h1,h2"), "gpugrid.html").get("gpus"), "h1,h2");
   assert.equal(carry(q("gpus=h1,h2"), "index.html").get("hw"), "h1");
 });
+
+test("-ub is carried between views", () => {
+  assert.equal(carry(new URLSearchParams("model=m&ub=1024&junk=1"), "layers.html").get("ub"), "1024");
+});
