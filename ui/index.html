@@ -18,7 +18,7 @@
     .hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr); gap: 2.5rem; align-items: center; padding: 2.5rem 0 1rem; }
     .hero h1 { font-size: clamp(2.2rem, 4.4vw, 3.4rem); line-height: 1.06; letter-spacing: -.03em; font-weight: 800; margin: 0 0 1.1rem; }
     .hero { position: relative; }
-    .hero::before { content: ""; position: absolute; inset: -2rem -3rem -1rem; z-index: -1; pointer-events: none;
+    .hero::before { content: ""; position: absolute; inset: -2rem 0 -1rem; z-index: -1; pointer-events: none;
       background: radial-gradient(circle, var(--c-rule) 1px, transparent 1.4px) 0 0 / 22px 22px;
       -webkit-mask-image: radial-gradient(ellipse at 70% 40%, #000 20%, transparent 72%); mask-image: radial-gradient(ellipse at 70% 40%, #000 20%, transparent 72%); }
     .hero h1 em { font-style: normal; color: var(--c-accent); }
@@ -90,13 +90,13 @@
       @keyframes rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
       .hero > * { animation: rise .6s cubic-bezier(.2,.7,.2,1) backwards; } /* backwards, not both: a kept transform would become the containing block of the picker sheet (position: fixed) inside the frame */ .hero > .frame { animation-delay: .12s; }
     }
-    @media (max-width: 900px) {
+    /* The rail takes 15.5rem, so the two-column hero needs a wide window: stack it below 1180px. */
+    @media (max-width: 1180px) {
       .hero { grid-template-columns: minmax(0, 1fr); gap: 1.8rem; }
-      .hero::before { inset: -1rem 0 0; }
       ul#stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       #stats li:nth-child(3) { border-left: none; padding-left: 0; } #stats li:nth-child(n+3) { border-top: 1px solid var(--c-rule); }
-      .btn { min-height: 44px; }
     }
+    @media (max-width: 900px) { .btn { min-height: 44px; } }
   </style>
 </head>
 <body>

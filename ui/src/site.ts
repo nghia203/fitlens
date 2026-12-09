@@ -77,6 +77,19 @@ if (typeof document !== "undefined") {
   document.body.prepend(nav);
   nav.querySelector("[aria-current]")?.scrollIntoView({ block: "nearest", inline: "center" }); // horizontal strip on narrow screens
 
+  // Wide SVG charts (drawn 800-1000 units across) keep a readable scale: under ~72% of that they scroll sideways instead of shrinking their text
+  // to a few pixels. Views redraw by replacing children, so new charts are wrapped as they appear.
+  const keepScale = () => document.querySelectorAll<SVGSVGElement>("svg[viewBox]").forEach((svg) => {
+    const w = svg.viewBox.baseVal.width;
+    if (w < 500 || svg.closest("nav, .pic, .tip, button") || svg.parentElement?.closest("svg") || svg.parentElement?.classList.contains("scroll-x")) return;
+    svg.style.minWidth = `${Math.round(w * 0.72)}px`;
+    const box = Object.assign(document.createElement("div"), { className: "scroll-x" });
+    svg.replaceWith(box);
+    box.append(svg);
+  });
+  new MutationObserver(keepScale).observe(document.body, { childList: true, subtree: true });
+  keepScale();
+
   // Explanations stay out of the way: an element with class "tip" shows as an ⓘ button (with its data-label, if any)
   // and its content opens on hover, focus or tap. Page-level tips ("tip page") join into one ⓘ next to the title.
   const h1 = document.querySelector("h1");

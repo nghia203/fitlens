@@ -147,6 +147,8 @@ ul#legend, ul#splitlegend, ul.legend { display: flex; flex-wrap: wrap; align-ite
 .btn.primary { background: var(--c-accent); border-color: var(--c-accent); color: var(--c-onAccent); box-shadow: 0 0 22px color-mix(in srgb, var(--c-accent) 35%, transparent); }
 .btn.primary:hover { filter: brightness(1.08); background: var(--c-accent); }
 td, #verdict small, .tabular { font-variant-numeric: tabular-nums; }
+.scroll-x { overflow-x: auto; max-width: 100%; -webkit-overflow-scrolling: touch; }
+fieldset { min-width: 0; max-width: 100%; box-sizing: border-box; }
 body > nav .copy-link { margin: .75rem 0 0 .75rem; align-self: flex-start; font-size: .82rem; color: var(--c-muted); }
 @media (max-width: 900px) {
   .nav-toggle { display: none; }
@@ -155,6 +157,11 @@ body > nav .copy-link { margin: .75rem 0 0 .75rem; align-self: flex-start; font-
   body > nav .brand .name { flex: none; }
   /* The strip scrolls to the current page; the brand stays pinned at the left so it is never cut in half, and nothing in it shrinks. */
   body > nav > * { flex: none; }
-  body > nav .brand { position: sticky; left: 0; z-index: 2; margin: 0 .25rem 0 0; padding-right: .75rem; align-self: center; background: var(--c-bg); }
+  body > nav .brand { position: sticky; left: 0; z-index: 2; margin: 0 .25rem 0 0; padding-right: .75rem; align-self: center; background: var(--c-bg); box-shadow: 12px 0 12px 2px var(--c-bg); }
   body > nav .copy-link { margin: 0 0 0 .5rem; align-self: center; white-space: nowrap; }
 }
+
+/* GPU rows (GPU grid view): the picker and the remove button wrap instead of pushing past the screen edge. */
+#gpus { min-width: 0; max-width: 100%; } /* a flex item of the GPU fieldset: auto min-width made it as wide as its longest picker label */
+#gpus label > span { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; }
+#gpus .pick { flex: 1 1 10rem; min-width: 0; }
