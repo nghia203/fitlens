@@ -94,10 +94,10 @@ export function unverified(d: UiData, c: RooflineConfig): boolean {
 export function summary(d: UiData, c: RooflineConfig, r: Roofline): string {
   const tag = unverified(d, c) ? ` — dùng dữ liệu ${UNVERIFIED}` : "";
   const total = r.split.weights.typical + r.split.kv.typical + r.split.overhead.typical;
-  const neck = `${PART_LABEL[r.bottleneck].toLowerCase()} (${Math.round((r.split[r.bottleneck].typical / total) * 100)}% thời gian mỗi token)`;
+  const neck = `nghẽn ở ${PART_LABEL[r.bottleneck].toLowerCase()} (${Math.round((r.split[r.bottleneck].typical / total) * 100)}%)`;
   return r.predicted
-    ? `Dự đoán ${fmtTpsRange(r.predicted)} tại ${c.ctx} token context; trần băng thông ${fmtTps(r.upper.typical)}. Nghẽn ở ${neck}${tag}`
-    : `Trần băng thông ${fmtTpsRange(r.upper)} tại ${c.ctx} token context — tốc độ thực sẽ thấp hơn. Trong thời gian đọc tối thiểu, phần lớn nhất là ${neck}${tag}`;
+    ? `≈ ${fmtTpsRange(r.predicted)}, ${neck}${tag}`
+    : `Tối đa ${fmtTpsRange(r.upper)}, thực tế chậm hơn; ${neck}${tag}`;
 }
 
 // What the numbers rest on, and where they are extrapolated. Shown as a list under the chart.

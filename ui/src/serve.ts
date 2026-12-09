@@ -142,12 +142,12 @@ export function isUnverified(d: UiData, c: ServeConfig): boolean {
 export function summary(d: UiData, c: ServeConfig, s: ServeResult): string {
   const r = s.r;
   const unv = isUnverified(d, c) ? ` — dùng dữ liệu ${UNVERIFIED}` : "";
-  if (r.kvPool.typical <= 0) return `Không chạy được: trọng số vượt phần bộ nhớ vLLM được cấp, không còn chỗ cho KV cache${unv}`;
+  if (r.kvPool.typical <= 0) return `Không chạy được: trọng số chiếm hết bộ nhớ vLLM${unv}`;
   const head = r.poolFull
-    ? `Pool KV đầy: phục vụ cùng lúc ${fmtCount(r.usersServed)} người, ${fmtCount(r.usersQueued)} người phải chờ`
+    ? `Phục vụ ${fmtCount(r.usersServed)} người, ${fmtCount(r.usersQueued)} phải chờ`
     : r.usersQueued.high > 0
-    ? `Có thể đầy: phục vụ ${fmtCount(r.usersServed)} người, có thể ${fmtCount(r.usersQueued)} người phải chờ`
-    : `Đủ chỗ cho cả ${c.users} người cùng lúc`;
+    ? `Phục vụ ${fmtCount(r.usersServed)} người, có thể ${fmtCount(r.usersQueued)} phải chờ`
+    : `Đủ chỗ cho cả ${c.users} người`;
   return `${head}${unv}`;
 }
 

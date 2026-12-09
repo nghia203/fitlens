@@ -29,8 +29,8 @@ test("view 4 snapshot: Qwen3.5-35B-A3B golden", () => {
   assert.equal(r.kv.typical, golden.expected.value);
   assert.equal(r.layers.reduce((s, l) => s + l.kv.typical, 0), golden.expected.value);
   assert.equal(summary(r, "GB", false), "40 layer: 10 full (toàn cục), 30 linear");
-  assert.equal(rowText(r.layers[3], "GB"), "KV 285.2 MB (256.7 MB – 313.7 MB)");
-  assert.equal(rowText(r.layers[3], "GiB"), "KV 272.0 MiB (244.8 MiB – 299.2 MiB)");
+  assert.equal(rowText(r.layers[3], "GB"), "KV 285.2 MB (256.7 – 313.7)");
+  assert.equal(rowText(r.layers[3], "GiB"), "KV 272.0 MiB (244.8 – 299.2)");
   assert.match(rowText(r.layers[0], "GB"), /^hồi quy .*MB/);
   for (const l of r.layers) assert.ok(l.kv.low <= l.kv.typical && l.kv.typical <= l.kv.high);
 });

@@ -42,7 +42,7 @@ test("view 5 snapshot: split-layer goldens", () => {
   assert.equal(t[0].capacity, "chưa nhập");
   assert.deepEqual(g.cells.map((c) => c.verdict), ["no_capacity", "open", "open"]);
   assert.equal(t[1].weights, "chưa có theo thiết bị");
-  assert.match(summary(data, cfg, g, "GB"), /^Không thiết bị nào tràn vì KV.*chưa xác minh$/);
+  assert.match(summary(data, cfg, g, "GB"), /^KV không làm tràn thiết bị nào.*chưa xác minh$/);
 });
 
 test("view 5 details: split formula with llama.cpp source, weights not divided", () => {
@@ -91,7 +91,7 @@ test("view 5 real profile with per-layer sizes: every GPU fits, legend draws wei
   assert.deepEqual(r.cells.slice(1).map((x) => x.verdict), ["fits", "fits"]);
   const sum = r.cells.reduce((a, x) => a + x.weights!.typical, 0);
   assert.ok(Math.abs(sum - r.weights.typical) < 1, "untied: device weights add up to the whole model");
-  assert.match(summary(d, c, r, "GB"), /^Các GPU đều vừa.*chưa nhập dung lượng RAM/); // ram: null
+  assert.match(summary(d, c, r, "GB"), /^Các GPU đều vừa; chưa nhập RAM/); // ram: null
   assert.match(summary(d, { ...c, ram: 64 }, buildGrid(gridInput(d, { ...c, ram: 64 })), "GB"), /^Mọi thiết bị đều vừa/);
   assert.match(cellDetails(d, c, r, 1, "GB").weights.formula, /params_per_layer/);
 });

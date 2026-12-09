@@ -55,7 +55,7 @@ test("view 7 snapshot: formula-decode-overhead-fit at 64 tokens", () => {
   assert.equal(r.split.overhead.typical, 0.005);
   // Longer context reads more KV: both curves fall.
   assert.ok(r.points.at(-1)!.predicted!.typical < r.points[0].predicted!.typical);
-  assert.match(summary(data, c, r), /^Dự đoán 23\.7 token\/s \(20\.9 token\/s – 26\.6 token\/s\) tại 64 token context; trần băng thông 29\.6 token\/s\. Nghẽn ở đọc trọng số \(\d+% thời gian mỗi token\) — dùng dữ liệu chưa xác minh$/);
+  assert.match(summary(data, c, r), /^≈ 23\.7 token\/s \(20\.9 – 26\.6\), nghẽn ở đọc trọng số \(\d+%\) — dùng dữ liệu chưa xác minh$/);
   const cv = caveats(data, c);
   assert.match(cv[0], /đo trên NousResearch\/Llama-2-7b-hf, batch 1, llama-bench tg128/);
   assert.ok(cv.some((x) => x.startsWith("Model đang chọn không nằm trong số đo")));
@@ -70,7 +70,7 @@ test("view 7 Llama-2-7B Q4_0 on M4 Max 32c (speed golden case): no fit for Q4_0 
   assert.equal(r.predicted, null);
   assert.equal(r.split.overhead.typical, 0);
   assert.ok(r.upper.typical > speed.expected.value); // the measured speed stays under the ceiling
-  assert.match(summary(data, c, r), /^Trần băng thông .* tốc độ thực sẽ thấp hơn/);
+  assert.match(summary(data, c, r), /^Tối đa .* thực tế chậm hơn; nghẽn ở/);
   assert.ok(caveats(data, c)[0].startsWith(NO_FIT));
   // The same case with the F16 fit present and the model in the fit: not flagged as another model.
   const cv = caveats(data, { ...c, quant: "F16" });

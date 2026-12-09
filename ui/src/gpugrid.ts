@@ -169,8 +169,8 @@ export function summary(d: UiData, c: GridConfig, g: GridResult, unit: Unit): st
   const parts = [names("no_fit") && `Tràn: ${names("no_fit")}`, names("tight") && `Có thể tràn: ${names("tight")}`].filter(Boolean);
   const head = parts.length ? parts.join(". ")
     : g.cells.every((x) => x.weights) ? (g.cells.some((x) => x.verdict === "no_capacity")
-      ? "Các GPU đều vừa (chưa tính overhead); chưa nhập dung lượng RAM" : "Mọi thiết bị đều vừa (chưa tính overhead)")
-    : "Không thiết bị nào tràn vì KV; trọng số theo thiết bị chưa có nên chưa kết luận là vừa";
-  return `${head}. Trọng số cả model: ${fmtSpan(g.weights, unit)}${isUnverified(d, c) ? ` — dùng dữ liệu ${UNVERIFIED}` : ""}`;
+      ? "Các GPU đều vừa; chưa nhập RAM" : "Mọi thiết bị đều vừa")
+    : "KV không làm tràn thiết bị nào; thiếu trọng số theo layer để kết luận";
+  return `${head}. Trọng số: ${fmtSpan(g.weights, unit)}${isUnverified(d, c) ? ` — dùng dữ liệu ${UNVERIFIED}` : ""}`;
 }
 

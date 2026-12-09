@@ -2,6 +2,7 @@
 // every byte comes from engine/src/fit.ts; this file only bisects and samples it. Runs in the worker.
 import { fitMemory, type FitInput, type FitResult } from "../../engine/src/fit.ts";
 import type { Range } from "../../engine/src/memory.ts";
+import { rangeText } from "./fitbar.ts";
 
 export const TITLE = "Context tối đa là bao nhiêu?";
 
@@ -46,8 +47,8 @@ export const tok = (n: number) => (n >= 1024 ? `${+(n / 1024).toFixed(1)}K` : St
 
 // Headline of view 2 (also one row of view 8): verdict colour + sentence for the max-context result.
 export function maxContextText(max: MaxContext): { verdict: "fits" | "tight" | "no_fit"; text: string } {
-  return max.low == null ? { verdict: "no_fit", text: "Không vừa ngay cả với 1 token context" }
-    : max.capped ? { verdict: "fits", text: `Vừa đủ cho toàn bộ context của model (${tok(max.modelMax)} token) — bộ nhớ không phải giới hạn` }
-    : max.typical == null ? { verdict: "tight", text: `Theo ước tính điển hình thì không vừa; chỉ phía lạc quan của dải sai số mới vừa, tối đa ${tok(max.low)} token` }
-    : { verdict: "tight", text: `Context tối đa: khoảng ${tok(max.typical)} token (${max.high == null ? "cận trên của dải sai số đã không vừa" : `từ ${tok(max.high)}`} đến ${tok(max.low)} token theo dải sai số)` };
+  return max.low == null ? { verdict: "no_fit", text: "Không vừa, kể cả 1 token context" }
+    : max.capped ? { verdict: "fits", text: `Vừa cả ${tok(max.modelMax)} token context của model` }
+    : max.typical == null ? { verdict: "tight", text: `Chỉ vừa nếu lạc quan: tối đa ${tok(max.low)} token` }
+    : { verdict: "tight", text: `Tối đa ≈ ${rangeText(max.high == null ? "0" : tok(max.high), tok(max.typical), tok(max.low))} token` };
 }
