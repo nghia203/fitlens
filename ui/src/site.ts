@@ -58,6 +58,8 @@ if (typeof document !== "undefined") {
   };
   toggle.onclick = () => { const c = !document.body.classList.contains("nav-collapsed"); localStorage.setItem("fitlens:nav", c ? "collapsed" : "open"); setNav(c); };
   brand.append(toggle);
+  // Charts drawn on a canvas (layers, serve) size themselves from the container and redraw on resize; the rail changes that width once its transition ends.
+  document.body.addEventListener("transitionend", (e) => { if (e.target === document.body && e.propertyName === "grid-template-columns") dispatchEvent(new Event("resize")); });
   nav.prepend(brand);
   setNav(localStorage.getItem("fitlens:nav") === "collapsed");
   // Views rewrite the URL with replaceState, so read it when a link is about to be used.
