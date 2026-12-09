@@ -1,0 +1,67 @@
+{
+  "record": "data/benchmarks/m4-max-40c-llama2-7b-f16-b.json",
+  "verifier": "data-verifier",
+  "date": "2026-12-09",
+  "verdict": "agree",
+  "fields": {
+    "hardware_id": {
+      "file_value": "apple-m4-max",
+      "extracted": "apple-m4-max",
+      "match": true,
+      "source_url": "https://github.com/ggml-org/llama.cpp/discussions/4167#discussioncomment-11595505",
+      "found_text": "### M4 Max (Macbook Pro 14\" 2024), 12+4 CPU, 40 GPU, 128 GB Memory",
+      "hardware_record_exists": true
+    },
+    "quant": {
+      "file_value": "F16",
+      "extracted": "F16",
+      "match": true,
+      "source_url": "https://github.com/ggml-org/llama.cpp/discussions/4167#discussioncomment-11595505",
+      "found_text": "llama 7B mostly F16"
+    },
+    "metrics.prefill_tokens_per_s": {
+      "file_value": 923.55,
+      "extracted": 923.55,
+      "match": true,
+      "source_url": "https://github.com/ggml-org/llama.cpp/discussions/4167#discussioncomment-11595505",
+      "found_text": "llama 7B mostly F16 | ... | Metal | 99 | pp 512 | 923.55 ± 0.12"
+    },
+    "metrics.decode_tokens_per_s": {
+      "file_value": 31.61,
+      "extracted": 31.61,
+      "match": true,
+      "source_url": "https://github.com/ggml-org/llama.cpp/discussions/4167#discussioncomment-11595505",
+      "found_text": "llama 7B mostly F16 | ... | Metal | 99 | tg 128 | 31.61 ± 0.10"
+    },
+    "runtime.version": {
+      "file_value": "b1550 (commit 8e672ef)",
+      "extracted": "b1550 (commit 8e672ef)",
+      "match": true,
+      "source_url": "https://github.com/ggml-org/llama.cpp/discussions/4167#discussioncomment-11595505",
+      "found_text": "build: 8e672efe (1550)"
+    },
+    "settings": {
+      "file_value": [
+        512,
+        128,
+        99
+      ],
+      "extracted": [
+        512,
+        128,
+        99
+      ],
+      "match": true,
+      "source_url": "https://github.com/ggml-org/llama.cpp/discussions/4167#discussioncomment-11595505",
+      "found_text": "pp 512 / tg 128 / ngl 99 trong bảng llama-bench"
+    }
+  },
+  "excerpt_verbatim": false,
+  "issues": [
+    "Nguồn github.com/ggml-org/llama.cpp không thuộc blocked_sources.",
+    "Excerpt trong file không phải trích nguyên văn: ghép tiêu đề comment + dòng bảng tg 128 đã bỏ phần '± sai số' + dòng build; số khớp nhưng chuỗi không xuất hiện liên tục trong nguồn.",
+    "Lần đo riêng: comment 11595505 của eightpigs (2024-12-17). Ba bản a/b/c là ba comment khác người, khác ngày, số khác nhau -> không trùng lặp.",
+    "hardware_id 'apple-m4-max' là hồ sơ cấu hình cao nhất (40 GPU / 546 GB/s theo note của hồ sơ); hồ sơ không có trường gpu_cores riêng để đối chiếu số 40.",
+    "Comment không có dấu ✅ (không vào Summary). Bản 14\" MBP."
+  ]
+}

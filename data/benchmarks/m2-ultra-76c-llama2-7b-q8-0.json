@@ -24,7 +24,7 @@
       "url": "https://github.com/ggml-org/llama.cpp/discussions/4167",
       "title": "Performance of llama.cpp on Apple Silicon M-series",
       "retrieved_at": "2026-12-05",
-      "excerpt": "M2 Ultra 76-core 800 GB/s: Q8_0 PP 1248.59 t/s, TG 66.64 t/s"
+      "excerpt": "✅ M2 Ultra [^2] | 800 | 60 | 1128.59 | 39.86 | 1003.16 | 62.14 | 1013.81 | 88.64 | 8e672ef"
     }
   ],
   "model_ref": "NousResearch/Llama-2-7b-hf (GGUF Q8_0, cùng kiến trúc với ggml-org/Llama-2-7B-GGUF)"

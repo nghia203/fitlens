@@ -1,0 +1,65 @@
+{
+  "record": "data/benchmarks/m2-ultra-76c-llama2-7b-f16.json",
+  "verifier": "data-verifier",
+  "date": "2026-12-09",
+  "verdict": "agree",
+  "fields": {
+    "hardware_id": {
+      "file_value": "apple-m2-ultra-76c",
+      "extracted": "apple-m2-ultra-76c",
+      "match": true,
+      "source_url": "https://github.com/ggml-org/llama.cpp/discussions/4167",
+      "found_text": "✅ M2 Ultra [^2] | 800 | 76 | 1401.85 | 41.02 | 1248.59 | 66.64 | 1238.48 | 94.27 | 8e672ef",
+      "hardware_record_exists": true
+    },
+    "quant": {
+      "file_value": "F16",
+      "extracted": "F16",
+      "match": true,
+      "source_url": "https://github.com/ggml-org/llama.cpp/discussions/4167",
+      "found_text": "llama 7B mostly F16"
+    },
+    "metrics.prefill_tokens_per_s": {
+      "file_value": 1401.85,
+      "extracted": 1401.85,
+      "match": true,
+      "source_url": "https://github.com/ggml-org/llama.cpp/discussions/4167",
+      "found_text": "llama 7B mostly F16 | ... | Metal | 99 | pp 512 | 1401.85 ± 1.75"
+    },
+    "metrics.decode_tokens_per_s": {
+      "file_value": 41.02,
+      "extracted": 41.02,
+      "match": true,
+      "source_url": "https://github.com/ggml-org/llama.cpp/discussions/4167",
+      "found_text": "llama 7B mostly F16 | ... | Metal | 99 | tg 128 | 41.02 ± 0.02"
+    },
+    "runtime.version": {
+      "file_value": "b1550 (commit 8e672ef)",
+      "extracted": "b1550 (commit 8e672ef)",
+      "match": true,
+      "source_url": "https://github.com/ggml-org/llama.cpp/discussions/4167",
+      "found_text": "Inline table '## M2 Ultra, 16+8 CPU, 76 GPU (@ggerganov) ✅' in discussion body: \"build: 8e672efe (1550)\"; Summary commit column 8e672ef"
+    },
+    "settings": {
+      "file_value": [
+        512,
+        128,
+        99
+      ],
+      "extracted": [
+        512,
+        128,
+        99
+      ],
+      "match": true,
+      "source_url": "https://github.com/ggml-org/llama.cpp/discussions/4167",
+      "found_text": "pp 512 / tg 128 / ngl 99 trong bảng llama-bench"
+    }
+  },
+  "excerpt_verbatim": false,
+  "issues": [
+    "Nguồn github.com/ggml-org/llama.cpp không thuộc blocked_sources.",
+    "Excerpt trong file không phải trích nguyên văn: diễn đạt lại dòng Summary/bảng (không có chuỗi 'M2 Ultra 76-core 800 GB/s: ...' trong nguồn).",
+    "Hai chỗ trong thân discussion cho cùng số: dòng Summary M2 Ultra 76 và bảng llama-bench của @ggerganov (build 8e672efe (1550)). runtime 8e672ef là build 2023-11-21; thread ghi cùng máy ở c1d0e7a00 + FA nhanh hơn rõ (vd Q4_0 TG 125.21)."
+  ]
+}
