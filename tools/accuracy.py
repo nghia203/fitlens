@@ -97,37 +97,28 @@ def same_build(a: dict, b: dict, within: int) -> bool:
     return abs(int(na[1]) - int(nb[1])) <= within if na and nb else a.get("version") == b.get("version")
 
 
-def decode_fit_leave_one_out(case: dict, policy: dict) -> dict | None:
-    """Least-squares fit of  seconds/token = a * roofline seconds + b_s  over OTHER benchmarks.
+def decode_fit(runtime: dict, kind: str, quant: str, policy: dict, exclude_id: str | None = None) -> dict | None:
+    """Least-squares fit of  seconds/token = a * roofline seconds + b_s  over benchmarks of one group.
 
     Grouped by (runtime, nearby builds, hardware kind, quant): one flat efficiency factor per chip does not
     hold (llama.cpp 8e672ef, Apple Q4_0: measured/roofline ~0.80 at 68 GB/s, ~0.40 at 800 GB/s), while a fixed
     per-token overhead on top of the roofline fits across chips. Newer builds are faster (Apple M5, c1d0e7a vs
     8e672ef: 10-36%), so only builds within pool_builds_within of each other are pooled.
 
-    The case's own benchmark is excluded so a speed case is never fitted to itself.
     Returns None unless the policy's min_samples and min_distinct_bandwidths are met and a > 0, b_s >= 0.
     """
     rules = policy["datasets"]["benchmarks"]["use_in_decode_fit_when"]
-    benches = [load_json(p) for p in iter_data_files("benchmarks")]
-    own = next((b for b in benches if b["id"] == case["input"].get("benchmark_id")), None)
-    if own is None:
-        return None
-    try:
-        own_kind = hardware_kind(own["hardware_id"])
-    except refmodel.EngineError:
-        return None
     xs, ys, bandwidths = [], [], set()
-    for b in benches:
-        if b["status"] == "candidate" or b["id"] == own["id"] or b["quant"] != own["quant"]:
+    for b in (load_json(p) for p in iter_data_files("benchmarks")):
+        if b["status"] == "candidate" or b["id"] == exclude_id or b["quant"] != quant:
             continue
-        if not same_build(b["runtime"], own["runtime"], rules["pool_builds_within"]):
+        if not same_build(b["runtime"], runtime, rules["pool_builds_within"]):
             continue
         measured = b["metrics"].get("decode_tokens_per_s")
         if measured is None:
             continue
         try:
-            if hardware_kind(b["hardware_id"]) != own_kind:
+            if hardware_kind(b["hardware_id"]) != kind:
                 continue
             model = resolve_model(b["model_ref"])
             bw = resolve_bandwidth(b["hardware_id"])
@@ -142,7 +133,20 @@ def decode_fit_leave_one_out(case: dict, policy: dict) -> dict | None:
     if len(xs) < rules["min_samples"] or len(bandwidths) < rules["min_distinct_bandwidths"]:
         return None
     a, b_s = statistics.linear_regression(xs, ys)
-    return {"a": a, "b_s": b_s} if a > 0 and b_s >= 0 else None
+    return {"a": a, "b_s": b_s, "samples": len(xs), "bandwidth_gbs": [min(bandwidths), max(bandwidths)]} if a > 0 and b_s >= 0 else None
+
+
+def decode_fit_leave_one_out(case: dict, policy: dict) -> dict | None:
+    """decode_fit over the group of the case's own benchmark, without it: a speed case is never fitted to itself."""
+    own_id = case["input"].get("benchmark_id")
+    own = next((b for b in map(load_json, iter_data_files("benchmarks")) if b["id"] == own_id), None)
+    if own is None:
+        return None
+    try:
+        kind = hardware_kind(own["hardware_id"])
+    except refmodel.EngineError:
+        return None
+    return decode_fit(own["runtime"], kind, own["quant"], policy, exclude_id=own_id)
 
 
 def resolve_case_input(case: dict, policy: dict) -> dict:

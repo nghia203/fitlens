@@ -1,6 +1,9 @@
 #!/usr/bin/env python3
 """Build ui/dist/data.json: the only data the UI sees. Drops candidate records and candidate fields.
 
+decodeFits: seconds/token = a * roofline seconds + b_s per (runtime build, hardware kind, quant), fitted on all
+non-candidate benchmarks by tools/accuracy.py; speedRelErr: the policy percentile of |error| over verified speed cases.
+
 relErr: per part (weights / kv / recurrent), the policy percentile of |error| over verified memory golden cases
 in reports/accuracy-latest.json; a part with no measured case falls back to the policy gate, labelled unmeasured.
 """
@@ -51,6 +54,60 @@ def rel_err() -> dict:
     }
 
 
+def speed_rel_err() -> dict | None:
+    p = load_policy()["accuracy_gates"]["ui_range_error_percentile"]
+    latest = ROOT / "reports" / "accuracy-latest.json"
+    errs = [abs(c["error_pct"]) for c in (load_json(latest).get("cases") or []) if latest.exists()
+            if c.get("kind") == "speed" and c.get("status") == "verified" and c.get("error_pct") is not None] if latest.exists() else []
+    if not errs:
+        return None
+    return {"value": percentile(errs, p) / 100,
+            "label": f"phân vị {p} của |sai số| {len(errs)} ca golden speed verified (leave-one-out)",
+            "source": "reports/accuracy-latest.json#cases"}
+
+
+def decode_fits() -> list:
+    import accuracy
+    policy = load_policy()
+    out, meta = {}, {}
+    for p in iter_data_files("benchmarks"):
+        b = load_json(p)
+        if b["status"] not in SHOWN or b["metrics"].get("decode_tokens_per_s") is None:
+            continue
+        try:
+            kind = accuracy.hardware_kind(b["hardware_id"])
+        except accuracy.refmodel.EngineError:
+            continue
+        key = (b["runtime"]["name"], b["runtime"].get("version"), kind, b["quant"])
+        m = meta.setdefault(key, {"models": set(), "settings": set(), "sources": {}, "status": set()})
+        m["status"].add(b["status"])
+        m["models"].add(b["model_ref"].split(" (")[0])
+        st = b.get("settings") or {}
+        m["settings"].add((st.get("batch"), st.get("gen_tokens")))
+        m["sources"].update({s["url"]: s for s in b["sources"]})
+        if key not in out:
+            fit = accuracy.decode_fit(b["runtime"], kind, b["quant"], policy)
+            out[key] = fit and {"runtime": key[0], "version": key[1], "hardware_kind": kind, "quant": key[3], **fit}
+    merged, mmeta = {}, {}  # nearby builds pool into the same fit: one entry, every build listed
+    for key, f in out.items():
+        if not f:
+            continue
+        k = (f["runtime"], f["hardware_kind"], f["quant"], f["a"], f["b_s"])
+        merged.setdefault(k, {**{x: y for x, y in f.items() if x != "version"}, "versions": []})["versions"].append(f["version"])
+        mm = mmeta.setdefault(k, {"models": set(), "settings": set(), "sources": {}, "status": set()})
+        for x in ("models", "settings", "sources", "status"):
+            mm[x].update(meta[key][x])
+    for k, f in merged.items():
+        f["versions"].sort()
+        # What the fit was measured on, so the UI can say when it extrapolates (other model, batch > 1).
+        f["models"] = sorted(mmeta[k]["models"])
+        f["batches"] = sorted({b for b, _ in mmeta[k]["settings"] if b is not None})
+        f["gen_tokens"] = sorted({g for _, g in mmeta[k]["settings"] if g is not None})
+        f["sources"] = list(mmeta[k]["sources"].values())
+        f["status"] = "verified" if mmeta[k]["status"] == {"verified"} else "provisional"
+    return sorted(merged.values(), key=lambda f: (f["runtime"], f["versions"][0] or "", f["quant"]))
+
+
 def build() -> dict:
     models = []
     for p in iter_data_files("models"):
@@ -66,7 +123,7 @@ def build() -> dict:
         f = visible_fields(r.get("fields"))
         if r.get("status") not in SHOWN or not (f.get("memory_gb") or {}).get("value"):
             continue
-        hardware.append({"id": r["id"], "name": r.get("name", r["id"]), "status": r["status"], "fields": f})
+        hardware.append({"id": r["id"], "name": r.get("name", r["id"]), "kind": r.get("kind"), "status": r["status"], "fields": f})
     quants = []
     for p in iter_data_files("quant"):
         r = load_json(p)
@@ -76,7 +133,8 @@ def build() -> dict:
             if e.get("value"):
                 quants.append({"id": name, "format": r.get("format"), "measured_on": r.get("measured_on"), "entry": e})
     return {"relErr": rel_err(), "models": sorted(models, key=lambda m: m["id"]),
-            "hardware": sorted(hardware, key=lambda h: h["id"]), "quants": quants, "vllm": vllm()}
+            "hardware": sorted(hardware, key=lambda h: h["id"]), "quants": quants, "vllm": vllm(),
+            "decodeFits": decode_fits(), "speedRelErr": speed_rel_err()}
 
 
 def vllm_code_sources() -> list:
