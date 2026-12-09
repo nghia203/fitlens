@@ -6,7 +6,7 @@ const q = (s: string) => new URLSearchParams(s);
 
 test("8 pages, each with a title", () => {
   assert.equal(PAGES.length, 9); // home + 8 views
-  for (const [, t] of PAGES) assert.ok(t.length > 0);
+  for (const [, t, label] of PAGES) { assert.ok(t.length > 0); assert.ok(label.length > 0 && label.length <= 18, `nav label too long: ${label}`); } // short names, not the question
 });
 
 test("shared keys carry over, view-only keys drop", () => {
