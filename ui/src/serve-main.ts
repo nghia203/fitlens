@@ -7,7 +7,7 @@ import {
   defaultUtil, errorText, fmtCount, fmtTps, serveDetails, serveInput, summary, TITLE, userDetail, VLLM_KV, WEIGHT_DTYPES, WEIGHT_NOTE,
   type PartKey, type ServeConfig, type ServeResult,
 } from "./serve.ts";
-import { applyTheme, themes, type ThemeName } from "./theme.ts";
+import { applyTheme, initialTheme, themes, type ThemeName } from "./theme.ts";
 
 const SVG = "http://www.w3.org/2000/svg";
 const $ = (id: string) => document.getElementById(id)!;
@@ -61,7 +61,7 @@ const cfg: ServeConfig = {
   output: int("output", 0, 1000),
 };
 let unit: Unit = q.get("unit") === "GiB" ? "GiB" : "GB";
-let theme: ThemeName = q.get("theme") === "dark" || (!q.get("theme") && matchMedia("(prefers-color-scheme: dark)").matches) ? "dark" : "light";
+let theme: ThemeName = initialTheme(q);
 // A PartKey or "u<index>" (a served user).
 let sel: string | null = q.get("sel");
 let result: ServeResult | null = null;

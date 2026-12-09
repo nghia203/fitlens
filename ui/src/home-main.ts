@@ -4,7 +4,7 @@ import { fitMemory } from "../../engine/src/fit.ts";
 import { buildView, clampContext, fitInput, fmt, type Config, type UiData, type View } from "./fitbar.ts";
 import { PAGES, carry } from "./nav.ts";
 import { fillSelect, familyOf, vendorGroup } from "./picker.ts";
-import { applyTheme } from "./theme.ts";
+import { applyTheme, initialTheme } from "./theme.ts";
 
 const ABOUT: Record<string, string> = {
   "fit.html": "VRAM chia thế nào giữa trọng số, KV cache và trạng thái, và có vừa không.",
@@ -50,8 +50,7 @@ const cfg: Config = {
   quant: has(data.quants, q.get("quant"), "Q4_K_M"),
   kv: "f16", ctx: CTX.some(([n]) => n === Number(q.get("ctx"))) ? Number(q.get("ctx")) : 8192, seq: 1, ub: 512,
 };
-const dark = q.get("theme") === "dark" || (!q.get("theme") && matchMedia("(prefers-color-scheme: dark)").matches);
-applyTheme(dark ? "dark" : "light", document.documentElement);
+applyTheme(initialTheme(q), document.documentElement);
 
 // Persistent bar elements so a change slides instead of redrawing.
 const PARTS = ["weights", "kv", "recurrent", "free"] as const;

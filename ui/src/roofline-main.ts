@@ -4,7 +4,7 @@ import {
   caveats, fmtMsRange, fmtTps, PART_LABEL, rooflineDetails, rooflineInput, summary, TITLE,
   type DetailKey, type Roofline, type RooflineConfig, type TimePart,
 } from "./roofline.ts";
-import { applyTheme, type ThemeName } from "./theme.ts";
+import { applyTheme, initialTheme, type ThemeName } from "./theme.ts";
 import type { Range } from "../../engine/src/memory.ts";
 
 const SVG = "http://www.w3.org/2000/svg";
@@ -60,7 +60,7 @@ const cfg: RooflineConfig = {
   ub: parseUb(q),
 };
 let unit: Unit = q.get("unit") === "GiB" ? "GiB" : "GB";
-let theme: ThemeName = q.get("theme") === "dark" || (!q.get("theme") && matchMedia("(prefers-color-scheme: dark)").matches) ? "dark" : "light";
+let theme: ThemeName = initialTheme(q);
 let selected = (q.get("part") as DetailKey) || null;
 let details: Record<DetailKey, Detail> | null = null;
 

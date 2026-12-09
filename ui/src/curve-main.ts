@@ -2,7 +2,7 @@ import type { KvDtype } from "../../engine/src/memory.ts";
 import { fillSelect, familyOf, vendorGroup, type Opt } from "./picker.ts";
 import { parseUb, clampContext, buildView, fitInput, fmt, UNVERIFIED, type Config, type Detail, type UiData, type Unit, type View, renderWarning, warnTag } from "./fitbar.ts";
 import { maxContextText, tok, TITLE, type CurveResult } from "./curve.ts";
-import { applyTheme, type Part, type ThemeName } from "./theme.ts";
+import { applyTheme, initialTheme, type Part, type ThemeName } from "./theme.ts";
 
 const SVG = "http://www.w3.org/2000/svg";
 const $ = (id: string) => document.getElementById(id)!;
@@ -50,7 +50,7 @@ const cfg: Config = {
 };
 let unit: Unit = q.get("unit") === "GiB" ? "GiB" : "GB";
 let ctxNote = "";
-let theme: ThemeName = q.get("theme") === "dark" || (!q.get("theme") && matchMedia("(prefers-color-scheme: dark)").matches) ? "dark" : "light";
+let theme: ThemeName = initialTheme(q);
 let selected: Part | null = (q.get("part") as Part) || null;
 let last: { view: View } | null = null;
 

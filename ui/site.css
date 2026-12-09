@@ -1,27 +1,45 @@
 /* Site chrome shared by the 8 views. Colours come from ui/src/theme.ts as --c-* variables; none are written here.
    Per-view chart rules stay in each page. */
-:root { font-family: "Be Vietnam Pro", system-ui, sans-serif; font-size: 15px; line-height: 1.55; }
+:root { font-family: "Be Vietnam Pro", system-ui, sans-serif; font-size: 15px; line-height: 1.55; --rail: 15.5rem;
+  --mono: ui-monospace, "JetBrains Mono", "SF Mono", Menlo, Consolas, monospace; color-scheme: dark light; }
+html { background: var(--c-bg, #0a0f1a); } /* before theme.ts has run, so the page never flashes white */
 body {
-  margin: 0; background: var(--c-bg); color: var(--c-fg);
-  display: grid; grid-template-columns: 15.5rem minmax(0, var(--content, 56rem)); column-gap: 3rem; justify-content: center;
-  padding: 0 1.5rem 4rem;
+  margin: 0; color: var(--c-fg);
+  /* Tech ground: a faint accent glow at the top right and a hairline grid, both low enough to leave text and charts alone. */
+  background:
+    radial-gradient(60rem 28rem at 85% -8%, color-mix(in srgb, var(--c-accent) 14%, transparent), transparent 70%),
+    linear-gradient(color-mix(in srgb, var(--c-rule) 28%, transparent) 1px, transparent 1px) 0 0 / 44px 44px,
+    linear-gradient(90deg, color-mix(in srgb, var(--c-rule) 28%, transparent) 1px, transparent 1px) 0 0 / 44px 44px,
+    var(--c-bg);
+  display: grid; grid-template-columns: var(--rail) minmax(0, var(--content, 56rem)); column-gap: 3rem; justify-content: center;
+  padding: 0 1.5rem 4rem; transition: grid-template-columns .25s ease; min-height: 100vh; box-sizing: border-box; align-content: start;
 }
+body.nav-collapsed { --rail: 3.25rem; column-gap: 2rem; }
 /* The question rail: every view is one question, so the questions are the site's map. */
 body > nav { grid-column: 1; grid-row: 1 / span 40; align-self: start; position: sticky; top: 0;
   display: flex; flex-direction: column; gap: .1rem; padding: 1.75rem 0; font-size: .92rem; }
-body > nav::before { content: "FitLens"; font-weight: 700; font-size: 1.25rem; letter-spacing: -.01em; margin: 0 0 1rem .75rem; }
-body > nav a { color: var(--c-muted); text-decoration: none; padding: .4rem .75rem; border-radius: 6px; line-height: 1.3; }
+body > nav .brand { display: flex; align-items: center; gap: .55rem; margin: 0 0 1rem .5rem; }
+body > nav .brand .mark { width: 1.6rem; height: 1.6rem; flex: none; fill: none; stroke: var(--c-accent); stroke-width: 2; stroke-linecap: round; filter: drop-shadow(0 0 6px color-mix(in srgb, var(--c-accent) 60%, transparent)); }
+body > nav .brand .name { flex: 1; font-weight: 800; font-size: 1.25rem; letter-spacing: -.02em; }
+.nav-toggle { padding: .15rem .5rem; border-radius: 6px; color: var(--c-muted); background: none; line-height: 1.2; }
+.nav-toggle:hover { color: var(--c-fg); background: var(--c-panel); }
+body > nav a { display: flex; align-items: center; gap: .65rem; color: var(--c-muted); text-decoration: none; padding: .45rem .75rem; border-radius: 8px; line-height: 1.3; }
+body > nav a svg { width: 1.15rem; height: 1.15rem; flex: none; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+body.nav-collapsed > nav .name, body.nav-collapsed > nav .lbl, body.nav-collapsed > nav .copy-link, body.nav-collapsed > nav .brand .mark { display: none; }
+body.nav-collapsed > nav .brand { margin: 0 0 1rem; justify-content: center; }
+body.nav-collapsed > nav a { justify-content: center; padding: .6rem 0; }
 body > nav a:hover { color: var(--c-fg); background: var(--c-panel); }
-body > nav a[aria-current=page] { color: var(--c-fg); background: var(--c-panel); font-weight: 600; box-shadow: inset 3px 0 0 var(--c-weights); }
+body > nav a[aria-current=page] { color: var(--c-fg); background: color-mix(in srgb, var(--c-accent) 12%, var(--c-panel)); font-weight: 600; box-shadow: inset 3px 0 0 var(--c-accent); }
+body > nav a[aria-current=page] svg { color: var(--c-accent); filter: drop-shadow(0 0 5px color-mix(in srgb, var(--c-accent) 55%, transparent)); }
 body > :not(nav) { grid-column: 2; }
 
-h1 { font-size: 2.1rem; line-height: 1.15; letter-spacing: -.02em; font-weight: 700; margin: 1.9rem 0 1.25rem; }
+h1 { font-size: 2.1rem; line-height: 1.15; letter-spacing: -.025em; font-weight: 800; margin: 1.9rem 0 1.25rem; }
 h2 { font-size: 1.2rem; line-height: 1.3; font-weight: 650; margin: 2.25rem 0 .6rem; }
 h3 { font-size: 1rem; font-weight: 650; margin: 1.5rem 0 .4rem; }
 
 /* Controls: one panel, labels above fields. */
 form { display: grid; grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr)); gap: .9rem 1rem; align-items: end;
-  background: var(--c-panel); border-radius: 10px; padding: 1rem 1.1rem; }
+  background: linear-gradient(180deg, color-mix(in srgb, var(--c-accent) 5%, var(--c-panel)), var(--c-panel)); border: 1px solid var(--c-rule); border-radius: 12px; padding: 1rem 1.1rem; }
 label { display: flex; flex-direction: column; gap: .3rem; font-size: .82rem; font-weight: 500; color: var(--c-muted); min-width: 0; }
 select, input, button { font: inherit; font-size: .92rem; color: var(--c-fg); background: var(--c-bg); border: 1px solid var(--c-rule);
   border-radius: 6px; padding: .4rem .55rem; min-width: 0; }
@@ -30,8 +48,9 @@ select { appearance: none; padding-right: 1.8rem; text-overflow: ellipsis;
   background-position: right .9rem center, right .6rem center; background-size: .3rem .3rem; background-repeat: no-repeat; }
 input[type=number] { font-variant-numeric: tabular-nums; }
 button { cursor: pointer; font-weight: 500; }
-button:hover, select:hover, input:hover { border-color: var(--c-muted); }
-:focus-visible { outline: 2px solid var(--c-weights); outline-offset: 2px; }
+button:hover, select:hover, input:hover { border-color: var(--c-accent); }
+.pick > summary:hover { border-color: var(--c-accent); }
+:focus-visible { outline: 2px solid var(--c-accent); outline-offset: 2px; box-shadow: 0 0 0 5px color-mix(in srgb, var(--c-accent) 25%, transparent); }
 
 /* The answer: the one loud thing on each page. */
 #verdict, #summary { font-size: 1.45rem; line-height: 1.3; font-weight: 650; letter-spacing: -.01em; margin: 1.75rem 0 1rem; max-width: 46rem; }
@@ -45,12 +64,12 @@ button:hover, select:hover, input:hover { border-color: var(--c-muted); }
 
 p, li { max-width: 46rem; }
 small { color: var(--c-muted); }
-a { color: var(--c-weights); text-underline-offset: 2px; }
+a { color: var(--c-accent); text-underline-offset: 2px; }
 .unv { font-weight: 600; color: var(--c-tight); }
 
 /* Details: formula, inputs, sources. */
 #details { margin-top: 1rem; }
-code { font-size: .88em; background: var(--c-panel); border-radius: 4px; padding: .05rem .3rem; }
+code, .mono { font-family: var(--mono); font-size: .86em; background: var(--c-panel); border-radius: 4px; padding: .05rem .3rem; }
 table { border-collapse: collapse; width: 100%; font-size: .88rem; font-variant-numeric: tabular-nums; }
 th { font-weight: 600; color: var(--c-muted); font-size: .82rem; }
 th, td { text-align: left; vertical-align: top; border-bottom: 1px solid var(--c-rule); padding: .45rem .5rem; overflow-wrap: anywhere; }
@@ -62,7 +81,7 @@ td a { color: var(--c-muted); }
     background: var(--c-bg); border-bottom: 1px solid var(--c-rule); white-space: nowrap; scrollbar-width: none; }
   form { grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr)); padding: .85rem; }
   body > nav::before { margin: 0 .5rem 0 0; align-self: center; font-size: 1.05rem; }
-  body > nav a[aria-current=page] { box-shadow: inset 0 -3px 0 var(--c-weights); }
+  body > nav a[aria-current=page] { box-shadow: inset 0 -3px 0 var(--c-accent); }
   h1 { font-size: 1.6rem; }
 }
 @media (prefers-reduced-motion: no-preference) { body > nav a { transition: background-color .15s, color .15s; } }
@@ -105,8 +124,22 @@ ul#legend, ul#splitlegend, ul.legend { display: flex; flex-wrap: wrap; align-ite
 .pick-group > summary:hover { background: var(--c-panel); }
 .pick-item { display: block; width: 100%; text-align: left; border: none; background: none; border-radius: 6px; padding: .3rem .45rem .3rem 1.3rem; font-weight: 400; }
 .pick-item:hover { background: var(--c-panel); }
-.pick-item[aria-current] { font-weight: 600; box-shadow: inset 3px 0 0 var(--c-weights); }
-/* "Sao chép liên kết" sits at the end of the nav rail. */
-body > nav .copy-link { margin: .75rem 0 0 .75rem; align-self: flex-start; font-size: .82rem; color: var(--c-muted); }
+.pick-item[aria-current] { font-weight: 600; box-shadow: inset 3px 0 0 var(--c-accent); }
 .pick-list.right { left: auto; right: 0; }
 @media (max-width: 900px) { .pick-list { position: fixed; left: .75rem; right: .75rem; width: auto; max-width: none; } }
+
+/* Shared across home and views: buttons, numerals. */
+.btn { display: inline-flex; align-items: center; gap: .5rem; padding: .7rem 1.2rem; border-radius: 8px; border: 1px solid var(--c-rule); color: var(--c-fg);
+  text-decoration: none; font-weight: 600; font-size: .95rem; transition: transform .12s, background-color .15s, border-color .15s, box-shadow .15s; }
+.btn:hover { background: var(--c-panel); border-color: var(--c-accent); }
+.btn:active { transform: translateY(1px); }
+.btn.primary { background: var(--c-accent); border-color: var(--c-accent); color: var(--c-onAccent); box-shadow: 0 0 22px color-mix(in srgb, var(--c-accent) 35%, transparent); }
+.btn.primary:hover { filter: brightness(1.08); background: var(--c-accent); }
+td, #verdict small, .tabular { font-variant-numeric: tabular-nums; }
+body > nav .copy-link { margin: .75rem 0 0 .75rem; align-self: flex-start; font-size: .82rem; color: var(--c-muted); }
+@media (max-width: 900px) {
+  .nav-toggle { display: none; }
+  body.nav-collapsed > nav .lbl { display: inline; } body.nav-collapsed > nav a { padding: .4rem .75rem; justify-content: flex-start; }
+  body.nav-collapsed > nav .copy-link { display: inline-block; }
+  body > nav .brand .name { flex: none; }
+}

@@ -5,7 +5,7 @@ import {
   addConfig, asConfig, buildColumn, configParams, diffKeys, KEY_LABEL, KEYS, MAX_CONFIGS, parseConfigs, rows, sharedScale, TITLE,
   type Column, type CompareConfig, type DetailKey,
 } from "./compare.ts";
-import { applyTheme, type ThemeName } from "./theme.ts";
+import { applyTheme, initialTheme, type ThemeName } from "./theme.ts";
 
 const SVG = "http://www.w3.org/2000/svg";
 const $ = (id: string) => document.getElementById(id)!;
@@ -42,7 +42,7 @@ const data: UiData = await (await fetch(new URL("./data.json", import.meta.url))
 const q = new URLSearchParams(location.search);
 let { configs, pin } = parseConfigs(q, data);
 let unit: Unit = q.get("unit") === "GiB" ? "GiB" : "GB";
-let theme: ThemeName = q.get("theme") === "dark" || (!q.get("theme") && matchMedia("(prefers-color-scheme: dark)").matches) ? "dark" : "light";
+let theme: ThemeName = initialTheme(q);
 let selected = q.get("part"); // "<column>:<DetailKey>"
 let cols: (Column | string)[] = []; // a string = why that column could not be computed
 

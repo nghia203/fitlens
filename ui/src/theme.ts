@@ -3,11 +3,13 @@
 export type Part = "weights" | "kv" | "recurrent" | "overhead" | "free";
 
 const light = {
-  bg: "#ffffff",
-  fg: "#1a1a1a",
-  muted: "#5c5c5c",
-  panel: "#f2f4f7", // control panel and formula blocks (site chrome, not data)
-  rule: "#d8dde3",
+  bg: "#f5f8fc",
+  fg: "#0a1424",
+  muted: "#4f5d75",
+  panel: "#e8eef7", // control panel and formula blocks (site chrome, not data)
+  rule: "#d0d9e6",
+  accent: "#0a63c2", // site chrome only (links, active nav, primary button, focus); data parts keep their own colours
+  onAccent: "#ffffff",
   weights: "#0072B2",
   kv: "#E69F00",
   onWeights: "#ffffff",
@@ -30,11 +32,13 @@ const light = {
 };
 
 const dark: typeof light = {
-  bg: "#121212",
-  fg: "#eeeeee",
-  muted: "#b0b0b0",
-  panel: "#1c2127",
-  rule: "#323a43",
+  bg: "#0a0f1a",
+  fg: "#e8eef7",
+  muted: "#9aa8bd",
+  panel: "#111a2b",
+  rule: "#22304a",
+  accent: "#35d0ff",
+  onAccent: "#04121c",
   weights: "#56B4E9",
   kv: "#E69F00",
   onWeights: "#000000",
@@ -56,6 +60,8 @@ const dark: typeof light = {
 };
 
 export const themes = { light, dark };
+// The site is dark (the tech look) unless a view asks for light.
+export const initialTheme = (q: URLSearchParams): ThemeName => (q.get("theme") === "light" ? "light" : "dark");
 export type ThemeName = keyof typeof themes;
 
 export function applyTheme(name: ThemeName, root: HTMLElement): void {
