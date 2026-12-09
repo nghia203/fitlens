@@ -3,44 +3,27 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>FitLens</title>
+  <title>FitLens — Nên chọn quant nào?</title>
+  <meta name="description" content="So mọi mức quant với mọi độ dài context trên cùng một phần cứng.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400..700&family=JetBrains+Mono:wght@400;500;600&display=swap">
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
   <link rel="stylesheet" href="site.css">
-  <style>
-    /* Colours come from ui/src/theme.ts as --c-* variables; none are written here. Shared chrome: site.css. */
-    #gridsvg { width: 100%; height: auto; }
-    #gridsvg text { fill: var(--c-fg); }
-    #gridsvg .axis { font-size: 13px; font-weight: 600; }
-    #gridsvg .sym { font-size: 18px; font-weight: 700; }
-    #gridsvg .val { font-size: 14px; font-weight: 600; }
-    #gridsvg .sub { font-size: 11px; fill: var(--c-muted); }
-    #gridsvg .cell { cursor: pointer; }
-    #gridsvg .cell:focus, #gridsvg .cell.sel { outline: 2px solid var(--c-fg); }
-    ul#legend { list-style: none; padding: 0; }
-    .sw { display: inline-block; min-width: 1.4em; margin-right: .5em; text-align: center; font-weight: 700; border: 2px solid; border-radius: 3px; }
-    .sw-fits { color: var(--c-fits); } .sw-tight { color: var(--c-tight); border-style: dashed; } .sw-no_fit { color: var(--c-no_fit); }
-    td { text-align: left; vertical-align: top; border-bottom: 1px solid var(--c-muted); padding: .3rem; }
-  </style>
 </head>
 <body>
-  <h1 id="title"></h1>
-  <form onsubmit="return false">
-    <label>Model <select id="model"></select></label>
-    <label>Phần cứng <select id="hw"></select></label>
-    <label>KV dtype <select id="kv"></select></label>
-    <label>Số sequence <input id="seq" type="number" min="1" step="1"></label>
-    <label>-ub (n_ubatch) <input id="ub" type="number" min="1" step="1"></label>
-    <button id="unit" type="button"></button>
-    <button id="theme" type="button"></button>
-  </form>
-  <div id="grid"></div>
-  <ul id="legend"></ul>
-  <p class="tip page"><small>Bấm vào một ô để xem công thức, đầu vào và nguồn.</small></p>
-  <section id="details" aria-live="polite"></section>
-  <script type="module" src="dist/site.js"></script>
+  <main class="main">
+    <div class="configbar" id="configbar" role="group" aria-label="Cấu hình"></div>
+    <div class="body">
+      <div class="view" id="view">
+        <div class="view-head">
+          <div><h1 class="t-h2" id="title">Nên chọn quant nào?</h1><p>So mọi mức quant với mọi độ dài context trên cùng một phần cứng.</p></div>
+          <div class="actions" id="actions"></div>
+        </div>
+        <div id="content" style="display:contents"><div class="skel" style="height:220px"></div><div class="skel" style="height:140px"></div></div>
+      </div>
+    </div>
+  </main>
   <script type="module" src="dist/matrix-main.js"></script>
 </body>
 </html>

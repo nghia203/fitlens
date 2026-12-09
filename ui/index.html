@@ -4,136 +4,107 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>FitLens — Model LLM nào chạy vừa GPU của bạn?</title>
-  <meta name="description" content="Chọn model và phần cứng, xem VRAM chia thế nào giữa trọng số, KV cache và trạng thái, và đổi ra sao theo context, batch và độ chính xác.">
+  <meta name="description" content="Chọn model và phần cứng, xem VRAM chia thế nào giữa trọng số, KV cache và trạng thái, và đổi ra sao theo context, batch và độ chính xác. Mỗi con số có nguồn và dải sai số.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400..700&family=JetBrains+Mono:wght@400;500;600&display=swap">
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
   <link rel="stylesheet" href="site.css">
-  <style>
-    /* Colours come from ui/src/theme.ts as --c-* variables; none are written here. Shared chrome: site.css. */
-    body { --content: 68rem; }
-    h2.s { font-size: 1.5rem; margin: 4rem 0 1.1rem; }
-    /* Hero: the pitch on the left, the real tool on the right. */
-    .hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr); gap: 2.5rem; align-items: center; padding: 2.5rem 0 1rem; }
-    .hero h1 { font-size: clamp(2.2rem, 4.4vw, 3.4rem); line-height: 1.06; letter-spacing: -.03em; font-weight: 800; margin: 0 0 1.1rem; }
-    .hero { position: relative; }
-    .hero::before { content: ""; position: absolute; inset: -2rem 0 -1rem; z-index: -1; pointer-events: none;
-      background: radial-gradient(circle, var(--c-rule) 1px, transparent 1.4px) 0 0 / 22px 22px;
-      -webkit-mask-image: radial-gradient(ellipse at 70% 40%, #000 20%, transparent 72%); mask-image: radial-gradient(ellipse at 70% 40%, #000 20%, transparent 72%); }
-    .hero h1 em { font-style: normal; color: var(--c-accent); }
-    .lead { font-size: 1.12rem; color: var(--c-muted); margin: 0 0 1.6rem; max-width: 30rem; }
-    .cta { display: flex; flex-wrap: wrap; gap: .7rem; }
-    .frame { background: var(--c-panel); border: 1px solid var(--c-rule); border-radius: 14px; overflow: hidden; box-shadow: 0 18px 50px rgb(0 0 0 / .10); min-width: 0; }
-    .frame .chrome { display: flex; align-items: center; gap: .4rem; padding: .6rem .85rem; border-bottom: 1px solid var(--c-rule); font-size: .8rem; color: var(--c-muted); }
-    .frame .chrome i { width: .6rem; height: .6rem; border-radius: 50%; background: var(--c-rule); }
-    .frame .chrome b { margin-left: .5rem; font-weight: 600; }
-    .frame form { background: none; border-radius: 0; padding: 1rem 1rem .4rem; grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .chips { display: flex; flex-wrap: wrap; gap: .4rem; padding: .5rem 1rem 0; align-items: center; font-size: .8rem; color: var(--c-muted); }
-    .chips button { padding: .2rem .6rem; border-radius: 999px; font-size: .8rem; }
-    .chips button[aria-pressed=true] { background: var(--c-fg); color: var(--c-bg); border-color: var(--c-fg); }
-    .vz { padding: 1.3rem 1rem 1.1rem; }
-    .vz .verdict { display: flex; align-items: center; gap: .6rem; font-size: 1.35rem; font-weight: 700; letter-spacing: -.01em; margin: 0 0 1rem; }
-    .vz .verdict[data-v=fits] { color: var(--c-fits); } .vz .verdict[data-v=tight] { color: var(--c-tight); } .vz .verdict[data-v=no_fit] { color: var(--c-no_fit); }
-    .vz .verdict small { font-weight: 500; font-size: .85rem; }
-    .bar { position: relative; height: 3.2rem; border-radius: 8px; background: var(--c-bg); border: 1px solid var(--c-rule); overflow: hidden; }
-    .bar .seg { position: absolute; top: 0; bottom: 0; transition: left .5s cubic-bezier(.3,.7,.2,1), width .5s cubic-bezier(.3,.7,.2,1); }
-    .bar .seg-free { background: repeating-linear-gradient(135deg, transparent 0 6px, var(--c-rule) 6px 7px); }
-    .bar .cap { position: absolute; top: 0; bottom: 0; width: 2px; background: var(--c-capacity); transition: left .5s cubic-bezier(.3,.7,.2,1); }
-    .capnote { display: flex; justify-content: flex-end; font-size: .78rem; color: var(--c-muted); margin: .35rem 0 .6rem; }
-    .vz ul.legend { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .45rem 1rem; margin: 0; padding: 0; list-style: none; max-width: none; }
-    .legend li { display: flex; align-items: baseline; gap: .5rem; font-size: .84rem; max-width: none; }
-    .legend .sw { width: .8rem; height: .8rem; border-radius: 3px; flex: none; align-self: center; }
-    .legend b { font-weight: 600; } .legend span.t { color: var(--c-muted); margin-left: auto; font-variant-numeric: tabular-nums; white-space: nowrap; }
-
-    /* Numbers that carry the pitch. */
-    ul#stats { list-style: none; padding: 0; margin: 2.2rem 0 0; max-width: none; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0; border-block: 1px solid var(--c-rule); }
-    #stats li { max-width: none; padding: 1.3rem 1.2rem; border-left: 1px solid var(--c-rule); }
-    #stats li:first-child { border-left: none; padding-left: 0; }
-    #stats b { display: block; font-size: 2.2rem; line-height: 1; font-weight: 800; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
-    #stats span { display: block; margin-top: .5rem; color: var(--c-muted); font-size: .85rem; line-height: 1.4; }
-
-    /* The eight views, each with its own small picture. */
-    ul#cards { list-style: none; padding: 0; margin: 0; max-width: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr)); gap: 1rem; }
-    #cards li { max-width: none; }
-    #cards a { display: flex; flex-direction: column; gap: .9rem; height: 100%; box-sizing: border-box; padding: 1rem; border: 1px solid var(--c-rule); border-radius: 12px;
-      color: var(--c-fg); text-decoration: none; transition: transform .15s, border-color .15s, box-shadow .15s; }
-    #cards a:hover { transform: translateY(-2px); border-color: var(--c-muted); box-shadow: 0 10px 28px rgb(0 0 0 / .08); }
-    #cards .pic { display: block; background: var(--c-panel); border-radius: 8px; padding: .6rem; }
-    #cards .pic svg { display: block; width: 100%; height: auto; overflow: visible; }
-    #cards .pic .g { transition: transform .3s; transform-origin: bottom; } #cards a:hover .pic .g { transform: scaleY(1.12); }
-    #cards b { font-size: 1rem; line-height: 1.3; }
-    #cards span.d { color: var(--c-muted); font-size: .87rem; line-height: 1.45; margin-top: -.55rem; }
-    .pic .w { fill: var(--c-weights); } .pic .k { fill: var(--c-kv); } .pic .r { fill: var(--c-recurrent); } .pic .o { fill: var(--c-overhead); }
-    .pic .ln { fill: none; stroke: var(--c-kv); stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
-    .pic .cp { fill: none; stroke: var(--c-fg); stroke-width: 1.5; stroke-dasharray: 4 3; }
-    .pic .ol { fill: none; stroke: var(--c-muted); stroke-width: 1; }
-
-    /* Hardware tiles: click one to try it in the tool above. */
-    ul#hwtiles { list-style: none; padding: 0; margin: 0; max-width: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); gap: 1rem; }
-    #hwtiles li { max-width: none; }
-    #hwtiles button { width: 100%; text-align: left; padding: 1rem 1.1rem; border-radius: 12px; background: var(--c-bg); display: grid; gap: .35rem; transition: transform .15s, border-color .15s; }
-    #hwtiles button:hover { transform: translateY(-2px); }
-    #hwtiles button[aria-pressed=true] { border-color: var(--c-accent); box-shadow: inset 0 0 0 1px var(--c-accent); }
-    #hwtiles .v { font-size: .74rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--c-muted); }
-    #hwtiles .n { font-size: .98rem; font-weight: 600; line-height: 1.3; }
-    #hwtiles .gb { font-family: var(--mono); font-size: 1.9rem; font-weight: 800; letter-spacing: -.03em; line-height: 1.1; font-variant-numeric: tabular-nums; }
-    #hwtiles .gb small { font-size: .9rem; font-weight: 500; }
-    #hwtiles .m { height: .45rem; background: var(--c-panel); border-radius: 99px; overflow: hidden; }
-    #hwtiles .m i { display: block; height: 100%; background: var(--c-accent); border-radius: 99px; }
-    #hwtiles .bw { font-size: .82rem; color: var(--c-muted); font-variant-numeric: tabular-nums; }
-
-    .closer { margin: 4.5rem 0 0; padding: 2.6rem 2rem; border-radius: 16px; border: 1px solid var(--c-rule); background: radial-gradient(40rem 14rem at 100% 0, color-mix(in srgb, var(--c-accent) 20%, transparent), transparent), var(--c-panel); color: var(--c-fg); display: flex; flex-wrap: wrap; gap: 1.4rem; align-items: center; justify-content: space-between; }
-    .closer h2 { margin: 0; font-size: 1.7rem; letter-spacing: -.02em; max-width: 26rem; }
-
-    @media (prefers-reduced-motion: no-preference) {
-      @keyframes rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
-      .hero > * { animation: rise .6s cubic-bezier(.2,.7,.2,1) backwards; } /* backwards, not both: a kept transform would become the containing block of the picker sheet (position: fixed) inside the frame */ .hero > .frame { animation-delay: .12s; }
-    }
-    /* The rail takes 15.5rem, so the two-column hero needs a wide window: stack it below 1180px. */
-    @media (max-width: 1180px) {
-      .hero { grid-template-columns: minmax(0, 1fr); gap: 1.8rem; }
-      ul#stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-      #stats li:nth-child(3) { border-left: none; padding-left: 0; } #stats li:nth-child(n+3) { border-top: 1px solid var(--c-rule); }
-    }
-    @media (max-width: 900px) { .btn { min-height: 44px; } }
-  </style>
 </head>
-<body>
-  <section class="hero">
-    <div>
-      <h1>Model LLM nào chạy vừa <em>GPU của bạn</em>?</h1>
-      <p class="lead">Chọn model và phần cứng, xem VRAM chia thế nào giữa trọng số, KV cache và trạng thái, rồi đổi context, batch hay quant để thấy nó dịch chuyển. Mỗi con số có nguồn và dải sai số.</p>
-      <div class="cta">
-        <a class="btn primary" id="cta1" href="fit.html">Kiểm tra cấu hình <span class="arr">→</span></a>
-        <a class="btn" id="cta2" href="compare.html">So sánh nhiều cấu hình</a>
-      </div>
+<body class="lp">
+  <header class="lp-nav">
+    <div class="lp-in row">
+      <a class="logo" href="./" aria-label="FitLens, về trang chủ"><span class="logo-mark" aria-hidden="true"><i></i><i></i><i></i></span><span>FitLens</span></a>
+      <nav class="lp-links" aria-label="Trang">
+        <a href="#tool">Công cụ</a><a href="#views">8 góc nhìn</a><a id="nav-method" href="#receipts">Phương pháp</a><a href="#hardware">Dữ liệu</a>
+      </nav>
+      <span class="grow"></span>
+      <a class="btn ghost" id="nav-gh" href="#" target="_blank" rel="noopener">GitHub <span data-ic="arrow-up-right"></span></a>
+      <a class="btn primary" id="nav-open" href="fit.html">Mở công cụ <span data-ic="arrow-right"></span></a>
     </div>
-    <div class="frame" aria-label="Công cụ kiểm tra trực tiếp">
-      <div class="chrome"><i></i><i></i><i></i><b>Kiểm tra cấu hình</b></div>
-      <form onsubmit="return false">
-        <label>Model <select id="model"></select></label>
-        <label>Phần cứng <select id="hw"></select></label>
+  </header>
+
+  <main>
+    <section class="lp-hero">
+      <a class="lp-pill" href="#views"><span class="badge accent">Mới</span><span id="news">Đã có hồ sơ Gemma 4, Qwen 3.8, DeepSeek V4</span><span data-ic="arrow-right"></span></a>
+      <h1 class="lp-h1"><span>Model LLM nào chạy vừa</span> <span class="c-secondary">GPU của bạn?</span></h1>
+      <p class="lp-lead">Chọn model và phần cứng, xem VRAM chia thế nào giữa trọng số, KV cache và trạng thái — rồi đổi context, batch hay quant để thấy nó dịch chuyển. Mỗi con số có nguồn và dải sai số.</p>
+      <form class="lp-ask" id="ask" role="search">
+        <span data-ic="sparkles" class="c-accent"></span>
+        <input id="ask-in" type="text" autocomplete="off" placeholder="Gemma 4 31B trên RTX 4090, context 32K" aria-label="Hỏi bằng một câu: model, phần cứng, context">
+        <button class="btn primary l" type="submit">Kiểm tra <span data-ic="arrow-right"></span></button>
       </form>
-      <div class="chips" id="ctx" role="group" aria-label="Context">Context</div>
-      <div class="vz" role="status">
-        <p class="verdict" id="verdict"></p>
-        <div class="bar" id="bar" role="img" aria-label="Thanh bộ nhớ xếp chồng"></div>
-        <div class="capnote" id="capnote"></div>
-        <ul class="legend" id="legend"></ul>
+      <p class="lp-ask-note" id="ask-note" role="status"></p>
+      <div class="lp-try" id="try"><span class="t-small c-tertiary">Thử:</span></div>
+    </section>
+
+    <section class="lp-window" id="tool" aria-label="Kiểm tra cấu hình, trực tiếp">
+      <div class="lp-window-head">
+        <span class="row" style="gap:8px"><span data-ic="gauge" class="c-tertiary"></span><span class="t-small" style="font-weight:500">Kiểm tra cấu hình</span><span class="t-small c-tertiary">· trực tiếp</span></span>
+        <span class="row lp-url" style="gap:8px"><span class="t-mono-s c-tertiary" id="w-url"></span><button class="btn ghost s icon" id="w-copy" type="button" title="Sao chép liên kết" aria-label="Sao chép liên kết"><span data-ic="copy"></span></button></span>
       </div>
+      <div class="lp-window-body">
+        <div class="lp-controls" id="w-controls"><div class="skel" style="height:280px"></div></div>
+        <div class="lp-result" id="w-result"><div class="skel" style="height:220px"></div></div>
+      </div>
+    </section>
+
+    <section class="lp-stats lp-in" id="stats" aria-label="Số liệu"></section>
+
+    <section class="lp-section lp-in" id="views">
+      <p class="t-overline c-accent">Một cấu hình · tám góc nhìn</p>
+      <h2 class="lp-h2">Tám câu hỏi về cùng một cấu hình</h2>
+      <p class="lp-sub">Cấu hình bạn chọn đi theo sang mọi view qua đường link — so sánh, chia GPU hay ước tốc độ mà không phải nhập lại.</p>
+      <div class="lp-bento" id="bento"></div>
+    </section>
+
+    <section class="lp-section lp-in" id="hardware">
+      <div class="lp-head-row">
+        <div>
+          <p class="t-overline c-accent">Phần cứng phổ biến</p>
+          <h2 class="lp-h2">Thử nhanh với phần cứng phổ biến</h2>
+          <p class="lp-sub" id="hw-sub">Bấm một thẻ để thử trong công cụ.</p>
+        </div>
+        <a class="btn" id="hw-all" href="fit.html">Xem cả phần cứng <span data-ic="arrow-right"></span></a>
+      </div>
+      <div class="lp-tiles" id="tiles"></div>
+    </section>
+
+    <section class="lp-section lp-in lp-trust" id="receipts">
+      <div>
+        <p class="t-overline c-accent">Có biên lai</p>
+        <h2 class="lp-h2">Bấm vào số nào cũng thấy công thức, đầu vào và nguồn</h2>
+        <ul class="lp-bullets">
+          <li><span class="picker-logo"><span data-ic="file-code"></span></span><div><b>Mỗi trường có nguồn</b><p>Kích thước model đọc từ config.json của từng bản phát hành; phần cứng từ datasheet của hãng.</p></div></li>
+          <li><span class="picker-logo"><span data-ic="ruler"></span></span><div><b>Mỗi con số là một khoảng</b><p>Dải thấp–cao là phân vị 90 của sai số so với ca kiểm thử thật, không phải đoán.</p></div></li>
+          <li><span class="picker-logo"><span data-ic="book-open"></span></span><div><b>Mã nguồn và dữ liệu mở</b><p>Công thức, dữ liệu và ca kiểm thử nằm trên GitHub — ai cũng sửa được.</p></div></li>
+        </ul>
+      </div>
+      <div class="card lp-receipt" id="receipt"><div class="skel" style="height:260px"></div></div>
+    </section>
+
+    <section class="lp-in">
+      <div class="lp-closer">
+        <div>
+          <h2 class="lp-h2" style="max-width:620px">Biết trước mình cần bao nhiêu VRAM, trước khi mua hay thuê.</h2>
+          <p class="lp-sub">Miễn phí · không cần đăng nhập · chạy hoàn toàn trên trình duyệt.</p>
+        </div>
+        <div class="lp-closer-cta">
+          <a class="btn primary l" id="cta-open" href="fit.html">Kiểm tra cấu hình <span data-ic="arrow-right"></span></a>
+          <a class="btn l" id="cta-gh" href="#" target="_blank" rel="noopener">Mã nguồn và dữ liệu <span data-ic="arrow-up-right"></span></a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="lp-foot lp-in">
+    <div class="lp-foot-top">
+      <div style="max-width:320px"><a class="logo" href="./"><span class="logo-mark" aria-hidden="true"><i></i><i></i><i></i></span><span>FitLens</span></a>
+        <p class="t-small c-tertiary" style="margin-top:12px">Model LLM nào chạy vừa GPU của bạn? Ước lượng bộ nhớ và tốc độ, có nguồn và dải sai số.</p></div>
+      <div class="lp-foot-cols" id="foot-cols"></div>
     </div>
-  </section>
-  <ul id="stats"></ul>
-  <h2 class="s">Tám câu hỏi về cùng một cấu hình</h2>
-  <ul id="cards"></ul>
-  <h2 class="s">Thử nhanh với phần cứng phổ biến</h2>
-  <ul id="hwtiles"></ul>
-  <section class="closer">
-    <h2>Biết trước mình cần bao nhiêu VRAM, trước khi mua hay thuê.</h2>
-    <div class="cta"><a class="btn primary" id="cta3" href="fit.html">Kiểm tra cấu hình <span class="arr">→</span></a><a class="btn" href="https://github.com/nghia203/fitlens">Mã nguồn và dữ liệu</a></div>
-  </section>
-  <script type="module" src="dist/site.js"></script>
+    <div class="lp-foot-bottom"><span class="t-caption c-tertiary" id="foot-note">© 2026 FitLens · Mã nguồn mở</span></div>
+  </footer>
   <script type="module" src="dist/home-main.js"></script>
 </body>
 </html>

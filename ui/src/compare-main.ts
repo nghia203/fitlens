@@ -1,193 +1,140 @@
-import { clampContext, fitInput, fmt, UNVERIFIED, warnTag, type Detail, type UiData, type Unit } from "./fitbar.ts";
+// View 8 "So sánh cấu hình" (design: App · So sánh cấu hình). Each column: buildCurve + buildRoofline in the worker → buildColumn.
+import { clampContext, fitInput, type UiData } from "./fitbar.ts";
 import type { CurveResult } from "./curve.ts";
 import { rooflineInput, type Roofline } from "./roofline.ts";
 import {
-  addConfig, asConfig, buildColumn, configParams, diffKeys, KEY_LABEL, KEYS, MAX_CONFIGS, parseConfigs, rows, sharedScale, TITLE,
-  type Column, type CompareConfig, type DetailKey,
+  addConfig, asConfig, buildColumn, configParams, diffKeys, MAX_CONFIGS, parseConfigs, rows, sharedScale, TITLE,
+  type Column, type CompareConfig, type DetailKey, type Key,
 } from "./compare.ts";
-import { applyTheme, initialTheme, type ThemeName } from "./theme.ts";
+import { mountApp, stored } from "./shell.ts";
+import {
+  $, badge, btn, DEFAULTS, el, errorCard, field, fitBar, HW_TABS, hwItems, icon, inspectorBody, loadData, makeAsk, modelItems, picker, provisionalBadge,
+  rangeGB, selectBox, vcls, verdictIcon, verdictLabel,
+} from "./kit.ts";
 
-const SVG = "http://www.w3.org/2000/svg";
-const $ = (id: string) => document.getElementById(id)!;
-function el<K extends keyof HTMLElementTagNameMap>(tag: K, props: Partial<HTMLElementTagNameMap[K]> = {}, ...kids: (Node | string)[]) {
-  const e = Object.assign(document.createElement(tag), props);
-  e.append(...kids);
-  return e;
-}
-function svg(tag: string, attrs: Record<string, string | number>, text?: string) {
-  const e = document.createElementNS(SVG, tag);
-  for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, String(v));
-  if (text) e.textContent = text;
-  return e;
-}
-const statusText = (s?: string) => (s === "provisional" ? UNVERIFIED : s === "verified" ? "đã xác minh" : s ?? "");
-const tag = (status: string) => (status === "provisional" ? ` (${UNVERIFIED})` : "");
+const app = mountApp("compare.html");
+const ask = makeAsk("./worker.js");
+const content = $("content");
+let data: UiData;
+try { data = await loadData(); } catch (e) { content.replaceChildren(errorCard(`Không tải được dữ liệu: ${(e as Error).message}`, () => location.reload())); throw e; }
+app.setData(data);
+$("configbar").hidden = true; // every column carries its own config
 
-const worker = new Worker(new URL("./worker.js", import.meta.url), { type: "module" });
-let reqId = 0;
-function ask<T>(msg: object): Promise<T> {
-  const id = ++reqId;
-  return new Promise((resolve, reject) => {
-    const on = (e: MessageEvent) => {
-      if (e.data.id !== id) return;
-      worker.removeEventListener("message", on);
-      e.data.error ? reject(new Error(e.data.error)) : resolve(e.data);
-    };
-    worker.addEventListener("message", on);
-    worker.postMessage({ id, ...msg });
-  });
-}
-
-const data: UiData = await (await fetch(new URL("./data.json", import.meta.url))).json();
 const q = new URLSearchParams(location.search);
+// No columns in the URL: start from the shared config (the one the other views carried here) and a copy of it.
+if (!q.getAll("c").length) {
+  const s = stored(), has = (k: string, ids: string[]) => ids.includes(s.get(k) ?? "");
+  const c = [has("model", data.models.map((m) => m.id)) ? s.get("model") : DEFAULTS.model, has("hw", data.hardware.map((h) => h.id)) ? s.get("hw") : DEFAULTS.hw,
+    has("quant", data.quants.map((x) => x.id)) ? s.get("quant") : DEFAULTS.quant, Number(s.get("ctx")) > 0 ? s.get("ctx") : DEFAULTS.ctx].join(",");
+  q.append("c", c); q.append("c", c);
+}
 let { configs, pin } = parseConfigs(q, data);
-let unit: Unit = q.get("unit") === "GiB" ? "GiB" : "GB";
-let theme: ThemeName = initialTheme(q);
-let selected = q.get("part"); // "<column>:<DetailKey>"
-let cols: (Column | string)[] = []; // a string = why that column could not be computed
-
+let cols: (Column | string)[] = [];
+let selected: string | null = q.get("sel"); // "<column>:<detail key>"
 document.title = `FitLens — ${TITLE}`;
-$("title").textContent = TITLE;
-$("add").onclick = () => { configs = addConfig(configs, pin); update(); };
-$("unit").onclick = () => { unit = unit === "GB" ? "GiB" : "GB"; update(); };
-$("theme").onclick = () => { theme = theme === "dark" ? "light" : "dark"; update(); };
+
+const addBtn = btn("Thêm cấu hình", { ic: "plus", onclick: () => { configs = addConfig(configs, pin); update(); } });
+$("actions").append(addBtn, btn("Sao chép liên kết", { ic: "copy", onclick: () => app.copyLink() }));
+app.onUnit(() => update());
 
 function syncUrl() {
-  const p = new URLSearchParams([...configParams(configs, pin), ["unit", unit], ["theme", theme]]);
-  if (selected) p.set("part", selected);
+  const p = new URLSearchParams(configParams(configs, pin));
+  p.set("unit", app.unit);
+  if (selected) p.set("sel", selected);
+  // The pinned column is also the shared config the other views open with.
+  const c = configs[pin];
+  for (const [k, v] of [["model", c.model], ["hw", c.hw], ["quant", c.quant], ["ctx", String(c.ctx)]]) p.set(k, v);
   history.replaceState(null, "", `?${p}`);
 }
 
 async function compute(c: CompareConfig): Promise<Column | string> {
   try {
-    const m = data.models.find((x) => x.id === c.model)!;
-    const modelMax = m.fields.max_context?.value as number | undefined;
+    const modelMax = data.models.find((x) => x.id === c.model)!.fields.max_context?.value as number | undefined;
     if (!modelMax) throw new Error("hồ sơ model chưa có max_context");
     const [{ curve }, { roofline }] = await Promise.all([
       ask<{ curve: CurveResult }>({ curve: { input: fitInput(data, asConfig(c)), modelMax } }),
       ask<{ roofline: Roofline }>({ roofline: rooflineInput(data, c) }),
     ]);
-    return buildColumn(data, c, curve, roofline, unit);
+    return buildColumn(data, c, curve, roofline, app.unit);
   } catch (e) {
     return `Không tính được: ${(e as Error).message}`;
   }
 }
 
 async function update() {
-  applyTheme(theme, document.documentElement);
-  $("unit").textContent = `Đơn vị: ${unit}`;
-  $("theme").textContent = theme === "dark" ? "Giao diện sáng" : "Giao diện tối";
-  ($("add") as HTMLButtonElement).disabled = configs.length >= MAX_CONFIGS;
-  $("add").textContent = configs.length >= MAX_CONFIGS ? `Thêm cấu hình (tối đa ${MAX_CONFIGS})` : "Thêm cấu hình (bản sao cấu hình ghim)";
-  const notes = configs.map((c) => clampContext(data, c));
+  addBtn.toggleAttribute("disabled", configs.length >= MAX_CONFIGS);
+  addBtn.title = configs.length >= MAX_CONFIGS ? `Tối đa ${MAX_CONFIGS} cấu hình` : "Thêm bản sao của cấu hình đang ghim";
+  const notes = configs.map((c) => clampContext(data, asConfig(c)));
   syncUrl();
   cols = await Promise.all(configs.map(compute));
   render(notes);
 }
 
+const LETTER = "ABC";
 function render(notes: string[]) {
   const ok = cols.filter((c): c is Column => typeof c !== "string");
   const scale = ok.length ? sharedScale(ok) : { bytes: 1, tps: 1 };
-  const pinned = cols[pin];
-  $("cols").replaceChildren(...configs.map((c, i) => column(c, i, cols[i], typeof pinned === "string" ? null : pinned, scale, notes[i])));
-  const [ci, key] = (selected ?? "").split(":");
-  if (selected && typeof cols[Number(ci)] !== "string" && cols[Number(ci)]) show(Number(ci), key as DetailKey);
+  const pinned = typeof cols[pin] === "string" ? null : (cols[pin] as Column);
+  const legend = el("div", { className: "legend" },
+    ...([["weights", "Trọng số"], ["kv", "KV cache"], ["recurrent", "Trạng thái hồi quy"]] as const).map(([p, l]) => el("span", { className: "row", style: "gap:6px" }, el("i", { className: `sw sw-${p}` }), l)),
+    el("span", { className: "row", style: "gap:6px" }, el("i", { className: "sw sw-upper" }), "Trần băng thông"),
+    el("span", { className: "end" }, icon("info", 14), "Cùng một thang cho mọi cột · KV f16, batch 1 như số đo tốc độ"));
+  content.replaceChildren(legend, el("div", { className: `grid-${Math.max(configs.length, 2) === 2 ? "2" : "3"}`, style: "align-items:start" },
+    ...configs.map((c, i) => column(c, i, cols[i], pinned, scale, notes[i]))));
+  if (selected) { const [ci, key] = selected.split(":"); if (typeof cols[Number(ci)] === "object") show(Number(ci), key as DetailKey); }
 }
 
-function clickable(e: Element, i: number, key: DetailKey, label: string) {
-  e.setAttribute("tabindex", "0");
-  e.setAttribute("role", "button");
-  e.setAttribute("data-part", `${i}:${key}`);
-  e.setAttribute("aria-label", label);
-  e.classList.add("seg");
-  e.append(svg("title", {}, label));
-  e.addEventListener("click", () => show(i, key));
-  e.addEventListener("keydown", (ev) => { if ((ev as KeyboardEvent).key === "Enter") show(i, key); });
-  return e;
-}
-
-function ctxInput(v: number): HTMLInputElement {
-  return Object.assign(document.createElement("input"), { type: "number", min: "1", step: "1", value: String(v) });
-}
-function selectOf(opts: { id: string; label: string }[], value: string): HTMLSelectElement {
-  const s = document.createElement("select");
-  s.append(...opts.map((o) => el("option", { value: o.id, textContent: o.label, selected: o.id === value })));
-  return s;
-}
-
-function controls(c: CompareConfig, i: number) {
-  const diff = i === pin ? [] : diffKeys(c, configs[pin]);
-  const set = (k: keyof CompareConfig, v: string) => { (c as unknown as Record<string, string | number>)[k] = k === "ctx" ? Math.floor(Number(v)) : v; update(); };
-  const opts: Record<Exclude<keyof CompareConfig, "ctx">, { id: string; label: string }[]> = {
-    model: data.models.map((m) => ({ id: m.id, label: m.id + tag(m.status) + warnTag(m) })),
-    hw: data.hardware.map((h) => ({ id: h.id, label: h.name + tag(h.status) })),
-    quant: data.quants.map((x) => ({ id: x.id, label: `${x.id} (${x.entry.value} bpw)` + tag(x.entry.status) })),
+function column(c: CompareConfig, i: number, col: Column | string, pinned: Column | null, scale: { bytes: number; tps: number }, note: string): HTMLElement {
+  const isPin = i === pin, unit = app.unit;
+  const diff = isPin ? [] : diffKeys(c, configs[pin]);
+  const set = (k: Key, v: string | number) => { (c as unknown as Record<Key, string | number>)[k] = v; update(); };
+  const ctxIn = el("input", { className: "input mono", type: "number", min: "1", step: "1", value: String(c.ctx), "aria-label": "Context (token)" });
+  ctxIn.onchange = () => { if (Number(ctxIn.value) >= 1) set("ctx", Math.floor(Number(ctxIn.value))); };
+  const fields: Record<Key, HTMLElement> = {
+    model: picker({ label: "Model", items: modelItems(data), value: c.model, placeholder: "Tìm model", onPick: (v) => set("model", v) }),
+    hw: picker({ label: "Phần cứng", items: hwItems(data), value: c.hw, tabs: HW_TABS, placeholder: "Tìm phần cứng", onPick: (v) => set("hw", v) }),
+    quant: field("Quant", selectBox(data.quants.map((x) => ({ id: x.id, label: `${x.id} · ${x.entry.value} bit` })), c.quant, (v) => set("quant", v), "Quant")),
+    ctx: field("Context", ctxIn),
   };
-  const labels = KEYS.map((k): HTMLLabelElement => {
-    const input = k === "ctx" ? ctxInput(c.ctx) : selectOf(opts[k], c[k]);
-    input.onchange = () => { if (k !== "ctx" || Number(input.value) >= 1) set(k, input.value); };
-    const cls = diff.includes(k) ? "diff" : "";
-    return el("label", { className: cls }, `${KEY_LABEL[k]}${diff.includes(k) ? " — khác cấu hình ghim" : ""}`, input);
-  });
-  const form = el("form", {}, ...labels);
-  form.onsubmit = () => false;
-  return form;
+  for (const k of diff) { fields[k].classList.add("diff"); fields[k].title = "Khác cấu hình đang ghim"; }
+  const head = el("div", { className: "row", style: "gap:10px" },
+    el("span", { className: "picker-logo", style: `width:32px;height:32px;font-weight:600;${isPin ? "background:var(--accent-subtle);color:var(--accent)" : ""}`, textContent: LETTER[i] }),
+    el("span", { className: "t-h4 grow", textContent: `Cấu hình ${LETTER[i]}` }),
+    isPin ? badge("accent", "Đã ghim") : btn(null, { kind: "ghost s", ic: "pin", title: "Ghim làm mốc so sánh", onclick: () => { pin = i; selected = null; update(); } }),
+    configs.length > 1 ? btn(null, { kind: "ghost s", ic: "x", title: `Bỏ cấu hình ${LETTER[i]}`, onclick: () => {
+      configs = configs.filter((_, k) => k !== i); pin = pin === i ? 0 : pin > i ? pin - 1 : pin; selected = null; update(); } }) : null);
+  const box = el("section", { className: `card pad-m${isPin ? " sel" : ""}`, style: "gap:16px", "aria-label": `Cấu hình ${LETTER[i]}` }, head,
+    el("div", { style: "display:flex;flex-direction:column;gap:10px" }, ...Object.values(fields)));
+  if (typeof col === "string") { box.append(errorCard(col)); return box; }
+
+  const v = col.view, k = vcls(v.verdict);
+  box.append(
+    el("div", { className: "row", style: "gap:10px;align-items:flex-start" }, verdictIcon(v.verdict),
+      el("div", { className: "grow" }, el("div", { className: `verdict-title ${k}`, style: "font-size:16px;line-height:22px", textContent: verdictLabel(v.verdict) }),
+        el("div", { className: "t-mono-s c-tertiary", textContent: `cần ${rangeGB(v.band, unit)}${note}` })),
+      col.unverified ? provisionalBadge() : null),
+    fitBar({ segments: v.segments.filter((s) => s.part !== "free") as never, capacity: v.capacity, band: v.band, unit, capLabel: `${(v.capacity / (unit === "GB" ? 1e9 : 2 ** 30)).toFixed(0)} ${unit}`,
+      scale: scale.bytes, height: 28, showBand: false, onPick: (p) => show(i, `mem.${p}` as DetailKey) }),
+    el("div", { className: "kv-table" }, ...rows(col, pinned ?? col, unit, isPin || !pinned).map((r) =>
+      el("button", { type: "button", className: "kv-row", style: "grid-template-columns:minmax(80px,1fr) minmax(0,2fr);text-align:left", onclick: () => show(i, r.key), "data-inspect": "1" },
+        el("span", { className: "t-small c-secondary", textContent: r.label }),
+        el("span", { className: "v", style: "white-space:normal" }, r.value, r.delta ? el("span", { className: "t-mono-s c-tertiary", textContent: ` ${r.delta}` }) : "")))),
+    speedBar(col, scale.tps, i));
+  return box;
 }
 
-function column(c: CompareConfig, i: number, col: Column | string, pinned: Column | null, scale: { bytes: number; tps: number }, note: string) {
-  const isPin = i === pin;
-  const head = el("div", {},
-    el("strong", { textContent: `Cấu hình ${i + 1}${isPin ? " (đang ghim)" : ""}` }), " ",
-    el("button", { type: "button", textContent: isPin ? "Đang ghim" : "Ghim", disabled: isPin, onclick: () => { pin = i; update(); } }), " ",
-    ...(configs.length > 1 ? [el("button", { type: "button", textContent: "Bỏ", onclick: () => {
-      configs = configs.filter((_, k) => k !== i);
-      pin = pin === i ? 0 : pin > i ? pin - 1 : pin;
-      selected = null;
-      update();
-    } })] : []));
-  const warning = data.models.find((m) => m.id === c.model)?.warning;
-  const box = el("section", { className: `col${isPin ? " pinned" : ""}`, ariaLabel: `Cấu hình ${i + 1}` }, head, controls(c, i),
-    ...(warning ? [el("p", { className: "unv", role: "alert", textContent: `⚠ Cảnh báo: ${warning}` })] : []));
-  if (typeof col === "string") { box.append(el("p", { textContent: col })); return box; }
-
-  const v = col.view;
-  const verdict = el("p", { className: "verdict", textContent: v.verdictText + (col.unverified ? ` — dùng dữ liệu ${UNVERIFIED}` : "") + note });
-  verdict.dataset.verdict = v.verdict;
-
-  // VRAM bar on the shared bytes scale.
-  const W = 400, H = 44, top = 18, x = (b: number) => (b / scale.bytes) * W;
-  const bar = svg("svg", { viewBox: `0 0 ${W} ${H + 22}`, role: "img", "aria-label": "Thanh bộ nhớ xếp chồng, cùng thang với các cấu hình khác" });
-  for (const seg of v.segments) {
-    bar.append(clickable(svg("rect", { x: x(seg.from), y: top, width: Math.max(0, x(seg.to) - x(seg.from)), height: H - top,
-      fill: `var(--c-${seg.part})`, stroke: seg.part === "free" ? "var(--c-freeStroke)" : "none", "stroke-dasharray": seg.part === "free" ? "4 3" : "" }),
-      i, `mem.${seg.part}` as DetailKey, `${seg.label}: ${seg.text}`));
-  }
-  bar.append(svg("rect", { x: x(v.band.low), y: top - 5, width: x(v.band.high) - x(v.band.low), height: H - top + 10, fill: "var(--c-band)", opacity: 0.15, "pointer-events": "none" }),
-    svg("line", { x1: x(v.capacity), x2: x(v.capacity), y1: 2, y2: H + 4, stroke: "var(--c-capacity)", "stroke-width": 2 }));
-  const anchor = x(v.capacity) > W - 140 ? "end" : "start";
-  bar.append(svg("text", { x: x(v.capacity) + (anchor === "end" ? -4 : 4), y: 12, "text-anchor": anchor }, `Dung lượng ${fmt(v.capacity, unit)}`),
-    svg("text", { x: 0, y: H + 18 }, `0 – ${fmt(scale.bytes, unit)} (chung)`));
-
-  // Speed on the shared token/s scale: prediction as a bar, ceiling as a dashed marker, low–high as a faded band.
-  const r = col.roof, xs = (t: number) => (t / scale.tps) * W, SH = 46;
-  const speed = svg("svg", { viewBox: `0 0 ${W} ${SH + 22}`, role: "img", "aria-label": "Tốc độ decode, cùng thang với các cấu hình khác" });
-  if (r.predicted) {
-    speed.append(clickable(svg("rect", { x: 0, y: 8, width: xs(r.predicted.typical), height: 22, fill: "var(--c-fg)", opacity: 0.75 }),
-      i, "speed.predicted", `Dự đoán: ${r.predicted.typical.toFixed(1)} token/s`),
-    svg("rect", { x: xs(r.predicted.low), y: 4, width: xs(r.predicted.high) - xs(r.predicted.low), height: 30, fill: "var(--c-band)", opacity: 0.2, "pointer-events": "none" }));
-  } // no fit: only the ceiling is drawn; the row below says so in words
-  speed.append(svg("rect", { x: xs(r.upper.low), y: 36, width: xs(r.upper.high) - xs(r.upper.low), height: 8, fill: "var(--c-band)", opacity: 0.2, "pointer-events": "none" }),
-    clickable(svg("line", { x1: xs(r.upper.typical), x2: xs(r.upper.typical), y1: 2, y2: SH, stroke: "var(--c-capacity)", "stroke-width": 3, "stroke-dasharray": "6 3" }),
-      i, "speed.upper", `Trần băng thông: ${r.upper.typical.toFixed(1)} token/s`),
-    svg("text", { x: 0, y: SH + 18 }, `0 – ${scale.tps.toFixed(0)} token/s (chung)`));
-
-  const list = el("dl", {}, ...rows(col, pinned ?? col, unit, isPin || !pinned).flatMap((row) => [
-    el("dt", {}, el("button", { type: "button", textContent: row.label, onclick: () => show(i, row.key) })),
-    el("dd", {}, row.value, ...(row.delta ? [el("span", { className: "delta", textContent: row.delta })] : [])),
-  ]));
-  const cav = el("details", {}, el("summary", { textContent: "Nguồn và độ tin cậy của tốc độ" }), ...col.caveats.map((t) => el("small", { textContent: t })));
-  box.append(verdict, el("div", { textContent: "Bộ nhớ" }), bar, el("div", { textContent: "Tốc độ decode tại context đang xét" }), speed, list, cav);
-  return box;
+// 0 → shared max token/s: predicted band as a bar, the bandwidth ceiling as a tick.
+function speedBar(col: Column, max: number, i: number): HTMLElement {
+  const r = col.roof, pc = (x: number) => `${Math.min(100, (x / max) * 100)}%`;
+  return el("button", { type: "button", style: "display:flex;flex-direction:column;gap:6px;text-align:left", onclick: () => show(i, r.predicted ? "speed.predicted" : "speed.upper"), "data-inspect": "1",
+    "aria-label": `Tốc độ decode, trần ${r.upper.typical.toFixed(0)} token/s` },
+    el("div", { className: "row t-small c-secondary" }, el("span", { className: "grow", textContent: "Tốc độ decode" }),
+      el("span", { className: "t-mono-s", textContent: r.predicted ? `${r.predicted.typical.toFixed(0)} tok/s` : "chỉ có trần" })),
+    el("div", { style: "position:relative;height:10px;border-radius:5px;background:var(--bg-hover)" },
+      r.predicted ? el("i", { style: `position:absolute;left:0;top:0;bottom:0;width:${pc(r.predicted.typical)};border-radius:5px;background:var(--data-weights)` }) : "",
+      r.predicted ? el("i", { style: `position:absolute;top:2px;bottom:2px;left:${pc(r.predicted.low)};width:calc(${pc(r.predicted.high)} - ${pc(r.predicted.low)});background:var(--data-band);opacity:.5` }) : "",
+      el("i", { style: `position:absolute;top:-4px;bottom:-4px;width:3px;border-radius:1px;left:calc(${pc(r.upper.typical)} - 1px);background:var(--data-capacity)`, title: "Trần băng thông" })),
+    el("div", { className: "row t-mono-s c-tertiary" }, el("span", { className: "grow", textContent: "0" }), el("span", { textContent: `${max.toFixed(0)} tok/s` })));
 }
 
 function show(i: number, key: DetailKey) {
@@ -195,23 +142,8 @@ function show(i: number, key: DetailKey) {
   if (typeof col === "string" || !col) return;
   selected = `${i}:${key}`;
   syncUrl();
-  const d: Detail = col.details[key];
-  const tr = d.inputs.map((inp) => el("tr", {},
-    el("td", {}, el("code", { textContent: inp.name })),
-    el("td", { textContent: inp.value }),
-    el("td", { className: inp.status === "provisional" ? "unv" : "", textContent: statusText(inp.status) }),
-    el("td", {}, ...(inp.sources ?? []).flatMap((src) => [
-      el("a", { href: src.url, target: "_blank", rel: "noopener", textContent: src.title ?? src.url }),
-      ` (lấy ngày ${src.retrieved_at})`, el("br")]),
-      inp.note ? el("small", { textContent: inp.note }) : "")));
-  $("details").replaceChildren(
-    el("h2", { textContent: `Cấu hình ${i + 1}: ${d.title}` }),
-    el("p", {}, "Công thức: ", el("code", { textContent: d.formula })),
-    ...(d.note ? [el("p", { textContent: d.note })] : []),
-    ...(tr.length ? [el("table", {}, el("thead", {}, el("tr", {}, ...["Đầu vào", "Giá trị", "Trạng thái", "Nguồn"].map((h) => el("th", { textContent: h })))),
-      el("tbody", {}, ...tr))] : []),
-  );
-  for (const e of document.querySelectorAll(".seg")) e.classList.toggle("sel", e.getAttribute("data-part") === selected);
+  const d = col.details[key];
+  app.inspect({ title: `${LETTER[i]} · ${d.title}`, body: inspectorBody([d]), onClose: () => { selected = null; syncUrl(); } });
 }
 
 update();

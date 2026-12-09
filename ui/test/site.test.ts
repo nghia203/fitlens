@@ -6,16 +6,16 @@ const q = (s: string) => new URLSearchParams(s);
 
 test("8 pages, each with a title", () => {
   assert.equal(PAGES.length, 9); // home + 8 views
-  for (const [, t, label] of PAGES) { assert.ok(t.length > 0); assert.ok(label.length > 0 && label.length <= 18, `nav label too long: ${label}`); } // short names, not the question
+  for (const [, t, label] of PAGES) { assert.ok(t.length > 0); assert.ok(label.length > 0 && label.length <= 20, `nav label too long: ${label}`); } // short names, not the question
 });
 
 test("shared keys carry over, view-only keys drop", () => {
   const out = carry(q("model=m&hw=h&quant=q4&kv=q8_0&ctx=4096&seq=2&unit=GiB&theme=dark&part=kv&sel=x"), "curve.html");
-  assert.equal(out.toString(), "model=m&hw=h&quant=q4&kv=q8_0&ctx=4096&seq=2&unit=GiB&theme=dark");
+  assert.equal(out.toString(), "model=m&hw=h&quant=q4&kv=q8_0&ctx=4096&seq=2&unit=GiB"); // theme is dropped: one dark theme
 });
 
 test("to compare: one column from the current config", () => {
-  assert.equal(carry(q("model=m&hw=h&quant=q4&ctx=4096&theme=dark"), "compare.html").toString(), "c=m%2Ch%2Cq4%2C4096&theme=dark");
+  assert.equal(carry(q("model=m&hw=h&quant=q4&ctx=4096&theme=dark"), "compare.html").toString(), "c=m%2Ch%2Cq4%2C4096");
   assert.equal(carry(q(""), "compare.html").toString(), "");
 });
 

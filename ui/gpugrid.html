@@ -4,57 +4,26 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>FitLens — Chia nhiều GPU hoặc offload thế nào?</title>
+  <meta name="description" content="Chia model qua nhiều GPU hoặc đẩy một phần layer sang RAM — mỗi thiết bị một thanh.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400..700&family=JetBrains+Mono:wght@400;500;600&display=swap">
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
   <link rel="stylesheet" href="site.css">
-  <style>
-    :root { --content: 1100px; }
-    /* Colours come from ui/src/theme.ts as --c-* variables; none are written here. Shared chrome: site.css. */
-    fieldset { border: 1px solid var(--c-muted); border-radius: 4px; display: flex; flex-wrap: wrap; gap: .5rem; align-items: end; }
-    #grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: .75rem; }
-    .cell { border: 1px solid var(--c-muted); border-radius: 6px; padding: .5rem; }
-    .cell h2 { font-size: 1rem; margin: 0 0 .3rem; }
-    .cell svg { width: 100%; height: 28px; display: block; }
-    .cell dl { display: grid; grid-template-columns: auto 1fr; gap: 0 .5rem; margin: .4rem 0 0; font-size: .85rem; }
-    .cell dt { color: var(--c-muted); }
-    .cell dd { margin: 0; }
-    .v { font-weight: 600; font-size: .9rem; }
-    .v-no_fit { color: var(--c-no_fit); } .v-tight { color: var(--c-tight); } .v-fits { color: var(--c-fits); }
-    .v button.part { color: inherit; font-weight: inherit; }
-    button.part { color: var(--c-fg); border: none; background: none; text-align: left; cursor: pointer; padding: 0; text-decoration: underline dotted; }
-    ul#legend { list-style: none; padding: 0; }
-    .sw { display: inline-block; width: 1em; height: 1em; margin-right: .5em; vertical-align: -.15em; border-radius: 2px; }
-    .sw-weights { background: var(--c-weights); } .sw-kv { background: var(--c-kv); }
-    .sw-recurrent { background: var(--c-recurrent); }
-    .sw-overhead { background: var(--c-overhead); } .sw-free { border: 1px dashed var(--c-freeStroke); }
-  </style>
 </head>
 <body>
-  <h1 id="title"></h1>
-  <form onsubmit="return false">
-    <label>Model <select id="model"></select></label>
-    <label>Quant trọng số <select id="quant"></select></label>
-    <label>KV dtype <select id="kv"></select></label>
-    <label>Context (token) <input id="ctx" type="number" min="1" step="1"></label>
-    <label>Số sequence <input id="seq" type="number" min="1" step="1"></label>
-    <label>-ub (n_ubatch) <input id="ub" type="number" min="1" step="1"></label>
-    <label>Số layer lên GPU (-ngl) <input id="ngl" type="number" min="0" step="1"></label>
-    <label>Tỉ lệ chia (-ts) <input id="ts" type="text" placeholder="theo dung lượng" size="12"></label>
-    <label>RAM cho offload (GB) <input id="ram" type="number" min="0" step="any" placeholder="chưa nhập"></label>
-    <button id="unit" type="button"></button>
-    <button id="theme" type="button"></button>
-  </form>
-  <fieldset><legend>GPU</legend><span id="gpus"></span><button id="addgpu" type="button">Thêm GPU</button></fieldset>
-  <p id="summary" role="status"></p>
-  <div id="view" hidden>
-    <ul id="legend"></ul>
-    <p class="tip page"><small>Mỗi ô là một thiết bị. Thanh: dung lượng của thiết bị (khung nét đứt); phần tô là trọng số (khi hồ sơ model có kích thước từng layer), KV cache và trạng thái hồi quy của các layer giao cho thiết bị; dải mờ = khoảng sai số. Overhead chưa có nên không vẽ. Bấm vào một mục để xem công thức, đầu vào và nguồn.</small></p>
-    <div id="grid"></div>
-  </div>
-  <section id="details" aria-live="polite"></section>
-  <script type="module" src="dist/site.js"></script>
+  <main class="main">
+    <div class="configbar" id="configbar" role="group" aria-label="Cấu hình"></div>
+    <div class="body">
+      <div class="view" id="view">
+        <div class="view-head">
+          <div><h1 class="t-h2" id="title">Chia nhiều GPU hoặc offload thế nào?</h1><p>Chia model qua nhiều GPU hoặc đẩy một phần layer sang RAM — mỗi thiết bị một thanh.</p></div>
+          <div class="actions" id="actions"></div>
+        </div>
+        <div id="content" style="display:contents"><div class="skel" style="height:220px"></div><div class="skel" style="height:140px"></div></div>
+      </div>
+    </div>
+  </main>
   <script type="module" src="dist/gpugrid-main.js"></script>
 </body>
 </html>

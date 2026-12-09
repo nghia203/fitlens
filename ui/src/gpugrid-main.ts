@@ -1,112 +1,72 @@
+// View 4 "Nhiều GPU · offload" (design: App · Nhiều GPU). Numbers: buildGrid (engine layer split, llama.cpp rules) in the worker.
 import type { KvDtype } from "../../engine/src/memory.ts";
-import { fillSelect, familyOf, vendorGroup, type Opt } from "./picker.ts";
-import { parseUb, clampContext, UNVERIFIED, type Detail, type UiData, type Unit, renderWarning, warnTag } from "./fitbar.ts";
-import { cellDetails, cellText, gridInput, summary, TITLE, type GridConfig, type GridResult, type PartKey } from "./gpugrid.ts";
-import { applyTheme, initialTheme, type ThemeName } from "./theme.ts";
+import { parseUb, clampContext, type UiData } from "./fitbar.ts";
+import { cellDetails, cellText, gridInput, isUnverified, spans, summary, tensorSplit, TITLE, type Cell, type GridConfig, type GridResult, type PartKey } from "./gpugrid.ts";
+import { mountApp } from "./shell.ts";
+import {
+  $, badge, btn, DEFAULTS, el, errorCard, field, HW_TABS, hwItems, icon, inspectorBody, loadData, makeAsk, modelName, modelWarning, num1, picker, pickId, posInt,
+  provisionalBadge, shortHw, swatch, verdictIcon,
+} from "./kit.ts";
 
-const SVG = "http://www.w3.org/2000/svg";
-const $ = (id: string) => document.getElementById(id)!;
-function el<K extends keyof HTMLElementTagNameMap>(tag: K, props: Partial<HTMLElementTagNameMap[K]> = {}, ...kids: (Node | string)[]) {
-  const e = Object.assign(document.createElement(tag), props);
-  e.append(...kids);
-  return e;
-}
-function svg(tag: string, attrs: Record<string, string | number>) {
-  const e = document.createElementNS(SVG, tag);
-  for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, String(v));
-  return e;
-}
-const statusText = (s?: string) => (s === "provisional" ? UNVERIFIED : s === "verified" ? "đã xác minh" : s ?? "");
-
-const worker = new Worker(new URL("./worker.js", import.meta.url), { type: "module" });
-let reqId = 0;
-function ask<T>(msg?: object): Promise<T> {
-  const id = ++reqId;
-  return new Promise((resolve, reject) => {
-    const on = (e: MessageEvent) => {
-      if (e.data.id !== id) return;
-      worker.removeEventListener("message", on);
-      e.data.error ? reject(new Error(e.data.error)) : resolve(e.data);
-    };
-    worker.addEventListener("message", on);
-    worker.postMessage({ id, ...msg });
-  });
-}
-
-const data: UiData = await (await fetch(new URL("./data.json", import.meta.url))).json();
+const app = mountApp("gpugrid.html");
+const ask = makeAsk("./worker.js");
+const content = $("content");
+let data: UiData;
+try { data = await loadData(); } catch (e) { content.replaceChildren(errorCard(`Không tải được dữ liệu: ${(e as Error).message}`, () => location.reload())); throw e; }
+app.setData(data);
 const { kvDtypes } = await ask<{ kvDtypes: KvDtype[] }>();
 
 const q = new URLSearchParams(location.search);
-const pick = (key: string, ids: string[]) => (ids.includes(q.get(key) ?? "") ? q.get(key)! : ids[0]);
 const hwIds = data.hardware.map((h) => h.id);
 const parseList = (s: string | null) => {
   const xs = (s ?? "").split(",").filter((x) => x.trim() !== "").map(Number);
-  return xs.length && xs.every((x) => x >= 0) ? xs : null;
+  return xs.length && xs.every((x) => x >= 0 && Number.isFinite(x)) ? xs : null;
 };
 const gpus = (q.get("gpus") ?? "").split(",").filter((id) => hwIds.includes(id));
+const hw0 = pickId(q, "hw", hwIds, DEFAULTS.hw);
 const cfg: GridConfig = {
-  model: pick("model", data.models.map((m) => m.id)),
-  quant: pick("quant", data.quants.map((x) => x.id)),
-  kv: pick("kv", ["f16", ...kvDtypes]) as KvDtype,
-  ctx: Number(q.get("ctx")) > 0 ? Math.floor(Number(q.get("ctx"))) : 8192,
-  seq: Number(q.get("seq")) > 0 ? Math.floor(Number(q.get("seq"))) : 1,
-  ub: parseUb(q),
-  gpus: gpus.length ? gpus : [hwIds[0]],
+  model: pickId(q, "model", data.models.map((m) => m.id), DEFAULTS.model),
+  quant: pickId(q, "quant", data.quants.map((x) => x.id), DEFAULTS.quant),
+  kv: pickId(q, "kv", ["f16", ...kvDtypes], "f16") as KvDtype,
+  ctx: posInt(q, "ctx", DEFAULTS.ctx), seq: posInt(q, "seq", 1), ub: parseUb(q),
+  gpus: gpus.length ? gpus : [hw0, hw0],
   ts: parseList(q.get("ts")),
   // llama.cpp convention: any ngl above n_layer offloads every layer and the output.
-  ngl: Number(q.get("ngl")) >= 0 && q.get("ngl") !== null && q.get("ngl") !== "" ? Math.floor(Number(q.get("ngl"))) : 999,
+  ngl: q.get("ngl") !== null && q.get("ngl") !== "" && Number(q.get("ngl")) >= 0 ? Math.floor(Number(q.get("ngl"))) : 999,
   ram: Number(q.get("ram")) > 0 ? Number(q.get("ram")) : null,
 };
-let unit: Unit = q.get("unit") === "GiB" ? "GiB" : "GB";
-let ctxNote = "";
-let theme: ThemeName = initialTheme(q);
-// "<cell index>.<part>", e.g. "1.kv"
-let sel: string | null = q.get("sel");
+let sel: string | null = q.get("sel"); // "<cell index>.<part>"
 let result: GridResult | null = null;
-
+let notes = "";
 document.title = `FitLens — ${TITLE}`;
-$("title").textContent = TITLE;
 
-const tag = (status: string) => (status === "provisional" ? ` (${UNVERIFIED})` : "");
-const select = (id: string, opts: Opt[], value: string, onChange: (v: string) => void) => fillSelect($(id) as HTMLSelectElement, opts, value, onChange);
-select("model", data.models.map((m) => ({ id: m.id, label: m.id + tag(m.status) + warnTag(m), group: familyOf(m.id) })), cfg.model, (v) => { cfg.model = v; sel = null; update(); });
-select("quant", data.quants.map((x) => ({ id: x.id, label: `${x.id} (${x.entry.value} bpw)` + tag(x.entry.status) })), cfg.quant, (v) => { cfg.quant = v; update(); });
-select("kv", kvDtypes.map((k) => ({ id: k, label: k })), cfg.kv, (v) => { cfg.kv = v as KvDtype; update(); });
-for (const k of ["ctx", "seq", "ub"] as const) {
-  const i = $(k) as HTMLInputElement;
-  i.value = String(cfg[k]);
-  i.onchange = () => { if (Number(i.value) >= 1) { cfg[k] = Math.floor(Number(i.value)); update(); } };
-}
-const ngl = $("ngl") as HTMLInputElement;
-ngl.value = String(cfg.ngl);
-ngl.onchange = () => { if (ngl.value !== "" && Number(ngl.value) >= 0) { cfg.ngl = Math.floor(Number(ngl.value)); update(); } };
-const ts = $("ts") as HTMLInputElement;
-ts.value = cfg.ts?.join(",") ?? "";
-ts.onchange = () => { cfg.ts = parseList(ts.value); update(); };
-const ram = $("ram") as HTMLInputElement;
-ram.value = cfg.ram == null ? "" : String(cfg.ram);
-ram.onchange = () => { cfg.ram = Number(ram.value) > 0 ? Number(ram.value) : null; update(); };
-$("unit").onclick = () => { unit = unit === "GB" ? "GiB" : "GB"; update(); };
-$("theme").onclick = () => { theme = theme === "dark" ? "light" : "dark"; update(); };
-$("addgpu").onclick = () => { cfg.gpus.push(cfg.gpus[cfg.gpus.length - 1]); cfg.ts = null; drawGpus(); update(); };
+$("actions").append(
+  btn("Thêm GPU", { ic: "plus", onclick: () => { cfg.gpus.push(cfg.gpus[cfg.gpus.length - 1]); cfg.ts = null; update(); } }),
+  btn("Sao chép lệnh", { ic: "copy", onclick: () => copy(command()) }));
 
-const hwOpts = data.hardware.map((h) => ({ id: h.id, label: h.name + tag(h.status), group: vendorGroup(h.vendor) }));
-function drawGpus() {
-  ts.value = cfg.ts?.join(",") ?? "";
-  $("gpus").replaceChildren(...cfg.gpus.map((id, k) => {
-    const s = el("select", { ariaLabel: `GPU ${k}` });
-    const rm = el("button", { type: "button", textContent: "Bỏ", ariaLabel: `Bỏ GPU ${k}`, disabled: cfg.gpus.length === 1,
-      onclick: () => { cfg.gpus.splice(k, 1); cfg.ts = null; sel = null; drawGpus(); update(); } });
-    const box = el("span", {}, s, " ", rm);
-    fillSelect(s, hwOpts, id, (v) => { cfg.gpus[k] = v; update(); }); // after s has a parent: the picker is inserted next to it
-    return el("label", {}, `GPU ${k}`, box);
-  }));
-}
-drawGpus();
+const numInput = (value: string, aria: string, onSet: (v: string) => void, placeholder = "") => {
+  const i = el("input", { className: "input mono", value, placeholder, "aria-label": aria, style: "width:100%" });
+  i.onchange = () => { onSet(i.value.trim()); update(); };
+  return i;
+};
+app.config({
+  cfg: cfg as never, fields: ["model", "quant", "ctx", "kv"], kvs: kvDtypes, onChange: update,
+  extra: () => [
+    field("-ngl", numInput(String(cfg.ngl), "Số layer lên GPU (-ngl)", (v) => { if (v !== "" && Number(v) >= 0) cfg.ngl = Math.floor(Number(v)); }), "f-num"),
+    field("-ts", numInput(cfg.ts?.join(",") ?? "", "Tỉ lệ chia (-ts)", (v) => { cfg.ts = parseList(v); }, tensorSplit(data, cfg).join(",")), "f-num"),
+  ],
+  advanced: () => [
+    { label: "RAM máy (GB)", value: cfg.ram == null ? "" : String(cfg.ram), min: 1, placeholder: "chưa nhập", onSet: (v) => { cfg.ram = Number(v) > 0 ? Number(v) : null; } },
+    { label: "Số sequence", value: String(cfg.seq), min: 1, onSet: (v) => { if (Number(v) >= 1) cfg.seq = Math.floor(Number(v)); } },
+    { label: "-ub (n_ubatch)", value: String(cfg.ub), min: 1, onSet: (v) => { if (Number(v) >= 1) cfg.ub = Math.floor(Number(v)); } },
+  ],
+  advancedNote: "RAM dùng cho layer chạy trên CPU khi -ngl nhỏ hơn số layer.",
+});
+app.onUnit(() => { syncUrl(); if (result) render(); });
 
 function syncUrl() {
-  const p = new URLSearchParams({ model: cfg.model, quant: cfg.quant, kv: cfg.kv, ctx: String(cfg.ctx), seq: String(cfg.seq), ub: String(cfg.ub),
-    gpus: cfg.gpus.join(","), ngl: String(cfg.ngl), unit, theme });
+  const p = new URLSearchParams({ model: cfg.model, hw: cfg.gpus[0], quant: cfg.quant, kv: cfg.kv, ctx: String(cfg.ctx), seq: String(cfg.seq), ub: String(cfg.ub),
+    gpus: cfg.gpus.join(","), ngl: String(cfg.ngl), unit: app.unit });
   if (cfg.ts) p.set("ts", cfg.ts.join(","));
   if (cfg.ram != null) p.set("ram", String(cfg.ram));
   if (sel != null) p.set("sel", sel);
@@ -114,87 +74,107 @@ function syncUrl() {
 }
 
 async function update() {
-  renderWarning(data, cfg.model);
-  applyTheme(theme, document.documentElement);
-  $("unit").textContent = `Đơn vị: ${unit}`;
-  $("theme").textContent = theme === "dark" ? "Giao diện sáng" : "Giao diện tối";
-  ctxNote = clampContext(data, cfg);
-  ($("ctx") as HTMLInputElement).value = String(cfg.ctx);
-  const tsNote = cfg.ts && cfg.ts.length !== cfg.gpus.length ? ` — tỉ lệ chia cần ${cfg.gpus.length} số, đang dùng dung lượng từng GPU` : "";
+  notes = clampContext(data, cfg as never) + (cfg.ts && cfg.ts.length !== cfg.gpus.length ? ` Tỉ lệ chia cần ${cfg.gpus.length} số, đang dùng dung lượng từng GPU.` : "");
+  app.refresh();
   syncUrl();
   try {
     result = (await ask<{ grid: GridResult }>({ grid: gridInput(data, cfg) })).grid;
-    $("summary").textContent = summary(data, cfg, result, unit) + ctxNote + tsNote;
+    if (sel && !result.cells[Number(sel.split(".")[0])]) sel = null;
     render();
   } catch (e) {
     result = null;
-    $("summary").textContent = `Không tính được: ${(e as Error).message}`;
-    $("view").hidden = true;
-    $("details").replaceChildren();
+    content.replaceChildren(errorCard(`Không tính được cấu hình này: ${(e as Error).message}`));
   }
 }
 
-// Capacity outline, weights then KV then recurrent from the left, faded band from known.low to known.high.
-function bar(i: number): SVGElement {
-  const r = result!, c = r.cells[i], W = 1000, H = 28;
-  const x = (b: number) => (b / r.scaleMax) * W;
-  const s = svg("svg", { viewBox: `0 0 ${W} ${H}`, preserveAspectRatio: "none", role: "img",
-    "aria-label": (({ weights, kv, capacity }) => `Trọng số ${weights}, KV ${kv}, dung lượng ${capacity}`)(cellText(data, cfg, c, unit)) });
-  if (c.capacity != null) s.append(svg("rect", { x: 1, y: 1, width: x(c.capacity) - 2, height: H - 2, fill: "none", stroke: "var(--c-freeStroke)", "stroke-dasharray": "6 4", "vector-effect": "non-scaling-stroke" }));
-  const w0 = c.weights?.typical ?? 0;
-  if (w0) s.append(svg("rect", { x: 0, y: 5, width: x(w0), height: H - 10, fill: "var(--c-weights)" }));
-  s.append(svg("rect", { x: x(w0), y: 5, width: x(c.kv.typical), height: H - 10, fill: "var(--c-kv)" }));
-  if (c.recurrent) s.append(svg("rect", { x: x(w0 + c.kv.typical), y: 5, width: x(c.recurrent.typical), height: H - 10, fill: "var(--c-recurrent)" }));
-  s.append(svg("rect", { x: x(c.known.low), y: 2, width: x(c.known.high) - x(c.known.low), height: H - 4, fill: "var(--c-band)", opacity: 0.25 }));
-  return s;
+function command() {
+  const kv = cfg.kv === "f16" ? "" : ` -ctk ${cfg.kv} -ctv ${cfg.kv}`;
+  return `llama-server -m ${modelName(cfg.model)}-${cfg.quant}.gguf -ngl ${cfg.ngl} -ts ${tensorSplit(data, cfg).join(",")} -c ${cfg.ctx} -ub ${cfg.ub}${kv}`;
 }
+function copy(text: string) { navigator.clipboard?.writeText(text).then(() => app.toast("Đã sao chép lệnh"), () => app.toast("Không sao chép được")); }
+
+// The device verdict worst-first for the header; "open"/"no_capacity" read as tight (no claim of fit).
+const rank = (c: Cell) => ({ no_fit: 0, tight: 1, open: 2, no_capacity: 3, fits: 4 })[c.verdict];
+const asVerdict = (c: Cell) => (c.verdict === "no_fit" ? "no_fit" : c.verdict === "fits" ? "fits" : "tight");
 
 function render() {
-  const r = result!;
-  $("view").hidden = false;
-  if (sel && !r.cells[Number(sel.split(".")[0])]) sel = null;
-  $("legend").replaceChildren(...([["weights", r.cells.every((c) => c.weights) ? "Trọng số" : "Trọng số: chưa có theo thiết bị, không vẽ"], ["kv", "KV cache"], ["recurrent", "Trạng thái hồi quy"],
-    ["overhead", "Overhead: chưa mô hình hoá, không vẽ"], ["free", "Dung lượng thiết bị (khung)"]] as const)
-    .map(([k, label]) => el("li", {}, el("span", { className: `sw sw-${k}` }), label)));
-  // GPUs first, CPU last: the engine returns CPU first.
-  const order = [...r.cells.keys()].filter((i) => r.cells[i].device !== "cpu").concat(r.cells.findIndex((c) => c.device === "cpu"));
-  $("grid").replaceChildren(...order.map((i) => {
-    const t = cellText(data, cfg, r.cells[i], unit);
-    const part = (key: PartKey, text: string) => el("button", { type: "button", className: "part", textContent: text,
-      onclick: () => show(`${i}.${key}`) }) as HTMLButtonElement;
-    const rows: [PartKey, string, string][] = [["layers", "Layer", t.layers], ["weights", "Trọng số", t.weights], ["kv", "KV cache", t.kv],
-      ...(t.recurrent ? [["recurrent", "Hồi quy", t.recurrent] as [PartKey, string, string]] : []),
-      ["overhead", "Overhead", t.overhead], ["capacity", "Dung lượng", t.capacity]];
-    return el("section", { className: "cell", ariaLabel: t.name }, el("h2", { textContent: t.name }), bar(i),
-      el("dl", {}, ...rows.flatMap(([k, dt, dd]) => [el("dt", { textContent: dt }), el("dd", {}, part(k, dd))])),
-      el("p", { className: `v v-${r.cells[i].verdict}` }, part("capacity", t.verdict)));
-  }));
-  if (sel) show(sel); else $("details").replaceChildren();
+  const r = result!, unit = app.unit;
+  const order = [...r.cells.keys()].filter((i) => r.cells[i].device !== "cpu").concat(r.cells.findIndex((c) => c.device === "cpu")).filter((i) => i >= 0);
+  const worst = [...r.cells].sort((a, b) => rank(a) - rank(b))[0];
+  const head = el("section", { className: "card pad", style: "gap:16px" },
+    el("div", { className: "verdict-row" }, verdictIcon(asVerdict(worst), true),
+      el("div", { className: "grow" }, el("div", { className: `verdict-title ${asVerdict(worst) === "no_fit" ? "nofit" : asVerdict(worst)}` }, summary(data, cfg, r, unit).split(". ")[0],
+        isUnverified(data, cfg) ? provisionalBadge() : null),
+        el("p", { className: "verdict-text", textContent: `${cfg.gpus.length} GPU · trọng số ${num1(r.weights.typical, unit)} ${unit} (dải ${num1(r.weights.low, unit)} – ${num1(r.weights.high, unit)}).${notes}` }))),
+    el("div", { className: "code", style: "flex-direction:row;align-items:center;gap:12px" },
+      el("span", { className: "grow k", textContent: command() }), btn(null, { kind: "ghost s", ic: "copy", title: "Sao chép lệnh", onclick: () => copy(command()) })));
+
+  const cards = el("div", { className: `grid-${Math.min(4, Math.max(3, order.length))}` }, ...order.map((i) => deviceCard(i)));
+  content.replaceChildren(...[modelWarning(data, cfg.model), head, cards, layerMap(order)].filter(Boolean) as Node[]);
+  if (sel) show(sel);
 }
 
-function section(d: Detail): Node[] {
-  const rows = d.inputs.map((i) => el("tr", {},
-    el("td", {}, el("code", { textContent: i.name })),
-    el("td", { textContent: i.value }),
-    el("td", { className: i.status === "provisional" ? "unv" : "", textContent: statusText(i.status) }),
-    el("td", {}, ...(i.sources ?? []).flatMap((src) => [
-      el("a", { href: src.url, target: "_blank", rel: "noopener", textContent: src.title ?? src.url }),
-      ` (lấy ngày ${src.retrieved_at})`, el("br")]),
-      i.note ? el("small", { textContent: i.note }) : "")));
-  return [el("h2", { textContent: d.title }), el("p", {}, "Công thức: ", el("code", { textContent: d.formula })),
-    ...(d.note ? [el("p", { textContent: d.note })] : []),
-    el("table", {}, el("thead", {}, el("tr", {}, ...["Đầu vào", "Giá trị", "Trạng thái", "Nguồn"].map((h) => el("th", { textContent: h })))),
-      el("tbody", {}, ...rows))];
+function deviceCard(i: number): HTMLElement {
+  const r = result!, c = r.cells[i], unit = app.unit, t = cellText(data, cfg, c, unit);
+  const cpu = c.device === "cpu";
+  // Vertical bar on the device's own capacity: weights, KV, recurrent from the bottom.
+  const capH = 120, scale = Math.max(c.capacity ?? 0, c.known.high) || 1;
+  const h = (b: number) => (b / scale) * capH;
+  const stack = el("div", { style: `position:relative;width:44px;height:${capH}px;border-radius:6px;border:1px dashed var(--border-strong);display:flex;flex-direction:column-reverse;overflow:hidden;flex:none` },
+    ...([["weights", c.weights?.typical ?? 0], ["kv", c.kv.typical], ["recurrent", c.recurrent?.typical ?? 0]] as const)
+      .filter(([, b]) => b > 0).map(([p, b]) => el("i", { style: `height:${h(b)}px;background:var(--data-${p});flex:none` })));
+  const sub = (k: PartKey, sw: string, label: string, val: string) => el("button", { type: "button", className: "row", style: "gap:8px;font-size:13px;color:var(--text-secondary);text-align:left;padding:2px 0",
+    onclick: () => show(`${i}.${k}`), "data-inspect": "1" }, swatch(sw), el("span", { className: "grow", textContent: label }), el("span", { className: "t-mono-s", style: "color:var(--text-primary)", textContent: val }));
+  const top = cpu
+    ? el("div", { className: "row", style: "gap:8px" }, el("span", { className: "picker-logo" }, icon("server")), el("div", { className: "grow" },
+      el("div", { className: "t-body", style: "font-weight:500", textContent: "CPU / RAM" }), el("div", { className: "t-small c-tertiary", textContent: "Offload · chậm" })))
+    : el("div", { className: "row", style: "gap:8px;align-items:flex-end" },
+      picker({ label: `GPU ${c.device}`, items: hwItems(data), value: cfg.gpus[c.device as number], tabs: HW_TABS, placeholder: "Tìm phần cứng", cls: "grow",
+        onPick: (id) => { cfg.gpus[c.device as number] = id; update(); } }),
+      cfg.gpus.length > 1 ? btn(null, { kind: "ghost icon", ic: "x", title: `Bỏ GPU ${c.device}`, onclick: () => { cfg.gpus.splice(c.device as number, 1); cfg.ts = null; sel = null; update(); } }) : null);
+  const used = (c.weights ? c.known.typical : c.kv.typical + (c.recurrent?.typical ?? 0));
+  return el("section", { className: `card pad-m${sel?.startsWith(`${i}.`) ? " sel" : ""}`, style: "gap:14px", "aria-label": t.name },
+    top,
+    el("div", { className: "row", style: "gap:16px;align-items:flex-end" }, stack,
+      el("div", { className: "grow", style: "display:flex;flex-direction:column;gap:4px" },
+        el("button", { type: "button", className: "t-small c-secondary", style: "text-align:left", onclick: () => show(`${i}.layers`), textContent: t.layers }),
+        el("div", { className: "t-num-m" }, `${num1(used, unit)}`, el("small", { className: "c-secondary", textContent: c.capacity != null ? ` / ${num1(c.capacity, unit)} ${unit}` : ` ${unit}` })),
+        el("div", { className: "t-mono-s c-tertiary", textContent: `dải ${num1(c.known.low, unit)} – ${num1(c.known.high, unit)}` }),
+        el("div", {}, c.verdict === "open" ? badge("tight", "Chưa kết luận") : c.verdict === "no_capacity" ? badge("tight", "Chưa nhập RAM") : badge(c.verdict)))),
+    el("div", { style: "display:flex;flex-direction:column;gap:2px" },
+      sub("weights", "weights", "Trọng số", c.weights ? num1(c.weights.typical, unit) : "chưa có"),
+      sub("kv", "kv", "KV cache", num1(c.kv.typical, unit)),
+      ...(t.recurrent ? [sub("recurrent", "recurrent", "Hồi quy", c.recurrent ? num1(c.recurrent.typical, unit) : "chưa có")] : []),
+      sub("capacity", "line", "Dung lượng", c.capacity != null ? num1(c.capacity, unit) : "chưa nhập")));
+}
+
+// Layer → device strip: one tick per layer, coloured by device.
+function layerMap(order: number[]): HTMLElement {
+  const r = result!;
+  const n = r.cells.reduce((a, c) => a + c.layers.length, 0);
+  const colors = ["var(--data-weights)", "var(--data-kv)", "var(--data-recurrent)", "var(--data-sliding)", "var(--accent)", "var(--data-kv-2)"];
+  const color = (c: Cell) => (c.device === "cpu" ? "var(--text-tertiary)" : colors[(c.device as number) % colors.length]);
+  const owner = new Array<Cell | undefined>(n);
+  for (const c of r.cells) for (const l of c.layers) owner[l] = c;
+  return el("section", { className: "card pad", style: "gap:12px" },
+    el("div", { className: "section-head" }, icon("layers"), el("h2", { className: "t-h3", textContent: "Layer → thiết bị" }), el("span", { className: "end", textContent: `${n} layer · chia theo -ngl và -ts như llama.cpp` })),
+    el("div", { style: "display:flex;gap:1px;height:20px;border-radius:4px;overflow:hidden" }, ...owner.map((c, l) => el("i", { style: `flex:1;background:${c ? color(c) : "var(--bg-hover)"}`, title: `Layer ${l}` }))),
+    el("div", { className: "legend" }, ...order.map((i) => {
+      const c = r.cells[i];
+      return el("button", { type: "button", onclick: () => show(`${i}.layers`) }, el("i", { className: "sw", style: `background:${color(c)}` }),
+        c.device === "cpu" ? "CPU" : `GPU ${c.device} · ${shortHw(data.hardware.find((h) => h.id === cfg.gpus[c.device as number])!)}`,
+        el("span", { className: "rng", textContent: c.layers.length ? spans(c.layers) : "—" }));
+    })));
 }
 
 function show(key: string) {
-  const [i, part] = key.split(".");
+  const [i, part] = key.split(".") as [string, PartKey];
   const r = result!;
   if (!r.cells[Number(i)]) return;
-  const d = cellDetails(data, cfg, r, Number(i), unit)[part as PartKey];
-  sel = d ? key : null;
+  sel = key;
   syncUrl();
-  $("details").replaceChildren(...(d ? section(d) : []));
+  const d = cellDetails(data, cfg, r, Number(i), app.unit)[part];
+  app.inspect({ title: d.title, body: inspectorBody([d]), onClose: () => { sel = null; syncUrl(); document.querySelectorAll(".card.sel").forEach((x) => x.classList.remove("sel")); } });
 }
 
 update();

@@ -8,14 +8,21 @@ import { TITLE as serve } from "./serve.ts";
 import { TITLE as roofline } from "./roofline.ts";
 import { TITLE as compare } from "./compare.ts";
 
-// [file, the question the page answers (its h1, the card title on home), short name for the nav rail]
+// [file, the question the page answers (its h1, the card title on home), short name for the sidebar, Lucide icon]
 export const PAGES = [
-  ["index.html", "Trang chủ", "Trang chủ"], ["fit.html", fit, "Kiểm tra"], ["curve.html", curve, "Context tối đa"], ["layers.html", layers, "Theo từng layer"],
-  ["gpugrid.html", gpugrid, "Nhiều GPU"], ["matrix.html", matrix, "Chọn quant"], ["serve.html", serve, "Phục vụ"], ["roofline.html", roofline, "Tốc độ"],
-  ["compare.html", compare, "So sánh"],
+  ["index.html", "Trang chủ", "Trang chủ", "gauge"], ["fit.html", fit, "Kiểm tra cấu hình", "gauge"], ["curve.html", curve, "Context tối đa", "trending-up"],
+  ["layers.html", layers, "Theo từng layer", "layers"], ["gpugrid.html", gpugrid, "Nhiều GPU · offload", "server"], ["matrix.html", matrix, "Chọn quant", "grid-3x3"],
+  ["serve.html", serve, "Phục vụ · vLLM", "users"], ["roofline.html", roofline, "Tốc độ · roofline", "zap"], ["compare.html", compare, "So sánh cấu hình", "columns-2"],
 ] as const;
+// Sidebar groups of the design: memory, choice, performance.
+export const GROUPS: [string, string[]][] = [
+  ["Bộ nhớ", ["fit.html", "curve.html", "layers.html", "gpugrid.html"]],
+  ["Lựa chọn", ["matrix.html", "compare.html"]],
+  ["Hiệu năng", ["serve.html", "roofline.html"]],
+];
 
-const SHARED = ["model", "hw", "quant", "kv", "ctx", "seq", "ub", "unit", "theme"];
+// `theme` is gone (one dark theme); an old link that still has it is read without error and the key is dropped.
+const SHARED = ["model", "hw", "quant", "kv", "ctx", "seq", "ub", "unit"];
 
 // Query string for `page`, built from the current one. Compare packs model,hw,quant,ctx into `c`; the GPU grid lists `gpus`.
 export function carry(from: URLSearchParams, page: string): URLSearchParams {
@@ -29,7 +36,7 @@ export function carry(from: URLSearchParams, page: string): URLSearchParams {
   const out = new URLSearchParams();
   for (const k of SHARED) if (s.get(k)) out.set(k, s.get(k)!);
   if (page === "compare.html") {
-    const keep = ["unit", "theme"].filter((k) => out.get(k)).map((k) => [k, out.get(k)!]);
+    const keep = ["unit"].filter((k) => out.get(k)).map((k) => [k, out.get(k)!]);
     const cfg = ["model", "hw", "quant", "ctx"].map((k) => out.get(k) ?? "");
     return new URLSearchParams(cfg.some(Boolean) ? [["c", cfg.join(",")], ...keep] : keep);
   }
