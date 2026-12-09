@@ -1,4 +1,4 @@
-// View 1 "Có vừa không?": pure view-model. Takes engine output + data records, returns what the SVG shows.
+// View 1 "Kiểm tra cấu hình": pure view-model. Takes engine output + data records, returns what the SVG shows.
 // No arithmetic on memory here beyond unit formatting; every byte count comes from engine/src/fit.ts.
 import type { FitInput, FitResult, Verdict } from "../../engine/src/fit.ts";
 import { LLAMA_DEFAULT_N_UBATCH, type KvDtype, type ModelShape, type Range, type RelErr as EngineRelErr } from "../../engine/src/memory.ts";
@@ -44,7 +44,7 @@ export interface View {
   unverified: boolean;
 }
 
-export const TITLE = "Có vừa không?";
+export const TITLE = "Kiểm tra cấu hình";
 export const UNVERIFIED = "chưa xác minh";
 
 // Record-level warning: a known data problem still under review, shown on every view until it is fixed.
