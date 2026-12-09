@@ -6,6 +6,8 @@ const light = {
   bg: "#ffffff",
   fg: "#1a1a1a",
   muted: "#5c5c5c",
+  panel: "#f2f4f7", // control panel and formula blocks (site chrome, not data)
+  rule: "#d8dde3",
   weights: "#0072B2",
   kv: "#E69F00",
   onWeights: "#ffffff",
@@ -31,6 +33,8 @@ const dark: typeof light = {
   bg: "#121212",
   fg: "#eeeeee",
   muted: "#b0b0b0",
+  panel: "#1c2127",
+  rule: "#323a43",
   weights: "#56B4E9",
   kv: "#E69F00",
   onWeights: "#000000",

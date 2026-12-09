@@ -51,10 +51,6 @@ if (typeof document !== "undefined") {
   const refresh = () => links.forEach((a, i) => { const q = carry(new URLSearchParams(location.search), PAGES[i][0]).toString(); a.href = PAGES[i][0] + (q ? `?${q}` : ""); });
   for (const ev of ["pointerover", "focusin", "click"]) nav.addEventListener(ev, refresh, { capture: true });
   refresh();
-  const style = document.createElement("style");
-  style.textContent = `nav{display:flex;flex-wrap:wrap;gap:.25rem .9rem;padding:.4rem 0;border-bottom:1px solid var(--c-muted);font-size:.9rem}
-nav a{color:var(--c-fg);text-decoration:none}nav a:hover,nav a:focus{text-decoration:underline}
-nav a[aria-current=page]{font-weight:700;color:var(--c-weights)}`;
-  document.head.append(style);
   document.body.prepend(nav);
+  nav.querySelector("[aria-current]")?.scrollIntoView({ block: "nearest", inline: "center" }); // horizontal strip on narrow screens
 }
