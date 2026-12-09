@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { carry, PAGES } from "../src/nav.ts";
+import { carry, PAGES } from "../src/site.ts";
 
 const q = (s: string) => new URLSearchParams(s);
 

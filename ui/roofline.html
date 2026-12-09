@@ -37,18 +37,17 @@
     <button id="unit" type="button"></button>
     <button id="theme" type="button"></button>
   </form>
-  <p><small>Batch 1, KV cache f16 (như lúc đo llama-bench).</small></p>
+  <p class="tip page"><small>Batch 1, KV cache f16 (như lúc đo llama-bench).</small></p>
   <p id="summary" role="status"></p>
   <svg id="chart" role="img" aria-label="Tốc độ decode theo context"></svg>
   <ul id="legend"></ul>
   <h2>Thời gian mỗi token tại context đang xét</h2>
   <svg id="split" role="img" aria-label="Chia thời gian mỗi token"></svg>
   <ul id="splitlegend"></ul>
-  <h2>Nguồn và độ tin cậy</h2>
-  <ul id="caveats"></ul>
-  <p><small>Bấm vào một đường, một đoạn của thanh thời gian hoặc mục chú thích để xem công thức, đầu vào và nguồn.</small></p>
+  <div class="tip" data-label="Nguồn và độ tin cậy"><ul id="caveats"></ul></div>
+  <p class="tip page"><small>Bấm vào một đường, một đoạn của thanh thời gian hoặc mục chú thích để xem công thức, đầu vào và nguồn.</small></p>
   <section id="details" aria-live="polite"></section>
-  <script type="module" src="dist/nav.js"></script>
+  <script type="module" src="dist/site.js"></script>
   <script type="module" src="dist/roofline-main.js"></script>
 </body>
 </html>

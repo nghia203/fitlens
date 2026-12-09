@@ -42,24 +42,23 @@
     <button id="unit" type="button"></button>
     <button id="theme" type="button"></button>
   </form>
-  <p><small id="wnote"></small></p>
+  <p class="tip page"><small id="wnote"></small></p>
   <details id="excluded"><summary></summary><ul id="excludedlist"></ul></details>
   <p id="summary" role="status"></p>
   <div id="view" hidden>
     <ul id="numbers"></ul>
     <svg id="mem" viewBox="0 0 1000 28" preserveAspectRatio="none" height="28" role="img"></svg>
     <ul id="legend"></ul>
-    <p><small>Mỗi ô là một block của pool KV (PagedAttention). Bấm vào một ô, một đoạn của thanh bộ nhớ hoặc một mục để xem công thức, đầu vào và nguồn. Bàn phím: Tab tới lưới, phím mũi tên / Home / End để chọn người dùng.</small></p>
+    <p class="tip page"><small>Mỗi ô là một block của pool KV (PagedAttention). Bấm vào một ô, một đoạn của thanh bộ nhớ hoặc một mục để xem công thức, đầu vào và nguồn. Bàn phím: Tab tới lưới, phím mũi tên / Home / End để chọn người dùng.</small></p>
     <canvas id="pool" tabindex="0" role="slider" aria-label="Pool KV, mỗi ô một block" aria-valuemin="0"></canvas>
     <p id="queue"></p>
     <section id="sparkbox">
-      <h2 id="sparktitle"></h2>
+      <div class="row"><h2 id="sparktitle"></h2><small id="sparknote" class="tip"></small></div>
       <svg id="spark" viewBox="0 0 1000 160" preserveAspectRatio="none" height="160" role="img" tabindex="0"></svg>
-      <p><small id="sparknote"></small></p>
     </section>
   </div>
   <section id="details" aria-live="polite"></section>
-  <script type="module" src="dist/nav.js"></script>
+  <script type="module" src="dist/site.js"></script>
   <script type="module" src="dist/serve-main.js"></script>
 </body>
 </html>

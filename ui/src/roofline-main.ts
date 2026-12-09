@@ -144,9 +144,10 @@ function render(r: Roofline) {
   const legendItem = (key: DetailKey, sw: string, text: string) =>
     el("li", {}, el("button", { className: "legend", onclick: () => show(key) }, el("span", { className: `sw sw-${sw}` }), text));
   $("legend").replaceChildren(
-    legendItem("upper", "upper", "Trần băng thông (lý thuyết): đọc hết trọng số + KV mỗi token ở đúng băng thông của phần cứng"),
-    ...(r.predicted ? [legendItem("predicted", "predicted", "Dự đoán (fit từ số đo); dải mờ = low–high")] : []),
-    el("li", {}, el("span", { className: "sw sw-band" }), "Dải mờ: khoảng low–high. Vòng tròn: giá trị tại context đang xét."));
+    legendItem("upper", "upper", "Trần băng thông (lý thuyết)"),
+    ...(r.predicted ? [legendItem("predicted", "predicted", "Dự đoán (fit từ số đo)")] : []),
+    el("li", {}, el("span", { className: "sw sw-band" }), "Khoảng sai số"),
+    el("li", { className: "tip" }, "Trần băng thông: đọc hết trọng số + KV mỗi token ở đúng băng thông của phần cứng. Dải mờ: khoảng low–high. Vòng tròn: giá trị tại context đang xét."));
 
   // Time per token, split by what it is spent on.
   const parts: TimePart[] = ["weights", "kv", "overhead"];
@@ -167,7 +168,7 @@ function render(r: Roofline) {
   $("splitlegend").replaceChildren(...parts.map((p) => el("li", {},
     el("button", { className: "legend", onclick: () => show(p) }, el("span", { className: `sw sw-${p}` }),
       `${PART_LABEL[p]}: ${fmtMsRange(r.split[p])} (${Math.round((r.split[p].typical / total) * 100)}%)${p === r.bottleneck ? " — chỗ nghẽn" : ""}`))),
-    el("li", {}, r.predicted || r.split.overhead.typical > 0 ? `Tổng ≈ ${(total * 1000).toFixed(2)} ms/token (điển hình).`
+    el("li", { className: "tip" }, r.predicted || r.split.overhead.typical > 0 ? `Tổng ≈ ${(total * 1000).toFixed(2)} ms/token (điển hình).`
       : "Chưa có fit: đây là thời gian đọc tối thiểu, chưa có overhead; tốc độ thực chậm hơn."));
   $("caveats").replaceChildren(...caveats(data, cfg).map((c) => el("li", { textContent: c })));
   if (selected && details?.[selected]) show(selected);

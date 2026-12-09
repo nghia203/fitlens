@@ -159,7 +159,7 @@ function render(c: CurveResult, v: View) {
   const legend = $("legend");
   legend.replaceChildren(...[...layers].reverse().map((l) => el("li", {},
     el("button", { className: "legend", onclick: () => show(l.part) }, el("span", { className: `sw sw-${l.part}` }), l.label))),
-    el("li", {}, "Dải mờ: tổng VRAM từ cận dưới đến cận trên (sai số theo engine). Đường đứt ngang: VRAM của phần cứng. Vòng tròn: context tối đa vừa (nét chấm = cận dưới/trên)."));
+    el("li", { className: "tip" }, "Dải mờ: tổng VRAM từ cận dưới đến cận trên (sai số theo engine). Đường đứt ngang: VRAM của phần cứng. Vòng tròn: context tối đa vừa (nét chấm = cận dưới/trên)."));
   if (selected) show(selected);
 }
 

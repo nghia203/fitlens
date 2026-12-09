@@ -121,7 +121,7 @@ function render(m: Matrix) {
   $("grid").replaceChildren(s);
   $("legend").replaceChildren(...(["fits", "tight", "no_fit"] as const).map((v) => el("li", {},
     el("span", { className: `sw sw-${v}`, textContent: SYMBOL[v] }), VERDICT_LABEL[v])),
-    el("li", {}, `(?) = ${UNVERIFIED}: có đầu vào chưa xác minh. Số trong ô = tổng dùng điển hình; rê chuột để xem khoảng low–high.`));
+    el("li", { className: "tip" }, `(?) = ${UNVERIFIED}: có đầu vào chưa xác minh. Số trong ô = tổng dùng điển hình; rê chuột để xem khoảng low–high.`));
   const found = sel && m.cells.flat().find((c) => key(c) === sel);
   if (found) show(found); else $("details").replaceChildren();
 }

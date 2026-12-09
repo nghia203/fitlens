@@ -37,16 +37,15 @@
   <div id="view" hidden>
     <ul id="totals"></ul>
     <ul id="legend"></ul>
-    <p><small>Bấm vào một layer, lưới expert hoặc một mục để xem công thức, đầu vào và nguồn. Bàn phím: Tab tới biểu đồ, phím mũi tên / Home / End để chọn layer.</small></p>
+    <p class="tip page"><small>Bấm vào một layer, lưới expert hoặc một mục để xem công thức, đầu vào và nguồn. Bàn phím: Tab tới biểu đồ, phím mũi tên / Home / End để chọn layer.</small></p>
     <section id="moe">
-      <p id="moetext"></p>
+      <div class="row"><p id="moetext"></p><p class="tip"><small>Ô đặc: số expert dùng cho mỗi token (vị trí chỉ minh hoạ). Ô rỗng: expert còn lại, vẫn nằm trong bộ nhớ.</small></p></div>
       <canvas id="experts" tabindex="0" role="button" aria-labelledby="moetext"></canvas>
-      <p><small>Ô đặc: số expert dùng cho mỗi token (vị trí chỉ minh hoạ). Ô rỗng: expert còn lại, vẫn nằm trong bộ nhớ.</small></p>
     </section>
     <div id="scroll"><canvas id="layers" tabindex="0" role="slider" aria-label="Các layer của model, từ trên xuống" aria-orientation="vertical" aria-valuemin="0"></canvas></div>
   </div>
   <section id="details" aria-live="polite"></section>
-  <script type="module" src="dist/nav.js"></script>
+  <script type="module" src="dist/site.js"></script>
   <script type="module" src="dist/layers-main.js"></script>
 </body>
 </html>

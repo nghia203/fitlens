@@ -66,3 +66,27 @@ td a { color: var(--c-muted); }
   h1 { font-size: 1.6rem; }
 }
 @media (prefers-reduced-motion: no-preference) { body > nav a { transition: background-color .15s, color .15s; } }
+
+/* ⓘ tips (built by ui/src/site.ts from class="tip"): explanations open on hover, focus or tap. */
+.tip { position: relative; display: inline-block; vertical-align: middle; }
+.tip-btn { display: inline-flex; align-items: center; gap: .4rem; border: none; background: none; padding: .15rem; color: var(--c-muted); font-size: .85rem; }
+.tip-btn:hover, .tip-btn:focus-visible { color: var(--c-fg); }
+.tip-i { display: inline-grid; place-items: center; width: 1.15rem; height: 1.15rem; border: 1.5px solid currentColor; border-radius: 50%;
+  font: italic 700 .72rem/1 Georgia, serif; }
+.tip-pop { display: none; position: absolute; z-index: 5; top: calc(100% + .35rem); left: 0; width: max-content; max-width: min(24rem, 80vw);
+  background: var(--c-bg); color: var(--c-fg); border: 1px solid var(--c-rule); border-radius: 8px; padding: .6rem .75rem;
+  font-size: .85rem; font-weight: 400; line-height: 1.5; text-align: left; box-shadow: 0 6px 20px rgb(0 0 0 / .12); }
+.tip-left .tip-pop { left: auto; right: 0; }
+.tip:hover .tip-pop, .tip:focus-within .tip-pop { display: block; }
+.tip-pop small { display: block; font-size: inherit; color: inherit; } .tip-pop small + small { margin-top: .4rem; }
+.tip-pop ul { margin: 0; padding-left: 1.1rem; }
+.tip-pop p { margin: 0 0 .4rem; } .tip-pop p:last-child { margin: 0; }
+
+
+.head { display: flex; align-items: center; gap: .25rem; }
+.head h1 { margin-right: 0; }
+.badge { display: inline-block; vertical-align: .2em; margin-left: .6rem; padding: .1rem .5rem; border: 1px solid currentColor; border-radius: 999px;
+  font-size: .75rem; font-weight: 600; letter-spacing: 0; color: var(--c-tight); }
+/* Legends read as one row; the ⓘ sits at the end of it. */
+ul#legend, ul#splitlegend, ul.legend { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem 1.25rem; list-style: none; padding: 0; margin: .75rem 0; max-width: none; }
+.row { display: flex; align-items: center; gap: .25rem; } .row > p { margin: .5rem 0; }
