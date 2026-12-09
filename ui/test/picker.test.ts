@@ -1,0 +1,26 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { familyOf, groupOpts, vendorGroup } from "../src/picker.ts";
+
+test("model ids fall into their family", () => {
+  const f = (id: string) => familyOf(id);
+  assert.equal(f("Qwen/Qwen3.5-122B-A10B"), "Qwen3.5");
+  assert.equal(f("Qwen/Qwen3.6-27B"), "Qwen3.6");
+  assert.equal(f("Qwen/Qwen3-Coder-Next-FP8"), "Qwen3-Coder");
+  assert.equal(f("Qwen/Qwen3-14B-AWQ"), "Qwen3");
+  assert.equal(f("Qwen/WebWorld-8B"), "Qwen (khác)");
+  assert.equal(f("google/gemma-4-31B-it"), "Gemma 4");
+  assert.equal(f("nvidia/Gemma-4-26B-A4B-NVFP4"), "Gemma 4");
+  assert.equal(f("deepseek-ai/DeepSeek-V4-Pro-0813"), "DeepSeek V4");
+  assert.equal(f("allenai/Olmo-3.1-32B-Think"), "OLMo");
+  assert.equal(f("ibm-granite/granite-4.2-8b-fp8"), "Granite");
+  assert.equal(f("nvidia/NVIDIA-Nemotron-3.5-Bolt-E4B-BF16"), "Nemotron");
+  assert.equal(f("someone/Unknown-7B"), "Unknown");
+});
+
+test("groups are sorted and keep every option", () => {
+  const g = groupOpts([{ v: "apple" }, { v: "nvidia" }, { v: "amd" }, { v: "apple" }], (o) => vendorGroup(o.v));
+  assert.deepEqual([...g.keys()], ["AMD", "Apple Silicon", "NVIDIA"]);
+  assert.equal(g.get("Apple Silicon")!.length, 2);
+  assert.equal(vendorGroup(undefined), "Khác");
+});

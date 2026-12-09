@@ -5,7 +5,7 @@ import { carry, PAGES } from "../src/site.ts";
 const q = (s: string) => new URLSearchParams(s);
 
 test("8 pages, each with a title", () => {
-  assert.equal(PAGES.length, 8);
+  assert.equal(PAGES.length, 9); // home + 8 views
   for (const [, t] of PAGES) assert.ok(t.length > 0);
 });
 

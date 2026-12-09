@@ -1,4 +1,5 @@
 import type { KvDtype } from "../../engine/src/memory.ts";
+import { fillSelect, familyOf, vendorGroup, type Opt } from "./picker.ts";
 import { parseUb, clampContext, UNVERIFIED, type Detail, type UiData, type Unit, renderWarning, warnTag } from "./fitbar.ts";
 import { cellDetails, cellText, gridInput, summary, TITLE, type GridConfig, type GridResult, type PartKey } from "./gpugrid.ts";
 import { applyTheme, type ThemeName } from "./theme.ts";
@@ -67,13 +68,8 @@ document.title = `FitLens — ${TITLE}`;
 $("title").textContent = TITLE;
 
 const tag = (status: string) => (status === "provisional" ? ` (${UNVERIFIED})` : "");
-function fill(s: HTMLSelectElement, opts: { id: string; label: string }[], value: string, onChange: (v: string) => void) {
-  s.replaceChildren(...opts.map((o) => el("option", { value: o.id, textContent: o.label, selected: o.id === value })));
-  s.onchange = () => onChange(s.value);
-}
-const select = (id: string, opts: { id: string; label: string }[], value: string, onChange: (v: string) => void) =>
-  fill($(id) as HTMLSelectElement, opts, value, onChange);
-select("model", data.models.map((m) => ({ id: m.id, label: m.id + tag(m.status) + warnTag(m) })), cfg.model, (v) => { cfg.model = v; sel = null; update(); });
+const select = (id: string, opts: Opt[], value: string, onChange: (v: string) => void) => fillSelect($(id) as HTMLSelectElement, opts, value, onChange);
+select("model", data.models.map((m) => ({ id: m.id, label: m.id + tag(m.status) + warnTag(m), group: familyOf(m.id) })), cfg.model, (v) => { cfg.model = v; sel = null; update(); });
 select("quant", data.quants.map((x) => ({ id: x.id, label: `${x.id} (${x.entry.value} bpw)` + tag(x.entry.status) })), cfg.quant, (v) => { cfg.quant = v; update(); });
 select("kv", kvDtypes.map((k) => ({ id: k, label: k })), cfg.kv, (v) => { cfg.kv = v as KvDtype; update(); });
 for (const k of ["ctx", "seq", "ub"] as const) {
@@ -94,15 +90,16 @@ $("unit").onclick = () => { unit = unit === "GB" ? "GiB" : "GB"; update(); };
 $("theme").onclick = () => { theme = theme === "dark" ? "light" : "dark"; update(); };
 $("addgpu").onclick = () => { cfg.gpus.push(cfg.gpus[cfg.gpus.length - 1]); cfg.ts = null; drawGpus(); update(); };
 
-const hwOpts = data.hardware.map((h) => ({ id: h.id, label: h.name + tag(h.status) }));
+const hwOpts = data.hardware.map((h) => ({ id: h.id, label: h.name + tag(h.status), group: vendorGroup(h.vendor) }));
 function drawGpus() {
   ts.value = cfg.ts?.join(",") ?? "";
   $("gpus").replaceChildren(...cfg.gpus.map((id, k) => {
     const s = el("select", { ariaLabel: `GPU ${k}` });
-    fill(s, hwOpts, id, (v) => { cfg.gpus[k] = v; update(); });
     const rm = el("button", { type: "button", textContent: "Bỏ", ariaLabel: `Bỏ GPU ${k}`, disabled: cfg.gpus.length === 1,
       onclick: () => { cfg.gpus.splice(k, 1); cfg.ts = null; sel = null; drawGpus(); update(); } });
-    return el("label", {}, `GPU ${k}`, el("span", {}, s, " ", rm));
+    const box = el("span", {}, s, " ", rm);
+    fillSelect(s, hwOpts, id, (v) => { cfg.gpus[k] = v; update(); }); // after s has a parent: the picker is inserted next to it
+    return el("label", {}, `GPU ${k}`, box);
   }));
 }
 drawGpus();

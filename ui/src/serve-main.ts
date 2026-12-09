@@ -1,4 +1,5 @@
 import { VLLM_DEFAULT_BLOCK_SIZE } from "../../engine/src/concurrency.ts";
+import { fillSelect, familyOf, vendorGroup, type Opt } from "./picker.ts";
 import type { KvDtype } from "../../engine/src/memory.ts";
 import { UNVERIFIED, type Detail, type UiData, type Unit, renderWarning, warnTag } from "./fitbar.ts";
 import { fmtSpan } from "./layers.ts";
@@ -73,13 +74,9 @@ $("excludedlist").replaceChildren(...excluded.map((s) => el("li", {}, el("code",
 $("excluded").hidden = !excluded.length;
 
 const tag = (status: string) => (status === "provisional" ? ` (${UNVERIFIED})` : "");
-function select(id: string, opts: { id: string; label: string }[], value: string, onChange: (v: string) => void) {
-  const s = $(id) as HTMLSelectElement;
-  s.replaceChildren(...opts.map((o) => el("option", { value: o.id, textContent: o.label, selected: o.id === value })));
-  s.onchange = () => onChange(s.value);
-}
-select("model", models.map((m) => ({ id: m.id, label: m.id + tag(m.status) + warnTag(m) })), cfg.model, (v) => { cfg.model = v; sel = null; update(); });
-select("hw", data.hardware.map((h) => ({ id: h.id, label: h.name + tag(h.status) })), cfg.hw, (v) => { cfg.hw = v; update(); });
+const select = (id: string, opts: Opt[], value: string, onChange: (v: string) => void) => fillSelect($(id) as HTMLSelectElement, opts, value, onChange);
+select("model", models.map((m) => ({ id: m.id, label: m.id + tag(m.status) + warnTag(m), group: familyOf(m.id) })), cfg.model, (v) => { cfg.model = v; sel = null; update(); });
+select("hw", data.hardware.map((h) => ({ id: h.id, label: h.name + tag(h.status), group: vendorGroup(h.vendor) })), cfg.hw, (v) => { cfg.hw = v; update(); });
 select("wdtype", WEIGHT_DTYPES.map((w) => ({ id: w.id, label: w.label })), cfg.wdtype, (v) => { cfg.wdtype = v; update(); });
 select("kv", VLLM_KV.map((k) => ({ id: k, label: k })), cfg.kv, (v) => { cfg.kv = v as KvDtype; update(); });
 for (const [k, min] of [["block", 1], ["users", 0], ["prompt", 0], ["output", 0]] as const) {

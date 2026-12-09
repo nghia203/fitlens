@@ -1,4 +1,5 @@
 import type { KvDtype, Range } from "../../engine/src/memory.ts";
+import { fillSelect, familyOf, vendorGroup, type Opt } from "./picker.ts";
 import { parseUb, clampContext, UNVERIFIED, type Detail, type UiData, type Unit, renderWarning, warnTag } from "./fitbar.ts";
 import { experts, fmtSpan, isUnverified, KIND_LABEL, KIND_LETTER, layerDetails, layersInput, NO_RECURRENT, rowText, summary, TITLE, totalDetails,
   type Layer, type LayerConfig, type LayerKind, type LayersResult } from "./layers.ts";
@@ -50,13 +51,9 @@ let result: LayersResult | null = null;
 document.title = `FitLens — ${TITLE}`;
 $("title").textContent = TITLE;
 
-function select(id: string, opts: { id: string; label: string }[], value: string, onChange: (v: string) => void) {
-  const s = $(id) as HTMLSelectElement;
-  s.replaceChildren(...opts.map((o) => el("option", { value: o.id, textContent: o.label, selected: o.id === value })));
-  s.onchange = () => onChange(s.value);
-}
+const select = (id: string, opts: Opt[], value: string, onChange: (v: string) => void) => fillSelect($(id) as HTMLSelectElement, opts, value, onChange);
 const tag = (status: string) => (status === "provisional" ? ` (${UNVERIFIED})` : "");
-select("model", data.models.map((m) => ({ id: m.id, label: m.id + tag(m.status) + warnTag(m) })), cfg.model, (v) => { cfg.model = v; sel = null; update(); });
+select("model", data.models.map((m) => ({ id: m.id, label: m.id + tag(m.status) + warnTag(m), group: familyOf(m.id) })), cfg.model, (v) => { cfg.model = v; sel = null; update(); });
 select("quant", data.quants.map((x) => ({ id: x.id, label: `${x.id} (${x.entry.value} bpw)` + tag(x.entry.status) })), cfg.quant, (v) => { cfg.quant = v; update(); });
 select("kv", kvDtypes.map((k) => ({ id: k, label: k })), cfg.kv, (v) => { cfg.kv = v as KvDtype; update(); });
 for (const k of ["ctx", "seq", "ub"] as const) {

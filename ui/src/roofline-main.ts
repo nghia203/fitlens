@@ -1,4 +1,5 @@
 import { parseUb, clampContext, UNVERIFIED, renderWarning, warnTag, type Detail, type UiData, type Unit } from "./fitbar.ts";
+import { fillSelect, familyOf, vendorGroup, type Opt } from "./picker.ts";
 import {
   caveats, fmtMsRange, fmtTps, PART_LABEL, rooflineDetails, rooflineInput, summary, TITLE,
   type DetailKey, type Roofline, type RooflineConfig, type TimePart,
@@ -66,14 +67,10 @@ let details: Record<DetailKey, Detail> | null = null;
 document.title = `FitLens — ${TITLE}`;
 $("title").textContent = TITLE;
 
-function select(id: string, opts: { id: string; label: string }[], value: string, onChange: (v: string) => void) {
-  const s = $(id) as HTMLSelectElement;
-  s.replaceChildren(...opts.map((o) => el("option", { value: o.id, textContent: o.label, selected: o.id === value })));
-  s.onchange = () => onChange(s.value);
-}
+const select = (id: string, opts: Opt[], value: string, onChange: (v: string) => void) => fillSelect($(id) as HTMLSelectElement, opts, value, onChange);
 const tag = (status: string) => (status === "provisional" ? ` (${UNVERIFIED})` : "");
-select("model", data.models.map((m) => ({ id: m.id, label: m.id + tag(m.status) + warnTag(m) })), cfg.model, (v) => { cfg.model = v; update(); });
-select("hw", data.hardware.map((h) => ({ id: h.id, label: h.name + tag(h.status) })), cfg.hw, (v) => { cfg.hw = v; update(); });
+select("model", data.models.map((m) => ({ id: m.id, label: m.id + tag(m.status) + warnTag(m), group: familyOf(m.id) })), cfg.model, (v) => { cfg.model = v; update(); });
+select("hw", data.hardware.map((h) => ({ id: h.id, label: h.name + tag(h.status), group: vendorGroup(h.vendor) })), cfg.hw, (v) => { cfg.hw = v; update(); });
 select("quant", data.quants.map((x) => ({ id: x.id, label: `${x.id} (${x.entry.value} bpw)` + tag(x.entry.status) })), cfg.quant, (v) => { cfg.quant = v; update(); });
 const ctxIn = $("ctx") as HTMLInputElement;
 const ubIn = $("ub") as HTMLInputElement;
