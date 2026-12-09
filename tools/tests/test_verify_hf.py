@@ -4,7 +4,7 @@ import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from verify_hf import compare, count_parameters, extract  # noqa: E402
+from verify_hf import compare, count_parameters, extract, quant_format  # noqa: E402
 
 CFG = {"model_type": "qwen3_moe", "num_hidden_layers": 1, "hidden_size": 64, "num_attention_heads": 4,
        "num_key_value_heads": 2, "max_position_embeddings": 2048, "num_experts": 4, "num_experts_per_tok": 1}
@@ -79,6 +79,15 @@ class Extract(unittest.TestCase):
         awq = [{"a.qweight": t("I32", 8, 2), "a.qzeros": t("I32", 1, 2), "a.scales": t("BF16", 1, 16), "e.weight": t("BF16", 5)}]
         self.assertEqual(count_parameters(awq, ("awq", 4))[0], 128 + 5)
         self.assertEqual(len(count_parameters(awq, ("gptq", 4))[2]), 2)  # other formats stay unknown
+
+    def test_deepseek_v4_fp4_experts_count_like_the_hub(self):
+        # deepseek-ai/DeepSeek-V4-Flash: I8 expert weight [out, in/2] = 2 FP4 per byte, F8_E8M0 .scale per 32 values;
+        # FP8 dense weight with F8_E8M0 block .scale. Hub: I8 counted x2, no E8M0 entry.
+        cfg = {"expert_dtype": "fp4", "quantization_config": {"quant_method": "fp8"}}
+        self.assertEqual(quant_format(cfg), ("fp8+fp4", 4))
+        h = [{"l.ffn.experts.0.w1.weight": t("I8", 8, 32), "l.ffn.experts.0.w1.scale": t("F8_E8M0", 8, 2),
+              "l.attn.wkv.weight": t("F8_E4M3", 4, 64), "l.attn.wkv.scale": t("F8_E8M0", 1, 1), "n.weight": t("BF16", 3)}]
+        self.assertEqual(count_parameters(h, quant_format(cfg))[0], 512 + 256 + 3)
 
     def test_head_dim_ignores_linear_attention_k_proj(self):
         # olmicro layer 0 is linear_attention: its k_proj is key_dim (16 x 128), not kv heads x head_dim.

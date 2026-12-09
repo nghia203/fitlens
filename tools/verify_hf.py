@@ -39,6 +39,8 @@ def language_config(cfg: dict) -> dict:
 def quant_format(cfg: dict) -> tuple[str | None, int | None]:
     """(quant_method, bits) from quantization_config, top level or in the language block."""
     q = cfg.get("quantization_config") or language_config(cfg).get("quantization_config") or {}
+    if q.get("quant_method") == "fp8" and (q.get("expert_dtype") or cfg.get("expert_dtype") or language_config(cfg).get("expert_dtype")) == "fp4":
+        return "fp8+fp4", 4  # DeepSeek-V4: FP8 dense layers, FP4 routed experts
     return q.get("quant_method"), q.get("bits")
 
 
@@ -51,6 +53,11 @@ def tensor_param_count(name: str, dtype: str, shape: list[int], quant: tuple[str
         if leaf in ("weight_scale", "weight_scale_2", "input_scale"):
             return 0
         if dtype == "U8" and leaf == "weight":
+            return 2 * n
+    if method == "fp8+fp4":  # I8 weight = 2 x FP4 per byte (float4_e2m1fn_x2); F8_E8M0 *.scale are block scales
+        if leaf == "scale":
+            return 0
+        if dtype == "I8" and leaf == "weight":
             return 2 * n
     if method == "awq" and bits in (2, 4, 8):  # AutoAWQ: int32 qweight packs 32/bits values; zeros/scales are not
         if leaf in ("qzeros", "scales"):
@@ -140,6 +147,8 @@ def measured_head_dim(headers: list[dict], heads: int | None, kv: int | None) ->
 
 
 def classify_attention(tc: dict) -> str:
+    if tc.get("compress_ratios"):  # DeepSeek-V4
+        return "compressed"
     if tc.get("kv_lora_rank") is not None:
         return "mla"
     if any(t != "full_attention" for t in tc.get("layer_types") or []):
@@ -164,7 +173,7 @@ def extract(cfg: dict, headers: list[dict]) -> tuple[dict, dict, list[str]]:
                 "tie_word_embeddings", "kv_lora_rank", "qk_rope_head_dim", "layer_types", "num_experts_per_tok",
                 "index_head_dim", "linear_conv_kernel_dim", "linear_num_key_heads", "linear_key_head_dim",
                 "linear_num_value_heads", "linear_value_head_dim", "global_head_dim", "num_global_key_value_heads",
-                "attention_k_eq_v", "num_kv_shared_layers", "mamba_ssm_dtype"):
+                "attention_k_eq_v", "num_kv_shared_layers", "mamba_ssm_dtype", "compress_ratios"):
         if tc.get(key) is not None:
             v[key] = tc[key]
     if "torch_dtype" not in v and tc.get("dtype") is not None:  # transformers >= 4.56 renamed torch_dtype

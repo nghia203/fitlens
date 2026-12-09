@@ -27,6 +27,18 @@ class LayerMemory(unittest.TestCase):
         self.assertEqual(layers[2]["recurrent_state_bytes"], 0.0)
 
 
+class CompressedAttention(unittest.TestCase):
+    def test_deepseek_v4_layers_sum_and_refusals(self):
+        model = json.loads((CASE.parent / "formula-layer-kv-compressed-csa.json").read_text())["input"]["model"]
+        layers = refmodel.layer_memory(model, 300, 2)
+        self.assertEqual([l["kind"] for l in layers], ["sliding", "full", "full", "full"])
+        self.assertEqual(sum(l["kv_cache_bytes"] for l in layers), refmodel.kv_cache_bytes(model, 300, 2))
+        self.assertEqual(sum(l["recurrent_state_bytes"] for l in layers), refmodel.recurrent_state_bytes(model, 2))
+        with self.assertRaises(refmodel.EngineError):
+            refmodel.kv_cache_bytes({**model, "compress_ratios": [0, 4, 64, 4]}, 300)
+        with self.assertRaises(refmodel.EngineError):
+            refmodel.vllm_concurrency(model, 16, "bf16", 80, 0.9, 16, 1, 10, 10)
+
 class DeviceWeights(unittest.TestCase):
     def test_devices_sum_to_whole_model(self):
         case = json.loads((CASE.parent / "formula-split-weights-cpu.json").read_text())["input"]

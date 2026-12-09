@@ -115,3 +115,14 @@ test("gemma4: full layers use global head size / heads, KV-shared layers cache n
   assert.equal(kvCacheBytes({ ...m, attention_k_eq_v: false }, 10), 96 + 2 * 4 * 8 * 2 * 10);
   assert.throws(() => kvCacheBytes({ ...m, num_kv_shared_layers: 4 }, 10), EngineError);
 });
+
+test("deepseek-v4 compressed attention: per-layer cells, compressor state, refusals", () => {
+  // Same shape as data/golden/formula-layer-kv-compressed-csa.json.
+  const m: ModelShape = { attention: "compressed", num_hidden_layers: 4, num_key_value_heads: 1, head_dim: 512,
+    sliding_window: 128, index_head_dim: 128, compress_ratios: [0, 4, 128, 4] };
+  assert.deepEqual(layerMemory(m, 300, 2).map((l) => l.kv_cache_bytes), [1048576, 1703936, 1572864, 1703936]);
+  assert.equal(recurrentStateBytes(m, 2), 2 * (2 * 81920 + 524288));
+  assert.throws(() => kvCacheBytes({ ...m, compress_ratios: [0, 4, 128] }, 300), EngineError);
+  assert.throws(() => kvCacheBytes({ ...m, compress_ratios: [0, 4, 64, 4] }, 300), EngineError);
+  assert.throws(() => kvCacheBytes({ ...m, index_head_dim: undefined }, 300), EngineError);
+});

@@ -2,7 +2,8 @@
 // Pure functions, no I/O, no UI imports. Runs in a Web Worker in the product.
 // tools/refmodel.py is an independent Python implementation; CI fails if they disagree.
 
-export type Attention = "mha" | "gqa" | "mqa" | "mla" | "hybrid";
+// compressed = DeepSeek-V4 (deepseek_v4): per-layer compress_ratios, see dsv4Layer.
+export type Attention = "mha" | "gqa" | "mqa" | "mla" | "hybrid" | "compressed";
 export type KvDtype = "f32" | "f16" | "bf16" | "fp8" | "q8_0" | "q4_0";
 
 export interface ModelShape {
@@ -15,6 +16,9 @@ export interface ModelShape {
   qk_rope_head_dim?: number;
   // DeepSeek Sparse Attention (deepseek_v32): the lightning indexer caches one extra key of this length per token per layer.
   index_head_dim?: number;
+  // DeepSeek-V4: compression ratio per layer (0 = sliding window only, 4 = CSA + indexer, 128 = HCA).
+  // config.json lists the MTP layers too; only the first num_hidden_layers entries are used.
+  compress_ratios?: number[];
   sliding_window?: number | null;
   layer_types?: string[];
   // Gemma 4 (gemma4_text): full_attention layers use their own head size, and their own KV head count
@@ -126,6 +130,7 @@ function layerKinds(m: ModelShape): LayerKind[] {
 
 // `full`: the layer is a full_attention layer (Gemma 4 gives those global_head_dim / global KV heads).
 export function kvElemsPerTokenPerLayer(m: ModelShape, full = false): number {
+  if (m.attention === "compressed") throw new EngineError("compressed attention has no fixed KV per token: use layerMemory");
   if (m.attention === "mla") {
     if (m.kv_lora_rank == null || m.qk_rope_head_dim == null) {
       throw new EngineError("MLA model needs kv_lora_rank and qk_rope_head_dim");
@@ -159,10 +164,11 @@ export interface LayerMemory {
   index: number;
   kind: LayerKind;
   // Tokens held per sequence: context for full, min(context, window) for sliding, 0 for linear and KV-shared layers.
+  // compressed (DeepSeek-V4): raw window cells + compressed cells; ratio 0 layers are "sliding", others "full".
   tokens_cached: number;
   // KV (+ DSA indexer keys) for all sequences.
   kv_cache_bytes: number;
-  // Gated DeltaNet state for all sequences; 0 for attention layers, null when the profile lacks the sizes.
+  // Gated DeltaNet (or DeepSeek-V4 compressor) state for all sequences; 0 for attention layers, null when the profile lacks the sizes.
   recurrent_state_bytes: number | null;
 }
 
@@ -176,6 +182,7 @@ export function layerMemory(
 ): LayerMemory[] {
   const bytes = KV_BYTES[kvDtype];
   if (bytes == null) throw new EngineError(`unknown kv dtype ${kvDtype}`);
+  if (m.attention === "compressed") return dsv4Layers(m, contextTokens, sequences, bytes, indexerDtype);
   const kinds = layerKinds(m);
   const idx = indexerBytesPerTokenPerLayer(m, indexerDtype);
   // Per kind, computed only for kinds that occur (a full-only model may lack head_dim), as refmodel does.
@@ -196,12 +203,44 @@ export function layerMemory(
   });
 }
 
+// DeepSeek-V4 as llama.cpp allocates it (llama_kv_cache_dsv4, src/llama-kv-cache-dsv4.cpp @d264076).
+// Every cache is K-only (dsv4_make_k_only L906: one latent vector is both K and V), 1 head, -ctk type,
+// one stream per sequence. Per layer and sequence, with C = context and pad = GGML_PAD(x, 256):
+//   raw window (every layer, L1273 + llama-kv-cache-iswa.cpp L73): pad(min(C, sliding_window + n_ubatch)) x head_dim
+//   compressed (ratio r > 0, L1377-1388): pad(max(1, ceil(C / r))) x head_dim
+//   indexer keys (r = 4 only, L1393): pad(max(1, ceil(C / 4))) x index_head_dim
+// Compressor state, f32, context-independent (L989-991, L1400-1417), 2 tensors (kv, score) each:
+//   r = 4: 8 x 2*head_dim + indexer 8 x 2*index_head_dim;  r = 128: 128 x head_dim
+// shortcut: n_ubatch = llama.cpp default 512 and n_rs_seq = 0; upgrade when the UI exposes -ub / speculative decoding.
+const LLAMA_N_UBATCH = 512;
+const pad256 = (x: number) => Math.ceil(x / 256) * 256;
+
+function dsv4Layers(m: ModelShape, contextTokens: number, sequences: number, bytes: number, indexerDtype: IndexerDtype): LayerMemory[] {
+  const { head_dim: d, sliding_window: win, compress_ratios: cr, num_hidden_layers: n } = m;
+  if (d == null || win == null || cr == null) throw new EngineError("compressed attention needs head_dim, sliding_window and compress_ratios");
+  if (cr.length < n) throw new EngineError("compress_ratios is shorter than num_hidden_layers");
+  const raw = pad256(Math.min(contextTokens, win + LLAMA_N_UBATCH));
+  return cr.slice(0, n).map((r, index) => {
+    if (r !== 0 && r !== 4 && r !== 128) throw new EngineError(`compress ratio ${r} not supported (llama.cpp: 0, 4, 128)`);
+    const comp = r ? pad256(Math.max(1, Math.ceil(contextTokens / r))) : 0;
+    const idx = r === 4 ? indexerBytesPerTokenPerLayer(m, indexerDtype) : 0;
+    if (r === 4 && m.index_head_dim == null) throw new EngineError("ratio-4 layers need index_head_dim");
+    const state = r === 4 ? (8 * 2 * d + 8 * 2 * m.index_head_dim!) * 2 * 4 : r === 128 ? 128 * d * 2 * 4 : 0;
+    return {
+      index, kind: r ? "full" : "sliding", tokens_cached: raw + comp,
+      kv_cache_bytes: ((raw + comp) * d * bytes + comp * idx) * sequences,
+      recurrent_state_bytes: state * Math.max(1, sequences),
+    };
+  });
+}
+
 // llama.cpp keeps the recurrent state of every linear_attention layer in f32 (type_r = type_s = GGML_TYPE_F32),
 // one slot per sequence, independent of context length (llama-memory-recurrent.cpp, llama-hparams.cpp @230c2d5):
 //   conv state  (K - 1) * (Hv * Dv + 2 * Hk * Dk)   n_embd_r
 //   delta state Dk * Hv * Dv                          n_embd_s
 // shortcut: assumes n_rs_seq = 0 (no speculative-decoding rollback snapshots, which multiply the state).
 export function recurrentStateBytes(m: ModelShape, sequences = 1): number {
+  if (m.attention === "compressed") return layerMemory(m, 1, sequences).reduce((s, l) => s + l.recurrent_state_bytes!, 0);
   const nLinear = layerKinds(m).filter((k) => k === "linear").length;
   if (nLinear === 0) return 0;
   const perLayer = recurrentStatePerLayer(m);
