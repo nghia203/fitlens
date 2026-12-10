@@ -36,3 +36,10 @@ Nếu chỉ thêm trường chia layer mà giữ `params_language` cũ thì tổ
 
 1. **Áp dụng** (đề xuất): cách đếm khớp đúng file GGUF mà llama.cpp tạo ra.
 2. Giữ nguyên: sai số 0,3%, nhỏ hơn nhiều so với độ rộng khoảng trọng số (±7,4%), nhưng mỗi model unified mới sẽ lặp lại lỗi này.
+
+## Đã áp dụng (2026-12-10)
+
+- Người duyệt sửa 2 giá trị `params_language` (commit 8f892aa, 535529a).
+- `gemma-4-12b-it` được profile lại: chỉ thêm các trường chia layer (48 layer, embedding 1 006 632 960, output 3 840), không đổi trường cũ.
+- `verify_hf` trả `agree` cho cả 2 hồ sơ, đã promote.
+- Còn lại: ghi chú (`note`) của `params_language` vẫn ghi số vision cũ (17203200). Đây là chữ, không phải giá trị; sửa khi có dịp.
