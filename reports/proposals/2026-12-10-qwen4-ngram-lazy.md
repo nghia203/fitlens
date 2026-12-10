@@ -54,3 +54,7 @@ Phải làm bước 1 trước. Nếu chỉ thêm trường chia layer mà giữ
 2. Giữ nguyên: trang tiếp tục báo dư 20–51 tỷ tham số trọng số và báo tốc độ thấp hơn thực tế nhiều lần cho 4 model.
 
 Giả định (đã ghi trong code): mmap mặc định. Nếu chạy với `--no-mmap` hoặc `--lazy off`, llama.cpp nạp cả bảng vào RAM (không phải VRAM).
+
+## Đã áp dụng (2026-12-10)
+
+Người duyệt cho phép Claude sửa 8 giá trị. Cách làm: xoá `params_language` và `params_active` khỏi 4 hồ sơ, rồi ghi lại bằng `hf_fetch.py profile --write` ở cùng revision (thêm cả `params_per_layer`, `params_embedding`, `params_output`). `verify_hf` ra agree cho cả 4, đã chạy `promote.py`. Giá trị mới khớp đúng bảng trên.
