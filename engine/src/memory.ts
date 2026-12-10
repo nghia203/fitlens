@@ -19,6 +19,8 @@ export interface ModelShape {
   // Qwen4 QSA (qwen4_*_text): the indexer pools keys in blocks of this many tokens; llama.cpp (qwen4exp) then caches
   // raw key | pooled key per token, 2 x index_head_dim, on the full_attention layers only.
   indexer_compress_ratio?: number;
+  // GLM5-Next k-pool indexer (glm5_next_text): llama.cpp caches key | gate | pooled key per token, 3 x index_head_dim.
+  index_kpool?: number;
   // DeepSeek-V4: compression ratio per layer (0 = sliding window only, 4 = CSA + indexer, 128 = HCA).
   // config.json lists the MTP layers too; only the first num_hidden_layers entries are used.
   compress_ratios?: number[];
@@ -85,11 +87,13 @@ export type IndexerDtype = KvDtype | "fp8_block128";
 export function indexerBytesPerTokenPerLayer(m: ModelShape, dtype: IndexerDtype): number {
   const d = m.index_head_dim;
   if (d == null) return 0;
-  if ((m.indexer_compress_ratio ?? 0) > 1) {
-    // shortcut: llama.cpp layout only (src/llama-memory-hybrid-idx.cpp @74e7f44); vLLM's Qwen4 indexer cache is unmodelled.
+  // k-pool rows (llama.cpp indexer_kpool_row): Qwen4 QSA raw | pooled = 2, GLM5-Next key | gate | pooled = 3.
+  const rows = (m.index_kpool ?? 0) > 1 ? 3 : (m.indexer_compress_ratio ?? 0) > 1 ? 2 : 0;
+  if (rows) {
+    // shortcut: llama.cpp layout only (src/llama-memory-hybrid-idx.cpp @74e7f44); vLLM's k-pool indexer cache is unmodelled.
     const bytes = dtype === "fp8_block128" ? undefined : KV_BYTES[dtype];
-    if (bytes == null) throw new EngineError(`QSA indexer cache needs a llama.cpp cache type, got ${dtype}`);
-    return 2 * d * bytes;
+    if (bytes == null) throw new EngineError(`k-pool indexer cache needs a llama.cpp cache type, got ${dtype}`);
+    return rows * d * bytes;
   }
   if (dtype === "fp8_block128") {
     if (d % 128 !== 0) throw new EngineError("fp8_block128 indexer cache needs index_head_dim divisible by 128");
@@ -137,7 +141,8 @@ type LayerKind = "full" | "sliding" | "linear" | "ffn";
 function layerKind(t: string): LayerKind {
   if (t.includes("linear") || t === "mamba") return "linear";
   if (t.includes("sliding")) return "sliding";
-  if (t.includes("full") || t === "attention") return "full";
+  // GLM5-Next: deepseek_sparse_attention layers hold the full MLA cache (+ indexer keys); the indexer only picks rows.
+  if (t.includes("full") || t === "attention" || t === "deepseek_sparse_attention") return "full";
   if (t === "moe" || t === "mlp") return "ffn";
   throw new EngineError(`unknown layer type ${t}`);
 }

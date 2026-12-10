@@ -1,0 +1,106 @@
+{
+  "id": "formula-glm5-next-mla-kpool-indexer-llamacpp-f16-262k",
+  "kind": "formula",
+  "status": "candidate",
+  "note": "Hình zai-org/GLM-5.3-Flash (model_type glm5_next_text, llama.cpp arch glm5-next), cách cấp phát của llama.cpp (llama_memory_hybrid_idx). 45 layer = 34 linear_attention (KDA, state cố định) + 11 deepseek_sparse_attention (3, 7, ..., 43). Layer DSA: cache MLA chỉ K, 1 head, key_length = kv_lora_rank + qk_rope_head_dim = 512 + 0. Cache indexer k-pool trên layer có indexer_types = full (cả 11): 1 head, chỉ K, cùng -ctk, dòng = index_head_dim x indexer_kpool_row = 128 x 3 (khoá | gate | khoá gộp; glm5-next không đổi mặc định 3) = 384. f16, 262144 token, 1 chuỗi: 11 x (512 + 384) x 2 x 262144 = 5167382528 byte. Không có indexer: 2952790016.",
+  "input": {
+    "model": {
+      "attention": "mla",
+      "num_hidden_layers": 45,
+      "num_attention_heads": 64,
+      "num_key_value_heads": 64,
+      "kv_lora_rank": 512,
+      "qk_rope_head_dim": 0,
+      "index_head_dim": 128,
+      "index_kpool": 4,
+      "layer_types": [
+        "linear_attention",
+        "linear_attention",
+        "linear_attention",
+        "deepseek_sparse_attention",
+        "linear_attention",
+        "linear_attention",
+        "linear_attention",
+        "deepseek_sparse_attention",
+        "linear_attention",
+        "linear_attention",
+        "linear_attention",
+        "deepseek_sparse_attention",
+        "linear_attention",
+        "linear_attention",
+        "linear_attention",
+        "deepseek_sparse_attention",
+        "linear_attention",
+        "linear_attention",
+        "linear_attention",
+        "deepseek_sparse_attention",
+        "linear_attention",
+        "linear_attention",
+        "linear_attention",
+        "deepseek_sparse_attention",
+        "linear_attention",
+        "linear_attention",
+        "linear_attention",
+        "deepseek_sparse_attention",
+        "linear_attention",
+        "linear_attention",
+        "linear_attention",
+        "deepseek_sparse_attention",
+        "linear_attention",
+        "linear_attention",
+        "linear_attention",
+        "deepseek_sparse_attention",
+        "linear_attention",
+        "linear_attention",
+        "linear_attention",
+        "deepseek_sparse_attention",
+        "linear_attention",
+        "linear_attention",
+        "linear_attention",
+        "deepseek_sparse_attention",
+        "linear_attention"
+      ],
+      "linear_conv_kernel_dim": 4,
+      "linear_num_key_heads": 64,
+      "linear_key_head_dim": 128,
+      "linear_num_value_heads": 64,
+      "linear_value_head_dim": 128
+    },
+    "kv_dtype": "f16",
+    "context_tokens": 262144,
+    "sequences": 1
+  },
+  "expected": {
+    "metric": "kv_cache_bytes",
+    "value": 5167382528,
+    "unit": "bytes"
+  },
+  "tolerance_pct": 0.01,
+  "sources": [
+    {
+      "url": "https://huggingface.co/zai-org/GLM-5.3-Flash/blob/46a050bec13002ad29ee795c16e61cf4fa3c4a9c/config.json",
+      "retrieved_at": "2026-12-10",
+      "excerpt": "\"index_head_dim\": 128, \"index_kpool\": 4, \"kv_lora_rank\": 512, \"qk_rope_head_dim\": 0, \"mla_use_nope\": true, \"num_hidden_layers\": 45, \"linear_attn_config\": {\"num_heads\": 64, \"head_dim\": 128, \"short_conv_kernel_size\": 4, \"full_attn_layers\": [3, 7, ..., 43]}"
+    },
+    {
+      "url": "https://github.com/ggml-org/llama.cpp/blob/1579b02545274244eb159d204218d8dfab37baf0/conversion/glm.py",
+      "retrieved_at": "2026-12-10",
+      "excerpt": "n_kv_heads = [0 if t == \"linear_attention\" else 1 for t in layer_types] ... self.gguf_writer.add_key_length(kv_lora_rank + qk_rope) ... self.gguf_writer.add_indexer_key_length(hp[\"index_head_dim\"]) ... self.gguf_writer.add_indexer_kpool(hp[\"index_kpool\"])"
+    },
+    {
+      "url": "https://github.com/ggml-org/llama.cpp/blob/1579b02545274244eb159d204218d8dfab37baf0/src/llama-model.cpp",
+      "retrieved_at": "2026-12-10",
+      "excerpt": "case LLM_ARCH_GLM5_NEXT: // KDA layers are recurrent, the DSA layers use a K-only MLA cache plus an indexer cache. filter_idx = [&](uint32_t il) { return il < hparams.n_layer() && !hparams.is_recr(il) && hparams.is_indexer_full(il); }; res = new llama_memory_hybrid_idx(...)"
+    },
+    {
+      "url": "https://github.com/ggml-org/llama.cpp/blob/1579b02545274244eb159d204218d8dfab37baf0/src/llama-hparams.h",
+      "retrieved_at": "2026-12-10",
+      "excerpt": "uint32_t indexer_kpool     = 0; // k-pool size ... uint32_t indexer_kpool_row = 3;"
+    },
+    {
+      "url": "https://github.com/ggml-org/llama.cpp/blob/74e7f44650e264c311e777cd894e24f9847dc050/src/llama-memory-hybrid-idx.cpp",
+      "retrieved_at": "2026-12-10",
+      "excerpt": "// (glm5-next: key | gate | pooled, qwen4exp: key | pooled) hparams_idx.n_embd_head_k_full = model.hparams.indexer_head_size * (model.hparams.indexer_kpool > 0 ? model.hparams.indexer_kpool_row : 1);"
+    }
+  ]
+}

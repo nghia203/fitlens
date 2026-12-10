@@ -85,8 +85,9 @@ export function layerDetails(d: UiData, c: LayerConfig, r: LayersResult, index: 
   const heads = m.attention === "mla" ? ["kv_lora_rank", "qk_rope_head_dim"] : [nKv, dim];
   const perToken = m.attention === "mla" ? "(kv_lora_rank + qk_rope_head_dim)"
     : m.attention === "mqa" ? `2 × 1 × ${dim}` : `2 × ${nKv} × ${dim}`;
-  const qsa = Number(m.fields.indexer_compress_ratio?.value ?? 0) > 1;
-  const idxTerm = !m.fields.index_head_dim ? "" : qsa ? " + 2 × index_head_dim" : " + index_head_dim";
+  const kpool = Number(m.fields.index_kpool?.value ?? 0) > 1;
+  const qsa = !kpool && Number(m.fields.indexer_compress_ratio?.value ?? 0) > 1;
+  const idxTerm = !m.fields.index_head_dim ? "" : kpool ? " + 3 × index_head_dim" : qsa ? " + 2 × index_head_dim" : " + index_head_dim";
   const nShared = Number(m.fields.num_kv_shared_layers?.value ?? 0);
   const shared = nShared > 0 && index >= r.layers.length - nShared;
 
@@ -130,10 +131,12 @@ export function layerDetails(d: UiData, c: LayerConfig, r: LayersResult, index: 
         inputs: [...type, ...fields("num_kv_shared_layers", "num_hidden_layers")] }
     : { title: `KV cache của layer ${index}: ${fmtSpan(l.kv, unit)}`,
         formula: `kv = (${perToken}${idxTerm}) × bytes(kv_dtype) × tokens × sequences; tokens = ${l.kind === "sliding" ? `pad256(min(context × sequences, sliding_window × sequences + n_ubatch ${c.ub ?? LLAMA_DEFAULT_N_UBATCH})) / sequences (llama.cpp)` : "context"} = ${l.tokens}`,
-        inputs: [...type, ...fields(...heads, ...(l.kind === "sliding" ? ["sliding_window"] : []), "index_head_dim", "indexer_compress_ratio"),
+        inputs: [...type, ...fields(...heads, ...(l.kind === "sliding" ? ["sliding_window"] : []), "index_head_dim", "indexer_compress_ratio", "index_kpool"),
           { name: "kv_dtype", value: c.kv, note: "byte/phần tử theo engine KV_BYTES (định dạng khối llama.cpp)" },
           { name: "context_tokens", value: String(c.ctx) }, ...run],
-        note: !m.fields.index_head_dim ? undefined : qsa
+        note: !m.fields.index_head_dim ? undefined : kpool
+          ? "Indexer k-pool (GLM5-Next): llama.cpp lưu khoá, gate và khoá gộp cho mỗi token, cùng kiểu với kv_dtype. Cách vLLM lưu chưa được mô hình hoá."
+          : qsa
           ? "Indexer QSA (Qwen4): llama.cpp lưu khoá thô và khoá gộp cho mỗi token, cùng kiểu với kv_dtype. Cách vLLM lưu chưa được mô hình hoá."
           : "Cache key của DSA indexer dùng cùng kiểu với kv_dtype (mặc định của engine)." };
 

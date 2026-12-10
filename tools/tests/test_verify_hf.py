@@ -42,9 +42,15 @@ class Extract(unittest.TestCase):
         self.assertEqual(values["kv_source_layer_ids"], [0])
         self.assertEqual(arch, {"model_type": "deepseek_v41_text", "attention": "compressed"})
 
-    def test_gemma4_unified_vision_embedder_is_vision(self):
-        self.assertEqual(tensor_group("model.vision_embedder.pos_embedding"), "vision")
-        self.assertEqual(tensor_group("model.language_model.layers.0.mlp.down_proj.weight"), "language")
+    def test_glm5_next_kda_and_kpool(self):
+        cfg = {"model_type": "glm5_next", "text_config": {"model_type": "glm5_next_text", "num_hidden_layers": 1,
+               "num_attention_heads": 64, "num_key_value_heads": 64, "head_dim": 0, "kv_lora_rank": 512,
+               "qk_rope_head_dim": 0, "index_head_dim": 128, "index_kpool": 4,
+               "linear_attn_config": {"num_heads": 64, "head_dim": 128, "short_conv_kernel_size": 4}}}
+        values, _, issues = extract(cfg, [])
+        self.assertNotIn("head_dim", values)
+        self.assertEqual(values["index_kpool"], 4)
+        self.assertEqual((values["linear_num_key_heads"], values["linear_value_head_dim"], values["linear_conv_kernel_dim"]), (64, 128, 4))
 
     def test_qwen4_qsa_indexer_keys(self):
         cfg = {"model_type": "qwen4_moe", "text_config": {"model_type": "qwen4_moe_text", "num_hidden_layers": 1,

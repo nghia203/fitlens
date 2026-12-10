@@ -11,3 +11,18 @@ Revision: 46a050bec13002ad29ee795c16e61cf4fa3c4a9c (2026-12-10)
 
 - Tensor `model.language_model.layers.45.mlp.experts.0.down_proj.weight_scale_inv` nằm ngoài num_hidden_layers=45 (có thể là lớp MTP), nên chưa tính được params theo từng layer.
 - Số tham số tổng từ Hub API khớp trong 0,006%.
+
+## Đã xử lý (2026-12-10)
+
+Engine hỗ trợ `glm5_next_text` (llama.cpp arch `glm5-next`, `llama_memory_hybrid_idx`):
+
+- **34 layer KDA**: state f32 cố định, bằng công thức Gated DeltaNet khi số head khoá = số head giá trị = 64, `head_dim` 128. Tool ghi `linear_attn_config` vào các trường `linear_*` (method `derived`).
+- **11 layer `deepseek_sparse_attention`**: cache MLA chỉ K, rộng `kv_lora_rank + qk_rope_head_dim` = 512, cộng cache indexer k-pool `3 × index_head_dim` (khoá | gate | khoá gộp) mỗi token.
+- Golden: `formula-glm5-next-mla-kpool-indexer-llamacpp-f16-262k` và `formula-glm5-next-kda-recurrent-state-1seq`.
+
+Blocker `head_dim = 0` được gỡ: model MLA không dùng `head_dim`, và `k_proj` ở layer 0 thuộc layer KDA. Profile lại, `verify_hf` trả `agree`, đã promote.
+
+Còn thiếu:
+- Chia trọng số theo layer: tensor MTP `layers.45` nằm ngoài `num_hidden_layers`.
+- Cache indexer của vLLM chưa được mô hình hoá.
+- Tổng tham số gồm cả layer MTP, giống DeepSeek, vì GGUF mặc định của llama.cpp giữ MTP.
