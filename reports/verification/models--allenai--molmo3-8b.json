@@ -1,0 +1,63 @@
+{
+  "record": "data/models/allenai--molmo3-8b.json",
+  "verifier": "tools/verify_hf.py",
+  "date": "2026-12-10",
+  "verdict": "agree",
+  "fields": {
+    "num_hidden_layers": {
+      "file_value": 36,
+      "extracted": 36,
+      "match": true,
+      "source_url": "https://huggingface.co/allenai/Molmo3-8B/tree/b00d957bc9516a4483c7ee83d63718c25a53c108"
+    },
+    "hidden_size": {
+      "file_value": 4096,
+      "extracted": 4096,
+      "match": true,
+      "source_url": "https://huggingface.co/allenai/Molmo3-8B/tree/b00d957bc9516a4483c7ee83d63718c25a53c108"
+    },
+    "num_attention_heads": {
+      "file_value": 32,
+      "extracted": 32,
+      "match": true,
+      "source_url": "https://huggingface.co/allenai/Molmo3-8B/tree/b00d957bc9516a4483c7ee83d63718c25a53c108"
+    },
+    "vocab_size": {
+      "file_value": 152064,
+      "extracted": 152064,
+      "match": true,
+      "source_url": "https://huggingface.co/allenai/Molmo3-8B/tree/b00d957bc9516a4483c7ee83d63718c25a53c108"
+    },
+    "tie_word_embeddings": {
+      "file_value": false,
+      "extracted": false,
+      "match": true,
+      "source_url": "https://huggingface.co/allenai/Molmo3-8B/tree/b00d957bc9516a4483c7ee83d63718c25a53c108"
+    },
+    "num_key_value_heads": {
+      "file_value": 8,
+      "extracted": 8,
+      "match": true,
+      "source_url": "https://huggingface.co/allenai/Molmo3-8B/tree/b00d957bc9516a4483c7ee83d63718c25a53c108"
+    },
+    "head_dim": {
+      "file_value": 128,
+      "extracted": 128,
+      "match": true,
+      "source_url": "https://huggingface.co/allenai/Molmo3-8B/tree/b00d957bc9516a4483c7ee83d63718c25a53c108"
+    },
+    "max_context": {
+      "file_value": 16384,
+      "extracted": 16384,
+      "match": true,
+      "source_url": "https://huggingface.co/allenai/Molmo3-8B/tree/b00d957bc9516a4483c7ee83d63718c25a53c108"
+    },
+    "params_total": {
+      "file_value": 8695178240,
+      "extracted": 8695178240,
+      "match": true,
+      "source_url": "https://huggingface.co/allenai/Molmo3-8B/tree/b00d957bc9516a4483c7ee83d63718c25a53c108"
+    }
+  },
+  "issues": []
+}

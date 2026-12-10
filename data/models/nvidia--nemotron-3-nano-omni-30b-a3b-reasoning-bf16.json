@@ -1,0 +1,335 @@
+{
+  "id": "nvidia/Nemotron-3-Nano-Omni-30B-A3B-Reasoning-BF16",
+  "revision": "e5e9932441de940c9a62185c870ea5bcd4cd24e2",
+  "status": "candidate",
+  "engine_supported": true,
+  "architecture": {
+    "model_type": "nemotron_h",
+    "architectures": [
+      "NemotronH_Nano_Omni_Reasoning_V3"
+    ],
+    "attention": "hybrid"
+  },
+  "fields": {
+    "num_hidden_layers": {
+      "value": 52,
+      "method": "file_metadata",
+      "status": "candidate",
+      "sources": [
+        {
+          "url": "https://huggingface.co/nvidia/Nemotron-3-Nano-Omni-30B-A3B-Reasoning-BF16/blob/e5e9932441de940c9a62185c870ea5bcd4cd24e2/config.json",
+          "retrieved_at": "2026-12-10",
+          "excerpt": "num_hidden_layers: 52"
+        }
+      ]
+    },
+    "hidden_size": {
+      "value": 2688,
+      "method": "file_metadata",
+      "status": "candidate",
+      "sources": [
+        {
+          "url": "https://huggingface.co/nvidia/Nemotron-3-Nano-Omni-30B-A3B-Reasoning-BF16/blob/e5e9932441de940c9a62185c870ea5bcd4cd24e2/config.json",
+          "retrieved_at": "2026-12-10",
+          "excerpt": "hidden_size: 2688"
+        }
+      ]
+    },
+    "num_attention_heads": {
+      "value": 32,
+      "method": "file_metadata",
+      "status": "candidate",
+      "sources": [
+        {
+          "url": "https://huggingface.co/nvidia/Nemotron-3-Nano-Omni-30B-A3B-Reasoning-BF16/blob/e5e9932441de940c9a62185c870ea5bcd4cd24e2/config.json",
+          "retrieved_at": "2026-12-10",
+          "excerpt": "num_attention_heads: 32"
+        }
+      ]
+    },
+    "vocab_size": {
+      "value": 131072,
+      "method": "file_metadata",
+      "status": "candidate",
+      "sources": [
+        {
+          "url": "https://huggingface.co/nvidia/Nemotron-3-Nano-Omni-30B-A3B-Reasoning-BF16/blob/e5e9932441de940c9a62185c870ea5bcd4cd24e2/config.json",
+          "retrieved_at": "2026-12-10",
+          "excerpt": "vocab_size: 131072"
+        }
+      ]
+    },
+    "torch_dtype": {
+      "value": "bfloat16",
+      "method": "file_metadata",
+      "status": "candidate",
+      "sources": [
+        {
+          "url": "https://huggingface.co/nvidia/Nemotron-3-Nano-Omni-30B-A3B-Reasoning-BF16/blob/e5e9932441de940c9a62185c870ea5bcd4cd24e2/config.json",
+          "retrieved_at": "2026-12-10",
+          "excerpt": "torch_dtype: bfloat16"
+        }
+      ]
+    },
+    "tie_word_embeddings": {
+      "value": false,
+      "method": "file_metadata",
+      "status": "candidate",
+      "sources": [
+        {
+          "url": "https://huggingface.co/nvidia/Nemotron-3-Nano-Omni-30B-A3B-Reasoning-BF16/blob/e5e9932441de940c9a62185c870ea5bcd4cd24e2/config.json",
+          "retrieved_at": "2026-12-10",
+          "excerpt": "tie_word_embeddings: False"
+        }
+      ]
+    },
+    "num_key_value_heads": {
+      "value": 2,
+      "method": "file_metadata",
+      "status": "candidate",
+      "sources": [
+        {
+          "url": "https://huggingface.co/nvidia/Nemotron-3-Nano-Omni-30B-A3B-Reasoning-BF16/blob/e5e9932441de940c9a62185c870ea5bcd4cd24e2/config.json",
+          "retrieved_at": "2026-12-10",
+          "excerpt": "num_key_value_heads: 2"
+        }
+      ]
+    },
+    "head_dim": {
+      "value": 128,
+      "method": "file_metadata",
+      "status": "candidate",
+      "sources": [
+        {
+          "url": "https://huggingface.co/nvidia/Nemotron-3-Nano-Omni-30B-A3B-Reasoning-BF16/blob/e5e9932441de940c9a62185c870ea5bcd4cd24e2/config.json",
+          "retrieved_at": "2026-12-10",
+          "excerpt": "head_dim: 128"
+        }
+      ]
+    },
+    "max_context": {
+      "value": 262144,
+      "method": "file_metadata",
+      "status": "candidate",
+      "sources": [
+        {
+          "url": "https://huggingface.co/nvidia/Nemotron-3-Nano-Omni-30B-A3B-Reasoning-BF16/blob/e5e9932441de940c9a62185c870ea5bcd4cd24e2/config.json",
+          "retrieved_at": "2026-12-10",
+          "excerpt": "max_position_embeddings: 262144"
+        }
+      ],
+      "unit": "tokens"
+    },
+    "num_experts": {
+      "value": 128,
+      "method": "file_metadata",
+      "status": "candidate",
+      "sources": [
+        {
+          "url": "https://huggingface.co/nvidia/Nemotron-3-Nano-Omni-30B-A3B-Reasoning-BF16/blob/e5e9932441de940c9a62185c870ea5bcd4cd24e2/config.json",
+          "retrieved_at": "2026-12-10",
+          "excerpt": "n_routed_experts: 128"
+        }
+      ]
+    },
+    "num_experts_per_tok": {
+      "value": 6,
+      "method": "file_metadata",
+      "status": "candidate",
+      "sources": [
+        {
+          "url": "https://huggingface.co/nvidia/Nemotron-3-Nano-Omni-30B-A3B-Reasoning-BF16/blob/e5e9932441de940c9a62185c870ea5bcd4cd24e2/config.json",
+          "retrieved_at": "2026-12-10",
+          "excerpt": "num_experts_per_tok: 6"
+        }
+      ]
+    },
+    "layer_types": {
+      "value": [
+        "mamba",
+        "moe",
+        "mamba",
+        "moe",
+        "mamba",
+        "attention",
+        "moe",
+        "mamba",
+        "moe",
+        "mamba",
+        "moe",
+        "mamba",
+        "attention",
+        "moe",
+        "mamba",
+        "moe",
+        "mamba",
+        "moe",
+        "mamba",
+        "attention",
+        "moe",
+        "mamba",
+        "moe",
+        "mamba",
+        "moe",
+        "mamba",
+        "attention",
+        "moe",
+        "mamba",
+        "moe",
+        "mamba",
+        "moe",
+        "mamba",
+        "attention",
+        "moe",
+        "mamba",
+        "moe",
+        "mamba",
+        "moe",
+        "mamba",
+        "moe",
+        "mamba",
+        "attention",
+        "moe",
+        "mamba",
+        "moe",
+        "mamba",
+        "moe",
+        "mamba",
+        "moe",
+        "mamba",
+        "moe"
+      ],
+      "method": "derived",
+      "status": "candidate",
+      "sources": [
+        {
+          "url": "https://huggingface.co/nvidia/Nemotron-3-Nano-Omni-30B-A3B-Reasoning-BF16/blob/e5e9932441de940c9a62185c870ea5bcd4cd24e2/config.json",
+          "retrieved_at": "2026-12-10",
+          "excerpt": "hybrid_override_pattern: \"MEMEM*EMEMEM*EMEMEM*EMEMEM*EMEMEM*EMEMEMEM*EMEMEMEME\""
+        },
+        {
+          "url": "https://github.com/ggml-org/llama.cpp/blob/a4e4ef8d00c417297e100ffa6a021b2f77b66663/conversion/nemotron.py",
+          "retrieved_at": "2026-12-10",
+          "excerpt": "# M: Mamba2, *: Attention, -: MLP ... E: Expert\npattern = self.hparams.get(\"hybrid_override_pattern\") or self.hparams.get(\"layers_block_type\")\n_SSM_LAYER_TYPES = {\"mamba\", \"linear_attention\"}\n_ATTN_LAYER_TYPES = {\"attention\", \"full_attention\"}"
+        }
+      ],
+      "note": "config.json has no layer_types; one entry per block from the pattern, as llama.cpp's converter reads it.",
+      "derived_from": {
+        "formula": "hybrid_override_pattern char M -> mamba, * -> attention, E -> moe, - -> mlp; layers_block_type names kept (linear_attention -> mamba, full_attention -> attention)",
+        "inputs": [
+          "hybrid_override_pattern",
+          "layers_block_type"
+        ]
+      }
+    },
+    "mamba_num_heads": {
+      "value": 64,
+      "method": "file_metadata",
+      "status": "candidate",
+      "sources": [
+        {
+          "url": "https://huggingface.co/nvidia/Nemotron-3-Nano-Omni-30B-A3B-Reasoning-BF16/blob/e5e9932441de940c9a62185c870ea5bcd4cd24e2/config.json",
+          "retrieved_at": "2026-12-10",
+          "excerpt": "mamba_num_heads: 64"
+        }
+      ]
+    },
+    "mamba_head_dim": {
+      "value": 64,
+      "method": "file_metadata",
+      "status": "candidate",
+      "sources": [
+        {
+          "url": "https://huggingface.co/nvidia/Nemotron-3-Nano-Omni-30B-A3B-Reasoning-BF16/blob/e5e9932441de940c9a62185c870ea5bcd4cd24e2/config.json",
+          "retrieved_at": "2026-12-10",
+          "excerpt": "mamba_head_dim: 64"
+        }
+      ]
+    },
+    "ssm_state_size": {
+      "value": 128,
+      "method": "file_metadata",
+      "status": "candidate",
+      "sources": [
+        {
+          "url": "https://huggingface.co/nvidia/Nemotron-3-Nano-Omni-30B-A3B-Reasoning-BF16/blob/e5e9932441de940c9a62185c870ea5bcd4cd24e2/config.json",
+          "retrieved_at": "2026-12-10",
+          "excerpt": "ssm_state_size: 128"
+        }
+      ]
+    },
+    "conv_kernel": {
+      "value": 4,
+      "method": "file_metadata",
+      "status": "candidate",
+      "sources": [
+        {
+          "url": "https://huggingface.co/nvidia/Nemotron-3-Nano-Omni-30B-A3B-Reasoning-BF16/blob/e5e9932441de940c9a62185c870ea5bcd4cd24e2/config.json",
+          "retrieved_at": "2026-12-10",
+          "excerpt": "conv_kernel: 4"
+        }
+      ]
+    },
+    "n_groups": {
+      "value": 8,
+      "method": "file_metadata",
+      "status": "candidate",
+      "sources": [
+        {
+          "url": "https://huggingface.co/nvidia/Nemotron-3-Nano-Omni-30B-A3B-Reasoning-BF16/blob/e5e9932441de940c9a62185c870ea5bcd4cd24e2/config.json",
+          "retrieved_at": "2026-12-10",
+          "excerpt": "n_groups: 8"
+        }
+      ]
+    },
+    "params_total": {
+      "value": 33015632238,
+      "method": "file_metadata",
+      "status": "candidate",
+      "sources": [
+        {
+          "url": "https://huggingface.co/nvidia/Nemotron-3-Nano-Omni-30B-A3B-Reasoning-BF16/tree/e5e9932441de940c9a62185c870ea5bcd4cd24e2",
+          "retrieved_at": "2026-12-10"
+        }
+      ],
+      "note": "Parameters by storage dtype (MXFP4 *_blocks and ModelOpt NVFP4 U8 *.weight count 2 per byte, AWQ I32 *.qweight 32/bits per element; quantization scales and zero points excluded): {'I64': 24, 'F32': 2950, 'BF16': 33015629264} Multimodal repo: includes non-language towers (e.g. vision encoder, projector), which are loaded too."
+    },
+    "params_language": {
+      "value": 32362020712,
+      "method": "file_metadata",
+      "status": "candidate",
+      "sources": [
+        {
+          "url": "https://huggingface.co/nvidia/Nemotron-3-Nano-Omni-30B-A3B-Reasoning-BF16/tree/e5e9932441de940c9a62185c870ea5bcd4cd24e2",
+          "retrieved_at": "2026-12-10"
+        }
+      ],
+      "note": "params_total minus vision-tower tensors (653611526), MTP-head tensors mtp.* (0): the weights llama.cpp loads for the language model."
+    },
+    "params_active": {
+      "value": 5017768302,
+      "method": "derived",
+      "status": "candidate",
+      "sources": [
+        {
+          "url": "https://huggingface.co/nvidia/Nemotron-3-Nano-Omni-30B-A3B-Reasoning-BF16/tree/e5e9932441de940c9a62185c870ea5bcd4cd24e2",
+          "retrieved_at": "2026-12-10"
+        }
+      ],
+      "note": "params_total - routed + routed * k / E, with routed-expert elements=29374808064 (tensors named *.experts.*), k=6, E=128.",
+      "derived_from": {
+        "formula": "params_total - routed_expert_params * (1 - num_experts_per_tok / num_experts)",
+        "inputs": [
+          "params_total",
+          "num_experts",
+          "num_experts_per_tok"
+        ]
+      }
+    }
+  },
+  "notes": [
+    "No per-layer params (per-device weights unavailable): tensor language_model.backbone.embeddings.weight is not a layer, embedding or output tensor",
+    "Hub API parameter count agrees within 0.000%.",
+    "BLOCKER: head_dim in config (128) != k_proj tensor shape (512)"
+  ]
+}
