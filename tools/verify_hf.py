@@ -222,6 +222,13 @@ def extract(cfg: dict, headers: list[dict]) -> tuple[dict, dict, list[str]]:
                 "attention_k_eq_v", "num_kv_shared_layers", "mamba_ssm_dtype", "compress_ratios", "kv_source_layer_ids"):
         if tc.get(key) is not None:
             v[key] = tc[key]
+    if tc.get("index_kpool") is not None:  # GLM5-Next k-pool indexer
+        v["index_kpool"] = tc["index_kpool"]
+    lin = tc.get("linear_attn_config")
+    if isinstance(lin, dict) and all(lin.get(k) for k in ("num_heads", "head_dim", "short_conv_kernel_size")):
+        # KDA: same state as Gated DeltaNet with as many key heads as value heads (llama.cpp llama-hparams.cpp)
+        v.update(linear_conv_kernel_dim=lin["short_conv_kernel_size"], linear_num_key_heads=lin["num_heads"],
+                 linear_key_head_dim=lin["head_dim"], linear_num_value_heads=lin["num_heads"], linear_value_head_dim=lin["head_dim"])
     if tc.get("indexer_head_dim") is not None:  # Qwen4 QSA names the DSA index_head_dim differently
         v["index_head_dim"] = tc["indexer_head_dim"]
         if tc.get("indexer_compress_ratio") is not None:
@@ -243,7 +250,9 @@ def extract(cfg: dict, headers: list[dict]) -> tuple[dict, dict, list[str]]:
         v["num_experts"] = experts
 
     measured = measured_head_dim(headers, heads, v["num_key_value_heads"])
-    if tc.get("head_dim") is not None:
+    if v.get("kv_lora_rank") is not None and not tc.get("head_dim"):
+        pass  # MLA: head_dim unused; GLM5-Next writes 0 and its layer-0 k_proj belongs to a KDA layer
+    elif tc.get("head_dim") is not None:
         v["head_dim"] = tc["head_dim"]
         if measured is not None and measured != tc["head_dim"]:
             issues.append(f"config head_dim {tc['head_dim']} != tensor-measured {measured}")

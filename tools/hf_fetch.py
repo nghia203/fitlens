@@ -84,6 +84,11 @@ QWEN3_NEXT_EXCERPT = ('interval_pattern = kwargs.pop("full_attention_interval", 
 QWEN3_NEXT_DERIVED = {"formula": "layer i is full_attention if (i + 1) % full_attention_interval == 0, else linear_attention",
                       "inputs": ["num_hidden_layers", "full_attention_interval"]}
 
+KDA_DERIVED = {"formula": "KDA as Gated DeltaNet sizes: linear_num_key_heads = linear_num_value_heads = linear_attn_config.num_heads, "
+                          "linear_key_head_dim = linear_value_head_dim = linear_attn_config.head_dim, "
+                          "linear_conv_kernel_dim = linear_attn_config.short_conv_kernel_size",
+               "inputs": ["linear_attn_config"]}
+
 
 def qwen3_next_layer_types(n_layers: int, interval: int) -> list[str]:
     """transformers Qwen3NextConfig when config.json has only full_attention_interval (no default assumed here)."""
@@ -362,6 +367,8 @@ def build_profile(repo: str, sha: str, cfg: dict, headers: list[dict], api_total
                      ("index_head_dim", "index_head_dim"), ("compress_ratios", "compress_ratios"),
                      # Qwen4 QSA indexer (llama.cpp qwen4exp writes indexer_head_dim as its indexer key length).
                      ("indexer_head_dim", "index_head_dim"), ("indexer_compress_ratio", "indexer_compress_ratio"),
+                     # GLM5-Next k-pool indexer (llama.cpp glm5-next: key | gate | pooled per token).
+                     ("index_kpool", "index_kpool"),
                      # DeepSeek-V4.1: layers owning compressed KV (the rest read the nearest source before them).
                      ("kv_source_layer_ids", "kv_source_layer_ids"),
                      # Gated DeltaNet (linear_attention layers): sizes of the fixed per-sequence recurrent state.
@@ -376,6 +383,22 @@ def build_profile(repo: str, sha: str, cfg: dict, headers: list[dict], api_total
         if tc.get(key) is not None and out not in fields:
             fields[out] = fld(tc[key], excerpt=f"{key}: {tc[key]}")
 
+    # KDA (GLM5-Next linear_attn_config): llama.cpp state = 3 (d_conv - 1) n_head head_dim conv + head_dim^2 n_head,
+    # the Gated DeltaNet sizes with as many key heads as value heads (src/llama-hparams.cpp n_embd_r / n_embd_s).
+    lin = tc.get("linear_attn_config")
+    if isinstance(lin, dict) and all(lin.get(k) for k in ("num_heads", "head_dim", "short_conv_kernel_size")):
+        ex = f"linear_attn_config: num_heads {lin['num_heads']}, head_dim {lin['head_dim']}, short_conv_kernel_size {lin['short_conv_kernel_size']}"
+        note = "KDA state written as Gated DeltaNet sizes: key heads = value heads = num_heads, key/value head dim = head_dim."
+        for out, val in (("linear_conv_kernel_dim", lin["short_conv_kernel_size"]), ("linear_num_key_heads", lin["num_heads"]),
+                         ("linear_key_head_dim", lin["head_dim"]), ("linear_num_value_heads", lin["num_heads"]),
+                         ("linear_value_head_dim", lin["head_dim"])):
+            if out not in fields:
+                f = fld(val, method="derived", excerpt=ex, note=note)
+                f["derived_from"] = KDA_DERIVED
+                fields[out] = f
+    if tc.get("indexer_types") and any(t != "full" for t in tc["indexer_types"]):
+        blockers.append("indexer_types has non-full layers: the engine gives every attention layer its own indexer cache")
+
     # Multimodal configs keep tie_word_embeddings at the top level (the lm_head belongs to the outer model).
     if "tie_word_embeddings" not in fields and cfg.get("tie_word_embeddings") is not None:
         fields["tie_word_embeddings"] = fld(cfg["tie_word_embeddings"], excerpt=f"tie_word_embeddings: {cfg['tie_word_embeddings']}")
@@ -388,7 +411,9 @@ def build_profile(repo: str, sha: str, cfg: dict, headers: list[dict], api_total
 
     n_kv = fields.get("num_key_value_heads", {}).get("value")
     measured_hd = head_dim_from_tensors(headers, n_kv, heads)
-    if tc.get("head_dim") is not None:
+    if attention == "mla" and not tc.get("head_dim"):
+        pass  # MLA caches kv_lora_rank + qk_rope_head_dim; GLM5-Next writes head_dim 0 (k_proj there is a KDA layer's)
+    elif tc.get("head_dim") is not None:
         fields["head_dim"] = fld(tc["head_dim"], excerpt=f"head_dim: {tc['head_dim']}")
         if measured_hd is not None and measured_hd != tc["head_dim"]:
             blockers.append(f"head_dim in config ({tc['head_dim']}) != k_proj tensor shape ({measured_hd})")

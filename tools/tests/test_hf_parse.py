@@ -33,6 +33,25 @@ class ParseTests(unittest.TestCase):
         self.assertEqual(rec["status"], "provisional")
         self.assertNotIn("sliding_window", rec["fields"])
 
+    def test_glm5_next_kda_mla_kpool(self):
+        # As in zai-org/GLM-5.3-Flash: head_dim 0 (MLA), layer-0 k_proj belongs to a KDA layer.
+        cfg = {"model_type": "glm5_next_text", "num_hidden_layers": 2, "hidden_size": 5120, "num_attention_heads": 64,
+               "num_key_value_heads": 8, "head_dim": 0, "kv_lora_rank": 512, "qk_rope_head_dim": 0, "index_head_dim": 128,
+               "index_kpool": 4, "indexer_types": ["full"], "max_position_embeddings": 4096,
+               "layer_types": ["linear_attention", "deepseek_sparse_attention"],
+               "linear_attn_config": {"num_heads": 64, "head_dim": 128, "short_conv_kernel_size": 4}}
+        rec = build_profile("x/y", SHA, cfg, [header(8, 128, 5120)], None, SUPPORTED)
+        f = rec["fields"]
+        self.assertNotIn("head_dim", f)
+        self.assertFalse([n for n in rec["notes"] if "BLOCKER" in n and "head_dim" in n])
+        self.assertEqual(f["index_kpool"]["value"], 4)
+        self.assertEqual([f[k]["value"] for k in ("linear_conv_kernel_dim", "linear_num_key_heads", "linear_key_head_dim",
+                          "linear_num_value_heads", "linear_value_head_dim")], [4, 64, 128, 64, 128])
+        self.assertIn("derived_from", f["linear_num_value_heads"])
+        cfg["indexer_types"] = ["shared"]
+        notes = build_profile("x/y", SHA, cfg, [header(8, 128, 5120)], None, SUPPORTED)["notes"]
+        self.assertTrue([n for n in notes if "indexer_types" in n])
+
     def test_qwen4_qsa_indexer_fields(self):
         cfg = {"model_type": "qwen3", "num_hidden_layers": 2, "hidden_size": 5120, "num_attention_heads": 64,
                "num_key_value_heads": 8, "head_dim": 128, "max_position_embeddings": 40960,

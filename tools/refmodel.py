@@ -93,7 +93,7 @@ def _layer_kinds(model: dict) -> list[str]:
                 out.append("linear")
             elif "sliding" in k:
                 out.append("sliding")
-            elif "full" in k or k == "attention":
+            elif "full" in k or k in ("attention", "deepseek_sparse_attention"):  # GLM5-Next DSA layers: full MLA cache
                 out.append("full")
             elif k in ("moe", "mlp"):  # nemotron_h feed-forward-only blocks: weights, no cache
                 out.append("ffn")
@@ -149,11 +149,13 @@ def indexer_key_bytes(model: dict, indexer_dtype: str) -> float:
     dim = model.get("index_head_dim")
     if dim is None:
         return 0.0
-    if (model.get("indexer_compress_ratio") or 0) > 1:
-        # Qwen4 QSA, llama.cpp qwen4exp: raw key | pooled key per token (indexer_kpool_row = 2), main cache type
+    # llama.cpp k-pool indexer rows per token (indexer_kpool_row), main cache type:
+    # GLM5-Next key | gate | pooled = 3 (llama-hparams.h default), Qwen4 QSA raw | pooled = 2 (qwen4exp.cpp).
+    rows = 3 if (model.get("index_kpool") or 0) > 1 else 2 if (model.get("indexer_compress_ratio") or 0) > 1 else 0
+    if rows:
         if indexer_dtype not in KV_BYTES:
-            raise EngineError(f"QSA indexer cache needs a llama.cpp cache type, got {indexer_dtype!r}")
-        return 2.0 * dim * KV_BYTES[indexer_dtype]
+            raise EngineError(f"k-pool indexer cache needs a llama.cpp cache type, got {indexer_dtype!r}")
+        return float(rows * dim * KV_BYTES[indexer_dtype])
     if indexer_dtype == "fp8_block128":
         blocks, rest = divmod(dim, 128)
         if rest:
