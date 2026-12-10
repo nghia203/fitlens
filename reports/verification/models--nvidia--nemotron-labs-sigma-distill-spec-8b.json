@@ -1,0 +1,69 @@
+{
+  "record": "data/models/nvidia--nemotron-labs-sigma-distill-spec-8b.json",
+  "verifier": "tools/verify_hf.py",
+  "date": "2026-12-10",
+  "verdict": "agree",
+  "fields": {
+    "num_hidden_layers": {
+      "file_value": 34,
+      "extracted": 34,
+      "match": true,
+      "source_url": "https://huggingface.co/nvidia/Nemotron-Labs-Sigma-distill-spec-8B/tree/2127d610bf64316807d120420025f1fdd2db78ae"
+    },
+    "hidden_size": {
+      "file_value": 4096,
+      "extracted": 4096,
+      "match": true,
+      "source_url": "https://huggingface.co/nvidia/Nemotron-Labs-Sigma-distill-spec-8B/tree/2127d610bf64316807d120420025f1fdd2db78ae"
+    },
+    "num_attention_heads": {
+      "file_value": 32,
+      "extracted": 32,
+      "match": true,
+      "source_url": "https://huggingface.co/nvidia/Nemotron-Labs-Sigma-distill-spec-8B/tree/2127d610bf64316807d120420025f1fdd2db78ae"
+    },
+    "vocab_size": {
+      "file_value": 131072,
+      "extracted": 131072,
+      "match": true,
+      "source_url": "https://huggingface.co/nvidia/Nemotron-Labs-Sigma-distill-spec-8B/tree/2127d610bf64316807d120420025f1fdd2db78ae"
+    },
+    "torch_dtype": {
+      "file_value": "bfloat16",
+      "extracted": "bfloat16",
+      "match": true,
+      "source_url": "https://huggingface.co/nvidia/Nemotron-Labs-Sigma-distill-spec-8B/tree/2127d610bf64316807d120420025f1fdd2db78ae"
+    },
+    "tie_word_embeddings": {
+      "file_value": false,
+      "extracted": false,
+      "match": true,
+      "source_url": "https://huggingface.co/nvidia/Nemotron-Labs-Sigma-distill-spec-8B/tree/2127d610bf64316807d120420025f1fdd2db78ae"
+    },
+    "num_key_value_heads": {
+      "file_value": 8,
+      "extracted": 8,
+      "match": true,
+      "source_url": "https://huggingface.co/nvidia/Nemotron-Labs-Sigma-distill-spec-8B/tree/2127d610bf64316807d120420025f1fdd2db78ae"
+    },
+    "head_dim": {
+      "file_value": 128,
+      "extracted": 128,
+      "match": true,
+      "source_url": "https://huggingface.co/nvidia/Nemotron-Labs-Sigma-distill-spec-8B/tree/2127d610bf64316807d120420025f1fdd2db78ae"
+    },
+    "max_context": {
+      "file_value": 4096,
+      "extracted": 4096,
+      "match": true,
+      "source_url": "https://huggingface.co/nvidia/Nemotron-Labs-Sigma-distill-spec-8B/tree/2127d610bf64316807d120420025f1fdd2db78ae"
+    },
+    "params_total": {
+      "file_value": 9028915234,
+      "extracted": 9028915234,
+      "match": true,
+      "source_url": "https://huggingface.co/nvidia/Nemotron-Labs-Sigma-distill-spec-8B/tree/2127d610bf64316807d120420025f1fdd2db78ae"
+    }
+  },
+  "issues": []
+}
