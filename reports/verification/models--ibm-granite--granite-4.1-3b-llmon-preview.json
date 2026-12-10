@@ -1,0 +1,169 @@
+{
+  "record": "data/models/ibm-granite--granite-4.1-3b-llmon-preview.json",
+  "verifier": "tools/verify_hf.py",
+  "date": "2026-12-10",
+  "verdict": "agree",
+  "fields": {
+    "num_hidden_layers": {
+      "file_value": 40,
+      "extracted": 40,
+      "match": true,
+      "source_url": "https://huggingface.co/ibm-granite/granite-4.1-3b-llmon-preview/tree/55a14cac002854bb64c7f465c30da29209b170c8"
+    },
+    "hidden_size": {
+      "file_value": 2560,
+      "extracted": 2560,
+      "match": true,
+      "source_url": "https://huggingface.co/ibm-granite/granite-4.1-3b-llmon-preview/tree/55a14cac002854bb64c7f465c30da29209b170c8"
+    },
+    "num_attention_heads": {
+      "file_value": 40,
+      "extracted": 40,
+      "match": true,
+      "source_url": "https://huggingface.co/ibm-granite/granite-4.1-3b-llmon-preview/tree/55a14cac002854bb64c7f465c30da29209b170c8"
+    },
+    "vocab_size": {
+      "file_value": 100352,
+      "extracted": 100352,
+      "match": true,
+      "source_url": "https://huggingface.co/ibm-granite/granite-4.1-3b-llmon-preview/tree/55a14cac002854bb64c7f465c30da29209b170c8"
+    },
+    "torch_dtype": {
+      "file_value": "bfloat16",
+      "extracted": "bfloat16",
+      "match": true,
+      "source_url": "https://huggingface.co/ibm-granite/granite-4.1-3b-llmon-preview/tree/55a14cac002854bb64c7f465c30da29209b170c8"
+    },
+    "tie_word_embeddings": {
+      "file_value": false,
+      "extracted": false,
+      "match": true,
+      "source_url": "https://huggingface.co/ibm-granite/granite-4.1-3b-llmon-preview/tree/55a14cac002854bb64c7f465c30da29209b170c8"
+    },
+    "num_key_value_heads": {
+      "file_value": 8,
+      "extracted": 8,
+      "match": true,
+      "source_url": "https://huggingface.co/ibm-granite/granite-4.1-3b-llmon-preview/tree/55a14cac002854bb64c7f465c30da29209b170c8"
+    },
+    "head_dim": {
+      "file_value": 64,
+      "extracted": 64,
+      "match": true,
+      "source_url": "https://huggingface.co/ibm-granite/granite-4.1-3b-llmon-preview/tree/55a14cac002854bb64c7f465c30da29209b170c8"
+    },
+    "max_context": {
+      "file_value": 131072,
+      "extracted": 131072,
+      "match": true,
+      "source_url": "https://huggingface.co/ibm-granite/granite-4.1-3b-llmon-preview/tree/55a14cac002854bb64c7f465c30da29209b170c8"
+    },
+    "params_total": {
+      "file_value": 3659737600,
+      "extracted": 3659737600,
+      "match": true,
+      "source_url": "https://huggingface.co/ibm-granite/granite-4.1-3b-llmon-preview/tree/55a14cac002854bb64c7f465c30da29209b170c8"
+    },
+    "params_per_layer": {
+      "file_value": [
+        78648320,
+        78648320,
+        78648320,
+        78648320,
+        78648320,
+        78648320,
+        78648320,
+        78648320,
+        78648320,
+        78648320,
+        78648320,
+        78648320,
+        78648320,
+        78648320,
+        78648320,
+        78648320,
+        78648320,
+        78648320,
+        78648320,
+        78648320,
+        78648320,
+        78648320,
+        78648320,
+        78648320,
+        78648320,
+        78648320,
+        78648320,
+        78648320,
+        78648320,
+        78648320,
+        78648320,
+        78648320,
+        78648320,
+        78648320,
+        78648320,
+        78648320,
+        78648320,
+        78648320,
+        78648320,
+        78648320
+      ],
+      "extracted": [
+        78648320,
+        78648320,
+        78648320,
+        78648320,
+        78648320,
+        78648320,
+        78648320,
+        78648320,
+        78648320,
+        78648320,
+        78648320,
+        78648320,
+        78648320,
+        78648320,
+        78648320,
+        78648320,
+        78648320,
+        78648320,
+        78648320,
+        78648320,
+        78648320,
+        78648320,
+        78648320,
+        78648320,
+        78648320,
+        78648320,
+        78648320,
+        78648320,
+        78648320,
+        78648320,
+        78648320,
+        78648320,
+        78648320,
+        78648320,
+        78648320,
+        78648320,
+        78648320,
+        78648320,
+        78648320,
+        78648320
+      ],
+      "match": true,
+      "source_url": "https://huggingface.co/ibm-granite/granite-4.1-3b-llmon-preview/tree/55a14cac002854bb64c7f465c30da29209b170c8"
+    },
+    "params_embedding": {
+      "file_value": 256901120,
+      "extracted": 256901120,
+      "match": true,
+      "source_url": "https://huggingface.co/ibm-granite/granite-4.1-3b-llmon-preview/tree/55a14cac002854bb64c7f465c30da29209b170c8"
+    },
+    "params_output": {
+      "file_value": 256903680,
+      "extracted": 256903680,
+      "match": true,
+      "source_url": "https://huggingface.co/ibm-granite/granite-4.1-3b-llmon-preview/tree/55a14cac002854bb64c7f465c30da29209b170c8"
+    }
+  },
+  "issues": []
+}
