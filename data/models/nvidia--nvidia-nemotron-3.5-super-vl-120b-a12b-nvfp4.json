@@ -378,20 +378,6 @@
       "verified_by": "data-verifier",
       "verified_at": "2026-12-10"
     },
-    "params_language": {
-      "value": 123799784450,
-      "method": "file_metadata",
-      "status": "verified",
-      "sources": [
-        {
-          "url": "https://huggingface.co/nvidia/NVIDIA-Nemotron-3.5-Super-VL-120B-A12B-NVFP4/tree/ae1368329b1fc76b71534c5d04b87b35d9cc6e15",
-          "retrieved_at": "2026-12-10"
-        }
-      ],
-      "note": "params_total minus vision-tower tensors (653611528), MTP-head tensors mtp.* (0): the weights llama.cpp loads for the language model.",
-      "verified_by": "data-verifier",
-      "verified_at": "2026-12-10"
-    },
     "params_active": {
       "value": 13857463818,
       "method": "derived",
@@ -411,6 +397,154 @@
           "num_experts_per_tok"
         ]
       },
+      "verified_by": "data-verifier",
+      "verified_at": "2026-12-10"
+    },
+    "params_language": {
+      "value": 123611033090,
+      "method": "file_metadata",
+      "status": "verified",
+      "sources": [
+        {
+          "url": "https://huggingface.co/nvidia/NVIDIA-Nemotron-3.5-Super-VL-120B-A12B-NVFP4/tree/ae1368329b1fc76b71534c5d04b87b35d9cc6e15",
+          "retrieved_at": "2026-12-10"
+        }
+      ],
+      "note": "params_total minus vision-tower tensors (842362888), MTP-head tensors mtp.* and NextN blocks layers.N >= 88 (0): the weights llama.cpp loads for the language model.",
+      "verified_by": "data-verifier",
+      "verified_at": "2026-12-10"
+    },
+    "params_per_layer": {
+      "value": [
+        178858370,
+        5746209792,
+        109640064,
+        2873102848,
+        109640064,
+        2873102848,
+        109640064,
+        35655680,
+        2873102848,
+        109640064,
+        2873102848,
+        109640064,
+        2873102848,
+        109640064,
+        2873102848,
+        109640064,
+        35655680,
+        2873102848,
+        109640064,
+        2873102848,
+        109640064,
+        2873102848,
+        109640064,
+        2873102848,
+        109640064,
+        35655680,
+        2873102848,
+        109640064,
+        2873102848,
+        109640064,
+        2873102848,
+        109640064,
+        2873102848,
+        109640064,
+        2873102848,
+        109640064,
+        35655680,
+        2873102848,
+        109640064,
+        2873102848,
+        109640064,
+        2873102848,
+        109640064,
+        2873102848,
+        109640064,
+        2873102848,
+        109640064,
+        35655680,
+        2873102848,
+        109640064,
+        2873102848,
+        109640064,
+        2873102848,
+        109640064,
+        2873102848,
+        109640064,
+        2873102848,
+        109640064,
+        35655680,
+        2873102848,
+        109640064,
+        2873102848,
+        109640064,
+        2873102848,
+        109640064,
+        2873102848,
+        109640064,
+        2873102848,
+        109640064,
+        35655680,
+        2873102848,
+        109640064,
+        2873102848,
+        109640064,
+        2873102848,
+        109640064,
+        2873102848,
+        109640064,
+        35655680,
+        2873102848,
+        109640064,
+        2873102848,
+        109640064,
+        2873102848,
+        109640064,
+        2873102848,
+        109640064,
+        2873102848
+      ],
+      "method": "file_metadata",
+      "status": "verified",
+      "sources": [
+        {
+          "url": "https://huggingface.co/nvidia/NVIDIA-Nemotron-3.5-Super-VL-120B-A12B-NVFP4/tree/ae1368329b1fc76b71534c5d04b87b35d9cc6e15",
+          "retrieved_at": "2026-12-10"
+        }
+      ],
+      "unit": "params",
+      "note": "Sum of tensors named *layers.N.* per N (vision, mtp.* and lazily read Engram tables excluded). llama.cpp placement: embedding on CPU, layers.N on layer N's device, final norm + lm_head on the output layer's device.",
+      "verified_by": "data-verifier",
+      "verified_at": "2026-12-10"
+    },
+    "params_embedding": {
+      "value": 536870912,
+      "method": "file_metadata",
+      "status": "verified",
+      "sources": [
+        {
+          "url": "https://huggingface.co/nvidia/NVIDIA-Nemotron-3.5-Super-VL-120B-A12B-NVFP4/tree/ae1368329b1fc76b71534c5d04b87b35d9cc6e15",
+          "retrieved_at": "2026-12-10"
+        }
+      ],
+      "unit": "params",
+      "note": "Tensor *embed_tokens.weight (embed.weight in DeepSeek-V4).",
+      "verified_by": "data-verifier",
+      "verified_at": "2026-12-10"
+    },
+    "params_output": {
+      "value": 536875008,
+      "method": "file_metadata",
+      "status": "verified",
+      "sources": [
+        {
+          "url": "https://huggingface.co/nvidia/NVIDIA-Nemotron-3.5-Super-VL-120B-A12B-NVFP4/tree/ae1368329b1fc76b71534c5d04b87b35d9cc6e15",
+          "retrieved_at": "2026-12-10"
+        }
+      ],
+      "unit": "params",
+      "note": "Final norm.weight + lm_head.weight (head.weight in DeepSeek-V4; no lm_head when tied).",
       "verified_by": "data-verifier",
       "verified_at": "2026-12-10"
     }

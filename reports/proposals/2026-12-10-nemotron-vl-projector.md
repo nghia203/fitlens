@@ -39,3 +39,7 @@ Làm giống `2026-12-10-glm53-nextn-mtp.md`:
 3. Chạy `verify_hf.py`, rồi `promote.py`.
 
 Phải làm bước 1 trước. Nếu chỉ thêm trường chia layer mà giữ `params_language` cũ, tổng các phần sẽ lệch đúng 188 751 360.
+
+## Đã áp dụng (2026-12-10)
+
+Người duyệt cho phép Claude sửa 3 giá trị. Cách làm: xoá `params_language` khỏi 3 hồ sơ, rồi ghi lại bằng `hf_fetch.py profile --write` ở cùng revision. `verify_hf` ra agree cho cả 3, đã chạy `promote.py`. Giá trị mới khớp đúng bảng trên.
