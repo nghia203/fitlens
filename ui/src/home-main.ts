@@ -51,6 +51,8 @@ function go(text: string) {
 
 // ── live product window ──
 const s0 = stored();
+// Tool pages keep the config in sessionStorage and show a bare URL (shell.ts); the home page does the same.
+if (location.search) history.replaceState(null, "", location.search);
 const has = (k: string, ids: string[]) => (ids.includes(s0.get(k) ?? "") ? s0.get(k)! : null);
 const cfg: Config = {
   model: has("model", data.models.map((m) => m.id)) ?? DEFAULTS.model, hw: has("hw", data.hardware.map((h) => h.id)) ?? DEFAULTS.hw,
