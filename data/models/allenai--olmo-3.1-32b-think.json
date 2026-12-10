@@ -1,7 +1,7 @@
 {
   "id": "allenai/Olmo-3.1-32B-Think",
   "revision": "97ade57a9cc55ed48bcd76be4b7a3b6fee61b80d",
-  "status": "provisional",
+  "status": "verified",
   "engine_supported": true,
   "architecture": {
     "model_type": "olmo3",
@@ -14,99 +14,129 @@
     "num_hidden_layers": {
       "value": 64,
       "method": "file_metadata",
-      "status": "provisional",
+      "status": "verified",
       "sources": [
         {
           "url": "https://huggingface.co/allenai/Olmo-3.1-32B-Think/blob/97ade57a9cc55ed48bcd76be4b7a3b6fee61b80d/config.json",
-          "retrieved_at": "2026-12-08",
+          "retrieved_at": "2026-12-10",
           "excerpt": "num_hidden_layers: 64"
         }
-      ]
+      ],
+      "verified_by": "data-verifier",
+      "verified_at": "2026-12-10"
     },
     "hidden_size": {
       "value": 5120,
       "method": "file_metadata",
-      "status": "provisional",
+      "status": "verified",
       "sources": [
         {
           "url": "https://huggingface.co/allenai/Olmo-3.1-32B-Think/blob/97ade57a9cc55ed48bcd76be4b7a3b6fee61b80d/config.json",
-          "retrieved_at": "2026-12-08",
+          "retrieved_at": "2026-12-10",
           "excerpt": "hidden_size: 5120"
         }
-      ]
+      ],
+      "verified_by": "data-verifier",
+      "verified_at": "2026-12-10"
     },
     "num_attention_heads": {
       "value": 40,
       "method": "file_metadata",
-      "status": "provisional",
+      "status": "verified",
       "sources": [
         {
           "url": "https://huggingface.co/allenai/Olmo-3.1-32B-Think/blob/97ade57a9cc55ed48bcd76be4b7a3b6fee61b80d/config.json",
-          "retrieved_at": "2026-12-08",
+          "retrieved_at": "2026-12-10",
           "excerpt": "num_attention_heads: 40"
         }
-      ]
+      ],
+      "verified_by": "data-verifier",
+      "verified_at": "2026-12-10"
     },
     "vocab_size": {
       "value": 100278,
       "method": "file_metadata",
-      "status": "provisional",
+      "status": "verified",
       "sources": [
         {
           "url": "https://huggingface.co/allenai/Olmo-3.1-32B-Think/blob/97ade57a9cc55ed48bcd76be4b7a3b6fee61b80d/config.json",
-          "retrieved_at": "2026-12-08",
+          "retrieved_at": "2026-12-10",
           "excerpt": "vocab_size: 100278"
         }
-      ]
+      ],
+      "verified_by": "data-verifier",
+      "verified_at": "2026-12-10"
     },
     "tie_word_embeddings": {
       "value": false,
       "method": "file_metadata",
-      "status": "provisional",
+      "status": "verified",
       "sources": [
         {
           "url": "https://huggingface.co/allenai/Olmo-3.1-32B-Think/blob/97ade57a9cc55ed48bcd76be4b7a3b6fee61b80d/config.json",
-          "retrieved_at": "2026-12-08",
+          "retrieved_at": "2026-12-10",
           "excerpt": "tie_word_embeddings: False"
         }
-      ]
+      ],
+      "verified_by": "data-verifier",
+      "verified_at": "2026-12-10"
+    },
+    "torch_dtype": {
+      "value": "bfloat16",
+      "method": "file_metadata",
+      "status": "verified",
+      "sources": [
+        {
+          "url": "https://huggingface.co/allenai/Olmo-3.1-32B-Think/blob/97ade57a9cc55ed48bcd76be4b7a3b6fee61b80d/config.json",
+          "retrieved_at": "2026-12-10",
+          "excerpt": "dtype: bfloat16"
+        }
+      ],
+      "verified_by": "data-verifier",
+      "verified_at": "2026-12-10"
     },
     "num_key_value_heads": {
       "value": 8,
       "method": "file_metadata",
-      "status": "provisional",
+      "status": "verified",
       "sources": [
         {
           "url": "https://huggingface.co/allenai/Olmo-3.1-32B-Think/blob/97ade57a9cc55ed48bcd76be4b7a3b6fee61b80d/config.json",
-          "retrieved_at": "2026-12-08",
+          "retrieved_at": "2026-12-10",
           "excerpt": "num_key_value_heads: 8"
         }
-      ]
+      ],
+      "verified_by": "data-verifier",
+      "verified_at": "2026-12-10"
     },
     "head_dim": {
       "value": 128,
       "method": "file_metadata",
-      "status": "provisional",
+      "status": "verified",
       "sources": [
         {
           "url": "https://huggingface.co/allenai/Olmo-3.1-32B-Think/tree/97ade57a9cc55ed48bcd76be4b7a3b6fee61b80d",
-          "retrieved_at": "2026-12-08"
+          "retrieved_at": "2026-12-10"
         }
       ],
-      "note": "Measured from layers.0 k_proj (rows / n_kv) or fused qkv_proj (rows / (n_heads + 2 n_kv)) shape in the safetensors header."
+      "note": "Measured from layers.0 k_proj (rows / n_kv) or fused qkv_proj (rows / (n_heads + 2 n_kv)) shape in the safetensors header.",
+      "verified_by": "data-verifier",
+      "verified_at": "2026-12-10"
     },
     "max_context": {
       "value": 65536,
       "method": "file_metadata",
-      "status": "provisional",
+      "status": "verified",
       "sources": [
         {
           "url": "https://huggingface.co/allenai/Olmo-3.1-32B-Think/blob/97ade57a9cc55ed48bcd76be4b7a3b6fee61b80d/config.json",
-          "retrieved_at": "2026-12-08",
+          "retrieved_at": "2026-12-10",
           "excerpt": "max_position_embeddings: 65536"
         }
       ],
-      "unit": "tokens"
+      "unit": "tokens",
+      "verified_by": "data-verifier",
+      "verified_at": "2026-12-10"
     },
     "layer_types": {
       "value": [
@@ -176,37 +206,43 @@
         "full_attention"
       ],
       "method": "file_metadata",
-      "status": "provisional",
+      "status": "verified",
       "sources": [
         {
           "url": "https://huggingface.co/allenai/Olmo-3.1-32B-Think/blob/97ade57a9cc55ed48bcd76be4b7a3b6fee61b80d/config.json",
-          "retrieved_at": "2026-12-08"
+          "retrieved_at": "2026-12-10"
         }
-      ]
+      ],
+      "verified_by": "data-verifier",
+      "verified_at": "2026-12-10"
     },
     "sliding_window": {
       "value": 4096,
       "method": "file_metadata",
-      "status": "provisional",
+      "status": "verified",
       "sources": [
         {
           "url": "https://huggingface.co/allenai/Olmo-3.1-32B-Think/blob/97ade57a9cc55ed48bcd76be4b7a3b6fee61b80d/config.json",
-          "retrieved_at": "2026-12-08"
+          "retrieved_at": "2026-12-10"
         }
       ],
-      "unit": "tokens"
+      "unit": "tokens",
+      "verified_by": "data-verifier",
+      "verified_at": "2026-12-10"
     },
     "params_total": {
       "value": 32233522176,
       "method": "file_metadata",
-      "status": "provisional",
+      "status": "verified",
       "sources": [
         {
           "url": "https://huggingface.co/allenai/Olmo-3.1-32B-Think/tree/97ade57a9cc55ed48bcd76be4b7a3b6fee61b80d",
-          "retrieved_at": "2026-12-08"
+          "retrieved_at": "2026-12-10"
         }
       ],
-      "note": "Parameters by storage dtype (MXFP4 *_blocks and ModelOpt NVFP4 U8 *.weight count 2 per byte, AWQ I32 *.qweight 32/bits per element; quantization scales and zero points excluded): {'BF16': 32233522176}"
+      "note": "Parameters by storage dtype (MXFP4 *_blocks and ModelOpt NVFP4 U8 *.weight count 2 per byte, AWQ I32 *.qweight 32/bits per element; quantization scales and zero points excluded): {'BF16': 32233522176}",
+      "verified_by": "data-verifier",
+      "verified_at": "2026-12-10"
     },
     "params_per_layer": {
       "value": [
@@ -276,41 +312,47 @@
         487604224
       ],
       "method": "file_metadata",
-      "status": "provisional",
+      "status": "verified",
       "sources": [
         {
           "url": "https://huggingface.co/allenai/Olmo-3.1-32B-Think/tree/97ade57a9cc55ed48bcd76be4b7a3b6fee61b80d",
-          "retrieved_at": "2026-12-08"
+          "retrieved_at": "2026-12-10"
         }
       ],
       "unit": "params",
-      "note": "Sum of tensors named *layers.N.* per N (vision and mtp.* excluded). llama.cpp placement: embedding on CPU, layers.N on layer N's device, final norm + lm_head on the output layer's device."
+      "note": "Sum of tensors named *layers.N.* per N (vision, mtp.* and lazily read Engram tables excluded). llama.cpp placement: embedding on CPU, layers.N on layer N's device, final norm + lm_head on the output layer's device.",
+      "verified_by": "data-verifier",
+      "verified_at": "2026-12-10"
     },
     "params_embedding": {
       "value": 513423360,
       "method": "file_metadata",
-      "status": "provisional",
+      "status": "verified",
       "sources": [
         {
           "url": "https://huggingface.co/allenai/Olmo-3.1-32B-Think/tree/97ade57a9cc55ed48bcd76be4b7a3b6fee61b80d",
-          "retrieved_at": "2026-12-08"
+          "retrieved_at": "2026-12-10"
         }
       ],
       "unit": "params",
-      "note": "Tensor *embed_tokens.weight."
+      "note": "Tensor *embed_tokens.weight (embed.weight in DeepSeek-V4).",
+      "verified_by": "data-verifier",
+      "verified_at": "2026-12-10"
     },
     "params_output": {
       "value": 513428480,
       "method": "file_metadata",
-      "status": "provisional",
+      "status": "verified",
       "sources": [
         {
           "url": "https://huggingface.co/allenai/Olmo-3.1-32B-Think/tree/97ade57a9cc55ed48bcd76be4b7a3b6fee61b80d",
-          "retrieved_at": "2026-12-08"
+          "retrieved_at": "2026-12-10"
         }
       ],
       "unit": "params",
-      "note": "Final norm.weight + lm_head.weight (no lm_head when tied)."
+      "note": "Final norm.weight + lm_head.weight (head.weight in DeepSeek-V4; no lm_head when tied).",
+      "verified_by": "data-verifier",
+      "verified_at": "2026-12-10"
     }
   },
   "notes": [
