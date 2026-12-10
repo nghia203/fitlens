@@ -1,0 +1,255 @@
+{
+  "id": "google/gemma-4-E4B-it-qat-mobile-ct",
+  "revision": "3624117cf04528e099519f93839f0f0b7a18913d",
+  "status": "candidate",
+  "engine_supported": true,
+  "architecture": {
+    "model_type": "gemma4_text",
+    "architectures": [
+      "Gemma4ForConditionalGeneration"
+    ],
+    "attention": "hybrid"
+  },
+  "fields": {
+    "num_hidden_layers": {
+      "value": 42,
+      "method": "file_metadata",
+      "status": "candidate",
+      "sources": [
+        {
+          "url": "https://huggingface.co/google/gemma-4-E4B-it-qat-mobile-ct/blob/3624117cf04528e099519f93839f0f0b7a18913d/config.json",
+          "retrieved_at": "2026-12-10",
+          "excerpt": "num_hidden_layers: 42"
+        }
+      ]
+    },
+    "hidden_size": {
+      "value": 2560,
+      "method": "file_metadata",
+      "status": "candidate",
+      "sources": [
+        {
+          "url": "https://huggingface.co/google/gemma-4-E4B-it-qat-mobile-ct/blob/3624117cf04528e099519f93839f0f0b7a18913d/config.json",
+          "retrieved_at": "2026-12-10",
+          "excerpt": "hidden_size: 2560"
+        }
+      ]
+    },
+    "num_attention_heads": {
+      "value": 8,
+      "method": "file_metadata",
+      "status": "candidate",
+      "sources": [
+        {
+          "url": "https://huggingface.co/google/gemma-4-E4B-it-qat-mobile-ct/blob/3624117cf04528e099519f93839f0f0b7a18913d/config.json",
+          "retrieved_at": "2026-12-10",
+          "excerpt": "num_attention_heads: 8"
+        }
+      ]
+    },
+    "vocab_size": {
+      "value": 262144,
+      "method": "file_metadata",
+      "status": "candidate",
+      "sources": [
+        {
+          "url": "https://huggingface.co/google/gemma-4-E4B-it-qat-mobile-ct/blob/3624117cf04528e099519f93839f0f0b7a18913d/config.json",
+          "retrieved_at": "2026-12-10",
+          "excerpt": "vocab_size: 262144"
+        }
+      ]
+    },
+    "tie_word_embeddings": {
+      "value": false,
+      "method": "file_metadata",
+      "status": "candidate",
+      "sources": [
+        {
+          "url": "https://huggingface.co/google/gemma-4-E4B-it-qat-mobile-ct/blob/3624117cf04528e099519f93839f0f0b7a18913d/config.json",
+          "retrieved_at": "2026-12-10",
+          "excerpt": "tie_word_embeddings: False"
+        }
+      ]
+    },
+    "global_head_dim": {
+      "value": 512,
+      "method": "file_metadata",
+      "status": "candidate",
+      "sources": [
+        {
+          "url": "https://huggingface.co/google/gemma-4-E4B-it-qat-mobile-ct/blob/3624117cf04528e099519f93839f0f0b7a18913d/config.json",
+          "retrieved_at": "2026-12-10",
+          "excerpt": "global_head_dim: 512"
+        }
+      ]
+    },
+    "attention_k_eq_v": {
+      "value": false,
+      "method": "file_metadata",
+      "status": "candidate",
+      "sources": [
+        {
+          "url": "https://huggingface.co/google/gemma-4-E4B-it-qat-mobile-ct/blob/3624117cf04528e099519f93839f0f0b7a18913d/config.json",
+          "retrieved_at": "2026-12-10",
+          "excerpt": "attention_k_eq_v: False"
+        }
+      ]
+    },
+    "num_kv_shared_layers": {
+      "value": 18,
+      "method": "file_metadata",
+      "status": "candidate",
+      "sources": [
+        {
+          "url": "https://huggingface.co/google/gemma-4-E4B-it-qat-mobile-ct/blob/3624117cf04528e099519f93839f0f0b7a18913d/config.json",
+          "retrieved_at": "2026-12-10",
+          "excerpt": "num_kv_shared_layers: 18"
+        }
+      ]
+    },
+    "torch_dtype": {
+      "value": "bfloat16",
+      "method": "file_metadata",
+      "status": "candidate",
+      "sources": [
+        {
+          "url": "https://huggingface.co/google/gemma-4-E4B-it-qat-mobile-ct/blob/3624117cf04528e099519f93839f0f0b7a18913d/config.json",
+          "retrieved_at": "2026-12-10",
+          "excerpt": "dtype: bfloat16"
+        }
+      ]
+    },
+    "num_key_value_heads": {
+      "value": 2,
+      "method": "file_metadata",
+      "status": "candidate",
+      "sources": [
+        {
+          "url": "https://huggingface.co/google/gemma-4-E4B-it-qat-mobile-ct/blob/3624117cf04528e099519f93839f0f0b7a18913d/config.json",
+          "retrieved_at": "2026-12-10",
+          "excerpt": "num_key_value_heads: 2"
+        }
+      ]
+    },
+    "head_dim": {
+      "value": 256,
+      "method": "file_metadata",
+      "status": "candidate",
+      "sources": [
+        {
+          "url": "https://huggingface.co/google/gemma-4-E4B-it-qat-mobile-ct/blob/3624117cf04528e099519f93839f0f0b7a18913d/config.json",
+          "retrieved_at": "2026-12-10",
+          "excerpt": "head_dim: 256"
+        }
+      ]
+    },
+    "max_context": {
+      "value": 131072,
+      "method": "file_metadata",
+      "status": "candidate",
+      "sources": [
+        {
+          "url": "https://huggingface.co/google/gemma-4-E4B-it-qat-mobile-ct/blob/3624117cf04528e099519f93839f0f0b7a18913d/config.json",
+          "retrieved_at": "2026-12-10",
+          "excerpt": "max_position_embeddings: 131072"
+        }
+      ],
+      "unit": "tokens"
+    },
+    "layer_types": {
+      "value": [
+        "sliding_attention",
+        "sliding_attention",
+        "sliding_attention",
+        "sliding_attention",
+        "sliding_attention",
+        "full_attention",
+        "sliding_attention",
+        "sliding_attention",
+        "sliding_attention",
+        "sliding_attention",
+        "sliding_attention",
+        "full_attention",
+        "sliding_attention",
+        "sliding_attention",
+        "sliding_attention",
+        "sliding_attention",
+        "sliding_attention",
+        "full_attention",
+        "sliding_attention",
+        "sliding_attention",
+        "sliding_attention",
+        "sliding_attention",
+        "sliding_attention",
+        "full_attention",
+        "sliding_attention",
+        "sliding_attention",
+        "sliding_attention",
+        "sliding_attention",
+        "sliding_attention",
+        "full_attention",
+        "sliding_attention",
+        "sliding_attention",
+        "sliding_attention",
+        "sliding_attention",
+        "sliding_attention",
+        "full_attention",
+        "sliding_attention",
+        "sliding_attention",
+        "sliding_attention",
+        "sliding_attention",
+        "sliding_attention",
+        "full_attention"
+      ],
+      "method": "file_metadata",
+      "status": "candidate",
+      "sources": [
+        {
+          "url": "https://huggingface.co/google/gemma-4-E4B-it-qat-mobile-ct/blob/3624117cf04528e099519f93839f0f0b7a18913d/config.json",
+          "retrieved_at": "2026-12-10"
+        }
+      ]
+    },
+    "sliding_window": {
+      "value": 512,
+      "method": "file_metadata",
+      "status": "candidate",
+      "sources": [
+        {
+          "url": "https://huggingface.co/google/gemma-4-E4B-it-qat-mobile-ct/blob/3624117cf04528e099519f93839f0f0b7a18913d/config.json",
+          "retrieved_at": "2026-12-10"
+        }
+      ],
+      "unit": "tokens"
+    },
+    "params_total": {
+      "value": 1185984144,
+      "method": "file_metadata",
+      "status": "candidate",
+      "sources": [
+        {
+          "url": "https://huggingface.co/google/gemma-4-E4B-it-qat-mobile-ct/tree/3624117cf04528e099519f93839f0f0b7a18913d",
+          "retrieved_at": "2026-12-10"
+        }
+      ],
+      "note": "Parameters by storage dtype (MXFP4 *_blocks and ModelOpt NVFP4 U8 *.weight count 2 per byte, AWQ I32 *.qweight 32/bits per element; quantization scales and zero points excluded): {'I64': 738, 'F32': 21316996, 'I32': 762642432, 'BF16': 195978794, 'I8': 206045184} Multimodal repo: includes non-language towers (e.g. vision encoder, projector), which are loaded too."
+    },
+    "params_language": {
+      "value": 849220464,
+      "method": "file_metadata",
+      "status": "candidate",
+      "sources": [
+        {
+          "url": "https://huggingface.co/google/gemma-4-E4B-it-qat-mobile-ct/tree/3624117cf04528e099519f93839f0f0b7a18913d",
+          "retrieved_at": "2026-12-10"
+        }
+      ],
+      "note": "params_total minus vision-tower tensors (336763680), MTP-head tensors mtp.* (0): the weights llama.cpp loads for the language model."
+    }
+  },
+  "notes": [
+    "No per-layer params (per-device weights unavailable): tensor lm_head.weight_shape is not a layer, embedding or output tensor",
+    "BLOCKER: packed dtypes ['I32', 'I8'] in headers: element count is not the parameter count",
+    "BLOCKER: header params 1185984144 vs Hub API 8667239754 differ by 86.32%"
+  ]
+}
