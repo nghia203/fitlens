@@ -4,7 +4,7 @@ import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from hf_fetch import build_profile, check_task, count_params, merge_new_fields, detect_attention, head_dim_from_tensors, in_scope_new, is_packed, placement_params, unpack_quantized  # noqa: E402
+from hf_fetch import build_profile, check_task, count_params, merge_new_fields, detect_attention, head_dim_from_tensors, in_scope_new, is_packed, VISION_TENSOR, placement_params, unpack_quantized  # noqa: E402
 
 SUPPORTED = {
     "attention": ["mha", "gqa", "mqa", "mla", "hybrid"],
@@ -366,6 +366,14 @@ class CheckTaskTest(unittest.TestCase):
         for tag in ("feature-extraction", "text-ranking", "sentence-similarity", None):
             with self.assertRaises(SystemExit):
                 check_task("org/x", {"pipeline_tag": tag})
+
+
+class VisionTensors(unittest.TestCase):
+    def test_gemma4_unified_vision_embedder_goes_to_mmproj(self):
+        # llama.cpp TextModel.filter_tensors drops any name containing "vision_".
+        for name in ("model.vision_embedder.patch_dense.weight", "model.vision_embedder.pos_embedding"):
+            self.assertTrue(VISION_TENSOR.search(name), name)
+        self.assertFalse(VISION_TENSOR.search("model.language_model.layers.0.mlp.down_proj.weight"))
 
 
 class CompressedTensorsPack(unittest.TestCase):

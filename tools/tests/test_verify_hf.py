@@ -4,7 +4,7 @@ import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from verify_hf import compare, count_parameters, extract, quant_format, tensor_param_count  # noqa: E402
+from verify_hf import compare, count_parameters, extract, quant_format, tensor_group, tensor_param_count  # noqa: E402
 
 CFG = {"model_type": "qwen3_moe", "num_hidden_layers": 1, "hidden_size": 64, "num_attention_heads": 4,
        "num_key_value_heads": 2, "max_position_embeddings": 2048, "num_experts": 4, "num_experts_per_tok": 1}

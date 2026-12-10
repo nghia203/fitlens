@@ -250,7 +250,8 @@ def count_params(headers: list[dict]) -> tuple[int, dict[str, int]]:
 # and the multi-token-prediction head (kept by default by recent convert_hf_to_gguf.py, absent from older GGUFs).
 # DeepSeek-V4.1 keeps its vision tower as vision.*, aligner.* and image_{start,end,newline} at the root; they go to the
 # mmproj (llama.cpp conversion/deepseek41.py DeepseekV41VisionModel, conversion/deepseek.py filter_tensors).
-VISION_TENSOR = re.compile(r"(^|\.)(visual|vision_tower|vision_model|multi_modal_projector|audio_tower|embed_vision|embed_audio)\."
+# Gemma 4 unified (12B) keeps its patch embedder as vision_embedder.*; TextModel.filter_tensors drops any "vision_" name.
+VISION_TENSOR = re.compile(r"(^|\.)(visual|vision_tower|vision_model|vision_embedder|multi_modal_projector|audio_tower|embed_vision|embed_audio)\."
                            r"|^(vision|aligner)\.|^image_(start|end|newline)$")
 MTP_TENSOR = re.compile(r"^(model\.)?mtp\.")
 # DeepSeek-V4.1 Engram n-gram tables (~197B params): llama.cpp writes them as one per_layer_token_embd marked
