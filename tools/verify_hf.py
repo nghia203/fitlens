@@ -206,6 +206,11 @@ def extract(cfg: dict, headers: list[dict]) -> tuple[dict, dict, list[str]]:
         tc = {**tc, "layer_types": ["full_attention" if i % k == k - 1 else "linear_attention" for i in range(tc["num_hidden_layers"])]}
     issues: list[str] = []
     v: dict = {}
+    if tc.get("model_type") == "nemotron_h" and tc.get("num_hidden_layers") is None:
+        # transformers NemotronHConfig.num_hidden_layers is a property: len(layers_block_type).
+        raw = tc.get("hybrid_override_pattern") or tc.get("layers_block_type")
+        if raw:
+            tc = {**tc, "num_hidden_layers": len(raw)}
     if tc.get("model_type") == "nemotron_h":
         blocks = nemotron_blocks(tc)
         if blocks is None:

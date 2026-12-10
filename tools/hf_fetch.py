@@ -106,6 +106,10 @@ NEMOTRON_H_DERIVED = {"formula": "hybrid_override_pattern char M -> mamba, * -> 
 NEMOTRON_H_CHARS = {"M": "mamba", "*": "attention", "E": "moe", "-": "mlp"}
 NEMOTRON_H_NAMES = {"mamba": "mamba", "linear_attention": "mamba", "attention": "attention", "full_attention": "attention",
                     "moe": "moe", "mlp": "mlp"}
+# transformers NemotronHConfig ignores a num_hidden_layers key and returns the pattern length; VL configs (llm_config) omit it.
+NEMOTRON_H_CONFIG_URL = ("https://github.com/huggingface/transformers/blob/52bac5d0e0da56e26289c072f306877ff5870262/"
+                         "src/transformers/models/nemotron_h/configuration_nemotron_h.py#L240-L245")
+NEMOTRON_H_LAYERS_EXCERPT = "def num_hidden_layers(self) -> int:\n    return len(self.layers_block_type)"
 # config.json keys of the Mamba2 state sizes, as llama.cpp's converter reads them (granite.py L469-470, L532-533; nemotron.py L470).
 NEMOTRON_H_MAMBA_KEYS = ("mamba_num_heads", "mamba_head_dim", "ssm_state_size", "conv_kernel", "n_groups")
 
@@ -343,6 +347,10 @@ def build_profile(repo: str, sha: str, cfg: dict, headers: list[dict], api_total
     if tc.get("model_type") == "qwen3_next" and not tc.get("layer_types") and tc.get("full_attention_interval"):
         tc = {**tc, "layer_types": qwen3_next_layer_types(tc["num_hidden_layers"], tc["full_attention_interval"])}
         derived_layer_types = True
+    nemotron_pattern = tc.get("hybrid_override_pattern") or tc.get("layers_block_type")
+    derived_n_layers = tc.get("model_type") == "nemotron_h" and tc.get("num_hidden_layers") is None and bool(nemotron_pattern)
+    if derived_n_layers:
+        tc = {**tc, "num_hidden_layers": len(nemotron_pattern)}
     attention = detect_attention(tc)
     cfg_url = f"{HUB}/{repo}/blob/{sha}/config.json"
     hdr_url = f"{HUB}/{repo}/tree/{sha}"
@@ -428,6 +436,13 @@ def build_profile(repo: str, sha: str, cfg: dict, headers: list[dict], api_total
     else:
         blockers.append("max_position_embeddings missing")
 
+    if derived_n_layers:
+        key = "hybrid_override_pattern" if tc.get("hybrid_override_pattern") else "layers_block_type"
+        f = fld(tc["num_hidden_layers"], method="derived", excerpt=f"{key}: {json.dumps(tc[key])}",
+                note="config.json has no num_hidden_layers; transformers NemotronHConfig takes the pattern length.")
+        f["sources"].append({"url": NEMOTRON_H_CONFIG_URL, "retrieved_at": TODAY, "excerpt": NEMOTRON_H_LAYERS_EXCERPT})
+        f["derived_from"] = {"formula": f"num_hidden_layers = len({key})", "inputs": [key]}
+        fields["num_hidden_layers"] = f
     if derived_layer_types:
         f = fld(tc["layer_types"], method="derived", excerpt=f"full_attention_interval: {tc['full_attention_interval']}",
                 note="config.json has no layer_types; derived exactly as transformers Qwen3NextConfig does.")

@@ -202,6 +202,15 @@ class NemotronH(unittest.TestCase):
             for name in ("layer_types", "mamba_num_heads", "mamba_head_dim", "ssm_state_size", "conv_kernel", "n_groups"):
                 self.assertTrue(report["fields"][name]["match"], name)
 
+    def test_vl_llm_config_without_num_hidden_layers(self):
+        # NVIDIA-Nemotron-3.5-Super-VL: llm_config has layers_block_type but no num_hidden_layers.
+        llm = {k: v for k, v in self.CFG.items() if k != "num_hidden_layers"}
+        cfg = {"model_type": "nemotron_h_omni", "llm_config": {**llm, "layers_block_type": ["mamba", "moe", "attention"]}}
+        values, _, issues = extract(cfg, [])
+        self.assertEqual(values["num_hidden_layers"], 3)
+        self.assertEqual(values["layer_types"], ["mamba", "moe", "attention"])
+        self.assertFalse([i for i in issues if "nemotron_h" in i])
+
     def test_bad_pattern_is_an_issue(self):
         _, _, issues = extract({**self.CFG, "hybrid_override_pattern": "ME*M"}, [])
         self.assertTrue(any("nemotron_h" in i for i in issues))

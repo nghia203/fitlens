@@ -349,6 +349,16 @@ class NemotronHTest(unittest.TestCase):
             self.assertEqual(rec["fields"]["mamba_num_heads"]["value"], 8)
             self.assertFalse([n for n in rec["notes"] if "nemotron_h" in n])
 
+    def test_missing_num_hidden_layers_is_the_pattern_length(self):
+        # transformers NemotronHConfig.num_hidden_layers = len(layers_block_type); VL llm_config omits the key.
+        llm = {k: v for k, v in NEMOTRON.items() if k != "num_hidden_layers"}
+        cfg = {"model_type": "nemotron_h_omni", "llm_config": {**llm, "layers_block_type": self.WANT}}
+        rec = build_profile("nvidia/x", SHA, cfg, [NEMOTRON_HDR], None, self.SUP)
+        f = rec["fields"]["num_hidden_layers"]
+        self.assertEqual((f["value"], f["method"]), (5, "derived"))
+        self.assertEqual(rec["fields"]["layer_types"]["value"], self.WANT)
+        self.assertFalse([n for n in rec["notes"] if "nemotron_h" in n])
+
     def test_unknown_block_or_missing_sizes_block_the_profile(self):
         rec = build_profile("nvidia/x", SHA, {**NEMOTRON, "hybrid_override_pattern": "ME*MX"}, [NEMOTRON_HDR], None, self.SUP)
         self.assertNotIn("layer_types", rec["fields"])
