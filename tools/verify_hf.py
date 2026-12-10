@@ -41,6 +41,9 @@ def quant_format(cfg: dict) -> tuple[str | None, int | None]:
     q = cfg.get("quantization_config") or language_config(cfg).get("quantization_config") or {}
     if q.get("quant_method") == "fp8" and (q.get("expert_dtype") or cfg.get("expert_dtype") or language_config(cfg).get("expert_dtype")) == "fp4":
         return "fp8+fp4", 4  # DeepSeek-V4: FP8 dense layers, FP4 routed experts
+    if q.get("quant_method") == "compressed-tensors" and q.get("format") == "pack-quantized":
+        bits = {(g.get("weights") or {}).get("num_bits") for g in (q.get("config_groups") or {}).values()}
+        return "pack-quantized", (bits.pop() if len(bits) == 1 else None)
     return q.get("quant_method"), q.get("bits")
 
 
@@ -63,6 +66,11 @@ def tensor_param_count(name: str, dtype: str, shape: list[int], quant: tuple[str
         if leaf in ("qzeros", "scales"):
             return 0
         if dtype == "I32" and leaf == "qweight":
+            return n * 32 // bits
+    if method == "pack-quantized" and bits in (2, 4, 8):  # compressed-tensors: int32 weight_packed packs 32/bits values
+        if leaf in ("weight_scale", "weight_zero_point", "weight_g_idx", "weight_shape"):
+            return 0
+        if dtype == "I32" and leaf == "weight_packed":
             return n * 32 // bits
     if dtype == "U8":
         if name.endswith("_blocks"):  # MXFP4: two 4-bit values per byte
@@ -121,7 +129,7 @@ def placement_counts(headers: list[dict], n_layers: int, quant: tuple = (None, N
             if name == "__metadata__" or tensor_group(name) != "language":
                 continue
             n = tensor_param_count(name, info["dtype"], info["shape"], quant)
-            parts = name.split(".")
+            parts = name.removesuffix("_packed").split(".")  # compressed-tensors weight_packed sits where weight would
             idx = next((int(parts[i + 1]) for i, p in enumerate(parts[:-1]) if p == "layers" and parts[i + 1].isdigit()), None)
             if n is None:
                 return None
