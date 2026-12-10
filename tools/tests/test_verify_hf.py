@@ -4,7 +4,7 @@ import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from verify_hf import compare, count_parameters, extract, quant_format, tensor_param_count  # noqa: E402
+from verify_hf import compare, count_parameters, extract, quant_format, tensor_group, tensor_param_count  # noqa: E402
 
 CFG = {"model_type": "qwen3_moe", "num_hidden_layers": 1, "hidden_size": 64, "num_attention_heads": 4,
        "num_key_value_heads": 2, "max_position_embeddings": 2048, "num_experts": 4, "num_experts_per_tok": 1}
@@ -41,6 +41,10 @@ class Extract(unittest.TestCase):
         values, arch, _ = extract(cfg, [])
         self.assertEqual(values["kv_source_layer_ids"], [0])
         self.assertEqual(arch, {"model_type": "deepseek_v41_text", "attention": "compressed"})
+
+    def test_gemma4_unified_vision_embedder_is_vision(self):
+        self.assertEqual(tensor_group("model.vision_embedder.pos_embedding"), "vision")
+        self.assertEqual(tensor_group("model.language_model.layers.0.mlp.down_proj.weight"), "language")
 
     def test_qwen4_qsa_indexer_keys(self):
         cfg = {"model_type": "qwen4_moe", "text_config": {"model_type": "qwen4_moe_text", "num_hidden_layers": 1,
