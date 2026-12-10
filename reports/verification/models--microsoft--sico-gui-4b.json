@@ -1,0 +1,267 @@
+{
+  "record": "data/models/microsoft--sico-gui-4b.json",
+  "verifier": "tools/verify_hf.py",
+  "date": "2026-12-10",
+  "verdict": "agree",
+  "fields": {
+    "num_hidden_layers": {
+      "file_value": 32,
+      "extracted": 32,
+      "match": true,
+      "source_url": "https://huggingface.co/microsoft/Sico-GUI-4B/tree/957a5a826427f933853282d9ae7a0bfe83120ada"
+    },
+    "hidden_size": {
+      "file_value": 2560,
+      "extracted": 2560,
+      "match": true,
+      "source_url": "https://huggingface.co/microsoft/Sico-GUI-4B/tree/957a5a826427f933853282d9ae7a0bfe83120ada"
+    },
+    "num_attention_heads": {
+      "file_value": 16,
+      "extracted": 16,
+      "match": true,
+      "source_url": "https://huggingface.co/microsoft/Sico-GUI-4B/tree/957a5a826427f933853282d9ae7a0bfe83120ada"
+    },
+    "vocab_size": {
+      "file_value": 248320,
+      "extracted": 248320,
+      "match": true,
+      "source_url": "https://huggingface.co/microsoft/Sico-GUI-4B/tree/957a5a826427f933853282d9ae7a0bfe83120ada"
+    },
+    "tie_word_embeddings": {
+      "file_value": true,
+      "extracted": true,
+      "match": true,
+      "source_url": "https://huggingface.co/microsoft/Sico-GUI-4B/tree/957a5a826427f933853282d9ae7a0bfe83120ada"
+    },
+    "linear_conv_kernel_dim": {
+      "file_value": 4,
+      "extracted": 4,
+      "match": true,
+      "source_url": "https://huggingface.co/microsoft/Sico-GUI-4B/tree/957a5a826427f933853282d9ae7a0bfe83120ada"
+    },
+    "linear_num_key_heads": {
+      "file_value": 16,
+      "extracted": 16,
+      "match": true,
+      "source_url": "https://huggingface.co/microsoft/Sico-GUI-4B/tree/957a5a826427f933853282d9ae7a0bfe83120ada"
+    },
+    "linear_key_head_dim": {
+      "file_value": 128,
+      "extracted": 128,
+      "match": true,
+      "source_url": "https://huggingface.co/microsoft/Sico-GUI-4B/tree/957a5a826427f933853282d9ae7a0bfe83120ada"
+    },
+    "linear_num_value_heads": {
+      "file_value": 32,
+      "extracted": 32,
+      "match": true,
+      "source_url": "https://huggingface.co/microsoft/Sico-GUI-4B/tree/957a5a826427f933853282d9ae7a0bfe83120ada"
+    },
+    "linear_value_head_dim": {
+      "file_value": 128,
+      "extracted": 128,
+      "match": true,
+      "source_url": "https://huggingface.co/microsoft/Sico-GUI-4B/tree/957a5a826427f933853282d9ae7a0bfe83120ada"
+    },
+    "torch_dtype": {
+      "file_value": "bfloat16",
+      "extracted": "bfloat16",
+      "match": true,
+      "source_url": "https://huggingface.co/microsoft/Sico-GUI-4B/tree/957a5a826427f933853282d9ae7a0bfe83120ada"
+    },
+    "mamba_ssm_dtype": {
+      "file_value": "float32",
+      "extracted": "float32",
+      "match": true,
+      "source_url": "https://huggingface.co/microsoft/Sico-GUI-4B/tree/957a5a826427f933853282d9ae7a0bfe83120ada"
+    },
+    "num_key_value_heads": {
+      "file_value": 4,
+      "extracted": 4,
+      "match": true,
+      "source_url": "https://huggingface.co/microsoft/Sico-GUI-4B/tree/957a5a826427f933853282d9ae7a0bfe83120ada"
+    },
+    "head_dim": {
+      "file_value": 256,
+      "extracted": 256,
+      "match": true,
+      "source_url": "https://huggingface.co/microsoft/Sico-GUI-4B/tree/957a5a826427f933853282d9ae7a0bfe83120ada"
+    },
+    "max_context": {
+      "file_value": 262144,
+      "extracted": 262144,
+      "match": true,
+      "source_url": "https://huggingface.co/microsoft/Sico-GUI-4B/tree/957a5a826427f933853282d9ae7a0bfe83120ada"
+    },
+    "layer_types": {
+      "file_value": [
+        "linear_attention",
+        "linear_attention",
+        "linear_attention",
+        "full_attention",
+        "linear_attention",
+        "linear_attention",
+        "linear_attention",
+        "full_attention",
+        "linear_attention",
+        "linear_attention",
+        "linear_attention",
+        "full_attention",
+        "linear_attention",
+        "linear_attention",
+        "linear_attention",
+        "full_attention",
+        "linear_attention",
+        "linear_attention",
+        "linear_attention",
+        "full_attention",
+        "linear_attention",
+        "linear_attention",
+        "linear_attention",
+        "full_attention",
+        "linear_attention",
+        "linear_attention",
+        "linear_attention",
+        "full_attention",
+        "linear_attention",
+        "linear_attention",
+        "linear_attention",
+        "full_attention"
+      ],
+      "extracted": [
+        "linear_attention",
+        "linear_attention",
+        "linear_attention",
+        "full_attention",
+        "linear_attention",
+        "linear_attention",
+        "linear_attention",
+        "full_attention",
+        "linear_attention",
+        "linear_attention",
+        "linear_attention",
+        "full_attention",
+        "linear_attention",
+        "linear_attention",
+        "linear_attention",
+        "full_attention",
+        "linear_attention",
+        "linear_attention",
+        "linear_attention",
+        "full_attention",
+        "linear_attention",
+        "linear_attention",
+        "linear_attention",
+        "full_attention",
+        "linear_attention",
+        "linear_attention",
+        "linear_attention",
+        "full_attention",
+        "linear_attention",
+        "linear_attention",
+        "linear_attention",
+        "full_attention"
+      ],
+      "match": true,
+      "source_url": "https://huggingface.co/microsoft/Sico-GUI-4B/tree/957a5a826427f933853282d9ae7a0bfe83120ada"
+    },
+    "params_total": {
+      "file_value": 4539265536,
+      "extracted": 4539265536,
+      "match": true,
+      "source_url": "https://huggingface.co/microsoft/Sico-GUI-4B/tree/957a5a826427f933853282d9ae7a0bfe83120ada"
+    },
+    "params_language": {
+      "file_value": 4205751296,
+      "extracted": 4205751296,
+      "match": true,
+      "source_url": "https://huggingface.co/microsoft/Sico-GUI-4B/tree/957a5a826427f933853282d9ae7a0bfe83120ada"
+    },
+    "params_per_layer": {
+      "file_value": [
+        112923840,
+        112923840,
+        112923840,
+        107484672,
+        112923840,
+        112923840,
+        112923840,
+        107484672,
+        112923840,
+        112923840,
+        112923840,
+        107484672,
+        112923840,
+        112923840,
+        112923840,
+        107484672,
+        112923840,
+        112923840,
+        112923840,
+        107484672,
+        112923840,
+        112923840,
+        112923840,
+        107484672,
+        112923840,
+        112923840,
+        112923840,
+        107484672,
+        112923840,
+        112923840,
+        112923840,
+        107484672
+      ],
+      "extracted": [
+        112923840,
+        112923840,
+        112923840,
+        107484672,
+        112923840,
+        112923840,
+        112923840,
+        107484672,
+        112923840,
+        112923840,
+        112923840,
+        107484672,
+        112923840,
+        112923840,
+        112923840,
+        107484672,
+        112923840,
+        112923840,
+        112923840,
+        107484672,
+        112923840,
+        112923840,
+        112923840,
+        107484672,
+        112923840,
+        112923840,
+        112923840,
+        107484672,
+        112923840,
+        112923840,
+        112923840,
+        107484672
+      ],
+      "match": true,
+      "source_url": "https://huggingface.co/microsoft/Sico-GUI-4B/tree/957a5a826427f933853282d9ae7a0bfe83120ada"
+    },
+    "params_embedding": {
+      "file_value": 635699200,
+      "extracted": 635699200,
+      "match": true,
+      "source_url": "https://huggingface.co/microsoft/Sico-GUI-4B/tree/957a5a826427f933853282d9ae7a0bfe83120ada"
+    },
+    "params_output": {
+      "file_value": 2560,
+      "extracted": 2560,
+      "match": true,
+      "source_url": "https://huggingface.co/microsoft/Sico-GUI-4B/tree/957a5a826427f933853282d9ae7a0bfe83120ada"
+    }
+  },
+  "issues": []
+}
