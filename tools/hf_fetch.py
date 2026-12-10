@@ -184,7 +184,18 @@ def tensor_params(name: str, info: dict) -> int:
 #   fp8 + expert_dtype fp4 (DeepSeek-V4): I8 *.weight holds two FP4 E2M1 values per byte (inference/model.py: weight
 #     [out, in//2] float4_e2m1fn_x2); every *.scale is the F8_E8M0 block scale of its *.weight. The Hub API counts I8 x2
 #     and leaves the E8M0 scales out.
+#   compressed-tensors, format pack-quantized (llm-compressor W4A16, e.g. Gemma 4 QAT *-w4a16-ct): I32 *.weight_packed
+#     packs 32 // num_bits values per element; weight_scale, weight_zero_point, weight_g_idx and weight_shape (I64, the
+#     unpacked shape) are not parameters. *.weight_packed is renamed *.weight so placement reads it like any weight.
 # This matches the per-dtype counts the Hub API reports for these repos.
+def ct_pack_bits(q: dict) -> int | None:
+    """num_bits of a compressed-tensors pack-quantized config when every group agrees on 2, 4 or 8 bits, else None."""
+    if q.get("quant_method") != "compressed-tensors" or q.get("format") != "pack-quantized":
+        return None
+    bits = {(g.get("weights") or {}).get("num_bits") for g in (q.get("config_groups") or {}).values()}
+    return bits.pop() if len(bits) == 1 and bits <= {2, 4, 8} else None
+
+
 def unpack_quantized(cfg: dict, headers: list[dict]) -> list[dict]:
     """Headers rewritten so element count = parameter count for known formats (dtype renamed, scales dropped)."""
     q = cfg.get("quantization_config") or text_config(cfg).get("quantization_config") or {}
@@ -195,6 +206,8 @@ def unpack_quantized(cfg: dict, headers: list[dict]) -> list[dict]:
         pack, suffix, drop = {"I8": 2}, "weight", {"scale"}
     elif method == "awq" and q.get("bits") in (2, 4, 8):
         pack, suffix, drop = {"I32": 32 // q["bits"]}, "qweight", {"qzeros", "scales"}
+    elif ct_pack_bits(q):
+        pack, suffix, drop = {"I32": 32 // ct_pack_bits(q)}, "weight_packed", {"weight_scale", "weight_zero_point", "weight_g_idx", "weight_shape"}
     else:
         return headers
     out = []
@@ -205,6 +218,8 @@ def unpack_quantized(cfg: dict, headers: list[dict]) -> list[dict]:
             if name != "__metadata__" and last in drop:
                 continue
             f = pack.get(info.get("dtype")) if last == suffix else None
+            if f and suffix == "weight_packed":
+                name = name.removesuffix("_packed")
             h[name] = {**info, "dtype": f"{method}:{info['dtype']}", "shape": [*info["shape"][:-1], info["shape"][-1] * f]} if f else info
         out.append(h)
     return out

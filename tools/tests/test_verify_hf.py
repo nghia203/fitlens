@@ -4,7 +4,7 @@ import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from verify_hf import compare, count_parameters, extract, quant_format  # noqa: E402
+from verify_hf import compare, count_parameters, extract, quant_format, tensor_param_count  # noqa: E402
 
 CFG = {"model_type": "qwen3_moe", "num_hidden_layers": 1, "hidden_size": 64, "num_attention_heads": 4,
        "num_key_value_heads": 2, "max_position_embeddings": 2048, "num_experts": 4, "num_experts_per_tok": 1}
@@ -101,6 +101,15 @@ class Extract(unittest.TestCase):
     def test_text_only_has_no_params_language(self):
         values, _, _ = extract(CFG, [{"model.layers.0.self_attn.k_proj.weight": t("BF16", 32, 64)}])
         self.assertNotIn("params_language", values)
+
+    def test_compressed_tensors_pack_quantized(self):
+        q = quant_format({"quantization_config": {"quant_method": "compressed-tensors", "format": "pack-quantized",
+                                                  "config_groups": {"g": {"weights": {"num_bits": 4}}}}})
+        self.assertEqual(q, ("pack-quantized", 4))
+        self.assertEqual(tensor_param_count("a.weight_packed", "I32", [2560, 1280], q), 2560 * 10240)
+        for leaf in ("weight_scale", "weight_shape", "weight_zero_point"):
+            self.assertEqual(tensor_param_count(f"a.{leaf}", "BF16", [3, 3], q), 0)
+        self.assertIsNone(tensor_param_count("a.weight_packed", "I32", [2, 2], ("pack-quantized", None)))
 
     def test_nvfp4_and_awq_count_like_the_hub(self):
         # Shapes and dtypes as in nvidia/Qwen3.6-35B-A3B-NVFP4 and Qwen/Qwen3-14B-AWQ; Hub per-dtype counts agree.

@@ -342,6 +342,27 @@ class CheckTaskTest(unittest.TestCase):
                 check_task("org/x", {"pipeline_tag": tag})
 
 
+class CompressedTensorsPack(unittest.TestCase):
+    # As in google/gemma-4-E4B-it-qat-w4a16-ct: llm-compressor W4A16 pack-quantized, group 32.
+    CFG = {"quantization_config": {"quant_method": "compressed-tensors", "format": "pack-quantized",
+           "config_groups": {"group_0": {"weights": {"num_bits": 4, "group_size": 32, "strategy": "group"}}}}}
+
+    def test_packed_int32_counts_eight_params_and_drops_metadata(self):
+        h = {"model.layers.0.mlp.down_proj.weight_packed": {"dtype": "I32", "shape": [2560, 1280]},
+             "model.layers.0.mlp.down_proj.weight_scale": {"dtype": "BF16", "shape": [2560, 320]},
+             "model.layers.0.mlp.down_proj.weight_shape": {"dtype": "I64", "shape": [2]},
+             "model.embed_tokens.weight": {"dtype": "BF16", "shape": [10, 4]}}
+        out = unpack_quantized(self.CFG, [h])[0]
+        self.assertEqual(sorted(out), ["model.embed_tokens.weight", "model.layers.0.mlp.down_proj.weight"])
+        self.assertEqual(count_params([out])[0], 2560 * 10240 + 40)
+
+    def test_mixed_bits_stay_unknown(self):
+        cfg = {"quantization_config": {**self.CFG["quantization_config"], "config_groups": {
+            "a": {"weights": {"num_bits": 4}}, "b": {"weights": {"num_bits": 8}}}}}
+        h = {"x.weight_packed": {"dtype": "I32", "shape": [2, 2]}}
+        self.assertEqual(unpack_quantized(cfg, [h]), [h])
+
+
 class Discover(unittest.TestCase):
     def test_scope_and_order(self):
         disc = {"allowed_pipeline_tags": ["text-generation", "image-text-to-text"], "released_on_or_after": "2026-01-01"}
