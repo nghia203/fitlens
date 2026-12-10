@@ -1,0 +1,261 @@
+{
+  "record": "data/models/nvidia--qwen3.5-4b-qwen3.8-27b-draft.json",
+  "verifier": "tools/verify_hf.py",
+  "date": "2026-12-10",
+  "verdict": "agree",
+  "fields": {
+    "num_hidden_layers": {
+      "file_value": 32,
+      "extracted": 32,
+      "match": true,
+      "source_url": "https://huggingface.co/nvidia/Qwen3.5-4B-Qwen3.8-27B-Draft/tree/a283f85adef35b560fc95f3f50185a8784b9ff0c"
+    },
+    "hidden_size": {
+      "file_value": 2560,
+      "extracted": 2560,
+      "match": true,
+      "source_url": "https://huggingface.co/nvidia/Qwen3.5-4B-Qwen3.8-27B-Draft/tree/a283f85adef35b560fc95f3f50185a8784b9ff0c"
+    },
+    "num_attention_heads": {
+      "file_value": 16,
+      "extracted": 16,
+      "match": true,
+      "source_url": "https://huggingface.co/nvidia/Qwen3.5-4B-Qwen3.8-27B-Draft/tree/a283f85adef35b560fc95f3f50185a8784b9ff0c"
+    },
+    "vocab_size": {
+      "file_value": 248320,
+      "extracted": 248320,
+      "match": true,
+      "source_url": "https://huggingface.co/nvidia/Qwen3.5-4B-Qwen3.8-27B-Draft/tree/a283f85adef35b560fc95f3f50185a8784b9ff0c"
+    },
+    "tie_word_embeddings": {
+      "file_value": true,
+      "extracted": true,
+      "match": true,
+      "source_url": "https://huggingface.co/nvidia/Qwen3.5-4B-Qwen3.8-27B-Draft/tree/a283f85adef35b560fc95f3f50185a8784b9ff0c"
+    },
+    "linear_conv_kernel_dim": {
+      "file_value": 4,
+      "extracted": 4,
+      "match": true,
+      "source_url": "https://huggingface.co/nvidia/Qwen3.5-4B-Qwen3.8-27B-Draft/tree/a283f85adef35b560fc95f3f50185a8784b9ff0c"
+    },
+    "linear_num_key_heads": {
+      "file_value": 16,
+      "extracted": 16,
+      "match": true,
+      "source_url": "https://huggingface.co/nvidia/Qwen3.5-4B-Qwen3.8-27B-Draft/tree/a283f85adef35b560fc95f3f50185a8784b9ff0c"
+    },
+    "linear_key_head_dim": {
+      "file_value": 128,
+      "extracted": 128,
+      "match": true,
+      "source_url": "https://huggingface.co/nvidia/Qwen3.5-4B-Qwen3.8-27B-Draft/tree/a283f85adef35b560fc95f3f50185a8784b9ff0c"
+    },
+    "linear_num_value_heads": {
+      "file_value": 32,
+      "extracted": 32,
+      "match": true,
+      "source_url": "https://huggingface.co/nvidia/Qwen3.5-4B-Qwen3.8-27B-Draft/tree/a283f85adef35b560fc95f3f50185a8784b9ff0c"
+    },
+    "linear_value_head_dim": {
+      "file_value": 128,
+      "extracted": 128,
+      "match": true,
+      "source_url": "https://huggingface.co/nvidia/Qwen3.5-4B-Qwen3.8-27B-Draft/tree/a283f85adef35b560fc95f3f50185a8784b9ff0c"
+    },
+    "torch_dtype": {
+      "file_value": "bfloat16",
+      "extracted": "bfloat16",
+      "match": true,
+      "source_url": "https://huggingface.co/nvidia/Qwen3.5-4B-Qwen3.8-27B-Draft/tree/a283f85adef35b560fc95f3f50185a8784b9ff0c"
+    },
+    "mamba_ssm_dtype": {
+      "file_value": "float32",
+      "extracted": "float32",
+      "match": true,
+      "source_url": "https://huggingface.co/nvidia/Qwen3.5-4B-Qwen3.8-27B-Draft/tree/a283f85adef35b560fc95f3f50185a8784b9ff0c"
+    },
+    "num_key_value_heads": {
+      "file_value": 4,
+      "extracted": 4,
+      "match": true,
+      "source_url": "https://huggingface.co/nvidia/Qwen3.5-4B-Qwen3.8-27B-Draft/tree/a283f85adef35b560fc95f3f50185a8784b9ff0c"
+    },
+    "head_dim": {
+      "file_value": 256,
+      "extracted": 256,
+      "match": true,
+      "source_url": "https://huggingface.co/nvidia/Qwen3.5-4B-Qwen3.8-27B-Draft/tree/a283f85adef35b560fc95f3f50185a8784b9ff0c"
+    },
+    "max_context": {
+      "file_value": 262144,
+      "extracted": 262144,
+      "match": true,
+      "source_url": "https://huggingface.co/nvidia/Qwen3.5-4B-Qwen3.8-27B-Draft/tree/a283f85adef35b560fc95f3f50185a8784b9ff0c"
+    },
+    "layer_types": {
+      "file_value": [
+        "linear_attention",
+        "linear_attention",
+        "linear_attention",
+        "full_attention",
+        "linear_attention",
+        "linear_attention",
+        "linear_attention",
+        "full_attention",
+        "linear_attention",
+        "linear_attention",
+        "linear_attention",
+        "full_attention",
+        "linear_attention",
+        "linear_attention",
+        "linear_attention",
+        "full_attention",
+        "linear_attention",
+        "linear_attention",
+        "linear_attention",
+        "full_attention",
+        "linear_attention",
+        "linear_attention",
+        "linear_attention",
+        "full_attention",
+        "linear_attention",
+        "linear_attention",
+        "linear_attention",
+        "full_attention",
+        "linear_attention",
+        "linear_attention",
+        "linear_attention",
+        "full_attention"
+      ],
+      "extracted": [
+        "linear_attention",
+        "linear_attention",
+        "linear_attention",
+        "full_attention",
+        "linear_attention",
+        "linear_attention",
+        "linear_attention",
+        "full_attention",
+        "linear_attention",
+        "linear_attention",
+        "linear_attention",
+        "full_attention",
+        "linear_attention",
+        "linear_attention",
+        "linear_attention",
+        "full_attention",
+        "linear_attention",
+        "linear_attention",
+        "linear_attention",
+        "full_attention",
+        "linear_attention",
+        "linear_attention",
+        "linear_attention",
+        "full_attention",
+        "linear_attention",
+        "linear_attention",
+        "linear_attention",
+        "full_attention",
+        "linear_attention",
+        "linear_attention",
+        "linear_attention",
+        "full_attention"
+      ],
+      "match": true,
+      "source_url": "https://huggingface.co/nvidia/Qwen3.5-4B-Qwen3.8-27B-Draft/tree/a283f85adef35b560fc95f3f50185a8784b9ff0c"
+    },
+    "params_total": {
+      "file_value": 4205751296,
+      "extracted": 4205751296,
+      "match": true,
+      "source_url": "https://huggingface.co/nvidia/Qwen3.5-4B-Qwen3.8-27B-Draft/tree/a283f85adef35b560fc95f3f50185a8784b9ff0c"
+    },
+    "params_per_layer": {
+      "file_value": [
+        112923840,
+        112923840,
+        112923840,
+        107484672,
+        112923840,
+        112923840,
+        112923840,
+        107484672,
+        112923840,
+        112923840,
+        112923840,
+        107484672,
+        112923840,
+        112923840,
+        112923840,
+        107484672,
+        112923840,
+        112923840,
+        112923840,
+        107484672,
+        112923840,
+        112923840,
+        112923840,
+        107484672,
+        112923840,
+        112923840,
+        112923840,
+        107484672,
+        112923840,
+        112923840,
+        112923840,
+        107484672
+      ],
+      "extracted": [
+        112923840,
+        112923840,
+        112923840,
+        107484672,
+        112923840,
+        112923840,
+        112923840,
+        107484672,
+        112923840,
+        112923840,
+        112923840,
+        107484672,
+        112923840,
+        112923840,
+        112923840,
+        107484672,
+        112923840,
+        112923840,
+        112923840,
+        107484672,
+        112923840,
+        112923840,
+        112923840,
+        107484672,
+        112923840,
+        112923840,
+        112923840,
+        107484672,
+        112923840,
+        112923840,
+        112923840,
+        107484672
+      ],
+      "match": true,
+      "source_url": "https://huggingface.co/nvidia/Qwen3.5-4B-Qwen3.8-27B-Draft/tree/a283f85adef35b560fc95f3f50185a8784b9ff0c"
+    },
+    "params_embedding": {
+      "file_value": 635699200,
+      "extracted": 635699200,
+      "match": true,
+      "source_url": "https://huggingface.co/nvidia/Qwen3.5-4B-Qwen3.8-27B-Draft/tree/a283f85adef35b560fc95f3f50185a8784b9ff0c"
+    },
+    "params_output": {
+      "file_value": 2560,
+      "extracted": 2560,
+      "match": true,
+      "source_url": "https://huggingface.co/nvidia/Qwen3.5-4B-Qwen3.8-27B-Draft/tree/a283f85adef35b560fc95f3f50185a8784b9ff0c"
+    }
+  },
+  "issues": []
+}
