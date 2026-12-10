@@ -214,6 +214,10 @@ def extract(cfg: dict, headers: list[dict]) -> tuple[dict, dict, list[str]]:
                 "attention_k_eq_v", "num_kv_shared_layers", "mamba_ssm_dtype", "compress_ratios", "kv_source_layer_ids"):
         if tc.get(key) is not None:
             v[key] = tc[key]
+    if tc.get("indexer_head_dim") is not None:  # Qwen4 QSA names the DSA index_head_dim differently
+        v["index_head_dim"] = tc["indexer_head_dim"]
+        if tc.get("indexer_compress_ratio") is not None:
+            v["indexer_compress_ratio"] = tc["indexer_compress_ratio"]
     if "torch_dtype" not in v and tc.get("dtype") is not None:  # transformers >= 4.56 renamed torch_dtype
         v["torch_dtype"] = tc["dtype"]
     if "num_experts_per_tok" not in v and tc.get("top_k_experts"):  # Gemma 4

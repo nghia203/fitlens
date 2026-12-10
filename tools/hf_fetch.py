@@ -345,6 +345,8 @@ def build_profile(repo: str, sha: str, cfg: dict, headers: list[dict], api_total
                      ("torch_dtype", "torch_dtype"), ("tie_word_embeddings", "tie_word_embeddings"),
                      ("kv_lora_rank", "kv_lora_rank"), ("qk_rope_head_dim", "qk_rope_head_dim"),
                      ("index_head_dim", "index_head_dim"), ("compress_ratios", "compress_ratios"),
+                     # Qwen4 QSA indexer (llama.cpp qwen4exp writes indexer_head_dim as its indexer key length).
+                     ("indexer_head_dim", "index_head_dim"), ("indexer_compress_ratio", "indexer_compress_ratio"),
                      # DeepSeek-V4.1: layers owning compressed KV (the rest read the nearest source before them).
                      ("kv_source_layer_ids", "kv_source_layer_ids"),
                      # Gated DeltaNet (linear_attention layers): sizes of the fixed per-sequence recurrent state.

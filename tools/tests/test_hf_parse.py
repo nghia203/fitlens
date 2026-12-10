@@ -33,6 +33,13 @@ class ParseTests(unittest.TestCase):
         self.assertEqual(rec["status"], "provisional")
         self.assertNotIn("sliding_window", rec["fields"])
 
+    def test_qwen4_qsa_indexer_fields(self):
+        cfg = {"model_type": "qwen3", "num_hidden_layers": 2, "hidden_size": 5120, "num_attention_heads": 64,
+               "num_key_value_heads": 8, "head_dim": 128, "max_position_embeddings": 40960,
+               "indexer_head_dim": 128, "indexer_compress_ratio": 4}
+        f = build_profile("x/y", SHA, cfg, [header(8, 128, 5120)], None, SUPPORTED)["fields"]
+        self.assertEqual((f["index_head_dim"]["value"], f["indexer_compress_ratio"]["value"]), (128, 4))
+
     def test_head_dim_measured_not_inferred(self):
         # hidden/heads would give 80; the tensor says 128. The tensor wins.
         cfg = {"model_type": "llama", "num_hidden_layers": 2, "hidden_size": 5120, "num_attention_heads": 64,

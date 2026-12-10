@@ -1,0 +1,100 @@
+{
+  "id": "formula-qwen4-qsa-indexer-llamacpp-f16-262k",
+  "kind": "formula",
+  "status": "candidate",
+  "note": "Hình Qwen/Qwen4-35B-A3B (model_type qwen4_moe_text, llama.cpp arch qwen4exp), cách cấp phát của llama.cpp (llama_memory_hybrid_idx). 40 layer = 10 full_attention (3, 7, ..., 39) + 30 linear_attention (Gated DeltaNet, state cố định, không tính vào kv_cache_bytes). Layer full giữ K/V: 2 x 2 KV head x 256 x 2 byte = 2048 byte/token. Thêm cache indexer QSA chỉ trên layer full: 1 head, chỉ K, cùng kiểu -ctk, mỗi dòng = indexer_head_size x indexer_kpool_row = 128 x 2 (khoá thô | khoá gộp, vì indexer_compress_ratio = 4 > 1) = 256 phần tử = 512 byte. f16, 262144 token, 1 chuỗi: 10 x (2048 + 512) x 262144 = 6710886400 byte. Không có indexer: 5368709120 (thiếu 20%).",
+  "input": {
+    "model": {
+      "attention": "hybrid",
+      "num_hidden_layers": 40,
+      "num_attention_heads": 16,
+      "num_key_value_heads": 2,
+      "head_dim": 256,
+      "index_head_dim": 128,
+      "indexer_compress_ratio": 4,
+      "layer_types": [
+        "linear_attention",
+        "linear_attention",
+        "linear_attention",
+        "full_attention",
+        "linear_attention",
+        "linear_attention",
+        "linear_attention",
+        "full_attention",
+        "linear_attention",
+        "linear_attention",
+        "linear_attention",
+        "full_attention",
+        "linear_attention",
+        "linear_attention",
+        "linear_attention",
+        "full_attention",
+        "linear_attention",
+        "linear_attention",
+        "linear_attention",
+        "full_attention",
+        "linear_attention",
+        "linear_attention",
+        "linear_attention",
+        "full_attention",
+        "linear_attention",
+        "linear_attention",
+        "linear_attention",
+        "full_attention",
+        "linear_attention",
+        "linear_attention",
+        "linear_attention",
+        "full_attention",
+        "linear_attention",
+        "linear_attention",
+        "linear_attention",
+        "full_attention",
+        "linear_attention",
+        "linear_attention",
+        "linear_attention",
+        "full_attention"
+      ],
+      "linear_conv_kernel_dim": 4,
+      "linear_num_key_heads": 16,
+      "linear_key_head_dim": 128,
+      "linear_num_value_heads": 32,
+      "linear_value_head_dim": 128
+    },
+    "kv_dtype": "f16",
+    "context_tokens": 262144,
+    "sequences": 1
+  },
+  "expected": {
+    "metric": "kv_cache_bytes",
+    "value": 6710886400,
+    "unit": "bytes"
+  },
+  "tolerance_pct": 0.01,
+  "sources": [
+    {
+      "url": "https://huggingface.co/Qwen/Qwen4-35B-A3B/blob/c93e56b88723044caa5fb44d752795e41f7a0cc8/config.json",
+      "retrieved_at": "2026-12-10",
+      "excerpt": "\"head_dim\": 256, \"indexer_compress_ratio\": 4, \"indexer_head_dim\": 128, \"indexer_kv_heads\": 1, \"num_hidden_layers\": 40, \"num_key_value_heads\": 2, \"full_attention_interval\": 4"
+    },
+    {
+      "url": "https://github.com/ggml-org/llama.cpp/blob/74e7f44650e264c311e777cd894e24f9847dc050/src/llama-memory-hybrid-idx.cpp",
+      "retrieved_at": "2026-12-10",
+      "excerpt": "std::fill(hparams_idx.n_head_kv_arr..., 1); // (glm5-next: key | gate | pooled, qwen4exp: key | pooled) hparams_idx.n_embd_head_k_full = indexer_head_size * (indexer_kpool > 0 ? indexer_kpool_row : 1); ... new llama_kv_cache(model, no_alloc, hparams_idx, type_k, ...)"
+    },
+    {
+      "url": "https://github.com/ggml-org/llama.cpp/blob/74e7f44650e264c311e777cd894e24f9847dc050/src/models/qwen4exp.cpp",
+      "retrieved_at": "2026-12-10",
+      "excerpt": "hparams.indexer_kpool = r; // compress ratio of the QSA layers ... hparams.indexer_kpool_row = 2; // raw key | pooled key"
+    },
+    {
+      "url": "https://github.com/ggml-org/llama.cpp/blob/1579b02545274244eb159d204218d8dfab37baf0/src/llama-model.cpp",
+      "retrieved_at": "2026-12-10",
+      "excerpt": "if (arch == LLM_ARCH_QWEN4EXP && hparams.indexer_head_size > 0) { // QSA runs on the dense-attention layers only filter_idx = [&](uint32_t il) { return il < hparams.n_layer() && !hparams.is_recr(il); }; }"
+    },
+    {
+      "url": "https://github.com/ggml-org/llama.cpp/blob/74e7f44650e264c311e777cd894e24f9847dc050/conversion/qwen4exp.py",
+      "retrieved_at": "2026-12-10",
+      "excerpt": "self.gguf_writer.add_indexer_key_length(hp[\"indexer_head_dim\"]) ... ratio = hp[\"indexer_compress_ratio\"] ... [0 if layer_types[i] == \"linear_attention\" else ratio for i in range(n_layer)]"
+    }
+  ]
+}
