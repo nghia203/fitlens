@@ -540,9 +540,9 @@ def profile(repo: str) -> dict:
         shards = sorted(set(index["weight_map"].values()))
     headers = [safetensors_header(f"{HUB}/{repo}/resolve/{sha}/{s}") for s in shards]
     st = info.get("safetensors") or {}
-    # Hub "total" counts NVFP4 bytes once while its per-dtype "parameters" count them twice; compare with the latter.
-    quant = (cfg.get("quantization_config") or text_config(cfg).get("quantization_config") or {}).get("quant_method")
-    api_total = sum(st["parameters"].values()) if quant == "modelopt" and st.get("parameters") else st.get("total")
+    # Compare with the Hub's per-dtype "parameters", not its "total": "total" counts NVFP4 bytes once (per-dtype counts
+    # them twice, like the headers) and is sometimes plain wrong (Qwen/WebWorld-32B: total 676864, BF16 32762123264).
+    api_total = sum((st.get("parameters") or {}).values()) or st.get("total")
     supported = load_json(ROOT / "engine" / "supported.json")
     return build_profile(repo, sha, cfg, headers, api_total, supported)
 

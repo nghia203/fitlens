@@ -1,7 +1,7 @@
 {
   "id": "Qwen/WebWorld-32B",
   "revision": "e7fceedc8713450842f9bc9b122c1759c40bcc5b",
-  "status": "candidate",
+  "status": "verified",
   "engine_supported": true,
   "architecture": {
     "model_type": "qwen3",
@@ -14,111 +14,129 @@
     "num_hidden_layers": {
       "value": 64,
       "method": "file_metadata",
-      "status": "candidate",
+      "status": "verified",
       "sources": [
         {
           "url": "https://huggingface.co/Qwen/WebWorld-32B/blob/e7fceedc8713450842f9bc9b122c1759c40bcc5b/config.json",
-          "retrieved_at": "2026-12-08",
+          "retrieved_at": "2026-12-10",
           "excerpt": "num_hidden_layers: 64"
         }
-      ]
+      ],
+      "verified_by": "verify_hf",
+      "verified_at": "2026-12-10"
     },
     "hidden_size": {
       "value": 5120,
       "method": "file_metadata",
-      "status": "candidate",
+      "status": "verified",
       "sources": [
         {
           "url": "https://huggingface.co/Qwen/WebWorld-32B/blob/e7fceedc8713450842f9bc9b122c1759c40bcc5b/config.json",
-          "retrieved_at": "2026-12-08",
+          "retrieved_at": "2026-12-10",
           "excerpt": "hidden_size: 5120"
         }
-      ]
+      ],
+      "verified_by": "verify_hf",
+      "verified_at": "2026-12-10"
     },
     "num_attention_heads": {
       "value": 64,
       "method": "file_metadata",
-      "status": "candidate",
+      "status": "verified",
       "sources": [
         {
           "url": "https://huggingface.co/Qwen/WebWorld-32B/blob/e7fceedc8713450842f9bc9b122c1759c40bcc5b/config.json",
-          "retrieved_at": "2026-12-08",
+          "retrieved_at": "2026-12-10",
           "excerpt": "num_attention_heads: 64"
         }
-      ]
+      ],
+      "verified_by": "verify_hf",
+      "verified_at": "2026-12-10"
     },
     "vocab_size": {
       "value": 151936,
       "method": "file_metadata",
-      "status": "candidate",
+      "status": "verified",
       "sources": [
         {
           "url": "https://huggingface.co/Qwen/WebWorld-32B/blob/e7fceedc8713450842f9bc9b122c1759c40bcc5b/config.json",
-          "retrieved_at": "2026-12-08",
+          "retrieved_at": "2026-12-10",
           "excerpt": "vocab_size: 151936"
         }
-      ]
+      ],
+      "verified_by": "verify_hf",
+      "verified_at": "2026-12-10"
     },
     "torch_dtype": {
       "value": "bfloat16",
       "method": "file_metadata",
-      "status": "candidate",
+      "status": "verified",
       "sources": [
         {
           "url": "https://huggingface.co/Qwen/WebWorld-32B/blob/e7fceedc8713450842f9bc9b122c1759c40bcc5b/config.json",
-          "retrieved_at": "2026-12-08",
+          "retrieved_at": "2026-12-10",
           "excerpt": "torch_dtype: bfloat16"
         }
-      ]
+      ],
+      "verified_by": "verify_hf",
+      "verified_at": "2026-12-10"
     },
     "tie_word_embeddings": {
       "value": false,
       "method": "file_metadata",
-      "status": "candidate",
+      "status": "verified",
       "sources": [
         {
           "url": "https://huggingface.co/Qwen/WebWorld-32B/blob/e7fceedc8713450842f9bc9b122c1759c40bcc5b/config.json",
-          "retrieved_at": "2026-12-08",
+          "retrieved_at": "2026-12-10",
           "excerpt": "tie_word_embeddings: False"
         }
-      ]
+      ],
+      "verified_by": "verify_hf",
+      "verified_at": "2026-12-10"
     },
     "num_key_value_heads": {
       "value": 8,
       "method": "file_metadata",
-      "status": "candidate",
+      "status": "verified",
       "sources": [
         {
           "url": "https://huggingface.co/Qwen/WebWorld-32B/blob/e7fceedc8713450842f9bc9b122c1759c40bcc5b/config.json",
-          "retrieved_at": "2026-12-08",
+          "retrieved_at": "2026-12-10",
           "excerpt": "num_key_value_heads: 8"
         }
-      ]
+      ],
+      "verified_by": "verify_hf",
+      "verified_at": "2026-12-10"
     },
     "head_dim": {
       "value": 128,
       "method": "file_metadata",
-      "status": "candidate",
+      "status": "verified",
       "sources": [
         {
           "url": "https://huggingface.co/Qwen/WebWorld-32B/blob/e7fceedc8713450842f9bc9b122c1759c40bcc5b/config.json",
-          "retrieved_at": "2026-12-08",
+          "retrieved_at": "2026-12-10",
           "excerpt": "head_dim: 128"
         }
-      ]
+      ],
+      "verified_by": "verify_hf",
+      "verified_at": "2026-12-10"
     },
     "max_context": {
       "value": 40960,
       "method": "file_metadata",
-      "status": "candidate",
+      "status": "verified",
       "sources": [
         {
           "url": "https://huggingface.co/Qwen/WebWorld-32B/blob/e7fceedc8713450842f9bc9b122c1759c40bcc5b/config.json",
-          "retrieved_at": "2026-12-08",
+          "retrieved_at": "2026-12-10",
           "excerpt": "max_position_embeddings: 40960"
         }
       ],
-      "unit": "tokens"
+      "unit": "tokens",
+      "verified_by": "verify_hf",
+      "verified_at": "2026-12-10"
     },
     "layer_types": {
       "value": [
@@ -188,25 +206,29 @@
         "full_attention"
       ],
       "method": "file_metadata",
-      "status": "candidate",
+      "status": "verified",
       "sources": [
         {
           "url": "https://huggingface.co/Qwen/WebWorld-32B/blob/e7fceedc8713450842f9bc9b122c1759c40bcc5b/config.json",
-          "retrieved_at": "2026-12-08"
+          "retrieved_at": "2026-12-10"
         }
-      ]
+      ],
+      "verified_by": "verify_hf",
+      "verified_at": "2026-12-10"
     },
     "params_total": {
       "value": 32762123264,
       "method": "file_metadata",
-      "status": "candidate",
+      "status": "verified",
       "sources": [
         {
           "url": "https://huggingface.co/Qwen/WebWorld-32B/tree/e7fceedc8713450842f9bc9b122c1759c40bcc5b",
-          "retrieved_at": "2026-12-08"
+          "retrieved_at": "2026-12-10"
         }
       ],
-      "note": "Parameters by storage dtype (MXFP4 *_blocks and ModelOpt NVFP4 U8 *.weight count 2 per byte, AWQ I32 *.qweight 32/bits per element; quantization scales and zero points excluded): {'BF16': 32762123264}"
+      "note": "Parameters by storage dtype (MXFP4 *_blocks and ModelOpt NVFP4 U8 *.weight count 2 per byte, AWQ I32 *.qweight 32/bits per element; quantization scales and zero points excluded): {'BF16': 32762123264}",
+      "verified_by": "verify_hf",
+      "verified_at": "2026-12-10"
     },
     "params_per_layer": {
       "value": [
@@ -276,44 +298,50 @@
         487598336
       ],
       "method": "file_metadata",
-      "status": "candidate",
+      "status": "verified",
       "sources": [
         {
           "url": "https://huggingface.co/Qwen/WebWorld-32B/tree/e7fceedc8713450842f9bc9b122c1759c40bcc5b",
-          "retrieved_at": "2026-12-08"
+          "retrieved_at": "2026-12-10"
         }
       ],
       "unit": "params",
-      "note": "Sum of tensors named *layers.N.* per N (vision and mtp.* excluded). llama.cpp placement: embedding on CPU, layers.N on layer N's device, final norm + lm_head on the output layer's device."
+      "note": "Sum of tensors named *layers.N.* per N (vision, mtp.* and lazily read Engram tables excluded). llama.cpp placement: embedding on CPU, layers.N on layer N's device, final norm + lm_head on the output layer's device.",
+      "verified_by": "verify_hf",
+      "verified_at": "2026-12-10"
     },
     "params_embedding": {
       "value": 777912320,
       "method": "file_metadata",
-      "status": "candidate",
+      "status": "verified",
       "sources": [
         {
           "url": "https://huggingface.co/Qwen/WebWorld-32B/tree/e7fceedc8713450842f9bc9b122c1759c40bcc5b",
-          "retrieved_at": "2026-12-08"
+          "retrieved_at": "2026-12-10"
         }
       ],
       "unit": "params",
-      "note": "Tensor *embed_tokens.weight."
+      "note": "Tensor *embed_tokens.weight (embed.weight in DeepSeek-V4).",
+      "verified_by": "verify_hf",
+      "verified_at": "2026-12-10"
     },
     "params_output": {
       "value": 777917440,
       "method": "file_metadata",
-      "status": "candidate",
+      "status": "verified",
       "sources": [
         {
           "url": "https://huggingface.co/Qwen/WebWorld-32B/tree/e7fceedc8713450842f9bc9b122c1759c40bcc5b",
-          "retrieved_at": "2026-12-08"
+          "retrieved_at": "2026-12-10"
         }
       ],
       "unit": "params",
-      "note": "Final norm.weight + lm_head.weight (no lm_head when tied)."
+      "note": "Final norm.weight + lm_head.weight (head.weight in DeepSeek-V4; no lm_head when tied).",
+      "verified_by": "verify_hf",
+      "verified_at": "2026-12-10"
     }
   },
   "notes": [
-    "BLOCKER: header params 32762123264 vs Hub API 676864 differ by 4840181.54%"
+    "Hub API parameter count agrees within 0.000%."
   ]
 }

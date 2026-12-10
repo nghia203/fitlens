@@ -23,3 +23,7 @@ Số tham số đọc từ header safetensors (32 762 123 264) là đúng cho mo
 
 - Chờ Hub tính lại `total` rồi chạy lại `hf_fetch.py profile Qwen/WebWorld-32B --write`, hoặc
 - người duyệt quyết định có cho `hf_fetch.py` so với tổng `parameters` theo dtype khi `total` không khớp với tổng đó hay không (thay đổi tool, ngoài phạm vi curator).
+
+## Đã xử lý (2026-12-10)
+
+`hf_fetch.py` giờ so header với tổng `parameters` theo dtype của Hub thay vì `total`. Trên mọi model không deprecated, chỉ WebWorld-32B đổi kết quả; NVFP4 vốn đã dùng tổng này, Nemotron-3-Super lệch 20 992 tham số (< 1%). Profile lại cùng revision, `tools/verify_hf.py`: `agree`, `tools/promote.py --by verify_hf`: `verified`.
