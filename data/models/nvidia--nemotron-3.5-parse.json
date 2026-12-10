@@ -1,0 +1,140 @@
+{
+  "id": "nvidia/Nemotron-3.5-Parse",
+  "revision": "b2df0e5fcedd292f502e92255d5d3db5b8070685",
+  "status": "candidate",
+  "engine_supported": true,
+  "architecture": {
+    "model_type": "nemotron_parse",
+    "architectures": [
+      "RadioMBartPrefixForCausalLM"
+    ],
+    "attention": "gqa"
+  },
+  "fields": {
+    "num_hidden_layers": {
+      "value": 10,
+      "method": "file_metadata",
+      "status": "candidate",
+      "sources": [
+        {
+          "url": "https://huggingface.co/nvidia/Nemotron-3.5-Parse/blob/b2df0e5fcedd292f502e92255d5d3db5b8070685/config.json",
+          "retrieved_at": "2026-12-10",
+          "excerpt": "num_hidden_layers: 10"
+        }
+      ]
+    },
+    "hidden_size": {
+      "value": 1024,
+      "method": "file_metadata",
+      "status": "candidate",
+      "sources": [
+        {
+          "url": "https://huggingface.co/nvidia/Nemotron-3.5-Parse/blob/b2df0e5fcedd292f502e92255d5d3db5b8070685/config.json",
+          "retrieved_at": "2026-12-10",
+          "excerpt": "hidden_size: 1024"
+        }
+      ]
+    },
+    "num_attention_heads": {
+      "value": 16,
+      "method": "file_metadata",
+      "status": "candidate",
+      "sources": [
+        {
+          "url": "https://huggingface.co/nvidia/Nemotron-3.5-Parse/blob/b2df0e5fcedd292f502e92255d5d3db5b8070685/config.json",
+          "retrieved_at": "2026-12-10",
+          "excerpt": "num_attention_heads: 16"
+        }
+      ]
+    },
+    "vocab_size": {
+      "value": 72512,
+      "method": "file_metadata",
+      "status": "candidate",
+      "sources": [
+        {
+          "url": "https://huggingface.co/nvidia/Nemotron-3.5-Parse/blob/b2df0e5fcedd292f502e92255d5d3db5b8070685/config.json",
+          "retrieved_at": "2026-12-10",
+          "excerpt": "vocab_size: 72512"
+        }
+      ]
+    },
+    "torch_dtype": {
+      "value": "bfloat16",
+      "method": "file_metadata",
+      "status": "candidate",
+      "sources": [
+        {
+          "url": "https://huggingface.co/nvidia/Nemotron-3.5-Parse/blob/b2df0e5fcedd292f502e92255d5d3db5b8070685/config.json",
+          "retrieved_at": "2026-12-10",
+          "excerpt": "torch_dtype: bfloat16"
+        }
+      ]
+    },
+    "tie_word_embeddings": {
+      "value": true,
+      "method": "file_metadata",
+      "status": "candidate",
+      "sources": [
+        {
+          "url": "https://huggingface.co/nvidia/Nemotron-3.5-Parse/blob/b2df0e5fcedd292f502e92255d5d3db5b8070685/config.json",
+          "retrieved_at": "2026-12-10",
+          "excerpt": "tie_word_embeddings: True"
+        }
+      ]
+    },
+    "num_key_value_heads": {
+      "value": 8,
+      "method": "file_metadata",
+      "status": "candidate",
+      "sources": [
+        {
+          "url": "https://huggingface.co/nvidia/Nemotron-3.5-Parse/blob/b2df0e5fcedd292f502e92255d5d3db5b8070685/config.json",
+          "retrieved_at": "2026-12-10",
+          "excerpt": "num_key_value_heads: 8"
+        }
+      ]
+    },
+    "head_dim": {
+      "value": 64,
+      "method": "file_metadata",
+      "status": "candidate",
+      "sources": [
+        {
+          "url": "https://huggingface.co/nvidia/Nemotron-3.5-Parse/tree/b2df0e5fcedd292f502e92255d5d3db5b8070685",
+          "retrieved_at": "2026-12-10"
+        }
+      ],
+      "note": "Measured from layers.0 k_proj (rows / n_kv) or fused qkv_proj (rows / (n_heads + 2 n_kv)) shape in the safetensors header."
+    },
+    "max_context": {
+      "value": 16384,
+      "method": "file_metadata",
+      "status": "candidate",
+      "sources": [
+        {
+          "url": "https://huggingface.co/nvidia/Nemotron-3.5-Parse/blob/b2df0e5fcedd292f502e92255d5d3db5b8070685/config.json",
+          "retrieved_at": "2026-12-10",
+          "excerpt": "max_position_embeddings: 16384"
+        }
+      ],
+      "unit": "tokens"
+    },
+    "params_total": {
+      "value": 720126456,
+      "method": "file_metadata",
+      "status": "candidate",
+      "sources": [
+        {
+          "url": "https://huggingface.co/nvidia/Nemotron-3.5-Parse/tree/b2df0e5fcedd292f502e92255d5d3db5b8070685",
+          "retrieved_at": "2026-12-10"
+        }
+      ],
+      "note": "Parameters by storage dtype (MXFP4 *_blocks and ModelOpt NVFP4 U8 *.weight count 2 per byte, AWQ I32 *.qweight 32/bits per element; quantization scales and zero points excluded): {'BF16': 89325952, 'I64': 2, 'F32': 630800502}"
+    }
+  },
+  "notes": [
+    "No per-layer params (per-device weights unavailable): tensor candidate_selector.hidden_projection.weight is not a layer, embedding or output tensor",
+    "BLOCKER: header params 720126456 vs Hub API 630800504 differ by 14.16%"
+  ]
+}

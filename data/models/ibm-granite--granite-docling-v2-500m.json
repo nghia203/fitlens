@@ -1,0 +1,188 @@
+{
+  "id": "ibm-granite/granite-docling-v2-500m",
+  "revision": "5c755096c2bda47ca448794fb842f758dd959a58",
+  "status": "verified",
+  "engine_supported": true,
+  "architecture": {
+    "model_type": "granite_docling_text",
+    "architectures": [
+      "GraniteDoclingForConditionalGeneration"
+    ],
+    "attention": "gqa"
+  },
+  "fields": {
+    "num_hidden_layers": {
+      "value": 28,
+      "method": "file_metadata",
+      "status": "verified",
+      "sources": [
+        {
+          "url": "https://huggingface.co/ibm-granite/granite-docling-v2-500m/blob/5c755096c2bda47ca448794fb842f758dd959a58/config.json",
+          "retrieved_at": "2026-12-10",
+          "excerpt": "num_hidden_layers: 28"
+        }
+      ],
+      "verified_by": "verify_hf",
+      "verified_at": "2026-12-10"
+    },
+    "hidden_size": {
+      "value": 1024,
+      "method": "file_metadata",
+      "status": "verified",
+      "sources": [
+        {
+          "url": "https://huggingface.co/ibm-granite/granite-docling-v2-500m/blob/5c755096c2bda47ca448794fb842f758dd959a58/config.json",
+          "retrieved_at": "2026-12-10",
+          "excerpt": "hidden_size: 1024"
+        }
+      ],
+      "verified_by": "verify_hf",
+      "verified_at": "2026-12-10"
+    },
+    "num_attention_heads": {
+      "value": 16,
+      "method": "file_metadata",
+      "status": "verified",
+      "sources": [
+        {
+          "url": "https://huggingface.co/ibm-granite/granite-docling-v2-500m/blob/5c755096c2bda47ca448794fb842f758dd959a58/config.json",
+          "retrieved_at": "2026-12-10",
+          "excerpt": "num_attention_heads: 16"
+        }
+      ],
+      "verified_by": "verify_hf",
+      "verified_at": "2026-12-10"
+    },
+    "vocab_size": {
+      "value": 133800,
+      "method": "file_metadata",
+      "status": "verified",
+      "sources": [
+        {
+          "url": "https://huggingface.co/ibm-granite/granite-docling-v2-500m/blob/5c755096c2bda47ca448794fb842f758dd959a58/config.json",
+          "retrieved_at": "2026-12-10",
+          "excerpt": "vocab_size: 133800"
+        }
+      ],
+      "verified_by": "verify_hf",
+      "verified_at": "2026-12-10"
+    },
+    "tie_word_embeddings": {
+      "value": true,
+      "method": "file_metadata",
+      "status": "verified",
+      "sources": [
+        {
+          "url": "https://huggingface.co/ibm-granite/granite-docling-v2-500m/blob/5c755096c2bda47ca448794fb842f758dd959a58/config.json",
+          "retrieved_at": "2026-12-10",
+          "excerpt": "tie_word_embeddings: True"
+        }
+      ],
+      "verified_by": "verify_hf",
+      "verified_at": "2026-12-10"
+    },
+    "torch_dtype": {
+      "value": "bfloat16",
+      "method": "file_metadata",
+      "status": "verified",
+      "sources": [
+        {
+          "url": "https://huggingface.co/ibm-granite/granite-docling-v2-500m/blob/5c755096c2bda47ca448794fb842f758dd959a58/config.json",
+          "retrieved_at": "2026-12-10",
+          "excerpt": "dtype: bfloat16"
+        }
+      ],
+      "verified_by": "verify_hf",
+      "verified_at": "2026-12-10"
+    },
+    "num_key_value_heads": {
+      "value": 4,
+      "method": "file_metadata",
+      "status": "verified",
+      "sources": [
+        {
+          "url": "https://huggingface.co/ibm-granite/granite-docling-v2-500m/blob/5c755096c2bda47ca448794fb842f758dd959a58/config.json",
+          "retrieved_at": "2026-12-10",
+          "excerpt": "num_key_value_heads: 4"
+        }
+      ],
+      "verified_by": "verify_hf",
+      "verified_at": "2026-12-10"
+    },
+    "head_dim": {
+      "value": 64,
+      "method": "file_metadata",
+      "status": "verified",
+      "sources": [
+        {
+          "url": "https://huggingface.co/ibm-granite/granite-docling-v2-500m/tree/5c755096c2bda47ca448794fb842f758dd959a58",
+          "retrieved_at": "2026-12-10"
+        }
+      ],
+      "note": "Measured from layers.0 k_proj (rows / n_kv) or fused qkv_proj (rows / (n_heads + 2 n_kv)) shape in the safetensors header.",
+      "verified_by": "verify_hf",
+      "verified_at": "2026-12-10"
+    },
+    "max_context": {
+      "value": 32768,
+      "method": "file_metadata",
+      "status": "verified",
+      "sources": [
+        {
+          "url": "https://huggingface.co/ibm-granite/granite-docling-v2-500m/blob/5c755096c2bda47ca448794fb842f758dd959a58/config.json",
+          "retrieved_at": "2026-12-10",
+          "excerpt": "max_position_embeddings: 32768"
+        }
+      ],
+      "unit": "tokens",
+      "verified_by": "verify_hf",
+      "verified_at": "2026-12-10"
+    },
+    "params_total": {
+      "value": 576574722,
+      "method": "file_metadata",
+      "status": "verified",
+      "sources": [
+        {
+          "url": "https://huggingface.co/ibm-granite/granite-docling-v2-500m/tree/5c755096c2bda47ca448794fb842f758dd959a58",
+          "retrieved_at": "2026-12-10"
+        }
+      ],
+      "note": "Parameters by storage dtype (MXFP4 *_blocks and ModelOpt NVFP4 U8 *.weight count 2 per byte, AWQ I32 *.qweight 32/bits per element; quantization scales and zero points excluded): {'BF16': 576574722} Multimodal repo: includes non-language towers (e.g. vision encoder, projector), which are loaded too.",
+      "verified_by": "verify_hf",
+      "verified_at": "2026-12-10"
+    },
+    "params_language": {
+      "value": 386731522,
+      "method": "file_metadata",
+      "status": "verified",
+      "sources": [
+        {
+          "url": "https://huggingface.co/ibm-granite/granite-docling-v2-500m/tree/5c755096c2bda47ca448794fb842f758dd959a58",
+          "retrieved_at": "2026-12-10"
+        }
+      ],
+      "note": "params_total minus vision-tower tensors (156797696), MTP-head tensors mtp.* (33045504): the weights llama.cpp loads for the language model.",
+      "verified_by": "verify_hf",
+      "verified_at": "2026-12-10"
+    },
+    "params_mtp": {
+      "value": 33045504,
+      "method": "file_metadata",
+      "status": "verified",
+      "sources": [
+        {
+          "url": "https://huggingface.co/ibm-granite/granite-docling-v2-500m/tree/5c755096c2bda47ca448794fb842f758dd959a58",
+          "retrieved_at": "2026-12-10"
+        }
+      ],
+      "note": "MTP head tensors (mtp.*); recent GGUF conversions include them.",
+      "verified_by": "verify_hf",
+      "verified_at": "2026-12-10"
+    }
+  },
+  "notes": [
+    "No per-layer params (per-device weights unavailable): tensor model.density_router.att.bias is not a layer, embedding or output tensor",
+    "Hub API parameter count agrees within 0.000%."
+  ]
+}
