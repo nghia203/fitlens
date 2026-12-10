@@ -1,0 +1,276 @@
+{
+  "id": "google/diffusiongemma-26B-A4B-it",
+  "revision": "cd40195554d3cfcb56f34b9adfb66efc790ed5b6",
+  "status": "candidate",
+  "engine_supported": false,
+  "architecture": {
+    "model_type": "diffusion_gemma_text",
+    "architectures": [
+      "DiffusionGemmaForBlockDiffusion"
+    ],
+    "attention": "hybrid"
+  },
+  "fields": {
+    "num_hidden_layers": {
+      "value": 30,
+      "method": "file_metadata",
+      "status": "candidate",
+      "sources": [
+        {
+          "url": "https://huggingface.co/google/diffusiongemma-26B-A4B-it/blob/cd40195554d3cfcb56f34b9adfb66efc790ed5b6/config.json",
+          "retrieved_at": "2026-12-10",
+          "excerpt": "num_hidden_layers: 30"
+        }
+      ]
+    },
+    "hidden_size": {
+      "value": 2816,
+      "method": "file_metadata",
+      "status": "candidate",
+      "sources": [
+        {
+          "url": "https://huggingface.co/google/diffusiongemma-26B-A4B-it/blob/cd40195554d3cfcb56f34b9adfb66efc790ed5b6/config.json",
+          "retrieved_at": "2026-12-10",
+          "excerpt": "hidden_size: 2816"
+        }
+      ]
+    },
+    "num_attention_heads": {
+      "value": 16,
+      "method": "file_metadata",
+      "status": "candidate",
+      "sources": [
+        {
+          "url": "https://huggingface.co/google/diffusiongemma-26B-A4B-it/blob/cd40195554d3cfcb56f34b9adfb66efc790ed5b6/config.json",
+          "retrieved_at": "2026-12-10",
+          "excerpt": "num_attention_heads: 16"
+        }
+      ]
+    },
+    "vocab_size": {
+      "value": 262144,
+      "method": "file_metadata",
+      "status": "candidate",
+      "sources": [
+        {
+          "url": "https://huggingface.co/google/diffusiongemma-26B-A4B-it/blob/cd40195554d3cfcb56f34b9adfb66efc790ed5b6/config.json",
+          "retrieved_at": "2026-12-10",
+          "excerpt": "vocab_size: 262144"
+        }
+      ]
+    },
+    "tie_word_embeddings": {
+      "value": true,
+      "method": "file_metadata",
+      "status": "candidate",
+      "sources": [
+        {
+          "url": "https://huggingface.co/google/diffusiongemma-26B-A4B-it/blob/cd40195554d3cfcb56f34b9adfb66efc790ed5b6/config.json",
+          "retrieved_at": "2026-12-10",
+          "excerpt": "tie_word_embeddings: True"
+        }
+      ]
+    },
+    "global_head_dim": {
+      "value": 512,
+      "method": "file_metadata",
+      "status": "candidate",
+      "sources": [
+        {
+          "url": "https://huggingface.co/google/diffusiongemma-26B-A4B-it/blob/cd40195554d3cfcb56f34b9adfb66efc790ed5b6/config.json",
+          "retrieved_at": "2026-12-10",
+          "excerpt": "global_head_dim: 512"
+        }
+      ]
+    },
+    "num_global_key_value_heads": {
+      "value": 2,
+      "method": "file_metadata",
+      "status": "candidate",
+      "sources": [
+        {
+          "url": "https://huggingface.co/google/diffusiongemma-26B-A4B-it/blob/cd40195554d3cfcb56f34b9adfb66efc790ed5b6/config.json",
+          "retrieved_at": "2026-12-10",
+          "excerpt": "num_global_key_value_heads: 2"
+        }
+      ]
+    },
+    "torch_dtype": {
+      "value": "bfloat16",
+      "method": "file_metadata",
+      "status": "candidate",
+      "sources": [
+        {
+          "url": "https://huggingface.co/google/diffusiongemma-26B-A4B-it/blob/cd40195554d3cfcb56f34b9adfb66efc790ed5b6/config.json",
+          "retrieved_at": "2026-12-10",
+          "excerpt": "dtype: bfloat16"
+        }
+      ]
+    },
+    "num_key_value_heads": {
+      "value": 8,
+      "method": "file_metadata",
+      "status": "candidate",
+      "sources": [
+        {
+          "url": "https://huggingface.co/google/diffusiongemma-26B-A4B-it/blob/cd40195554d3cfcb56f34b9adfb66efc790ed5b6/config.json",
+          "retrieved_at": "2026-12-10",
+          "excerpt": "num_key_value_heads: 8"
+        }
+      ]
+    },
+    "head_dim": {
+      "value": 256,
+      "method": "file_metadata",
+      "status": "candidate",
+      "sources": [
+        {
+          "url": "https://huggingface.co/google/diffusiongemma-26B-A4B-it/blob/cd40195554d3cfcb56f34b9adfb66efc790ed5b6/config.json",
+          "retrieved_at": "2026-12-10",
+          "excerpt": "head_dim: 256"
+        }
+      ]
+    },
+    "max_context": {
+      "value": 262144,
+      "method": "file_metadata",
+      "status": "candidate",
+      "sources": [
+        {
+          "url": "https://huggingface.co/google/diffusiongemma-26B-A4B-it/blob/cd40195554d3cfcb56f34b9adfb66efc790ed5b6/config.json",
+          "retrieved_at": "2026-12-10",
+          "excerpt": "max_position_embeddings: 262144"
+        }
+      ],
+      "unit": "tokens"
+    },
+    "layer_types": {
+      "value": [
+        "sliding_attention",
+        "sliding_attention",
+        "sliding_attention",
+        "sliding_attention",
+        "sliding_attention",
+        "full_attention",
+        "sliding_attention",
+        "sliding_attention",
+        "sliding_attention",
+        "sliding_attention",
+        "sliding_attention",
+        "full_attention",
+        "sliding_attention",
+        "sliding_attention",
+        "sliding_attention",
+        "sliding_attention",
+        "sliding_attention",
+        "full_attention",
+        "sliding_attention",
+        "sliding_attention",
+        "sliding_attention",
+        "sliding_attention",
+        "sliding_attention",
+        "full_attention",
+        "sliding_attention",
+        "sliding_attention",
+        "sliding_attention",
+        "sliding_attention",
+        "sliding_attention",
+        "full_attention"
+      ],
+      "method": "file_metadata",
+      "status": "candidate",
+      "sources": [
+        {
+          "url": "https://huggingface.co/google/diffusiongemma-26B-A4B-it/blob/cd40195554d3cfcb56f34b9adfb66efc790ed5b6/config.json",
+          "retrieved_at": "2026-12-10"
+        }
+      ]
+    },
+    "sliding_window": {
+      "value": 1024,
+      "method": "file_metadata",
+      "status": "candidate",
+      "sources": [
+        {
+          "url": "https://huggingface.co/google/diffusiongemma-26B-A4B-it/blob/cd40195554d3cfcb56f34b9adfb66efc790ed5b6/config.json",
+          "retrieved_at": "2026-12-10"
+        }
+      ],
+      "unit": "tokens"
+    },
+    "num_experts": {
+      "value": 128,
+      "method": "file_metadata",
+      "status": "candidate",
+      "sources": [
+        {
+          "url": "https://huggingface.co/google/diffusiongemma-26B-A4B-it/blob/cd40195554d3cfcb56f34b9adfb66efc790ed5b6/config.json",
+          "retrieved_at": "2026-12-10",
+          "excerpt": "num_experts: 128"
+        }
+      ]
+    },
+    "num_experts_per_tok": {
+      "value": 8,
+      "method": "file_metadata",
+      "status": "candidate",
+      "sources": [
+        {
+          "url": "https://huggingface.co/google/diffusiongemma-26B-A4B-it/blob/cd40195554d3cfcb56f34b9adfb66efc790ed5b6/config.json",
+          "retrieved_at": "2026-12-10",
+          "excerpt": "top_k_experts: 8"
+        }
+      ]
+    },
+    "params_total": {
+      "value": 25823781228,
+      "method": "file_metadata",
+      "status": "candidate",
+      "sources": [
+        {
+          "url": "https://huggingface.co/google/diffusiongemma-26B-A4B-it/tree/cd40195554d3cfcb56f34b9adfb66efc790ed5b6",
+          "retrieved_at": "2026-12-10"
+        }
+      ],
+      "note": "Parameters by storage dtype (MXFP4 *_blocks and ModelOpt NVFP4 U8 *.weight count 2 per byte, AWQ I32 *.qweight 32/bits per element; quantization scales and zero points excluded): {'BF16': 25823781228} Multimodal repo: includes non-language towers (e.g. vision encoder, projector), which are loaded too."
+    },
+    "params_language": {
+      "value": 25250986812,
+      "method": "file_metadata",
+      "status": "candidate",
+      "sources": [
+        {
+          "url": "https://huggingface.co/google/diffusiongemma-26B-A4B-it/tree/cd40195554d3cfcb56f34b9adfb66efc790ed5b6",
+          "retrieved_at": "2026-12-10"
+        }
+      ],
+      "note": "params_total minus vision-tower tensors (572794416), MTP-head tensors mtp.* (0): the weights llama.cpp loads for the language model."
+    },
+    "params_active": {
+      "value": 4413170028,
+      "method": "derived",
+      "status": "candidate",
+      "sources": [
+        {
+          "url": "https://huggingface.co/google/diffusiongemma-26B-A4B-it/tree/cd40195554d3cfcb56f34b9adfb66efc790ed5b6",
+          "retrieved_at": "2026-12-10"
+        }
+      ],
+      "note": "params_total - routed + routed * k / E, with routed-expert elements=22837985280 (tensors named *.experts.*), k=8, E=128.",
+      "derived_from": {
+        "formula": "params_total - routed_expert_params * (1 - num_experts_per_tok / num_experts)",
+        "inputs": [
+          "params_total",
+          "num_experts",
+          "num_experts_per_tok"
+        ]
+      }
+    }
+  },
+  "notes": [
+    "No per-layer params (per-device weights unavailable): tensor model.decoder.norm.weight is not a layer, embedding or output tensor",
+    "Hub API parameter count agrees within 0.000%.",
+    "Non-standard attention (hybrid) on a model_type without a golden case: needs engine-engineer.",
+    "BLOCKER: engine does not support attention=hybrid for model_type=diffusion_gemma_text"
+  ]
+}
