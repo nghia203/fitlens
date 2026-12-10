@@ -1,0 +1,63 @@
+{
+  "record": "data/models/allenai--molmopoint-gui-8b.json",
+  "verifier": "tools/verify_hf.py",
+  "date": "2026-12-10",
+  "verdict": "agree",
+  "fields": {
+    "num_hidden_layers": {
+      "file_value": 36,
+      "extracted": 36,
+      "match": true,
+      "source_url": "https://huggingface.co/allenai/MolmoPoint-GUI-8B/tree/fcf660bd99273948b6c612291a3c72187f112ec7"
+    },
+    "hidden_size": {
+      "file_value": 4096,
+      "extracted": 4096,
+      "match": true,
+      "source_url": "https://huggingface.co/allenai/MolmoPoint-GUI-8B/tree/fcf660bd99273948b6c612291a3c72187f112ec7"
+    },
+    "num_attention_heads": {
+      "file_value": 32,
+      "extracted": 32,
+      "match": true,
+      "source_url": "https://huggingface.co/allenai/MolmoPoint-GUI-8B/tree/fcf660bd99273948b6c612291a3c72187f112ec7"
+    },
+    "vocab_size": {
+      "file_value": 151936,
+      "extracted": 151936,
+      "match": true,
+      "source_url": "https://huggingface.co/allenai/MolmoPoint-GUI-8B/tree/fcf660bd99273948b6c612291a3c72187f112ec7"
+    },
+    "tie_word_embeddings": {
+      "file_value": false,
+      "extracted": false,
+      "match": true,
+      "source_url": "https://huggingface.co/allenai/MolmoPoint-GUI-8B/tree/fcf660bd99273948b6c612291a3c72187f112ec7"
+    },
+    "num_key_value_heads": {
+      "file_value": 8,
+      "extracted": 8,
+      "match": true,
+      "source_url": "https://huggingface.co/allenai/MolmoPoint-GUI-8B/tree/fcf660bd99273948b6c612291a3c72187f112ec7"
+    },
+    "head_dim": {
+      "file_value": 128,
+      "extracted": 128,
+      "match": true,
+      "source_url": "https://huggingface.co/allenai/MolmoPoint-GUI-8B/tree/fcf660bd99273948b6c612291a3c72187f112ec7"
+    },
+    "max_context": {
+      "file_value": 16384,
+      "extracted": 16384,
+      "match": true,
+      "source_url": "https://huggingface.co/allenai/MolmoPoint-GUI-8B/tree/fcf660bd99273948b6c612291a3c72187f112ec7"
+    },
+    "params_total": {
+      "file_value": 8677855065,
+      "extracted": 8677855065,
+      "match": true,
+      "source_url": "https://huggingface.co/allenai/MolmoPoint-GUI-8B/tree/fcf660bd99273948b6c612291a3c72187f112ec7"
+    }
+  },
+  "issues": []
+}

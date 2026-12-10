@@ -1,0 +1,243 @@
+{
+  "id": "nvidia/NV-Reason-PathWSI",
+  "revision": "948617198aa4b21fc94dbfefb40ecac48273c087",
+  "status": "candidate",
+  "engine_supported": true,
+  "architecture": {
+    "model_type": "qwen3_5_text",
+    "architectures": [
+      "Qwen3_5ForConditionalGeneration"
+    ],
+    "attention": "hybrid"
+  },
+  "fields": {
+    "num_hidden_layers": {
+      "value": 32,
+      "method": "file_metadata",
+      "status": "candidate",
+      "sources": [
+        {
+          "url": "https://huggingface.co/nvidia/NV-Reason-PathWSI/blob/948617198aa4b21fc94dbfefb40ecac48273c087/config.json",
+          "retrieved_at": "2026-12-10",
+          "excerpt": "num_hidden_layers: 32"
+        }
+      ]
+    },
+    "hidden_size": {
+      "value": 2560,
+      "method": "file_metadata",
+      "status": "candidate",
+      "sources": [
+        {
+          "url": "https://huggingface.co/nvidia/NV-Reason-PathWSI/blob/948617198aa4b21fc94dbfefb40ecac48273c087/config.json",
+          "retrieved_at": "2026-12-10",
+          "excerpt": "hidden_size: 2560"
+        }
+      ]
+    },
+    "num_attention_heads": {
+      "value": 16,
+      "method": "file_metadata",
+      "status": "candidate",
+      "sources": [
+        {
+          "url": "https://huggingface.co/nvidia/NV-Reason-PathWSI/blob/948617198aa4b21fc94dbfefb40ecac48273c087/config.json",
+          "retrieved_at": "2026-12-10",
+          "excerpt": "num_attention_heads: 16"
+        }
+      ]
+    },
+    "vocab_size": {
+      "value": 248320,
+      "method": "file_metadata",
+      "status": "candidate",
+      "sources": [
+        {
+          "url": "https://huggingface.co/nvidia/NV-Reason-PathWSI/blob/948617198aa4b21fc94dbfefb40ecac48273c087/config.json",
+          "retrieved_at": "2026-12-10",
+          "excerpt": "vocab_size: 248320"
+        }
+      ]
+    },
+    "tie_word_embeddings": {
+      "value": true,
+      "method": "file_metadata",
+      "status": "candidate",
+      "sources": [
+        {
+          "url": "https://huggingface.co/nvidia/NV-Reason-PathWSI/blob/948617198aa4b21fc94dbfefb40ecac48273c087/config.json",
+          "retrieved_at": "2026-12-10",
+          "excerpt": "tie_word_embeddings: True"
+        }
+      ]
+    },
+    "linear_conv_kernel_dim": {
+      "value": 4,
+      "method": "file_metadata",
+      "status": "candidate",
+      "sources": [
+        {
+          "url": "https://huggingface.co/nvidia/NV-Reason-PathWSI/blob/948617198aa4b21fc94dbfefb40ecac48273c087/config.json",
+          "retrieved_at": "2026-12-10",
+          "excerpt": "linear_conv_kernel_dim: 4"
+        }
+      ]
+    },
+    "linear_num_key_heads": {
+      "value": 16,
+      "method": "file_metadata",
+      "status": "candidate",
+      "sources": [
+        {
+          "url": "https://huggingface.co/nvidia/NV-Reason-PathWSI/blob/948617198aa4b21fc94dbfefb40ecac48273c087/config.json",
+          "retrieved_at": "2026-12-10",
+          "excerpt": "linear_num_key_heads: 16"
+        }
+      ]
+    },
+    "linear_key_head_dim": {
+      "value": 128,
+      "method": "file_metadata",
+      "status": "candidate",
+      "sources": [
+        {
+          "url": "https://huggingface.co/nvidia/NV-Reason-PathWSI/blob/948617198aa4b21fc94dbfefb40ecac48273c087/config.json",
+          "retrieved_at": "2026-12-10",
+          "excerpt": "linear_key_head_dim: 128"
+        }
+      ]
+    },
+    "linear_num_value_heads": {
+      "value": 32,
+      "method": "file_metadata",
+      "status": "candidate",
+      "sources": [
+        {
+          "url": "https://huggingface.co/nvidia/NV-Reason-PathWSI/blob/948617198aa4b21fc94dbfefb40ecac48273c087/config.json",
+          "retrieved_at": "2026-12-10",
+          "excerpt": "linear_num_value_heads: 32"
+        }
+      ]
+    },
+    "linear_value_head_dim": {
+      "value": 128,
+      "method": "file_metadata",
+      "status": "candidate",
+      "sources": [
+        {
+          "url": "https://huggingface.co/nvidia/NV-Reason-PathWSI/blob/948617198aa4b21fc94dbfefb40ecac48273c087/config.json",
+          "retrieved_at": "2026-12-10",
+          "excerpt": "linear_value_head_dim: 128"
+        }
+      ]
+    },
+    "torch_dtype": {
+      "value": "bfloat16",
+      "method": "file_metadata",
+      "status": "candidate",
+      "sources": [
+        {
+          "url": "https://huggingface.co/nvidia/NV-Reason-PathWSI/blob/948617198aa4b21fc94dbfefb40ecac48273c087/config.json",
+          "retrieved_at": "2026-12-10",
+          "excerpt": "dtype: bfloat16"
+        }
+      ]
+    },
+    "mamba_ssm_dtype": {
+      "value": "float32",
+      "method": "file_metadata",
+      "status": "candidate",
+      "sources": [
+        {
+          "url": "https://huggingface.co/nvidia/NV-Reason-PathWSI/blob/948617198aa4b21fc94dbfefb40ecac48273c087/config.json",
+          "retrieved_at": "2026-12-10",
+          "excerpt": "mamba_ssm_dtype: float32"
+        }
+      ]
+    },
+    "num_key_value_heads": {
+      "value": 4,
+      "method": "file_metadata",
+      "status": "candidate",
+      "sources": [
+        {
+          "url": "https://huggingface.co/nvidia/NV-Reason-PathWSI/blob/948617198aa4b21fc94dbfefb40ecac48273c087/config.json",
+          "retrieved_at": "2026-12-10",
+          "excerpt": "num_key_value_heads: 4"
+        }
+      ]
+    },
+    "head_dim": {
+      "value": 256,
+      "method": "file_metadata",
+      "status": "candidate",
+      "sources": [
+        {
+          "url": "https://huggingface.co/nvidia/NV-Reason-PathWSI/blob/948617198aa4b21fc94dbfefb40ecac48273c087/config.json",
+          "retrieved_at": "2026-12-10",
+          "excerpt": "head_dim: 256"
+        }
+      ]
+    },
+    "max_context": {
+      "value": 262144,
+      "method": "file_metadata",
+      "status": "candidate",
+      "sources": [
+        {
+          "url": "https://huggingface.co/nvidia/NV-Reason-PathWSI/blob/948617198aa4b21fc94dbfefb40ecac48273c087/config.json",
+          "retrieved_at": "2026-12-10",
+          "excerpt": "max_position_embeddings: 262144"
+        }
+      ],
+      "unit": "tokens"
+    },
+    "layer_types": {
+      "value": [
+        "linear_attention",
+        "linear_attention",
+        "linear_attention",
+        "full_attention",
+        "linear_attention",
+        "linear_attention",
+        "linear_attention",
+        "full_attention",
+        "linear_attention",
+        "linear_attention",
+        "linear_attention",
+        "full_attention",
+        "linear_attention",
+        "linear_attention",
+        "linear_attention",
+        "full_attention",
+        "linear_attention",
+        "linear_attention",
+        "linear_attention",
+        "full_attention",
+        "linear_attention",
+        "linear_attention",
+        "linear_attention",
+        "full_attention",
+        "linear_attention",
+        "linear_attention",
+        "linear_attention",
+        "full_attention",
+        "linear_attention",
+        "linear_attention",
+        "linear_attention",
+        "full_attention"
+      ],
+      "method": "file_metadata",
+      "status": "candidate",
+      "sources": [
+        {
+          "url": "https://huggingface.co/nvidia/NV-Reason-PathWSI/blob/948617198aa4b21fc94dbfefb40ecac48273c087/config.json",
+          "retrieved_at": "2026-12-10"
+        }
+      ]
+    }
+  },
+  "notes": [
+    "BLOCKER: no safetensors headers found"
+  ]
+}
