@@ -56,7 +56,7 @@ const cfg: Config = {
   model: has("model", data.models.map((m) => m.id)) ?? DEFAULTS.model, hw: has("hw", data.hardware.map((h) => h.id)) ?? DEFAULTS.hw,
   quant: has("quant", data.quants.map((x) => x.id)) ?? DEFAULTS.quant, kv: "f16", ctx: DEFAULTS.ctx, seq: 1,
 };
-const QUANTS = ["Q4_K_M", "Q5_K_M", "Q6_K", "Q8_0"].filter((id) => data.quants.some((x) => x.id === id));
+const QUANTS = ["Q4_K_M", "Q5_K_M", "Q6_K", "Q8_0", "F16"].filter((id) => data.quants.some((x) => x.id === id));
 const CTX = [4096, 8192, 32768, 131072];
 const fitHref = (c: Config) => `fit.html?${new URLSearchParams({ model: c.model, hw: c.hw, quant: c.quant, ctx: String(c.ctx) })}`;
 
@@ -64,7 +64,9 @@ function drawWindow() {
   const max = data.models.find((m) => m.id === cfg.model)?.fields.max_context?.value as number | undefined;
   if (max && cfg.ctx > max) cfg.ctx = CTX.filter((n) => n <= max).at(-1) ?? max;
   const url = new URL(fitHref(cfg), location.href);
-  $("w-url").textContent = `${url.host}${url.pathname}${url.search}`;
+  // The address bar shows host + page only; the copy button and the tooltip keep the full link.
+  $("w-url").textContent = `${url.host}${url.pathname}`;
+  $("w-url").title = url.href;
   $("w-copy").onclick = () => navigator.clipboard?.writeText(url.href);
   const fit = (over: Partial<Config>) => quickFit(data, { ...cfg, ...over })?.verdict ?? null;
   $("w-controls").replaceChildren(
