@@ -274,15 +274,20 @@ def routed_expert_params(headers: list[dict]) -> int:
 LAYER_TENSOR = re.compile(r"(^|\.)layers\.(\d+)\.")
 # DeepSeek-V4 / V4.1 name them embed.weight and head.weight at the root.
 EMBED_TENSOR = re.compile(r"(^|\.)embed_tokens\.weight$|^embed\.weight$")
+# Gemma 3n/4 Per-Layer Embeddings (llama.cpp c09e86b src/models/gemma4.cpp L66-68): embed_tokens_per_layer is an input
+# tensor (CPU, read lazily from disk when > 4 GiB) that is never duplicated as the output; the PLE projection and its
+# norm are created as layer 0 tensors.
+PLE_TENSOR = re.compile(r"(^|\.)embed_tokens_per_layer\.weight$")
+LAYER0_TENSOR = re.compile(r"(^|\.)per_layer_(model_projection|projection_norm)\.weight$")
 HEAD_TENSOR = re.compile(r"(^|\.)lm_head\.weight$|^head\.weight$")
 OUTPUT_TENSOR = re.compile(r"^(model\.)?(language_model\.)?norm\.weight$|(^|\.)lm_head\.weight$|^head\.weight$")
 
 
-def placement_params(headers: list[dict], n_layers: int) -> tuple[list[int], int, int, bool]:
-    """Language-model params grouped as llama.cpp places them: (per repeating layer, input embedding,
-    output layer = final norm + lm_head, lm_head present). Raises ValueError rather than guess at a tensor."""
+def placement_params(headers: list[dict], n_layers: int) -> tuple[list[int], int, int, int, bool]:
+    """Language-model params grouped as llama.cpp places them: (per repeating layer, input embedding, per-layer
+    embedding table (Gemma 4, 0 if none), output layer = final norm + lm_head, lm_head present). Raises ValueError rather than guess at a tensor."""
     per = [0] * n_layers
-    emb = out = 0
+    emb = ple = out = 0
     has_head = False
     for header in headers:
         for name, info in header.items():
@@ -296,6 +301,10 @@ def placement_params(headers: list[dict], n_layers: int) -> tuple[list[int], int
                 per[int(m.group(2))] += n
             elif EMBED_TENSOR.search(name):
                 emb += n
+            elif PLE_TENSOR.search(name):
+                ple += n
+            elif LAYER0_TENSOR.search(name) and n_layers:
+                per[0] += n
             elif OUTPUT_TENSOR.search(name):
                 out += n
                 has_head = has_head or bool(HEAD_TENSOR.search(name))
@@ -303,7 +312,7 @@ def placement_params(headers: list[dict], n_layers: int) -> tuple[list[int], int
                 raise ValueError(f"tensor {name} is not a layer, embedding or output tensor")
     if not emb or not all(per):
         raise ValueError("embedding or some layer has no tensors")
-    return per, emb, out, has_head
+    return per, emb, ple, out, has_head
 
 
 def build_profile(repo: str, sha: str, cfg: dict, headers: list[dict], api_total: int | None, supported: dict) -> dict:
@@ -454,14 +463,16 @@ def build_profile(repo: str, sha: str, cfg: dict, headers: list[dict], api_total
                 if dspark else "MTP head tensors (mtp.*); recent GGUF conversions include them."))
         tie = fields.get("tie_word_embeddings", {}).get("value")
         try:
-            per, emb, out, has_head = placement_params(headers, tc.get("num_hidden_layers") or 0)
+            per, emb, ple, out, has_head = placement_params(headers, tc.get("num_hidden_layers") or 0)
             if tie is None or has_head == bool(tie):
                 raise ValueError(f"tie_word_embeddings={tie} but lm_head.weight {'present' if has_head else 'absent'}")
-            if sum(per) + emb + out != (lang if (vis or mtp or lazy) else total):
+            if sum(per) + emb + ple + out != (lang if (vis or mtp or lazy) else total):
                 raise ValueError("layer + embedding + output params do not add up to the language params")
             place = "llama.cpp placement: embedding on CPU, layers.N on layer N's device, final norm + lm_head on the output layer's device."
             fields["params_per_layer"] = fld(per, src=hdr_url, unit="params", note=f"Sum of tensors named *layers.N.* per N (vision, mtp.* and lazily read Engram tables excluded). {place}")
             fields["params_embedding"] = fld(emb, src=hdr_url, unit="params", note="Tensor *embed_tokens.weight (embed.weight in DeepSeek-V4).")
+            if ple:
+                fields["params_embedding_per_layer"] = fld(ple, src=hdr_url, unit="params", note="Tensor *embed_tokens_per_layer.weight (Gemma 4 Per-Layer Embeddings): llama.cpp input tensor, on the CPU (read lazily from disk when > 4 GiB), never duplicated as the output.")
             fields["params_output"] = fld(out, src=hdr_url, unit="params", note="Final norm.weight + lm_head.weight (head.weight in DeepSeek-V4; no lm_head when tied).")
         except ValueError as exc:
             notes.append(f"No per-layer params (per-device weights unavailable): {exc}")

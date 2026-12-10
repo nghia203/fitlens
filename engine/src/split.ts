@@ -86,13 +86,14 @@ export function deviceWeights(m: ModelShape, nGpuLayers: number, tensorSplit: nu
   if (per == null || emb == null || out == null || tied == null) return null;
   if (!(weightBpw > 0)) throw new EngineError("bpw must be positive");
   if (per.length !== m.num_hidden_layers) throw new EngineError("params_per_layer length must equal num_hidden_layers");
-  if (per.reduce((s, x) => s + x, 0) + emb + out !== weightParams(m)) {
-    throw new EngineError("params_per_layer + params_embedding + params_output must equal params_language (or params_total)");
+  const ple = m.params_embedding_per_layer ?? 0; // llama.cpp c09e86b gemma4.cpp L66: input layer, CPU, not duplicated
+  if (per.reduce((s, x) => s + x, 0) + emb + ple + out !== weightParams(m)) {
+    throw new EngineError("params_per_layer + params_embedding (+ params_embedding_per_layer) + params_output must equal params_language (or params_total)");
   }
   const split = splitLayers(m.num_hidden_layers, nGpuLayers, tensorSplit);
   const devices: Device[] = ["cpu", ...tensorSplit.map((_, i) => i)];
   return devices.map((device) => {
-    let p = device === "cpu" ? emb : 0;
+    let p = device === "cpu" ? emb + ple : 0;
     per.forEach((x, il) => {
       if (split.layers[il] === device) p += x;
     });

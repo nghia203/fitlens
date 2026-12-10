@@ -87,6 +87,16 @@ class Extract(unittest.TestCase):
         self.assertIs(values["tie_word_embeddings"], False)
         h[0]["model.rotary_emb.weight"] = t("BF16", 3)  # unknown placement: not recomputed
         self.assertNotIn("params_per_layer", extract(cfg, h)[0])
+        del h[0]["model.rotary_emb.weight"]
+        # Gemma 4 Per-Layer Embeddings: table with the embedding (CPU), projection and norm on layer 0.
+        h[0].update({"model.language_model.embed_tokens_per_layer.weight": t("BF16", 10, 6),
+                     "model.language_model.per_layer_model_projection.weight": t("BF16", 6, 4),
+                     "model.language_model.per_layer_projection_norm.weight": t("BF16", 3)})
+        values, _, _ = extract(cfg, h)
+        self.assertEqual((values["params_per_layer"], values["params_embedding"], values["params_embedding_per_layer"]),
+                         ([2048 + 24 + 3, 9], 40, 60))
+        h[0]["model.rotary_emb.weight"] = t("BF16", 3)
+        self.assertNotIn("params_per_layer", extract(cfg, h)[0])
 
     def test_text_only_has_no_params_language(self):
         values, _, _ = extract(CFG, [{"model.layers.0.self_attn.k_proj.weight": t("BF16", 32, 64)}])

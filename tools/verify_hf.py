@@ -112,9 +112,10 @@ def count_parameters(headers: list[dict], quant: tuple = (None, None)) -> tuple[
     return total, routed, unknown, groups
 
 
-def placement_counts(headers: list[dict], n_layers: int, quant: tuple = (None, None)) -> tuple[list[int], int, int] | None:
-    """Language params by llama.cpp placement: (per layer, embed_tokens, final norm + lm_head); None if any tensor fits none."""
-    layers, embed, output = [0] * n_layers, 0, 0
+def placement_counts(headers: list[dict], n_layers: int, quant: tuple = (None, None)) -> tuple[list[int], int, int, int] | None:
+    """Language params by llama.cpp placement: (per layer, embed_tokens, Gemma 4 embed_tokens_per_layer, final norm + lm_head);
+    None if any tensor fits none."""
+    layers, embed, ple, output = [0] * n_layers, 0, 0, 0
     for header in headers:
         for name, info in header.items():
             if name == "__metadata__" or tensor_group(name) != "language":
@@ -130,11 +131,15 @@ def placement_counts(headers: list[dict], n_layers: int, quant: tuple = (None, N
                 layers[idx] += n
             elif parts[-2:] == ["embed_tokens", "weight"] or name == "embed.weight":
                 embed += n
+            elif parts[-2:] == ["embed_tokens_per_layer", "weight"]:
+                ple += n  # Gemma 4 Per-Layer Embeddings: input tensor on the CPU, not duplicated (llama.cpp c09e86b gemma4.cpp L66)
+            elif parts[-2:] in (["per_layer_model_projection", "weight"], ["per_layer_projection_norm", "weight"]) and n_layers:
+                layers[0] += n  # created with layer index 0 (gemma4.cpp L67-68)
             elif name in ("lm_head.weight", "head.weight", "norm.weight", "model.norm.weight", "model.language_model.norm.weight"):
                 output += n
             else:
                 return None
-    return layers, embed, output
+    return layers, embed, ple, output
 
 
 def measured_head_dim(headers: list[dict], heads: int | None, kv: int | None) -> int | None:
@@ -245,7 +250,9 @@ def extract(cfg: dict, headers: list[dict]) -> tuple[dict, dict, list[str]]:
             v["params_mtp"] = groups["mtp"]
         placed = placement_counts(headers, v.get("num_hidden_layers") or 0, quant)
         if placed:
-            v["params_per_layer"], v["params_embedding"], v["params_output"] = placed
+            v["params_per_layer"], v["params_embedding"], ple, v["params_output"] = placed
+            if ple:
+                v["params_embedding_per_layer"] = ple
         k = v.get("num_experts_per_tok")
         if experts and experts > 1 and k and routed:
             v["params_active"] = round(total - routed * (1 - k / experts)) - groups["lazy"]
