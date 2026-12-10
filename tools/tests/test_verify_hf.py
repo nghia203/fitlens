@@ -224,6 +224,14 @@ class NemotronH(unittest.TestCase):
         self.assertEqual(tensor_group("model.language_model.layers.1.ple.ple_embedding.ngram_embedding.shard_3.weight"), "lazy")
         self.assertEqual(tensor_group("model.language_model.layers.1.ple.key_proj.weight"), "language")
 
+    def test_nemotron_backbone_placement(self):
+        from verify_hf import placement_counts
+        hdr = [{"language_model.backbone.embeddings.weight": t("BF16", 4, 8), "language_model.backbone.norm_f.weight": t("BF16", 8),
+                "language_model.lm_head.weight": t("BF16", 4, 8), "language_model.backbone.layers.0.mixer.in_proj.weight": t("BF16", 8, 8),
+                "mlp1.1.weight": t("BF16", 8, 8)}]
+        self.assertEqual(tensor_group("mlp1.1.weight"), "vision")
+        self.assertEqual(placement_counts(hdr, 1), ([64], 32, 0, 40))
+
     def test_nextn_layers_are_mtp(self):
         self.assertEqual(tensor_group("model.language_model.layers.45.enorm.weight", 45), "mtp")
         self.assertEqual(tensor_group("model.language_model.layers.44.enorm.weight", 45), "language")

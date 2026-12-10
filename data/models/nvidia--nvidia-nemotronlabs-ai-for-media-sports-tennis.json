@@ -295,7 +295,7 @@
       "note": "Parameters by storage dtype (MXFP4 *_blocks and ModelOpt NVFP4 U8 *.weight count 2 per byte, AWQ I32 *.qweight 32/bits per element; quantization scales and zero points excluded): {'BF16': 33015595968, 'I64': 24, 'F32': 2944} Multimodal repo: includes non-language towers (e.g. vision encoder, projector), which are loaded too."
     },
     "params_language": {
-      "value": 32361987416,
+      "value": 31577940288,
       "method": "file_metadata",
       "status": "candidate",
       "sources": [
@@ -304,7 +304,99 @@
           "retrieved_at": "2026-12-10"
         }
       ],
-      "note": "params_total minus vision-tower tensors (653611520), MTP-head tensors mtp.* (0): the weights llama.cpp loads for the language model."
+      "note": "params_total minus vision-tower tensors (1437658648), MTP-head tensors mtp.* (0): the weights llama.cpp loads for the language model."
+    },
+    "params_per_layer": {
+      "value": [
+        38744896,
+        1297468160,
+        38744896,
+        1297468160,
+        38744896,
+        23399040,
+        1297468160,
+        38744896,
+        1297468160,
+        38744896,
+        1297468160,
+        38744896,
+        23399040,
+        1297468160,
+        38744896,
+        1297468160,
+        38744896,
+        1297468160,
+        38744896,
+        23399040,
+        1297468160,
+        38744896,
+        1297468160,
+        38744896,
+        1297468160,
+        38744896,
+        23399040,
+        1297468160,
+        38744896,
+        1297468160,
+        38744896,
+        1297468160,
+        38744896,
+        23399040,
+        1297468160,
+        38744896,
+        1297468160,
+        38744896,
+        1297468160,
+        38744896,
+        1297468160,
+        38744896,
+        23399040,
+        1297468160,
+        38744896,
+        1297468160,
+        38744896,
+        1297468160,
+        38744896,
+        1297468160,
+        38744896,
+        1297468160
+      ],
+      "method": "file_metadata",
+      "status": "candidate",
+      "sources": [
+        {
+          "url": "https://huggingface.co/nvidia/NVIDIA-NemotronLabs-AI-for-Media-Sports-Tennis/tree/45f95d0da098aeefe5e16603714ccfe24c334488",
+          "retrieved_at": "2026-12-10"
+        }
+      ],
+      "unit": "params",
+      "note": "Sum of tensors named *layers.N.* per N (vision, mtp.* and lazily read Engram tables excluded). llama.cpp placement: embedding on CPU, layers.N on layer N's device, final norm + lm_head on the output layer's device."
+    },
+    "params_embedding": {
+      "value": 352321536,
+      "method": "file_metadata",
+      "status": "candidate",
+      "sources": [
+        {
+          "url": "https://huggingface.co/nvidia/NVIDIA-NemotronLabs-AI-for-Media-Sports-Tennis/tree/45f95d0da098aeefe5e16603714ccfe24c334488",
+          "retrieved_at": "2026-12-10"
+        }
+      ],
+      "unit": "params",
+      "note": "Tensor *embed_tokens.weight (embed.weight in DeepSeek-V4)."
+    },
+    "params_output": {
+      "value": 352324224,
+      "method": "file_metadata",
+      "status": "candidate",
+      "sources": [
+        {
+          "url": "https://huggingface.co/nvidia/NVIDIA-NemotronLabs-AI-for-Media-Sports-Tennis/tree/45f95d0da098aeefe5e16603714ccfe24c334488",
+          "retrieved_at": "2026-12-10"
+        }
+      ],
+      "unit": "params",
+      "note": "Final norm.weight + lm_head.weight (head.weight in DeepSeek-V4; no lm_head when tied)."
     },
     "params_active": {
       "value": 5017735000,
@@ -328,7 +420,6 @@
     }
   },
   "notes": [
-    "No per-layer params (per-device weights unavailable): tensor mlp1.3.weight is not a layer, embedding or output tensor",
     "Hub API parameter count agrees within 0.000%.",
     "BLOCKER: head_dim in config (128) != k_proj tensor shape (512)"
   ]

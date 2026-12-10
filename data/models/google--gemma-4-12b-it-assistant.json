@@ -1,7 +1,7 @@
 {
   "id": "google/gemma-4-12B-it-assistant",
   "revision": "3b0b0a4a3b31b5556516329227fb55f275c23c9f",
-  "status": "candidate",
+  "status": "deprecated",
   "engine_supported": false,
   "architecture": {
     "model_type": "gemma4_unified_text",
@@ -152,6 +152,7 @@
   "notes": [
     "Hub API parameter count agrees within 0.000%.",
     "Non-standard attention (hybrid) on a model_type without a golden case: needs engine-engineer.",
-    "BLOCKER: engine does not support attention=hybrid for model_type=gemma4_unified_text"
+    "BLOCKER: engine does not support attention=hybrid for model_type=gemma4_unified_text",
+    "Deprecated 2026-12-10 theo quyết định của người duyệt: model assistant/drafter của Gemma 4 dùng chung KV cache với model chính và chỉ chạy kèm nó qua speculative decoding, mà engine chưa mô hình hoá. Không hiện riêng; giá trị giữ nguyên để tra lịch sử."
   ]
 }

@@ -459,6 +459,21 @@ class NextNLayers(unittest.TestCase):
             placement_params(hdr, 1)
 
 
+class NemotronPlacement(unittest.TestCase):
+    # nvidia/NVIDIA-Nemotron-3.5-Super-VL-120B-A12B-BF16 names; the plain repos drop the language_model. prefix.
+    def test_backbone_embeddings_norm_f_and_vl_projector(self):
+        t = lambda d, *s: {"dtype": d, "shape": list(s)}
+        for p in ("", "language_model."):
+            hdr = [{p + "backbone.embeddings.weight": t("BF16", 4, 8), p + "backbone.norm_f.weight": t("BF16", 8),
+                    p + "lm_head.weight": t("BF16", 4, 8), p + "backbone.layers.0.mixer.in_proj.weight": t("BF16", 8, 8),
+                    "mlp1.1.weight": t("BF16", 8, 8), "vision_projector.vision_final_layernorm.weight": t("BF16", 8)}]
+            lang, vis, _, _ = split_params(hdr)
+            self.assertEqual(vis, 72, p)
+            per, emb, _, out, has_head = placement_params(hdr, 1)
+            self.assertEqual((per, emb, out, has_head), ([64], 32, 40, True), p)
+            self.assertEqual(sum(per) + emb + out, lang, p)
+
+
 class VisionTensors(unittest.TestCase):
     def test_gemma4_unified_vision_embedder_goes_to_mmproj(self):
         # llama.cpp TextModel.filter_tensors drops any name containing "vision_".

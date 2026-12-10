@@ -1,7 +1,7 @@
 {
   "id": "google/gemma-4-E4B-it-assistant",
   "revision": "8d0031ea8c2109e2b1e86bb9368a4539b537f80a",
-  "status": "candidate",
+  "status": "deprecated",
   "engine_supported": true,
   "architecture": {
     "model_type": "gemma4_text",
@@ -200,6 +200,7 @@
   "notes": [
     "No per-layer params (per-device weights unavailable): tensor masked_embedding.token_ordering is not a layer, embedding or output tensor",
     "Hub API parameter count agrees within 0.000%.",
-    "BLOCKER: every layer reuses KV (assistant/drafter model): its cache belongs to the target model, not standalone"
+    "BLOCKER: every layer reuses KV (assistant/drafter model): its cache belongs to the target model, not standalone",
+    "Deprecated 2026-12-10 theo quyết định của người duyệt: model assistant/drafter của Gemma 4 dùng chung KV cache với model chính và chỉ chạy kèm nó qua speculative decoding, mà engine chưa mô hình hoá. Không hiện riêng; giá trị giữ nguyên để tra lịch sử."
   ]
 }
