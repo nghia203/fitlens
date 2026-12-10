@@ -39,7 +39,9 @@ export function icon(name: string, size = 16): SVGElement {
 export async function loadData(): Promise<UiData> {
   const r = await fetch(new URL("./data.json", import.meta.url));
   if (!r.ok) throw new Error(`không tải được data.json (${r.status})`);
-  return r.json();
+  const d: UiData = await r.json();
+  if (d.trending?.length) DEFAULTS.model = d.trending[0]; // first visit opens on the top trending model; URL / saved choice still win
+  return d;
 }
 
 // One worker per page; each request gets its own id.
@@ -91,7 +93,7 @@ export function hwMeta(h: HardwareRec): string {
   const gb = h.fields.memory_gb?.value as number | undefined, bw = h.fields.memory_bandwidth_gbs?.value as number | undefined;
   return [gb != null ? `${gb} GB` : null, bw != null ? `${bw} GB/s` : null].filter(Boolean).join(" · ");
 }
-export const ctxLabel = (n: number) => (n >= 1024 && n % 1024 === 0 ? `${n / 1024}K` : n >= 1024 ? `${+(n / 1024).toFixed(1)}K` : String(n));
+export const ctxLabel = (n: number) => (n >= 2 ** 20 && n % 2 ** 20 === 0 ? `${n / 2 ** 20}M` : n >= 1024 && n % 1024 === 0 ? `${n / 1024}K` : n >= 1024 ? `${+(n / 1024).toFixed(1)}K` : String(n));
 export const gbNum = (bytes: number, unit: Unit) => bytes / (unit === "GB" ? 1e9 : 2 ** 30);
 export const num1 = (bytes: number, unit: Unit) => gbNum(bytes, unit).toFixed(1);
 export const rangeGB = (r: Range, unit: Unit) => `${num1(r.low, unit)} – ${num1(r.high, unit)} ${unit}`;
@@ -229,16 +231,16 @@ export function field(label: string, control: Node, cls = "", right?: Node): HTM
   return el("div", { className: `field ${cls}` }, el("div", { className: "field-head" }, el("span", { className: "field-label", textContent: label }), right ?? null), control);
 }
 
-// ───────── ContextSlider: log2 scale 4K–256K, steps by powers of two ─────────
+// ───────── ContextSlider: log2 scale from 4K to the model's max_context (up to 16M), steps by powers of two ─────────
 export function ctxSlider(value: number, max: number, onPick: (n: number) => void): HTMLElement {
-  const hi = Math.max(12, Math.min(18, Math.floor(Math.log2(max || 262144))));
+  const hi = Math.max(12, Math.min(24, Math.floor(Math.log2(max || 262144))));
   const r = el("input", { type: "range", min: "12", max: String(hi), step: "1", value: String(Math.min(hi, Math.max(12, Math.round(Math.log2(value))))),
     "aria-label": "Context", "aria-valuetext": `${ctxLabel(value)} token` });
   const fill = () => r.style.setProperty("--fill", `${((Number(r.value) - 12) / Math.max(1, hi - 12)) * 100}%`);
   fill();
   r.oninput = fill;
   r.onchange = () => onPick(2 ** Number(r.value));
-  const ticks = el("div", { className: "ticks" }, ...[12, 14, 16, 18].filter((k) => k <= hi).map((k) => el("span", { textContent: ctxLabel(2 ** k) })));
+  const ticks = el("div", { className: "ticks" }, ...[12, 14, 16, 18, 20, 22, 24].filter((k) => k <= hi).map((k) => el("span", { textContent: ctxLabel(2 ** k) })));
   return el("div", { className: "ctx-slider" }, r, ticks);
 }
 

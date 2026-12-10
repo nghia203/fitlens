@@ -4,7 +4,7 @@ import { buildView, fitInput, fmt, type Config, type Detail, type UiData, type U
 
 export const TITLE = "Nên chọn quant nào?";
 // Grid steps (4K ... 256K), cut at the model's max_context. The limits come from the profile, not from here.
-export const CONTEXT_STEPS = [4096, 8192, 16384, 32768, 65536, 131072, 262144];
+export const CONTEXT_STEPS = [4096, 8192, 16384, 32768, 65536, 131072, 262144, 524288, 1048576];
 
 // Text symbols so the verdict never depends on colour alone; "tight" also gets a dashed border (uncertainty).
 export const SYMBOL: Record<Verdict, string> = { fits: "✓", tight: "≈", no_fit: "✗" };

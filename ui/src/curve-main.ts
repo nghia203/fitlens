@@ -85,7 +85,7 @@ function render() {
     head, box);
   onWidth(box, (w) => draw(box, w));
 
-  const steps = [4096, 8192, 32768, 131072, 262144].filter((n) => n <= modelMax);
+  const steps = [4096, 8192, 32768, 131072, 262144, 1048576].filter((n) => n <= modelMax).slice(-5); // 5 cards: 1M models drop 4K
   const cards = el("div", { className: `grid-${Math.min(5, Math.max(3, steps.length))}` }, ...steps.map((n) => {
     const r = quickFit(data, { ...cfg, ctx: n });
     return el("button", { type: "button", className: `card stat${n === cfg.ctx ? " sel" : ""}`, onclick: () => { cfg.ctx = n; update(); }, title: `Đặt context ${ctxLabel(n)}` },

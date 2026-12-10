@@ -22,6 +22,8 @@ export interface SpeedRelErr { value: number; label: string; source: string }
 export interface UiData {
   relErr: RelErr; models: ModelRec[]; hardware: HardwareRec[]; quants: QuantRec[]; vllm?: VllmRec | null;
   decodeFits?: DecodeFitRec[]; speedRelErr?: SpeedRelErr | null;
+  // Shown model ids in Hugging Face trending order (Pages build only); the first one is the default model.
+  trending?: string[];
 }
 
 // ub = llama.cpp -ub (n_ubatch): sizes the padded sliding-window cache; absent = llama.cpp's default (512).
