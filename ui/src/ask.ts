@@ -25,8 +25,8 @@ export function parseAsk(text: string, models: AskModel[], hardware: AskHw[], qu
   let ctx: number | null = null, quant: string | null = null, gpus: number | null = null;
 
   words = words.flatMap((w) => {
-    const m = /^(\d+(?:\.\d+)?)k$/.exec(w);
-    if (m && ctx == null) { ctx = Math.round(Number(m[1]) * 1024); return []; }
+    const m = /^(\d+(?:\.\d+)?)([km])$/.exec(w);
+    if (m && ctx == null) { ctx = Math.round(Number(m[1]) * (m[2] === "m" ? 2 ** 20 : 1024)); return []; }
     if (/^\d{4,7}$/.test(w) && Number(w) >= 2048 && Number(w) % 1024 === 0 && ctx == null && !hardware.some((h) => segs(h.name).includes(w))) { ctx = Number(w); return []; }
     const g = /^(\d)x(.*)$/.exec(w);
     if (g) { gpus = Number(g[1]); return g[2] ? [g[2]] : []; }

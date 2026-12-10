@@ -8,7 +8,9 @@ relErr: per part (weights / kv / recurrent), the policy percentile of |error| ov
 in reports/accuracy-latest.json; a part with no measured case falls back to the policy gate, labelled unmeasured.
 """
 import json
+import os
 import sys
+import urllib.request
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -108,6 +110,23 @@ def decode_fits() -> list:
     return sorted(merged.values(), key=lambda f: (f["runtime"], f["versions"][0] or "", f["quant"]))
 
 
+TRENDING_URL = "https://huggingface.co/api/models?sort=trendingScore&direction=-1&limit=1000"
+
+
+def trending(ids: set[str]) -> list[str]:
+    """Shown models in Hugging Face trending order: the UI opens on the first one. Fetched only when
+    FITLENS_TRENDING=1 (the Pages build); a local build or a failed request leaves the list empty (hard-coded default)."""
+    if os.environ.get("FITLENS_TRENDING") != "1":
+        return []
+    try:
+        with urllib.request.urlopen(urllib.request.Request(TRENDING_URL, headers={"User-Agent": "fitlens-build"}), timeout=30) as r:
+            listed = json.load(r)
+    except (OSError, ValueError) as exc:
+        print(f"trending: skipped ({exc})", file=sys.stderr)
+        return []
+    return [m["id"] for m in listed if m.get("id") in ids]
+
+
 def build() -> dict:
     models = []
     for p in iter_data_files("models"):
@@ -134,7 +153,7 @@ def build() -> dict:
                 quants.append({"id": name, "format": r.get("format"), "measured_on": r.get("measured_on"), "entry": e})
     return {"relErr": rel_err(), "models": sorted(models, key=lambda m: m["id"]),
             "hardware": sorted(hardware, key=lambda h: h["id"]), "quants": quants, "vllm": vllm(),
-            "decodeFits": decode_fits(), "speedRelErr": speed_rel_err()}
+            "decodeFits": decode_fits(), "speedRelErr": speed_rel_err(), "trending": trending({m["id"] for m in models})}
 
 
 def vllm_code_sources() -> list:
@@ -162,4 +181,5 @@ if __name__ == "__main__":
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text(json.dumps(data, ensure_ascii=False))
     print(f"{OUT.relative_to(ROOT)}: {len(data['models'])} models, {len(data['hardware'])} hardware, "
-          f"{len(data['quants'])} quants, relErr={data['relErr']['value']} ({data['relErr']['label']})")
+          f"{len(data['quants'])} quants, relErr={data['relErr']['value']} ({data['relErr']['label']}), "
+          f"trending={data['trending'][:3]}")

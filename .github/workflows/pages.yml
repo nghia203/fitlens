@@ -4,6 +4,8 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+  schedule:
+    - cron: "41 0 * * *"   # daily: refresh the Hugging Face trending order that picks the default model
 
 permissions:
   contents: read
@@ -31,6 +33,8 @@ jobs:
       # build_ui_data.py reads the measured error ranges from this report (gitignored); without it every range falls back to the 25% gate.
       - run: python3 tools/accuracy.py -q
       - run: npm run ui:build
+        env:
+          FITLENS_TRENDING: "1"
       - name: Collect the site (pages + bundles + data, no sources)
         run: mkdir _site && cp ui/*.html ui/site.css ui/favicon.svg _site/ && cp -r ui/dist _site/dist
       - uses: actions/upload-pages-artifact@v3

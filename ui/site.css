@@ -300,6 +300,10 @@ body.app { display: grid; grid-template-columns: 240px minmax(0, 1fr); grid-temp
 .configbar .f-model { flex: 0 1 244px; min-width: 180px; } .configbar .f-hw { flex: 0 1 220px; min-width: 160px; }
 .configbar [data-f=ctx] { flex: 0 1 196px; min-width: 140px; } .configbar [data-f=ctx] .ctx-slider { width: 100%; }
 .configbar .sheet-head, .config-summary { display: none; }
+/* The advanced-options button stays at the end of the first row whatever wraps below it (padding-right keeps its slot free). */
+.configbar { position: relative; } .configbar:has([data-f=adv]) { padding-right: 80px; }
+.configbar [data-f=adv] { position: absolute; top: 14px; right: 24px; }
+.configbar [data-f=adv] .field-label { white-space: pre; } /* the spacer label keeps a label's height, so the button lines up with the pickers */
 .body { flex: 1; display: flex; min-height: 0; align-items: flex-start; }
 .view { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 24px; padding: 28px 32px 48px; }
 .view-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; }
@@ -486,6 +490,7 @@ body.lp { display: block; }
   .configbar .sheet-head { display: flex; flex-direction: column; align-items: stretch; gap: 10px; }
   .configbar .sheet-head .grab { width: 40px; height: 4px; border-radius: 2px; background: var(--border-strong); align-self: center; margin: 4px 0 8px; }
   .configbar .field, .configbar .f-model, .configbar .f-hw, .configbar .ctx-slider { width: 100%; }
+  .configbar [data-f=adv] { position: static; }
   .configbar .seg { overflow-x: auto; max-width: 100%; }
   .pop { position: fixed; z-index: 60; left: 0; right: 0; top: auto; bottom: 0; width: 100%; max-width: none; max-height: 86vh; border-radius: var(--radius-2xl) var(--radius-2xl) 0 0; border-bottom: none; }
   .pop-head .sheet-title { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; padding: 8px 4px 4px; }

@@ -44,3 +44,7 @@ test("no model or hardware: words stay for view search", () => {
   assert.deepEqual([p.models.length, p.hw.length], [0, 0]);
   assert.deepEqual(p.rest, ["so", "sánh"]);
 });
+
+test("context in millions of tokens", () => {
+  assert.equal(ask("deepseek v4 flash h100 1m").ctx, 2 ** 20);
+});
