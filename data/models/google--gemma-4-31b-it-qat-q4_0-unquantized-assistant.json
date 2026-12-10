@@ -1,7 +1,7 @@
 {
   "id": "google/gemma-4-31B-it-qat-q4_0-unquantized-assistant",
   "revision": "96d4c8ca3cb38c107a8478587878124895d1e844",
-  "status": "candidate",
+  "status": "deprecated",
   "engine_supported": true,
   "architecture": {
     "model_type": "gemma4_text",
@@ -212,6 +212,7 @@
   "notes": [
     "No per-layer params (per-device weights unavailable): tensor post_projection.weight is not a layer, embedding or output tensor",
     "Hub API parameter count agrees within 0.000%.",
-    "BLOCKER: every layer reuses KV (assistant/drafter model): its cache belongs to the target model, not standalone"
+    "BLOCKER: every layer reuses KV (assistant/drafter model): its cache belongs to the target model, not standalone",
+    "Deprecated 2026-12-10 theo quyết định của người duyệt: model assistant/drafter của Gemma 4 dùng chung KV cache với model chính và chỉ chạy kèm nó qua speculative decoding, mà engine chưa mô hình hoá. Không hiện riêng; giá trị giữ nguyên để tra lịch sử."
   ]
 }

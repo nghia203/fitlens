@@ -108,7 +108,8 @@ def tensor_group(name: str, nextn_from: int | None = None) -> str:
     if any(p in ("visual", "vision_tower", "vision_model", "vision_embedder", "multi_modal_projector", "audio_tower", "embed_vision", "embed_audio") for p in parts):
         return "vision"
     # DeepSeek-V4.1: root vision.* / aligner.* / image_* go to the mmproj (llama.cpp conversion/deepseek41.py)
-    if parts[0] in ("vision", "aligner") or name in ("image_start", "image_end", "image_newline"):
+    # Nemotron VL/Omni: root mlp1.* / vision_projector.* / sound_encoder.* / sound_projection.* go to the mmproj (llama.cpp conversion/nemotron.py)
+    if parts[0] in ("vision", "aligner", "mlp1", "vision_projector", "sound_encoder", "sound_projection") or name in ("image_start", "image_end", "image_newline"):
         return "vision"
     # DeepSeek-V4.1 Engram tables: TENSOR_READ_LAZY, read row by row from the mmapped file (src/models/deepseek41.cpp)
     if parts[-3:] == ["engram", "embed", "weight"]:
@@ -156,13 +157,14 @@ def placement_counts(headers: list[dict], n_layers: int, quant: tuple = (None, N
                 continue
             if idx is not None and idx < n_layers:
                 layers[idx] += n
-            elif parts[-2:] == ["embed_tokens", "weight"] or name == "embed.weight":
+            elif parts[-2:] == ["embed_tokens", "weight"] or name == "embed.weight" or name.removeprefix("language_model.") == "backbone.embeddings.weight":
                 embed += n
             elif parts[-2:] == ["embed_tokens_per_layer", "weight"]:
                 ple += n  # Gemma 4 Per-Layer Embeddings: input tensor on the CPU, not duplicated (llama.cpp c09e86b gemma4.cpp L66)
             elif parts[-2:] in (["per_layer_model_projection", "weight"], ["per_layer_projection_norm", "weight"]) and n_layers:
                 layers[0] += n  # created with layer index 0 (gemma4.cpp L67-68)
-            elif name in ("lm_head.weight", "head.weight", "norm.weight", "model.norm.weight", "model.language_model.norm.weight"):
+            elif name.removeprefix("language_model.") in ("lm_head.weight", "head.weight", "norm.weight", "model.norm.weight",
+                                                          "model.language_model.norm.weight", "backbone.norm_f.weight"):
                 output += n
             elif name.startswith("model.language_model.hyper_connection_mixer."):
                 output += n  # qwen4exp: final hyper-connection mixer = output_hc_* (LLM_TENSOR_LAYER_OUTPUT), no final norm

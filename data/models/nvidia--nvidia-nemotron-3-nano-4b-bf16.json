@@ -291,6 +291,94 @@
       "note": "Parameters by storage dtype (MXFP4 *_blocks and ModelOpt NVFP4 U8 *.weight count 2 per byte, AWQ I32 *.qweight 32/bits per element; quantization scales and zero points excluded): {'BF16': 3973556832}",
       "verified_by": "data-verifier",
       "verified_at": "2026-12-09"
+    },
+    "params_per_layer": {
+      "value": [
+        79036768,
+        78679104,
+        79036768,
+        78679104,
+        79036768,
+        78679104,
+        79036768,
+        79036768,
+        78679104,
+        79036768,
+        78679104,
+        79036768,
+        38538304,
+        78679104,
+        79036768,
+        78679104,
+        79036768,
+        38538304,
+        78679104,
+        79036768,
+        78679104,
+        79036768,
+        78679104,
+        79036768,
+        38538304,
+        78679104,
+        79036768,
+        78679104,
+        79036768,
+        78679104,
+        79036768,
+        79036768,
+        38538304,
+        78679104,
+        79036768,
+        79036768,
+        79036768,
+        78679104,
+        79036768,
+        78679104,
+        79036768,
+        78679104
+      ],
+      "method": "file_metadata",
+      "status": "verified",
+      "sources": [
+        {
+          "url": "https://huggingface.co/nvidia/NVIDIA-Nemotron-3-Nano-4B-BF16/tree/dfaf35de3e30f1867dd8dbc38a7fc9fb52d3914f",
+          "retrieved_at": "2026-12-10"
+        }
+      ],
+      "unit": "params",
+      "note": "Sum of tensors named *layers.N.* per N (vision, mtp.* and lazily read Engram tables excluded). llama.cpp placement: embedding on CPU, layers.N on layer N's device, final norm + lm_head on the output layer's device.",
+      "verified_by": "data-verifier",
+      "verified_at": "2026-12-10"
+    },
+    "params_embedding": {
+      "value": 411041792,
+      "method": "file_metadata",
+      "status": "verified",
+      "sources": [
+        {
+          "url": "https://huggingface.co/nvidia/NVIDIA-Nemotron-3-Nano-4B-BF16/tree/dfaf35de3e30f1867dd8dbc38a7fc9fb52d3914f",
+          "retrieved_at": "2026-12-10"
+        }
+      ],
+      "unit": "params",
+      "note": "Tensor *embed_tokens.weight (embed.weight in DeepSeek-V4).",
+      "verified_by": "data-verifier",
+      "verified_at": "2026-12-10"
+    },
+    "params_output": {
+      "value": 411044928,
+      "method": "file_metadata",
+      "status": "verified",
+      "sources": [
+        {
+          "url": "https://huggingface.co/nvidia/NVIDIA-Nemotron-3-Nano-4B-BF16/tree/dfaf35de3e30f1867dd8dbc38a7fc9fb52d3914f",
+          "retrieved_at": "2026-12-10"
+        }
+      ],
+      "unit": "params",
+      "note": "Final norm.weight + lm_head.weight (head.weight in DeepSeek-V4; no lm_head when tied).",
+      "verified_by": "data-verifier",
+      "verified_at": "2026-12-10"
     }
   },
   "notes": [

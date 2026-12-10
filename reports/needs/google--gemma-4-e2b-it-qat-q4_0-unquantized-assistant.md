@@ -1,15 +1,7 @@
-# google/gemma-4-E2B-it-qat-q4_0-unquantized-assistant: blocker
+# google/gemma-4-E2B-it-qat-q4_0-unquantized-assistant: bỏ qua (model assistant/drafter)
 
-Trạng thái hồ sơ: `candidate`. Ghim revision `ebc7e1a211354561464cb82ed6d886792138dcb6`. Ngày 2026-12-10.
+Ngày 2026-12-10. Revision `ebc7e1a211354561464cb82ed6d886792138dcb6`. Hồ sơ: `deprecated`.
 
-## Blocker (từ `tools/hf_fetch.py profile`)
-
-- `BLOCKER: every layer reuses KV (assistant/drafter model): its cache belongs to the target model, not standalone`
-
-## Nguyên nhân
-
-- Đây là model assistant/drafter (`Gemma4AssistantForCausalLM`, 4 layer) dùng lại KV của model đích, nên không có KV cache riêng. Engine chưa mô hình hoá model drafter đi kèm model đích (speculative decoding).
-
-## Cần làm
-
-- Quyết định có hỗ trợ drafter hay không (có thể qua `/add-architecture`), hoặc giữ ẩn. Các bản assistant khác của gemma-4 cùng tình trạng.
+- Mọi layer dùng lại KV của model chính; model chỉ chạy kèm model chính qua speculative decoding.
+- Engine chưa mô hình hoá speculative decoding, nên không hiện riêng (quyết định của người duyệt 2026-12-10).
+- Cần: khi có speculative decoding, đưa vào thành tuỳ chọn drafter của model chính.

@@ -1,7 +1,7 @@
-# google/gemma-4-31B-it-qat-q4_0-unquantized-assistant
+# google/gemma-4-31B-it-qat-q4_0-unquantized-assistant: bỏ qua (model assistant/drafter)
 
-BLOCKER từ `hf_fetch.py profile` (revision 96d4c8ca3cb38c107a8478587878124895d1e844):
+Ngày 2026-12-10. Revision `96d4c8ca3cb38c107a8478587878124895d1e844`. Hồ sơ: `deprecated`.
 
-- Mọi layer tái dùng KV (model assistant/drafter): KV cache thuộc model đích, không độc lập.
-
-Chưa sửa giá trị; hồ sơ lưu ở trạng thái `candidate`.
+- Mọi layer dùng lại KV của model chính; model chỉ chạy kèm model chính qua speculative decoding.
+- Engine chưa mô hình hoá speculative decoding, nên không hiện riêng (quyết định của người duyệt 2026-12-10).
+- Cần: khi có speculative decoding, đưa vào thành tuỳ chọn drafter của model chính.

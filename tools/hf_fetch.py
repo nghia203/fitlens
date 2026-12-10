@@ -271,8 +271,10 @@ def count_params(headers: list[dict]) -> tuple[int, dict[str, int]]:
 # DeepSeek-V4.1 keeps its vision tower as vision.*, aligner.* and image_{start,end,newline} at the root; they go to the
 # mmproj (llama.cpp conversion/deepseek41.py DeepseekV41VisionModel, conversion/deepseek.py filter_tensors).
 # Gemma 4 unified (12B) keeps its patch embedder as vision_embedder.*; TextModel.filter_tensors drops any "vision_" name.
+# Nemotron VL keeps its projector as mlp1.* / vision_projector.* at the root, Nemotron Omni its audio tower as
+# sound_encoder.* / sound_projection.*; all go to the mmproj (llama.cpp a4e4ef8 conversion/nemotron.py L197, L301).
 VISION_TENSOR = re.compile(r"(^|\.)(visual|vision_tower|vision_model|vision_embedder|multi_modal_projector|audio_tower|embed_vision|embed_audio)\."
-                           r"|^(vision|aligner)\.|^image_(start|end|newline)$")
+                           r"|^(vision|aligner|mlp1|vision_projector|sound_encoder|sound_projection)\.|^image_(start|end|newline)$")
 MTP_TENSOR = re.compile(r"^(model\.)?mtp\.")
 
 
@@ -325,7 +327,8 @@ def routed_expert_params(headers: list[dict]) -> int:
 
 LAYER_TENSOR = re.compile(r"(^|\.)layers\.(\d+)\.")
 # DeepSeek-V4 / V4.1 name them embed.weight and head.weight at the root.
-EMBED_TENSOR = re.compile(r"(^|\.)embed_tokens\.weight$|^embed\.weight$")
+# Nemotron-H names it backbone.embeddings (llama.cpp a4e4ef8 gguf-py/gguf/tensor_mapping.py L26, "mamba-hf").
+EMBED_TENSOR = re.compile(r"(^|\.)embed_tokens\.weight$|^embed\.weight$|^(language_model\.)?backbone\.embeddings\.weight$")
 # Gemma 3n/4 Per-Layer Embeddings (llama.cpp c09e86b src/models/gemma4.cpp L66-68): embed_tokens_per_layer is an input
 # tensor (CPU, read lazily from disk when > 4 GiB) that is never duplicated as the output; the PLE projection and its
 # norm are created as layer 0 tensors.
@@ -334,7 +337,8 @@ LAYER0_TENSOR = re.compile(r"(^|\.)per_layer_(model_projection|projection_norm)\
 HEAD_TENSOR = re.compile(r"(^|\.)lm_head\.weight$|^head\.weight$")
 # Qwen4 / Qwen3.8 (llama.cpp qwen4exp) have no final norm: the trunk's hyper_connection_mixer becomes output_hc_norm /
 # _down / _up, LLM_TENSOR_LAYER_OUTPUT like output_norm (llama.cpp 74e7f44 src/llama-arch.cpp L1064-1066).
-OUTPUT_TENSOR = re.compile(r"^(model\.)?(language_model\.)?(norm\.weight|hyper_connection_mixer\.[a-z_]+\.weight)$"
+# Nemotron-H final norm is backbone.norm_f (tensor_mapping.py L114); VL repos prefix it with language_model.
+OUTPUT_TENSOR = re.compile(r"^(model\.)?(language_model\.)?(norm\.weight|hyper_connection_mixer\.[a-z_]+\.weight|backbone\.norm_f\.weight)$"
                            r"|(^|\.)lm_head\.weight$|^head\.weight$")
 
 
