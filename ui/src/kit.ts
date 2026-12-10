@@ -41,6 +41,10 @@ export async function loadData(): Promise<UiData> {
   if (!r.ok) throw new Error(`không tải được data.json (${r.status})`);
   const d: UiData = await r.json();
   if (d.trending?.length) DEFAULTS.model = d.trending[0]; // first visit opens on the top trending model; URL / saved choice still win
+  // and on the strongest hardware: highest memory bandwidth, then most memory (H200 SXM today).
+  const bw = (h: HardwareRec) => [Number(h.fields.memory_bandwidth_gbs?.value ?? 0), Number(h.fields.memory_gb?.value ?? 0)];
+  const top = d.hardware.reduce<HardwareRec | null>((a, h) => (!a || bw(h)[0] > bw(a)[0] || (bw(h)[0] === bw(a)[0] && bw(h)[1] > bw(a)[1]) ? h : a), null);
+  if (top) DEFAULTS.hw = top.id;
   return d;
 }
 
