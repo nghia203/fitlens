@@ -1,0 +1,245 @@
+{
+  "id": "allenai/olmicro-810m-base",
+  "revision": "20b0f7e2f60945e1c301a59587f093e934395854",
+  "status": "verified",
+  "engine_supported": true,
+  "architecture": {
+    "model_type": "olmicro",
+    "architectures": [
+      "OlmicroForCausalLM"
+    ],
+    "attention": "hybrid"
+  },
+  "fields": {
+    "num_hidden_layers": {
+      "value": 15,
+      "method": "file_metadata",
+      "status": "verified",
+      "sources": [
+        {
+          "url": "https://huggingface.co/allenai/olmicro-810m-base/blob/20b0f7e2f60945e1c301a59587f093e934395854/config.json",
+          "retrieved_at": "2026-12-10",
+          "excerpt": "num_hidden_layers: 15"
+        }
+      ],
+      "verified_by": "verify_hf",
+      "verified_at": "2026-12-10"
+    },
+    "hidden_size": {
+      "value": 1024,
+      "method": "file_metadata",
+      "status": "verified",
+      "sources": [
+        {
+          "url": "https://huggingface.co/allenai/olmicro-810m-base/blob/20b0f7e2f60945e1c301a59587f093e934395854/config.json",
+          "retrieved_at": "2026-12-10",
+          "excerpt": "hidden_size: 1024"
+        }
+      ],
+      "verified_by": "verify_hf",
+      "verified_at": "2026-12-10"
+    },
+    "num_attention_heads": {
+      "value": 16,
+      "method": "file_metadata",
+      "status": "verified",
+      "sources": [
+        {
+          "url": "https://huggingface.co/allenai/olmicro-810m-base/blob/20b0f7e2f60945e1c301a59587f093e934395854/config.json",
+          "retrieved_at": "2026-12-10",
+          "excerpt": "num_attention_heads: 16"
+        }
+      ],
+      "verified_by": "verify_hf",
+      "verified_at": "2026-12-10"
+    },
+    "vocab_size": {
+      "value": 100352,
+      "method": "file_metadata",
+      "status": "verified",
+      "sources": [
+        {
+          "url": "https://huggingface.co/allenai/olmicro-810m-base/blob/20b0f7e2f60945e1c301a59587f093e934395854/config.json",
+          "retrieved_at": "2026-12-10",
+          "excerpt": "vocab_size: 100352"
+        }
+      ],
+      "verified_by": "verify_hf",
+      "verified_at": "2026-12-10"
+    },
+    "tie_word_embeddings": {
+      "value": false,
+      "method": "file_metadata",
+      "status": "verified",
+      "sources": [
+        {
+          "url": "https://huggingface.co/allenai/olmicro-810m-base/blob/20b0f7e2f60945e1c301a59587f093e934395854/config.json",
+          "retrieved_at": "2026-12-10",
+          "excerpt": "tie_word_embeddings: False"
+        }
+      ],
+      "verified_by": "verify_hf",
+      "verified_at": "2026-12-10"
+    },
+    "linear_conv_kernel_dim": {
+      "value": 4,
+      "method": "file_metadata",
+      "status": "verified",
+      "sources": [
+        {
+          "url": "https://huggingface.co/allenai/olmicro-810m-base/blob/20b0f7e2f60945e1c301a59587f093e934395854/config.json",
+          "retrieved_at": "2026-12-10",
+          "excerpt": "linear_conv_kernel_dim: 4"
+        }
+      ],
+      "verified_by": "verify_hf",
+      "verified_at": "2026-12-10"
+    },
+    "linear_num_key_heads": {
+      "value": 16,
+      "method": "file_metadata",
+      "status": "verified",
+      "sources": [
+        {
+          "url": "https://huggingface.co/allenai/olmicro-810m-base/blob/20b0f7e2f60945e1c301a59587f093e934395854/config.json",
+          "retrieved_at": "2026-12-10",
+          "excerpt": "linear_num_key_heads: 16"
+        }
+      ],
+      "verified_by": "verify_hf",
+      "verified_at": "2026-12-10"
+    },
+    "linear_key_head_dim": {
+      "value": 128,
+      "method": "file_metadata",
+      "status": "verified",
+      "sources": [
+        {
+          "url": "https://huggingface.co/allenai/olmicro-810m-base/blob/20b0f7e2f60945e1c301a59587f093e934395854/config.json",
+          "retrieved_at": "2026-12-10",
+          "excerpt": "linear_key_head_dim: 128"
+        }
+      ],
+      "verified_by": "verify_hf",
+      "verified_at": "2026-12-10"
+    },
+    "linear_num_value_heads": {
+      "value": 16,
+      "method": "file_metadata",
+      "status": "verified",
+      "sources": [
+        {
+          "url": "https://huggingface.co/allenai/olmicro-810m-base/blob/20b0f7e2f60945e1c301a59587f093e934395854/config.json",
+          "retrieved_at": "2026-12-10",
+          "excerpt": "linear_num_value_heads: 16"
+        }
+      ],
+      "verified_by": "verify_hf",
+      "verified_at": "2026-12-10"
+    },
+    "linear_value_head_dim": {
+      "value": 256,
+      "method": "file_metadata",
+      "status": "verified",
+      "sources": [
+        {
+          "url": "https://huggingface.co/allenai/olmicro-810m-base/blob/20b0f7e2f60945e1c301a59587f093e934395854/config.json",
+          "retrieved_at": "2026-12-10",
+          "excerpt": "linear_value_head_dim: 256"
+        }
+      ],
+      "verified_by": "verify_hf",
+      "verified_at": "2026-12-10"
+    },
+    "num_key_value_heads": {
+      "value": 8,
+      "method": "file_metadata",
+      "status": "verified",
+      "sources": [
+        {
+          "url": "https://huggingface.co/allenai/olmicro-810m-base/blob/20b0f7e2f60945e1c301a59587f093e934395854/config.json",
+          "retrieved_at": "2026-12-10",
+          "excerpt": "num_key_value_heads: 8"
+        }
+      ],
+      "verified_by": "verify_hf",
+      "verified_at": "2026-12-10"
+    },
+    "head_dim": {
+      "value": 128,
+      "method": "file_metadata",
+      "status": "verified",
+      "sources": [
+        {
+          "url": "https://huggingface.co/allenai/olmicro-810m-base/blob/20b0f7e2f60945e1c301a59587f093e934395854/config.json",
+          "retrieved_at": "2026-12-10",
+          "excerpt": "head_dim: 128"
+        }
+      ],
+      "verified_by": "verify_hf",
+      "verified_at": "2026-12-10"
+    },
+    "max_context": {
+      "value": 65536,
+      "method": "file_metadata",
+      "status": "verified",
+      "sources": [
+        {
+          "url": "https://huggingface.co/allenai/olmicro-810m-base/blob/20b0f7e2f60945e1c301a59587f093e934395854/config.json",
+          "retrieved_at": "2026-12-10",
+          "excerpt": "max_position_embeddings: 65536"
+        }
+      ],
+      "unit": "tokens",
+      "verified_by": "verify_hf",
+      "verified_at": "2026-12-10"
+    },
+    "layer_types": {
+      "value": [
+        "linear_attention",
+        "linear_attention",
+        "linear_attention",
+        "linear_attention",
+        "full_attention",
+        "linear_attention",
+        "linear_attention",
+        "linear_attention",
+        "linear_attention",
+        "full_attention",
+        "linear_attention",
+        "linear_attention",
+        "linear_attention",
+        "linear_attention",
+        "full_attention"
+      ],
+      "method": "file_metadata",
+      "status": "verified",
+      "sources": [
+        {
+          "url": "https://huggingface.co/allenai/olmicro-810m-base/blob/20b0f7e2f60945e1c301a59587f093e934395854/config.json",
+          "retrieved_at": "2026-12-10"
+        }
+      ],
+      "verified_by": "verify_hf",
+      "verified_at": "2026-12-10"
+    },
+    "params_total": {
+      "value": 810354816,
+      "method": "file_metadata",
+      "status": "verified",
+      "sources": [
+        {
+          "url": "https://huggingface.co/allenai/olmicro-810m-base/tree/20b0f7e2f60945e1c301a59587f093e934395854",
+          "retrieved_at": "2026-12-10"
+        }
+      ],
+      "note": "Parameters by storage dtype (MXFP4 *_blocks and ModelOpt NVFP4 U8 *.weight count 2 per byte, AWQ I32 *.qweight 32/bits per element; quantization scales and zero points excluded): {'BF16': 810354816}",
+      "verified_by": "verify_hf",
+      "verified_at": "2026-12-10"
+    }
+  },
+  "notes": [
+    "No per-layer params (per-device weights unavailable): tensor model.embed_norm.weight is not a layer, embedding or output tensor",
+    "Hub API parameter count agrees within 0.000%."
+  ]
+}

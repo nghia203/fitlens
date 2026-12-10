@@ -1,0 +1,267 @@
+{
+  "record": "data/models/microsoft--fara1.5-9b.json",
+  "verifier": "tools/verify_hf.py",
+  "date": "2026-12-10",
+  "verdict": "agree",
+  "fields": {
+    "num_hidden_layers": {
+      "file_value": 32,
+      "extracted": 32,
+      "match": true,
+      "source_url": "https://huggingface.co/microsoft/Fara1.5-9B/tree/1a93677cd89d5601bc2ed759791e981f3a520032"
+    },
+    "hidden_size": {
+      "file_value": 4096,
+      "extracted": 4096,
+      "match": true,
+      "source_url": "https://huggingface.co/microsoft/Fara1.5-9B/tree/1a93677cd89d5601bc2ed759791e981f3a520032"
+    },
+    "num_attention_heads": {
+      "file_value": 16,
+      "extracted": 16,
+      "match": true,
+      "source_url": "https://huggingface.co/microsoft/Fara1.5-9B/tree/1a93677cd89d5601bc2ed759791e981f3a520032"
+    },
+    "vocab_size": {
+      "file_value": 248320,
+      "extracted": 248320,
+      "match": true,
+      "source_url": "https://huggingface.co/microsoft/Fara1.5-9B/tree/1a93677cd89d5601bc2ed759791e981f3a520032"
+    },
+    "tie_word_embeddings": {
+      "file_value": false,
+      "extracted": false,
+      "match": true,
+      "source_url": "https://huggingface.co/microsoft/Fara1.5-9B/tree/1a93677cd89d5601bc2ed759791e981f3a520032"
+    },
+    "linear_conv_kernel_dim": {
+      "file_value": 4,
+      "extracted": 4,
+      "match": true,
+      "source_url": "https://huggingface.co/microsoft/Fara1.5-9B/tree/1a93677cd89d5601bc2ed759791e981f3a520032"
+    },
+    "linear_num_key_heads": {
+      "file_value": 16,
+      "extracted": 16,
+      "match": true,
+      "source_url": "https://huggingface.co/microsoft/Fara1.5-9B/tree/1a93677cd89d5601bc2ed759791e981f3a520032"
+    },
+    "linear_key_head_dim": {
+      "file_value": 128,
+      "extracted": 128,
+      "match": true,
+      "source_url": "https://huggingface.co/microsoft/Fara1.5-9B/tree/1a93677cd89d5601bc2ed759791e981f3a520032"
+    },
+    "linear_num_value_heads": {
+      "file_value": 32,
+      "extracted": 32,
+      "match": true,
+      "source_url": "https://huggingface.co/microsoft/Fara1.5-9B/tree/1a93677cd89d5601bc2ed759791e981f3a520032"
+    },
+    "linear_value_head_dim": {
+      "file_value": 128,
+      "extracted": 128,
+      "match": true,
+      "source_url": "https://huggingface.co/microsoft/Fara1.5-9B/tree/1a93677cd89d5601bc2ed759791e981f3a520032"
+    },
+    "torch_dtype": {
+      "file_value": "bfloat16",
+      "extracted": "bfloat16",
+      "match": true,
+      "source_url": "https://huggingface.co/microsoft/Fara1.5-9B/tree/1a93677cd89d5601bc2ed759791e981f3a520032"
+    },
+    "mamba_ssm_dtype": {
+      "file_value": "float32",
+      "extracted": "float32",
+      "match": true,
+      "source_url": "https://huggingface.co/microsoft/Fara1.5-9B/tree/1a93677cd89d5601bc2ed759791e981f3a520032"
+    },
+    "num_key_value_heads": {
+      "file_value": 4,
+      "extracted": 4,
+      "match": true,
+      "source_url": "https://huggingface.co/microsoft/Fara1.5-9B/tree/1a93677cd89d5601bc2ed759791e981f3a520032"
+    },
+    "head_dim": {
+      "file_value": 256,
+      "extracted": 256,
+      "match": true,
+      "source_url": "https://huggingface.co/microsoft/Fara1.5-9B/tree/1a93677cd89d5601bc2ed759791e981f3a520032"
+    },
+    "max_context": {
+      "file_value": 262144,
+      "extracted": 262144,
+      "match": true,
+      "source_url": "https://huggingface.co/microsoft/Fara1.5-9B/tree/1a93677cd89d5601bc2ed759791e981f3a520032"
+    },
+    "layer_types": {
+      "file_value": [
+        "linear_attention",
+        "linear_attention",
+        "linear_attention",
+        "full_attention",
+        "linear_attention",
+        "linear_attention",
+        "linear_attention",
+        "full_attention",
+        "linear_attention",
+        "linear_attention",
+        "linear_attention",
+        "full_attention",
+        "linear_attention",
+        "linear_attention",
+        "linear_attention",
+        "full_attention",
+        "linear_attention",
+        "linear_attention",
+        "linear_attention",
+        "full_attention",
+        "linear_attention",
+        "linear_attention",
+        "linear_attention",
+        "full_attention",
+        "linear_attention",
+        "linear_attention",
+        "linear_attention",
+        "full_attention",
+        "linear_attention",
+        "linear_attention",
+        "linear_attention",
+        "full_attention"
+      ],
+      "extracted": [
+        "linear_attention",
+        "linear_attention",
+        "linear_attention",
+        "full_attention",
+        "linear_attention",
+        "linear_attention",
+        "linear_attention",
+        "full_attention",
+        "linear_attention",
+        "linear_attention",
+        "linear_attention",
+        "full_attention",
+        "linear_attention",
+        "linear_attention",
+        "linear_attention",
+        "full_attention",
+        "linear_attention",
+        "linear_attention",
+        "linear_attention",
+        "full_attention",
+        "linear_attention",
+        "linear_attention",
+        "linear_attention",
+        "full_attention",
+        "linear_attention",
+        "linear_attention",
+        "linear_attention",
+        "full_attention",
+        "linear_attention",
+        "linear_attention",
+        "linear_attention",
+        "full_attention"
+      ],
+      "match": true,
+      "source_url": "https://huggingface.co/microsoft/Fara1.5-9B/tree/1a93677cd89d5601bc2ed759791e981f3a520032"
+    },
+    "params_total": {
+      "file_value": 9409813744,
+      "extracted": 9409813744,
+      "match": true,
+      "source_url": "https://huggingface.co/microsoft/Fara1.5-9B/tree/1a93677cd89d5601bc2ed759791e981f3a520032"
+    },
+    "params_language": {
+      "file_value": 8953803264,
+      "extracted": 8953803264,
+      "match": true,
+      "source_url": "https://huggingface.co/microsoft/Fara1.5-9B/tree/1a93677cd89d5601bc2ed759791e981f3a520032"
+    },
+    "params_per_layer": {
+      "file_value": [
+        218407104,
+        218407104,
+        218407104,
+        209723904,
+        218407104,
+        218407104,
+        218407104,
+        209723904,
+        218407104,
+        218407104,
+        218407104,
+        209723904,
+        218407104,
+        218407104,
+        218407104,
+        209723904,
+        218407104,
+        218407104,
+        218407104,
+        209723904,
+        218407104,
+        218407104,
+        218407104,
+        209723904,
+        218407104,
+        218407104,
+        218407104,
+        209723904,
+        218407104,
+        218407104,
+        218407104,
+        209723904
+      ],
+      "extracted": [
+        218407104,
+        218407104,
+        218407104,
+        209723904,
+        218407104,
+        218407104,
+        218407104,
+        209723904,
+        218407104,
+        218407104,
+        218407104,
+        209723904,
+        218407104,
+        218407104,
+        218407104,
+        209723904,
+        218407104,
+        218407104,
+        218407104,
+        209723904,
+        218407104,
+        218407104,
+        218407104,
+        209723904,
+        218407104,
+        218407104,
+        218407104,
+        209723904,
+        218407104,
+        218407104,
+        218407104,
+        209723904
+      ],
+      "match": true,
+      "source_url": "https://huggingface.co/microsoft/Fara1.5-9B/tree/1a93677cd89d5601bc2ed759791e981f3a520032"
+    },
+    "params_embedding": {
+      "file_value": 1017118720,
+      "extracted": 1017118720,
+      "match": true,
+      "source_url": "https://huggingface.co/microsoft/Fara1.5-9B/tree/1a93677cd89d5601bc2ed759791e981f3a520032"
+    },
+    "params_output": {
+      "file_value": 1017122816,
+      "extracted": 1017122816,
+      "match": true,
+      "source_url": "https://huggingface.co/microsoft/Fara1.5-9B/tree/1a93677cd89d5601bc2ed759791e981f3a520032"
+    }
+  },
+  "issues": []
+}
