@@ -77,21 +77,28 @@ Lịch mặc định (UTC): model ngày 1 và 15 lúc 02:17; phần cứng ngày
 
 ## Trạng thái hiện tại và việc tiếp theo
 
-Cập nhật 2026-12-09. Số liệu lấy từ `freshness_report.py`, `accuracy.py` và các lệnh test.
+Cập nhật 2026-12-10. Số liệu lấy từ `validate_data.py`, `accuracy.py`, các lệnh test và thư mục `data/`, `reports/needs/`.
 
 Đã chạy và xanh:
 
-- `validate_data`: 482 file, 0 lỗi. 65 test Python và 95 test TypeScript (engine + UI) qua. Cổng độ chính xác qua.
-- Dữ liệu model: 38 `verified`, 6 `provisional`, 15 `candidate`. Model chạy qua `hf_fetch.py` + `verify_hf.py` + `promote.py` (không cần LLM cho hồ sơ model).
-- Golden case: 64 ca đo bộ nhớ thật `verified` (log `llama_kv_cache` của llama.cpp; vượt cổng 1 của lộ trình, cần 30), 96 ca tốc độ `verified` (Apple Silicon, NVIDIA CUDA, AMD ROCm), 8 ca `formula` `verified`. Sai số trung vị: bộ nhớ 0,0%, tốc độ khoảng 4%.
-- Kiến trúc engine hỗ trợ (`engine/supported.json`): qwen3, qwen3_next, qwen3_5 (dense + MoE), deepseek_v3, deepseek_v32, deepseek_v4, deepseek_v41_text, gpt_oss, gemma4_text, olmo3, olmicro, aion_instruct. DeepSeek-V4 (attention `compressed`) và cache sliding window có đệm `n_ubatch` của llama.cpp đã có.
+- `validate_data`: 638 file, 0 lỗi. 102 test Python và 112 test TypeScript (engine + UI) qua. Cổng độ chính xác qua.
+- Dữ liệu model: 144 `verified`, 9 `provisional`, 44 `candidate`, 37 `deprecated`. Hồ sơ model đi qua `hf_fetch.py`, `verify_hf.py` rồi `promote.py`, không cần LLM. Phần cứng: 51 hồ sơ.
+- Golden case: 64 ca đo bộ nhớ thật `verified` (log `llama_kv_cache` của llama.cpp; cổng 1 của lộ trình cần 30), 96 ca tốc độ `verified` (Apple Silicon, NVIDIA CUDA, AMD ROCm), 8 ca `formula` `verified` và 32 ca `provisional`. Sai số trung vị: bộ nhớ 0,0%, tốc độ khoảng 4,1%.
+- Kiến trúc có golden case (`engine/supported.json`): qwen3, qwen3_next, qwen3_5 (dense + MoE), qwen4_moe_text, qwen4_exp_text, deepseek_v3, deepseek_v32, deepseek_v4, deepseek_v41_text, gpt_oss, gemma4_text, gemma4_unified_text, nemotron_h, glm5_next_text, olmo3, olmicro, aion_instruct. Model attention chuẩn (MHA/GQA/MQA, ví dụ Granite) không cần golden riêng.
+- Định dạng checkpoint đếm được tham số từ header safetensors: BF16/FP16/FP8, MXFP4 (gpt-oss), ModelOpt NVFP4 và `modelopt_mixed`, AWQ, GPTQ, compressed-tensors `pack-quantized` và `nvfp4-/mxfp4-pack-quantized`, FP4 expert của DeepSeek-V4 (I8 hoặc U8 kiểu ModelOpt). Nếu số của Hub API không khớp cách đọc nào, tool đối chiếu với model gốc khai báo qua tag `base_model:quantized:<repo>`.
+- Bảng n-gram đọc lazy từ đĩa (Engram của DeepSeek-V4.1, PLE n-gram của Qwen4/Qwen3.8) không tính vào trọng số. Khối MTP (`mtp.*`, hoặc khối NextN lưu thành `layers.N` với N ≥ `num_hidden_layers` như GLM-5.3) tách thành `params_mtp`.
 - Giao diện: 8 view, build được và deploy lên GitHub Pages.
 
-Chưa làm hoặc còn hạn chế:
+Chưa làm hoặc còn hạn chế (`reports/needs/`, 60 file):
 
-- Model bị chặn vì engine chưa hỗ trợ (xem `reports/needs/`, 17 file): `nemotron_h` (Nemotron 3 Super/Ultra/Nano/Lightning), `gemma4_unified_text` (Gemma 4 12B), `qwen4_*`, `granite`, `mistral_large4`, kiến trúc byte-level của allenai (Bolmo, Bwen, Blama). Các bản "assistant" của Gemma 4 là drafter dùng chung KV với model chính, cần quyết định thiết kế trước.
-- Chưa có số đo thật cho DeepSeek-V4; 3 golden `formula` V4 ở `provisional`. DeepSeek-V4.1 Flash (2 hồ sơ) đã lên `provisional`, bảng engram đọc lazy từ đĩa nên không tính vào VRAM; cũng chưa có số đo thật.
-- Ca tốc độ AMD RX 7800 XT và RX 9070 vẫn `candidate`: hai build llama.cpp cách nhau 152, vượt `pool_builds_within` 150. Ca NVIDIA RTX 2060 SUPER lệch khoảng 42%, còn trong ngưỡng nhưng gần sát.
-- Chưa mô hình hoá: `-ub` do người dùng chọn (UI mặc định 512), `--swa-full`, `--no-kv-unified` nhiều chuỗi, speculative decoding, lớp MTP trong GGUF, vLLM cho attention `compressed`.
+- Các bản "assistant" của Gemma 4 (10 repo) là drafter dùng chung KV với model chính. Cần quyết định thiết kế (hiện riêng hay gộp vào model chính) trước khi làm.
+- Kiến trúc engine chưa hỗ trợ: byte-level của allenai (Bolmo, Bwen, Blama; 8 repo), `kimi_linear` (Kimi K3.1), `mistral_large4_text` (thêm `indexer_types` không phải full), `glm_moe_dsa`, `diffusion` Gemma.
+- MiMo-V2.6 NVFP4: đếm tham số đã đúng, nhưng tháp âm thanh `audio_encoder.*` và `speech_embeddings.*` đang bị tính vào `params_language`. Cần nguồn từ converter llama.cpp trước khi loại ra.
+- Gemma 4 `qat-mobile` (4 repo): số bit thay đổi theo module (2 và 4 bit), nên chưa đếm được bằng một hệ số đóng gói cho cả repo.
+- Không có `head_dim` trong config và không đo được từ tensor (4 repo), hoặc `head_dim` mâu thuẫn với shape `k_proj` (3 repo). Theo quy tắc, tool không đoán.
+- Hồ sơ Nemotron chưa có số tham số theo layer: tensor `backbone.embeddings` chưa được nhận. View chia GPU/CPU vì thế tính cả model.
+- Chưa có số đo thật cho DeepSeek-V4 và V4.1; các golden `formula` V4 ở `provisional`.
+- 4 ca tốc độ vẫn `candidate`: AMD RX 7800 XT và RX 9070 (hai build llama.cpp cách nhau 152, vượt `pool_builds_within` 150), RTX 2000 Ada, RTX 3060 12GB.
+- Chưa mô hình hoá: `-ub` do người dùng chọn (UI mặc định 512), `--swa-full`, `--no-kv-unified` nhiều chuỗi, speculative decoding, lớp MTP khi chạy, cache indexer khi chạy bằng vLLM.
 - `data/prices` mới có hai bản ghi Azure H100.
 - `engine/supported.json` chỉ nhận kiến trúc có golden case; thêm kiến trúc mới theo `/add-architecture`.
