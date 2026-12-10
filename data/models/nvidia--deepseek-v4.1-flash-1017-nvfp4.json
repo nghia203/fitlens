@@ -1,7 +1,7 @@
 {
   "id": "nvidia/DeepSeek-V4.1-Flash-1017-NVFP4",
   "revision": "3ae9c0d3fbbea5370bd06e679d22044db15883f1",
-  "status": "candidate",
+  "status": "verified",
   "engine_supported": true,
   "architecture": {
     "model_type": "deepseek_v41_text",
@@ -14,86 +14,100 @@
     "num_hidden_layers": {
       "value": 40,
       "method": "file_metadata",
-      "status": "candidate",
+      "status": "verified",
       "sources": [
         {
           "url": "https://huggingface.co/nvidia/DeepSeek-V4.1-Flash-1017-NVFP4/blob/3ae9c0d3fbbea5370bd06e679d22044db15883f1/config.json",
           "retrieved_at": "2026-12-10",
           "excerpt": "num_hidden_layers: 40"
         }
-      ]
+      ],
+      "verified_by": "data-verifier",
+      "verified_at": "2026-12-10"
     },
     "hidden_size": {
       "value": 5120,
       "method": "file_metadata",
-      "status": "candidate",
+      "status": "verified",
       "sources": [
         {
           "url": "https://huggingface.co/nvidia/DeepSeek-V4.1-Flash-1017-NVFP4/blob/3ae9c0d3fbbea5370bd06e679d22044db15883f1/config.json",
           "retrieved_at": "2026-12-10",
           "excerpt": "hidden_size: 5120"
         }
-      ]
+      ],
+      "verified_by": "data-verifier",
+      "verified_at": "2026-12-10"
     },
     "num_attention_heads": {
       "value": 64,
       "method": "file_metadata",
-      "status": "candidate",
+      "status": "verified",
       "sources": [
         {
           "url": "https://huggingface.co/nvidia/DeepSeek-V4.1-Flash-1017-NVFP4/blob/3ae9c0d3fbbea5370bd06e679d22044db15883f1/config.json",
           "retrieved_at": "2026-12-10",
           "excerpt": "num_attention_heads: 64"
         }
-      ]
+      ],
+      "verified_by": "data-verifier",
+      "verified_at": "2026-12-10"
     },
     "vocab_size": {
       "value": 129280,
       "method": "file_metadata",
-      "status": "candidate",
+      "status": "verified",
       "sources": [
         {
           "url": "https://huggingface.co/nvidia/DeepSeek-V4.1-Flash-1017-NVFP4/blob/3ae9c0d3fbbea5370bd06e679d22044db15883f1/config.json",
           "retrieved_at": "2026-12-10",
           "excerpt": "vocab_size: 129280"
         }
-      ]
+      ],
+      "verified_by": "data-verifier",
+      "verified_at": "2026-12-10"
     },
     "tie_word_embeddings": {
       "value": false,
       "method": "file_metadata",
-      "status": "candidate",
+      "status": "verified",
       "sources": [
         {
           "url": "https://huggingface.co/nvidia/DeepSeek-V4.1-Flash-1017-NVFP4/blob/3ae9c0d3fbbea5370bd06e679d22044db15883f1/config.json",
           "retrieved_at": "2026-12-10",
           "excerpt": "tie_word_embeddings: False"
         }
-      ]
+      ],
+      "verified_by": "data-verifier",
+      "verified_at": "2026-12-10"
     },
     "qk_rope_head_dim": {
       "value": 64,
       "method": "file_metadata",
-      "status": "candidate",
+      "status": "verified",
       "sources": [
         {
           "url": "https://huggingface.co/nvidia/DeepSeek-V4.1-Flash-1017-NVFP4/blob/3ae9c0d3fbbea5370bd06e679d22044db15883f1/config.json",
           "retrieved_at": "2026-12-10",
           "excerpt": "qk_rope_head_dim: 64"
         }
-      ]
+      ],
+      "verified_by": "data-verifier",
+      "verified_at": "2026-12-10"
     },
     "index_head_dim": {
       "value": 128,
       "method": "file_metadata",
-      "status": "candidate",
+      "status": "verified",
       "sources": [
         {
           "url": "https://huggingface.co/nvidia/DeepSeek-V4.1-Flash-1017-NVFP4/blob/3ae9c0d3fbbea5370bd06e679d22044db15883f1/config.json",
           "retrieved_at": "2026-12-10",
           "excerpt": "index_head_dim: 128"
         }
-      ]
+      ],
+      "verified_by": "data-verifier",
+      "verified_at": "2026-12-10"
     },
     "compress_ratios": {
       "value": [
@@ -142,14 +156,16 @@
         0
       ],
       "method": "file_metadata",
-      "status": "candidate",
+      "status": "verified",
       "sources": [
         {
           "url": "https://huggingface.co/nvidia/DeepSeek-V4.1-Flash-1017-NVFP4/blob/3ae9c0d3fbbea5370bd06e679d22044db15883f1/config.json",
           "retrieved_at": "2026-12-10",
           "excerpt": "compress_ratios: [0, 0, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0]"
         }
-      ]
+      ],
+      "verified_by": "data-verifier",
+      "verified_at": "2026-12-10"
     },
     "kv_source_layer_ids": {
       "value": [
@@ -159,43 +175,49 @@
         20
       ],
       "method": "file_metadata",
-      "status": "candidate",
+      "status": "verified",
       "sources": [
         {
           "url": "https://huggingface.co/nvidia/DeepSeek-V4.1-Flash-1017-NVFP4/blob/3ae9c0d3fbbea5370bd06e679d22044db15883f1/config.json",
           "retrieved_at": "2026-12-10",
           "excerpt": "kv_source_layer_ids: [2, 8, 14, 20]"
         }
-      ]
+      ],
+      "verified_by": "data-verifier",
+      "verified_at": "2026-12-10"
     },
     "num_key_value_heads": {
       "value": 1,
       "method": "file_metadata",
-      "status": "candidate",
+      "status": "verified",
       "sources": [
         {
           "url": "https://huggingface.co/nvidia/DeepSeek-V4.1-Flash-1017-NVFP4/blob/3ae9c0d3fbbea5370bd06e679d22044db15883f1/config.json",
           "retrieved_at": "2026-12-10",
           "excerpt": "num_key_value_heads: 1"
         }
-      ]
+      ],
+      "verified_by": "data-verifier",
+      "verified_at": "2026-12-10"
     },
     "head_dim": {
       "value": 512,
       "method": "file_metadata",
-      "status": "candidate",
+      "status": "verified",
       "sources": [
         {
           "url": "https://huggingface.co/nvidia/DeepSeek-V4.1-Flash-1017-NVFP4/blob/3ae9c0d3fbbea5370bd06e679d22044db15883f1/config.json",
           "retrieved_at": "2026-12-10",
           "excerpt": "head_dim: 512"
         }
-      ]
+      ],
+      "verified_by": "data-verifier",
+      "verified_at": "2026-12-10"
     },
     "max_context": {
       "value": 1048576,
       "method": "file_metadata",
-      "status": "candidate",
+      "status": "verified",
       "sources": [
         {
           "url": "https://huggingface.co/nvidia/DeepSeek-V4.1-Flash-1017-NVFP4/blob/3ae9c0d3fbbea5370bd06e679d22044db15883f1/config.json",
@@ -203,125 +225,139 @@
           "excerpt": "max_position_embeddings: 1048576"
         }
       ],
-      "unit": "tokens"
+      "unit": "tokens",
+      "verified_by": "data-verifier",
+      "verified_at": "2026-12-10"
     },
     "sliding_window": {
       "value": 128,
       "method": "file_metadata",
-      "status": "candidate",
+      "status": "verified",
       "sources": [
         {
           "url": "https://huggingface.co/nvidia/DeepSeek-V4.1-Flash-1017-NVFP4/blob/3ae9c0d3fbbea5370bd06e679d22044db15883f1/config.json",
           "retrieved_at": "2026-12-10"
         }
       ],
-      "unit": "tokens"
+      "unit": "tokens",
+      "verified_by": "data-verifier",
+      "verified_at": "2026-12-10"
     },
     "num_experts": {
       "value": 384,
       "method": "file_metadata",
-      "status": "candidate",
+      "status": "verified",
       "sources": [
         {
           "url": "https://huggingface.co/nvidia/DeepSeek-V4.1-Flash-1017-NVFP4/blob/3ae9c0d3fbbea5370bd06e679d22044db15883f1/config.json",
           "retrieved_at": "2026-12-10",
           "excerpt": "n_routed_experts: 384"
         }
-      ]
+      ],
+      "verified_by": "data-verifier",
+      "verified_at": "2026-12-10"
     },
     "num_experts_per_tok": {
       "value": 6,
       "method": "file_metadata",
-      "status": "candidate",
+      "status": "verified",
       "sources": [
         {
           "url": "https://huggingface.co/nvidia/DeepSeek-V4.1-Flash-1017-NVFP4/blob/3ae9c0d3fbbea5370bd06e679d22044db15883f1/config.json",
           "retrieved_at": "2026-12-10",
           "excerpt": "num_experts_per_tok: 6"
         }
-      ]
+      ],
+      "verified_by": "data-verifier",
+      "verified_at": "2026-12-10"
     },
     "params_total": {
-      "value": 427081446354,
+      "value": 763205315794,
       "method": "file_metadata",
-      "status": "candidate",
+      "status": "verified",
       "sources": [
         {
           "url": "https://huggingface.co/nvidia/DeepSeek-V4.1-Flash-1017-NVFP4/tree/3ae9c0d3fbbea5370bd06e679d22044db15883f1",
           "retrieved_at": "2026-12-10"
         }
       ],
-      "note": "Parameters by storage dtype (MXFP4 *_blocks and ModelOpt NVFP4 U8 *.weight count 2 per byte, AWQ I32 *.qweight 32/bits per element; quantization scales and zero points excluded): {'BF16': 1976441856, 'F32': 42399442, 'F8_E4M3': 41375236096, 'U8': 370097824000, 'fp8:I8': 13589544960} Multimodal repo: includes non-language towers (e.g. vision encoder, projector), which are loaded too."
+      "note": "Parameters by storage dtype (MXFP4 *_blocks and ModelOpt NVFP4 U8 *.weight count 2 per byte, AWQ I32 *.qweight 32/bits per element; quantization scales and zero points excluded): {'BF16': 1976441856, 'F32': 42307282, 'F8_E4M3': 7401373696, 'fp8:U8': 740195648000, 'fp8:I8': 13589544960} Multimodal repo: includes non-language towers (e.g. vision encoder, projector), which are loaded too.",
+      "verified_by": "data-verifier",
+      "verified_at": "2026-12-10"
     },
     "params_language": {
-      "value": 314063890544,
+      "value": 551880835184,
       "method": "file_metadata",
-      "status": "candidate",
+      "status": "verified",
       "sources": [
         {
           "url": "https://huggingface.co/nvidia/DeepSeek-V4.1-Flash-1017-NVFP4/tree/3ae9c0d3fbbea5370bd06e679d22044db15883f1",
           "retrieved_at": "2026-12-10"
         }
       ],
-      "note": "params_total minus vision-tower tensors (485268480), MTP-head tensors mtp.* (14225362530) and Engram tables *.engram.embed.weight (98306924800), which llama.cpp reads lazily from disk (mmap, --lazy auto) instead of loading them: the weights llama.cpp loads for the language model."
+      "note": "params_total minus vision-tower tensors (485268480), MTP-head tensors mtp.* (14225362530) and Engram tables *.engram.embed.weight (196613849600), which llama.cpp reads lazily from disk (mmap, --lazy auto) instead of loading them: the weights llama.cpp loads for the language model.",
+      "verified_by": "data-verifier",
+      "verified_at": "2026-12-10"
     },
     "params_mtp": {
       "value": 14225362530,
       "method": "file_metadata",
-      "status": "candidate",
+      "status": "verified",
       "sources": [
         {
           "url": "https://huggingface.co/nvidia/DeepSeek-V4.1-Flash-1017-NVFP4/tree/3ae9c0d3fbbea5370bd06e679d22044db15883f1",
           "retrieved_at": "2026-12-10"
         }
       ],
-      "note": "DSpark speculative draft (mtp.*): llama.cpp converts it to a separate --dspark GGUF, never into the main one."
+      "note": "DSpark speculative draft (mtp.*): llama.cpp converts it to a separate --dspark GGUF, never into the main one.",
+      "verified_by": "data-verifier",
+      "verified_at": "2026-12-10"
     },
     "params_per_layer": {
       "value": [
-        7809088374,
-        7966415734,
-        7819804150,
-        7809088374,
-        7809088374,
-        7809088374,
-        7809088374,
-        7809088374,
-        7819804150,
-        7809088374,
-        7809088374,
-        7809088374,
-        7809088374,
-        7809088374,
-        7977131510,
-        7809088374,
-        7809088374,
-        7809088374,
-        7809088374,
-        7809088374,
-        7817182710,
-        7809088374,
-        7809088374,
-        7809088374,
-        7814495094,
-        7809088374,
-        7809088374,
-        7809088374,
-        7814495094,
-        7809088374,
-        7809088374,
-        7809088374,
-        7814495094,
-        7809088374,
-        7809088374,
-        7809088374,
-        7814495094,
-        7809088374,
-        7809088374,
-        7809088374
+        13754511990,
+        13911839350,
+        13765227766,
+        13754511990,
+        13754511990,
+        13754511990,
+        13754511990,
+        13754511990,
+        13765227766,
+        13754511990,
+        13754511990,
+        13754511990,
+        13754511990,
+        13754511990,
+        13922555126,
+        13754511990,
+        13754511990,
+        13754511990,
+        13754511990,
+        13754511990,
+        13762606326,
+        13754511990,
+        13754511990,
+        13754511990,
+        13759918710,
+        13754511990,
+        13754511990,
+        13754511990,
+        13759918710,
+        13754511990,
+        13754511990,
+        13754511990,
+        13759918710,
+        13754511990,
+        13754511990,
+        13754511990,
+        13759918710,
+        13754511990,
+        13754511990,
+        13754511990
       ],
       "method": "file_metadata",
-      "status": "candidate",
+      "status": "verified",
       "sources": [
         {
           "url": "https://huggingface.co/nvidia/DeepSeek-V4.1-Flash-1017-NVFP4/tree/3ae9c0d3fbbea5370bd06e679d22044db15883f1",
@@ -329,12 +365,14 @@
         }
       ],
       "unit": "params",
-      "note": "Sum of tensors named *layers.N.* per N (vision, mtp.* and lazily read Engram tables excluded). llama.cpp placement: embedding on CPU, layers.N on layer N's device, final norm + lm_head on the output layer's device."
+      "note": "Sum of tensors named *layers.N.* per N (vision, mtp.* and lazily read Engram tables excluded). llama.cpp placement: embedding on CPU, layers.N on layer N's device, final norm + lm_head on the output layer's device.",
+      "verified_by": "data-verifier",
+      "verified_at": "2026-12-10"
     },
     "params_embedding": {
       "value": 661913600,
       "method": "file_metadata",
-      "status": "candidate",
+      "status": "verified",
       "sources": [
         {
           "url": "https://huggingface.co/nvidia/DeepSeek-V4.1-Flash-1017-NVFP4/tree/3ae9c0d3fbbea5370bd06e679d22044db15883f1",
@@ -342,12 +380,14 @@
         }
       ],
       "unit": "params",
-      "note": "Tensor *embed_tokens.weight (embed.weight in DeepSeek-V4)."
+      "note": "Tensor *embed_tokens.weight (embed.weight in DeepSeek-V4).",
+      "verified_by": "data-verifier",
+      "verified_at": "2026-12-10"
     },
     "params_output": {
       "value": 661918720,
       "method": "file_metadata",
-      "status": "candidate",
+      "status": "verified",
       "sources": [
         {
           "url": "https://huggingface.co/nvidia/DeepSeek-V4.1-Flash-1017-NVFP4/tree/3ae9c0d3fbbea5370bd06e679d22044db15883f1",
@@ -355,19 +395,21 @@
         }
       ],
       "unit": "params",
-      "note": "Final norm.weight + lm_head.weight (head.weight in DeepSeek-V4; no lm_head when tied)."
+      "note": "Final norm.weight + lm_head.weight (head.weight in DeepSeek-V4; no lm_head when tied).",
+      "verified_by": "data-verifier",
+      "verified_at": "2026-12-10"
     },
     "params_active": {
-      "value": 14410035314,
+      "value": 18125925074,
       "method": "derived",
-      "status": "candidate",
+      "status": "verified",
       "sources": [
         {
           "url": "https://huggingface.co/nvidia/DeepSeek-V4.1-Flash-1017-NVFP4/tree/3ae9c0d3fbbea5370bd06e679d22044db15883f1",
           "retrieved_at": "2026-12-10"
         }
       ],
-      "note": "params_total - routed + routed * k / E minus lazily read Engram tables (98306924800; a token gathers a few rows), with routed-expert elements=319354398720 (tensors named *.experts.*), k=6, E=384.",
+      "note": "params_total - routed + routed * k / E minus lazily read Engram tables (196613849600; a token gathers a few rows), with routed-expert elements=557171343360 (tensors named *.experts.*), k=6, E=384.",
       "derived_from": {
         "formula": "params_total - routed_expert_params * (1 - num_experts_per_tok / num_experts) - lazy_engram_params",
         "inputs": [
@@ -375,11 +417,12 @@
           "num_experts",
           "num_experts_per_tok"
         ]
-      }
+      },
+      "verified_by": "data-verifier",
+      "verified_at": "2026-12-10"
     }
   },
   "notes": [
-    "BLOCKER: packed dtypes ['U8'] in headers: element count is not the parameter count",
-    "BLOCKER: header params 427081446354 vs Hub API 664898390994 differ by 35.77%"
+    "Hub API count 664898390994 differs by 14.79%; header params agree with quantized base model deepseek-ai/DeepSeek-V4.1-Flash-1017 (Hub API 763205315794) within 0.000%."
   ]
 }

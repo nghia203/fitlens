@@ -135,7 +135,16 @@ class Extract(unittest.TestCase):
         self.assertEqual(count_parameters(nv, ("modelopt", None))[0], 64 + 64 + 3)
         awq = [{"a.qweight": t("I32", 8, 2), "a.qzeros": t("I32", 1, 2), "a.scales": t("BF16", 1, 16), "e.weight": t("BF16", 5)}]
         self.assertEqual(count_parameters(awq, ("awq", 4))[0], 128 + 5)
-        self.assertEqual(len(count_parameters(awq, ("gptq", 4))[2]), 2)  # other formats stay unknown
+        self.assertEqual(len(count_parameters(awq, ("bitsandbytes", 4))[2]), 2)  # other formats stay unknown
+        self.assertEqual(count_parameters(nv, ("modelopt_mixed", None))[0], 64 + 64 + 3)
+        gptq = [{"a.qweight": t("I32", 2, 8), "a.qzeros": t("I32", 1, 1), "a.scales": t("F16", 1, 8), "a.g_idx": t("I32", 16)}]
+        self.assertEqual(count_parameters(gptq, ("gptq", 4))[0], 128)
+        q = quant_format({"quantization_config": {"quant_method": "compressed-tensors", "format": "mxfp4-pack-quantized"}})
+        fp4 = [{"a.weight_packed": t("U8", 4, 8), "a.weight_scale": t("U8", 4, 1), "a.weight_global_scale": t("F32", 1)}]
+        self.assertEqual(count_parameters(fp4, q)[0], 64)
+        from verify_hf import measured_head_dim
+        packed = [{"model.layers.0.self_attn.k_proj.weight_packed": t("U8", 1024, 2048)}]  # granite-4.2-8b-nvfp4
+        self.assertEqual(measured_head_dim(packed, 32, 8), 128)
 
     def test_deepseek_v4_fp4_experts_count_like_the_hub(self):
         # deepseek-ai/DeepSeek-V4-Flash: I8 expert weight [out, in/2] = 2 FP4 per byte, F8_E8M0 .scale per 32 values;

@@ -188,14 +188,22 @@ def tensor_params(name: str, info: dict) -> int:
 # Pre-quantized checkpoints whose packing quantization_config names exactly; anything else stays a blocker.
 #   modelopt (NVIDIA ModelOpt NVFP4): U8 *.weight holds two FP4 E2M1 values per byte; weight_scale (FP8 block scale),
 #     weight_scale_2 and input_scale (F32 per-tensor) are scales, not parameters. FP8 layers in the same repo keep
-#     F8 *.weight (1 per element) with F32 weight_scale/input_scale.
+#     F8 *.weight (1 per element) with F32 weight_scale/input_scale. modelopt_mixed (quant_algo MIXED_PRECISION) mixes
+#     NVFP4 and FP8 layers in one repo with the same tensor names.
 #   awq (AutoAWQ GEMM): I32 *.qweight packs 32 // bits values per element; qzeros and scales are not parameters.
+#   gptq (GPTQModel / AutoGPTQ): I32 *.qweight is [in // (32 // bits), out], packed along dim 0 (transposed against
+#     torch [out, in]); qzeros, scales and g_idx are not parameters. Rewritten as *.weight [out, in].
 #   fp8 + expert_dtype fp4 (DeepSeek-V4): I8 *.weight holds two FP4 E2M1 values per byte (inference/model.py: weight
 #     [out, in//2] float4_e2m1fn_x2); every *.scale is the F8_E8M0 block scale of its *.weight. The Hub API counts I8 x2
-#     and leaves the E8M0 scales out.
+#     and leaves the E8M0 scales out. NVIDIA's NVFP4 re-quant (nvidia/DeepSeek-V4.1-Flash-1017-NVFP4) keeps the FP8
+#     dense layers but stores experts the ModelOpt way: U8 *.weight (2 x FP4) with weight_scale, weight_scale_2 and
+#     input_scale.
 #   compressed-tensors, format pack-quantized (llm-compressor W4A16, e.g. Gemma 4 QAT *-w4a16-ct): I32 *.weight_packed
 #     packs 32 // num_bits values per element; weight_scale, weight_zero_point, weight_g_idx and weight_shape (I64, the
 #     unpacked shape) are not parameters. *.weight_packed is renamed *.weight so placement reads it like any weight.
+#   compressed-tensors, format nvfp4-pack-quantized / mxfp4-pack-quantized (llm-compressor, e.g. ibm-granite
+#     granite-4.2-*-nvfp4/-mxfp4): U8 *.weight_packed [out, in // 2] holds two FP4 E2M1 values per byte; weight_scale
+#     (F8_E4M3 or U8 E8M0), weight_global_scale and input_global_scale are scales, not parameters.
 # This matches the per-dtype counts the Hub API reports for these repos.
 def ct_pack_bits(q: dict) -> int | None:
     """num_bits of a compressed-tensors pack-quantized config when every group agrees on 2, 4 or 8 bits, else None."""
@@ -209,12 +217,16 @@ def unpack_quantized(cfg: dict, headers: list[dict]) -> list[dict]:
     """Headers rewritten so element count = parameter count for known formats (dtype renamed, scales dropped)."""
     q = cfg.get("quantization_config") or text_config(cfg).get("quantization_config") or {}
     method = q.get("quant_method")
-    if method == "modelopt":
+    if method in ("modelopt", "modelopt_mixed"):
         pack, suffix, drop = {"U8": 2}, "weight", {"weight_scale", "weight_scale_2", "input_scale"}
     elif method == "fp8" and (q.get("expert_dtype") or cfg.get("expert_dtype") or text_config(cfg).get("expert_dtype")) == "fp4":
-        pack, suffix, drop = {"I8": 2}, "weight", {"scale"}
+        pack, suffix, drop = {"I8": 2, "U8": 2}, "weight", {"scale", "weight_scale", "weight_scale_2", "input_scale"}
     elif method == "awq" and q.get("bits") in (2, 4, 8):
         pack, suffix, drop = {"I32": 32 // q["bits"]}, "qweight", {"qzeros", "scales"}
+    elif method == "gptq" and q.get("bits") in (2, 4, 8):
+        pack, suffix, drop = {"I32": 32 // q["bits"]}, "qweight", {"qzeros", "scales", "g_idx"}
+    elif method == "compressed-tensors" and q.get("format") in ("nvfp4-pack-quantized", "mxfp4-pack-quantized"):
+        pack, suffix, drop = {"U8": 2}, "weight_packed", {"weight_scale", "weight_global_scale", "input_global_scale"}
     elif ct_pack_bits(q):
         pack, suffix, drop = {"I32": 32 // ct_pack_bits(q)}, "weight_packed", {"weight_scale", "weight_zero_point", "weight_g_idx", "weight_shape"}
     else:
@@ -229,6 +241,10 @@ def unpack_quantized(cfg: dict, headers: list[dict]) -> list[dict]:
             f = pack.get(info.get("dtype")) if last == suffix else None
             if f and suffix == "weight_packed":
                 name = name.removesuffix("_packed")
+            if f and method == "gptq":
+                h[name.removesuffix("qweight") + "weight"] = {**info, "dtype": f"gptq:{info['dtype']}",
+                                                             "shape": [info["shape"][1], info["shape"][0] * f]}
+                continue
             h[name] = {**info, "dtype": f"{method}:{info['dtype']}", "shape": [*info["shape"][:-1], info["shape"][-1] * f]} if f else info
         out.append(h)
     return out
@@ -340,7 +356,8 @@ def placement_params(headers: list[dict], n_layers: int) -> tuple[list[int], int
     return per, emb, ple, out, has_head
 
 
-def build_profile(repo: str, sha: str, cfg: dict, headers: list[dict], api_total: int | None, supported: dict) -> dict:
+def build_profile(repo: str, sha: str, cfg: dict, headers: list[dict], api_total: int | tuple[int, ...] | None, supported: dict,
+                  base: tuple[str, int] | None = None) -> dict:
     tc = text_config(cfg)
     headers = unpack_quantized(cfg, headers)
     derived_layer_types = False
@@ -537,8 +554,14 @@ def build_profile(repo: str, sha: str, cfg: dict, headers: list[dict], api_total
         if packed:
             blockers.append(f"packed dtypes {sorted(packed)} in headers: element count is not the parameter count")
         if api_total:
+            api_total = min(api_total if isinstance(api_total, tuple) else (api_total,), key=lambda a: abs(total - a))
             diff = abs(total - api_total) / api_total * 100
-            if diff > 1:
+            base_diff = abs(total - base[1]) / base[1] * 100 if base and base[1] else None
+            if diff > 1 and base_diff is not None and base_diff <= 1:
+                # The Hub's per-dtype counts of some re-quantized repos fit no packing reading; the unquantized base fits.
+                notes.append(f"Hub API count {api_total} differs by {diff:.2f}%; header params agree with quantized base "
+                             f"model {base[0]} (Hub API {base[1]}) within {base_diff:.3f}%.")
+            elif diff > 1:
                 blockers.append(f"header params {total} vs Hub API {api_total} differ by {diff:.2f}%")
             else:
                 notes.append(f"Hub API parameter count agrees within {diff:.3f}%.")
@@ -611,9 +634,21 @@ def profile(repo: str) -> dict:
     st = info.get("safetensors") or {}
     # Compare with the Hub's per-dtype "parameters", not its "total": "total" counts NVFP4 bytes once (per-dtype counts
     # them twice, like the headers) and is sometimes plain wrong (Qwen/WebWorld-32B: total 676864, BF16 32762123264).
-    api_total = sum((st.get("parameters") or {}).values()) or st.get("total")
+    per_dtype = st.get("parameters") or {}
+    api_total = sum(per_dtype.values()) or st.get("total")
+    q = cfg.get("quantization_config") or text_config(cfg).get("quantization_config") or {}
+    if api_total and per_dtype.get("U8") and q.get("quant_method") in ("modelopt", "modelopt_mixed"):
+        # Some ModelOpt NVFP4 repos get U8 counted once per byte (Kimi-K3.1-Pro, Nemotron-3.5-Super-VL), others twice
+        # (Qwen3.6-35B-A3B); either reading of the Hub's own numbers is accepted.
+        api_total = (api_total, api_total + per_dtype["U8"])
     supported = load_json(ROOT / "engine" / "supported.json")
-    return build_profile(repo, sha, cfg, headers, api_total, supported)
+    # A re-quantized repo names its source as tag base_model:quantized:<repo>; its count is the fallback cross-check.
+    bases = [t.split(":", 2)[2] for t in info.get("tags", []) if t.startswith("base_model:quantized:")]
+    base = None
+    if len(bases) == 1:
+        bst = get_json(f"{HUB}/api/models/{urllib.parse.quote(bases[0], safe='/')}?expand[]=safetensors").get("safetensors") or {}
+        base = (bases[0], sum((bst.get("parameters") or {}).values()) or bst.get("total"))
+    return build_profile(repo, sha, cfg, headers, api_total, supported, base)
 
 
 def in_scope_new(listed: dict[str, dict], existing: set[str], disc: dict) -> list[str]:

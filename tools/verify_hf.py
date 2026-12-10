@@ -41,6 +41,8 @@ def quant_format(cfg: dict) -> tuple[str | None, int | None]:
     q = cfg.get("quantization_config") or language_config(cfg).get("quantization_config") or {}
     if q.get("quant_method") == "fp8" and (q.get("expert_dtype") or cfg.get("expert_dtype") or language_config(cfg).get("expert_dtype")) == "fp4":
         return "fp8+fp4", 4  # DeepSeek-V4: FP8 dense layers, FP4 routed experts
+    if q.get("quant_method") == "compressed-tensors" and q.get("format") in ("nvfp4-pack-quantized", "mxfp4-pack-quantized"):
+        return "fp4-pack-quantized", 4
     if q.get("quant_method") == "compressed-tensors" and q.get("format") == "pack-quantized":
         bits = {(g.get("weights") or {}).get("num_bits") for g in (q.get("config_groups") or {}).values()}
         return "pack-quantized", (bits.pop() if len(bits) == 1 else None)
@@ -52,21 +54,31 @@ def tensor_param_count(name: str, dtype: str, shape: list[int], quant: tuple[str
     n = math.prod(shape) if shape else 1
     method, bits = quant
     leaf = name.split(".")[-1]
-    if method == "modelopt":  # NVIDIA ModelOpt NVFP4/FP8: U8 weight = 2 x FP4 per byte; scales are not parameters
+    if method in ("modelopt", "modelopt_mixed"):  # NVIDIA ModelOpt NVFP4/FP8 (mixed: both in one repo): U8 weight = 2 x FP4 per byte; scales are not parameters
         if leaf in ("weight_scale", "weight_scale_2", "input_scale"):
             return 0
         if dtype == "U8" and leaf == "weight":
             return 2 * n
-    if method == "fp8+fp4":  # I8 weight = 2 x FP4 per byte (float4_e2m1fn_x2); F8_E8M0 *.scale are block scales
-        if leaf == "scale":
+    if method == "fp8+fp4":  # I8 (or ModelOpt U8) weight = 2 x FP4 per byte; *.scale and ModelOpt scales are not params
+        if leaf in ("scale", "weight_scale", "weight_scale_2", "input_scale"):
             return 0
-        if dtype == "I8" and leaf == "weight":
+        if dtype in ("I8", "U8") and leaf == "weight":
             return 2 * n
     if method == "awq" and bits in (2, 4, 8):  # AutoAWQ: int32 qweight packs 32/bits values; zeros/scales are not
         if leaf in ("qzeros", "scales"):
             return 0
         if dtype == "I32" and leaf == "qweight":
             return n * 32 // bits
+    if method == "gptq" and bits in (2, 4, 8):  # GPTQ: int32 qweight [in*bits/32, out]; zeros/scales/g_idx are not
+        if leaf in ("qzeros", "scales", "g_idx"):
+            return 0
+        if dtype == "I32" and leaf == "qweight":
+            return n * 32 // bits
+    if method == "fp4-pack-quantized":  # compressed-tensors NVFP4/MXFP4: uint8 weight_packed = 2 x FP4 per byte
+        if leaf in ("weight_scale", "weight_global_scale", "input_global_scale"):
+            return 0
+        if dtype == "U8" and leaf == "weight_packed":
+            return 2 * n
     if method == "pack-quantized" and bits in (2, 4, 8):  # compressed-tensors: int32 weight_packed packs 32/bits values
         if leaf in ("weight_scale", "weight_zero_point", "weight_g_idx", "weight_shape"):
             return 0
@@ -158,7 +170,8 @@ def measured_head_dim(headers: list[dict], heads: int | None, kv: int | None) ->
             if name == "__metadata__" or ".layers.0." not in f".{name}" or re.search(r"vision|visual|linear_attn", name):
                 continue
             rows = info["shape"][0] if info["shape"] else 0
-            if re.search(r"\.(k_proj|wk|key)\.weight$", name) and kv:
+            # compressed-tensors weight_packed packs along the input dim, so its rows are the k_proj output rows.
+            if re.search(r"\.(k_proj|wk|key)\.weight(_packed)?$", name) and kv:
                 return rows // kv if rows % kv == 0 else None
             if name.endswith(".qkv_proj.weight") and kv and heads:
                 g = heads + 2 * kv
