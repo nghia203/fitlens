@@ -277,8 +277,10 @@ MTP_TENSOR = re.compile(r"^(model\.)?mtp\.")
 # DeepSeek-V4.1 Engram n-gram tables (~197B params): llama.cpp writes them as one per_layer_token_embd marked
 # TENSOR_READ_LAZY, which the default --lazy auto (mmap on, tensor > 4 GiB) leaves on disk and reads row by row
 # (src/models/deepseek41.cpp, src/llama-model-loader.cpp lazy_read::add). Not in RAM/VRAM, not read whole per token.
+# Qwen4 / Qwen3.8 PLE n-gram hash tables (layers.N.ple.ple_embedding.ngram_embedding.shard_K): the converter merges the
+# shards into the same per_layer_token_embd, created TENSOR_READ_LAZY (llama.cpp 74e7f44 src/models/qwen4exp.cpp L217-218).
 # shortcut: assumes mmap (the default); with --no-mmap or --lazy off llama.cpp loads the table into RAM.
-LAZY_TENSOR = re.compile(r"(^|\.)layers\.\d+\.engram\.embed\.weight$")
+LAZY_TENSOR = re.compile(r"(^|\.)layers\.\d+\.engram\.embed\.weight$|(^|\.)layers\.\d+\.ple\.ple_embedding\.ngram_embedding\.shard_\d+\.weight$")
 
 
 def split_params(headers: list[dict]) -> tuple[int, int, int, int]:
@@ -321,7 +323,10 @@ EMBED_TENSOR = re.compile(r"(^|\.)embed_tokens\.weight$|^embed\.weight$")
 PLE_TENSOR = re.compile(r"(^|\.)embed_tokens_per_layer\.weight$")
 LAYER0_TENSOR = re.compile(r"(^|\.)per_layer_(model_projection|projection_norm)\.weight$")
 HEAD_TENSOR = re.compile(r"(^|\.)lm_head\.weight$|^head\.weight$")
-OUTPUT_TENSOR = re.compile(r"^(model\.)?(language_model\.)?norm\.weight$|(^|\.)lm_head\.weight$|^head\.weight$")
+# Qwen4 / Qwen3.8 (llama.cpp qwen4exp) have no final norm: the trunk's hyper_connection_mixer becomes output_hc_norm /
+# _down / _up, LLM_TENSOR_LAYER_OUTPUT like output_norm (llama.cpp 74e7f44 src/llama-arch.cpp L1064-1066).
+OUTPUT_TENSOR = re.compile(r"^(model\.)?(language_model\.)?(norm\.weight|hyper_connection_mixer\.[a-z_]+\.weight)$"
+                           r"|(^|\.)lm_head\.weight$|^head\.weight$")
 
 
 def placement_params(headers: list[dict], n_layers: int) -> tuple[list[int], int, int, int, bool]:
@@ -526,8 +531,8 @@ def build_profile(repo: str, sha: str, cfg: dict, headers: list[dict], api_total
         fields["params_total"] = fld(total, src=hdr_url, note=note)
         lang, vis, mtp, lazy = split_params(headers)
         if vis or mtp or lazy:
-            lazy_note = (f" and Engram tables *.engram.embed.weight ({lazy}), which llama.cpp reads lazily from disk "
-                         "(mmap, --lazy auto) instead of loading them") if lazy else ""
+            lazy_note = (f" and n-gram tables (DeepSeek-V4.1 *.engram.embed.weight, Qwen4 *.ngram_embedding.shard_K.weight; "
+                         f"{lazy}), which llama.cpp reads lazily from disk (mmap, --lazy auto) instead of loading them") if lazy else ""
             fields["params_language"] = fld(lang, src=hdr_url, note=(
                 f"params_total minus vision-tower tensors ({vis}), MTP-head tensors mtp.* ({mtp}){lazy_note}: "
                 "the weights llama.cpp loads for the language model."))
@@ -576,7 +581,7 @@ def build_profile(repo: str, sha: str, cfg: dict, headers: list[dict], api_total
         else:
             lazy = split_params(headers)[3]
             active = round(total - routed + routed * k / n_exp) - lazy
-            lazy_note = f" minus lazily read Engram tables ({lazy}; a token gathers a few rows)" if lazy else ""
+            lazy_note = f" minus lazily read n-gram tables ({lazy}; a token gathers a few rows)" if lazy else ""
             fields["params_active"] = fld(
                 active, src=hdr_url, method="derived",
                 note=f"params_total - routed + routed * k / E{lazy_note}, with routed-expert elements={routed} (tensors named *.experts.*), k={k}, E={n_exp}.",

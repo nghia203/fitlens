@@ -109,6 +109,9 @@ def tensor_group(name: str) -> str:
     # DeepSeek-V4.1 Engram tables: TENSOR_READ_LAZY, read row by row from the mmapped file (src/models/deepseek41.cpp)
     if parts[-3:] == ["engram", "embed", "weight"]:
         return "lazy"
+    # Qwen4 PLE n-gram shards: merged into one TENSOR_READ_LAZY per_layer_token_embd (src/models/qwen4exp.cpp)
+    if len(parts) >= 3 and parts[-3] == "ngram_embedding" and parts[-2].startswith("shard_") and parts[-1] == "weight":
+        return "lazy"
     return "language"
 
 
@@ -157,6 +160,8 @@ def placement_counts(headers: list[dict], n_layers: int, quant: tuple = (None, N
                 layers[0] += n  # created with layer index 0 (gemma4.cpp L67-68)
             elif name in ("lm_head.weight", "head.weight", "norm.weight", "model.norm.weight", "model.language_model.norm.weight"):
                 output += n
+            elif name.startswith("model.language_model.hyper_connection_mixer."):
+                output += n  # qwen4exp: final hyper-connection mixer = output_hc_* (LLM_TENSOR_LAYER_OUTPUT), no final norm
             else:
                 return None
     return layers, embed, ple, output
