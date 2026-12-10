@@ -4,7 +4,7 @@ import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from hf_fetch import build_profile, check_task, count_params, merge_new_fields, detect_attention, head_dim_from_tensors, is_packed, placement_params, unpack_quantized  # noqa: E402
+from hf_fetch import build_profile, check_task, count_params, merge_new_fields, detect_attention, head_dim_from_tensors, in_scope_new, is_packed, placement_params, unpack_quantized  # noqa: E402
 
 SUPPORTED = {
     "attention": ["mha", "gqa", "mqa", "mla", "hybrid"],
@@ -340,6 +340,22 @@ class CheckTaskTest(unittest.TestCase):
         for tag in ("feature-extraction", "text-ranking", "sentence-similarity", None):
             with self.assertRaises(SystemExit):
                 check_task("org/x", {"pipeline_tag": tag})
+
+
+class Discover(unittest.TestCase):
+    def test_scope_and_order(self):
+        disc = {"allowed_pipeline_tags": ["text-generation", "image-text-to-text"], "released_on_or_after": "2026-01-01"}
+        listed = {
+            "a/old": {"pipeline_tag": "text-generation", "createdAt": "2024-07-01T00:00:00.000Z", "downloads": 10**7},
+            "a/ocr": {"pipeline_tag": "image-to-text", "createdAt": "2026-03-01T00:00:00.000Z", "downloads": 10**6},
+            "a/tail": {"pipeline_tag": "text-generation", "createdAt": "2026-02-01T00:00:00.000Z", "downloads": 5},
+            "a/hit": {"pipeline_tag": "image-text-to-text", "createdAt": "2026-12-03T00:00:00.000Z", "downloads": 185717},
+            "a/known": {"pipeline_tag": "text-generation", "createdAt": "2026-05-01T00:00:00.000Z", "downloads": 10**6},
+            "a/nodate": {"pipeline_tag": "text-generation", "downloads": 10**6},
+            "a/x-MLX-4bit": {"pipeline_tag": "text-generation", "createdAt": "2026-08-14T00:00:00.000Z", "downloads": 10**6,
+                             "library_name": "mlx", "tags": ["mlx"]},
+        }
+        self.assertEqual(in_scope_new(listed, {"a/known"}, disc), ["a/hit", "a/tail"])
 
 
 if __name__ == "__main__":

@@ -558,12 +558,24 @@ def profile(repo: str) -> dict:
     return build_profile(repo, sha, cfg, headers, api_total, supported)
 
 
+def in_scope_new(listed: dict[str, dict], existing: set[str], disc: dict) -> list[str]:
+    """Repos not on file that policy wants: an allowed pipeline tag, repo created on or after released_on_or_after,
+    most downloaded first (a run takes only the first N, so the popular ones must not wait behind the tail)."""
+    tags = disc.get("allowed_pipeline_tags") or [disc.get("pipeline_tag", "text-generation")]
+    since = str(disc.get("released_on_or_after") or "")
+    # shortcut: uses the repo's own createdAt; policy dates a quant/fine-tune by its base model, which needs the model card.
+    # MLX conversions, like GGUF ones, are quantized copies of a model profiled from its original repo.
+    keep = [r for r, m in listed.items() if r not in existing and m.get("pipeline_tag") in tags
+            and (m.get("createdAt") or "")[:10] >= since and m.get("library_name") != "mlx" and "mlx" not in (m.get("tags") or [])]
+    return sorted(keep, key=lambda r: (-(listed[r].get("downloads") or 0), r))
+
+
 def discover() -> dict:
     pol = load_policy()["datasets"]["models"]
     disc = pol["discovery"]
     # One query per allowed tag: filter= takes a single tag, and profile accepts all of allowed_pipeline_tags.
     tags = disc.get("allowed_pipeline_tags") or [disc.get("pipeline_tag", "text-generation")]
-    seen: dict[str, str | None] = {}
+    seen: dict[str, dict] = {}
     queries = [f"{HUB}/api/models?author={a}&sort=lastModified&direction=-1&limit={disc['per_author_limit']}&filter={tag}"
                for a in disc["authors"] for tag in tags]
     queries += [f"{HUB}/api/models?sort=downloads&direction=-1&limit={disc['top_downloads_limit']}&filter={tag}" for tag in tags]
@@ -573,7 +585,7 @@ def discover() -> dict:
             for m in get_json(q):
                 rid = m.get("id") or m.get("modelId")
                 if rid and "gguf" not in rid.lower():
-                    seen.setdefault(rid, m.get("lastModified"))
+                    seen.setdefault(rid, m)
         except urllib.error.URLError as exc:
             errors.append(f"{q}: {exc}")
 
@@ -585,7 +597,7 @@ def discover() -> dict:
 
     recheck_after = parse_duration(pol["slo"]["revision_recheck_every"])
     now = datetime.now(timezone.utc).date()
-    new = sorted(r for r in seen if r not in existing)
+    new = in_scope_new(seen, set(existing), disc)
     recheck = sorted(r for r, e in existing.items()
                      if e["revision"] == "pending" or now - date.fromisoformat(e["newest"]) >= recheck_after)
     return {"new": new, "recheck": recheck, "errors": errors}
