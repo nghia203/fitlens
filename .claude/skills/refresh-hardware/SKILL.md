@@ -25,4 +25,4 @@ Trường `verified` cần xác minh lại: verifier mở lại nguồn. Khớp 
 
 ## 4. Cổng, báo cáo, PR
 
-Giống bước 4–5 của `/refresh-models`, với đường dẫn `data/hardware`, báo cáo `reports/runs/<ngày>-hardware.md`, nhánh `data/auto-hardware-…`. Ghi rõ trong báo cáo: trường nào dùng `derived`, trường nào thiếu băng thông, vì diff guard sẽ chuyển những PR này sang người duyệt.
+Giống bước 4–5 của `/refresh-models`, với đường dẫn `data/hardware`, báo cáo `reports/runs/<YYYY-MM-DD>-<HHMM>-hardware.md`, nhánh `data/auto-hardware-…`. Ghi rõ trong báo cáo: trường nào dùng `derived`, trường nào thiếu băng thông, vì diff guard sẽ chuyển những PR này sang người duyệt.
