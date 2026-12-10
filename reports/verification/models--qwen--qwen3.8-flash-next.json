@@ -1,0 +1,251 @@
+{
+  "record": "data/models/qwen--qwen3.8-flash-next.json",
+  "verifier": "tools/verify_hf.py",
+  "date": "2026-12-10",
+  "verdict": "agree",
+  "fields": {
+    "num_hidden_layers": {
+      "file_value": 48,
+      "extracted": 48,
+      "match": true,
+      "source_url": "https://huggingface.co/Qwen/Qwen3.8-Flash-Next/tree/812d96e10a0dd82b69d749e68693698cf6c36daa"
+    },
+    "hidden_size": {
+      "file_value": 2560,
+      "extracted": 2560,
+      "match": true,
+      "source_url": "https://huggingface.co/Qwen/Qwen3.8-Flash-Next/tree/812d96e10a0dd82b69d749e68693698cf6c36daa"
+    },
+    "num_attention_heads": {
+      "file_value": 24,
+      "extracted": 24,
+      "match": true,
+      "source_url": "https://huggingface.co/Qwen/Qwen3.8-Flash-Next/tree/812d96e10a0dd82b69d749e68693698cf6c36daa"
+    },
+    "vocab_size": {
+      "file_value": 248320,
+      "extracted": 248320,
+      "match": true,
+      "source_url": "https://huggingface.co/Qwen/Qwen3.8-Flash-Next/tree/812d96e10a0dd82b69d749e68693698cf6c36daa"
+    },
+    "tie_word_embeddings": {
+      "file_value": false,
+      "extracted": false,
+      "match": true,
+      "source_url": "https://huggingface.co/Qwen/Qwen3.8-Flash-Next/tree/812d96e10a0dd82b69d749e68693698cf6c36daa"
+    },
+    "index_head_dim": {
+      "file_value": 128,
+      "extracted": 128,
+      "match": true,
+      "source_url": "https://huggingface.co/Qwen/Qwen3.8-Flash-Next/tree/812d96e10a0dd82b69d749e68693698cf6c36daa"
+    },
+    "indexer_compress_ratio": {
+      "file_value": 4,
+      "extracted": 4,
+      "match": true,
+      "source_url": "https://huggingface.co/Qwen/Qwen3.8-Flash-Next/tree/812d96e10a0dd82b69d749e68693698cf6c36daa"
+    },
+    "linear_conv_kernel_dim": {
+      "file_value": 4,
+      "extracted": 4,
+      "match": true,
+      "source_url": "https://huggingface.co/Qwen/Qwen3.8-Flash-Next/tree/812d96e10a0dd82b69d749e68693698cf6c36daa"
+    },
+    "linear_num_key_heads": {
+      "file_value": 16,
+      "extracted": 16,
+      "match": true,
+      "source_url": "https://huggingface.co/Qwen/Qwen3.8-Flash-Next/tree/812d96e10a0dd82b69d749e68693698cf6c36daa"
+    },
+    "linear_key_head_dim": {
+      "file_value": 128,
+      "extracted": 128,
+      "match": true,
+      "source_url": "https://huggingface.co/Qwen/Qwen3.8-Flash-Next/tree/812d96e10a0dd82b69d749e68693698cf6c36daa"
+    },
+    "linear_num_value_heads": {
+      "file_value": 48,
+      "extracted": 48,
+      "match": true,
+      "source_url": "https://huggingface.co/Qwen/Qwen3.8-Flash-Next/tree/812d96e10a0dd82b69d749e68693698cf6c36daa"
+    },
+    "linear_value_head_dim": {
+      "file_value": 128,
+      "extracted": 128,
+      "match": true,
+      "source_url": "https://huggingface.co/Qwen/Qwen3.8-Flash-Next/tree/812d96e10a0dd82b69d749e68693698cf6c36daa"
+    },
+    "torch_dtype": {
+      "file_value": "bfloat16",
+      "extracted": "bfloat16",
+      "match": true,
+      "source_url": "https://huggingface.co/Qwen/Qwen3.8-Flash-Next/tree/812d96e10a0dd82b69d749e68693698cf6c36daa"
+    },
+    "mamba_ssm_dtype": {
+      "file_value": "float32",
+      "extracted": "float32",
+      "match": true,
+      "source_url": "https://huggingface.co/Qwen/Qwen3.8-Flash-Next/tree/812d96e10a0dd82b69d749e68693698cf6c36daa"
+    },
+    "num_key_value_heads": {
+      "file_value": 2,
+      "extracted": 2,
+      "match": true,
+      "source_url": "https://huggingface.co/Qwen/Qwen3.8-Flash-Next/tree/812d96e10a0dd82b69d749e68693698cf6c36daa"
+    },
+    "head_dim": {
+      "file_value": 256,
+      "extracted": 256,
+      "match": true,
+      "source_url": "https://huggingface.co/Qwen/Qwen3.8-Flash-Next/tree/812d96e10a0dd82b69d749e68693698cf6c36daa"
+    },
+    "max_context": {
+      "file_value": 262144,
+      "extracted": 262144,
+      "match": true,
+      "source_url": "https://huggingface.co/Qwen/Qwen3.8-Flash-Next/tree/812d96e10a0dd82b69d749e68693698cf6c36daa"
+    },
+    "layer_types": {
+      "file_value": [
+        "linear_attention",
+        "linear_attention",
+        "linear_attention",
+        "full_attention",
+        "linear_attention",
+        "linear_attention",
+        "linear_attention",
+        "full_attention",
+        "linear_attention",
+        "linear_attention",
+        "linear_attention",
+        "full_attention",
+        "linear_attention",
+        "linear_attention",
+        "linear_attention",
+        "full_attention",
+        "linear_attention",
+        "linear_attention",
+        "linear_attention",
+        "full_attention",
+        "linear_attention",
+        "linear_attention",
+        "linear_attention",
+        "full_attention",
+        "linear_attention",
+        "linear_attention",
+        "linear_attention",
+        "full_attention",
+        "linear_attention",
+        "linear_attention",
+        "linear_attention",
+        "full_attention",
+        "linear_attention",
+        "linear_attention",
+        "linear_attention",
+        "full_attention",
+        "linear_attention",
+        "linear_attention",
+        "linear_attention",
+        "full_attention",
+        "linear_attention",
+        "linear_attention",
+        "linear_attention",
+        "full_attention",
+        "linear_attention",
+        "linear_attention",
+        "linear_attention",
+        "full_attention"
+      ],
+      "extracted": [
+        "linear_attention",
+        "linear_attention",
+        "linear_attention",
+        "full_attention",
+        "linear_attention",
+        "linear_attention",
+        "linear_attention",
+        "full_attention",
+        "linear_attention",
+        "linear_attention",
+        "linear_attention",
+        "full_attention",
+        "linear_attention",
+        "linear_attention",
+        "linear_attention",
+        "full_attention",
+        "linear_attention",
+        "linear_attention",
+        "linear_attention",
+        "full_attention",
+        "linear_attention",
+        "linear_attention",
+        "linear_attention",
+        "full_attention",
+        "linear_attention",
+        "linear_attention",
+        "linear_attention",
+        "full_attention",
+        "linear_attention",
+        "linear_attention",
+        "linear_attention",
+        "full_attention",
+        "linear_attention",
+        "linear_attention",
+        "linear_attention",
+        "full_attention",
+        "linear_attention",
+        "linear_attention",
+        "linear_attention",
+        "full_attention",
+        "linear_attention",
+        "linear_attention",
+        "linear_attention",
+        "full_attention",
+        "linear_attention",
+        "linear_attention",
+        "linear_attention",
+        "full_attention"
+      ],
+      "match": true,
+      "source_url": "https://huggingface.co/Qwen/Qwen3.8-Flash-Next/tree/812d96e10a0dd82b69d749e68693698cf6c36daa"
+    },
+    "num_experts": {
+      "file_value": 512,
+      "extracted": 512,
+      "match": true,
+      "source_url": "https://huggingface.co/Qwen/Qwen3.8-Flash-Next/tree/812d96e10a0dd82b69d749e68693698cf6c36daa"
+    },
+    "num_experts_per_tok": {
+      "file_value": 10,
+      "extracted": 10,
+      "match": true,
+      "source_url": "https://huggingface.co/Qwen/Qwen3.8-Flash-Next/tree/812d96e10a0dd82b69d749e68693698cf6c36daa"
+    },
+    "params_total": {
+      "file_value": 179999981459,
+      "extracted": 179999981459,
+      "match": true,
+      "source_url": "https://huggingface.co/Qwen/Qwen3.8-Flash-Next/tree/812d96e10a0dd82b69d749e68693698cf6c36daa"
+    },
+    "params_language": {
+      "file_value": 176943899555,
+      "extracted": 176943899555,
+      "match": true,
+      "source_url": "https://huggingface.co/Qwen/Qwen3.8-Flash-Next/tree/812d96e10a0dd82b69d749e68693698cf6c36daa"
+    },
+    "params_mtp": {
+      "file_value": 2607150848,
+      "extracted": 2607150848,
+      "match": true,
+      "source_url": "https://huggingface.co/Qwen/Qwen3.8-Flash-Next/tree/812d96e10a0dd82b69d749e68693698cf6c36daa"
+    },
+    "params_active": {
+      "file_value": 59095891859,
+      "extracted": 59095891859,
+      "match": true,
+      "source_url": "https://huggingface.co/Qwen/Qwen3.8-Flash-Next/tree/812d96e10a0dd82b69d749e68693698cf6c36daa"
+    }
+  },
+  "issues": []
+}

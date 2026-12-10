@@ -13,3 +13,9 @@ Trạng thái hồ sơ: `candidate`. Ghim revision `96ea0a8503cae69ab63ba4710bce
 ## Cần làm
 
 - `/add-architecture qwen4_moe_text`: viết golden case `formula`, sửa `engine/src` và `tools/refmodel.py`, rồi profile lại.
+
+## Đã xử lý (2026-12-10)
+
+Engine hỗ trợ `qwen4_moe_text` và `qwen4_exp_text` (llama.cpp arch `qwen4exp`, ggml-org/llama.cpp#33626). Layer `linear_attention` giữ state Gated DeltaNet như qwen3_next. Layer `full_attention` giữ K/V và thêm cache indexer QSA: 1 head, chỉ K, mỗi token `2 × index_head_dim` (khoá thô | khoá gộp), cùng kiểu `-ctk` (golden `formula-qwen4-qsa-indexer-llamacpp-f16-262k`). Hồ sơ được profile lại với `index_head_dim` và `indexer_compress_ratio` đọc từ config; `verify_hf`: `agree`, đã promote.
+
+Còn thiếu: chia trọng số theo layer (tensor hyper-connection chưa được xếp chỗ), nên view "có vừa không" tính toàn bộ model. Cache indexer của vLLM chưa được mô hình hoá (view đồng thời vLLM báo lỗi thay vì đưa số sai).

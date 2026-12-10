@@ -149,6 +149,11 @@ def indexer_key_bytes(model: dict, indexer_dtype: str) -> float:
     dim = model.get("index_head_dim")
     if dim is None:
         return 0.0
+    if (model.get("indexer_compress_ratio") or 0) > 1:
+        # Qwen4 QSA, llama.cpp qwen4exp: raw key | pooled key per token (indexer_kpool_row = 2), main cache type
+        if indexer_dtype not in KV_BYTES:
+            raise EngineError(f"QSA indexer cache needs a llama.cpp cache type, got {indexer_dtype!r}")
+        return 2.0 * dim * KV_BYTES[indexer_dtype]
     if indexer_dtype == "fp8_block128":
         blocks, rest = divmod(dim, 128)
         if rest:

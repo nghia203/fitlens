@@ -42,6 +42,13 @@ class Extract(unittest.TestCase):
         self.assertEqual(values["kv_source_layer_ids"], [0])
         self.assertEqual(arch, {"model_type": "deepseek_v41_text", "attention": "compressed"})
 
+    def test_qwen4_qsa_indexer_keys(self):
+        cfg = {"model_type": "qwen4_moe", "text_config": {"model_type": "qwen4_moe_text", "num_hidden_layers": 1,
+               "num_attention_heads": 4, "num_key_value_heads": 1, "head_dim": 16, "indexer_head_dim": 128,
+               "indexer_compress_ratio": 4}}
+        values, _, _ = extract(cfg, [])
+        self.assertEqual((values["index_head_dim"], values["indexer_compress_ratio"]), (128, 4))
+
     def test_moe_active_params(self):
         values, _, _ = extract(CFG, HEADERS)
         total = 32 * 64 + 4 * 64 + 400 + 1024 * 64
