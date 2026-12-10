@@ -283,6 +283,100 @@
       "note": "params_total minus vision-tower tensors (17203200) and MTP-head tensors mtp.* (0): what a llama.cpp GGUF of the language model holds.",
       "verified_by": "data-verifier",
       "verified_at": "2026-12-09"
+    },
+    "params_per_layer": {
+      "value": [
+        224148993,
+        224148993,
+        224148993,
+        224148993,
+        224148993,
+        241844225,
+        224148993,
+        224148993,
+        224148993,
+        224148993,
+        224148993,
+        241844225,
+        224148993,
+        224148993,
+        224148993,
+        224148993,
+        224148993,
+        241844225,
+        224148993,
+        224148993,
+        224148993,
+        224148993,
+        224148993,
+        241844225,
+        224148993,
+        224148993,
+        224148993,
+        224148993,
+        224148993,
+        241844225,
+        224148993,
+        224148993,
+        224148993,
+        224148993,
+        224148993,
+        241844225,
+        224148993,
+        224148993,
+        224148993,
+        224148993,
+        224148993,
+        241844225,
+        224148993,
+        224148993,
+        224148993,
+        224148993,
+        224148993,
+        241844225
+      ],
+      "method": "file_metadata",
+      "status": "verified",
+      "sources": [
+        {
+          "url": "https://huggingface.co/google/gemma-4-12b-it/tree/43c9d014b231474fa7212dbb48a762566c2b255d",
+          "retrieved_at": "2026-12-10"
+        }
+      ],
+      "unit": "params",
+      "note": "Sum of tensors named *layers.N.* per N (vision, mtp.* and lazily read Engram tables excluded). llama.cpp placement: embedding on CPU, layers.N on layer N's device, final norm + lm_head on the output layer's device.",
+      "verified_by": "verify_hf",
+      "verified_at": "2026-12-10"
+    },
+    "params_embedding": {
+      "value": 1006632960,
+      "method": "file_metadata",
+      "status": "verified",
+      "sources": [
+        {
+          "url": "https://huggingface.co/google/gemma-4-12b-it/tree/43c9d014b231474fa7212dbb48a762566c2b255d",
+          "retrieved_at": "2026-12-10"
+        }
+      ],
+      "unit": "params",
+      "note": "Tensor *embed_tokens.weight (embed.weight in DeepSeek-V4).",
+      "verified_by": "verify_hf",
+      "verified_at": "2026-12-10"
+    },
+    "params_output": {
+      "value": 3840,
+      "method": "file_metadata",
+      "status": "verified",
+      "sources": [
+        {
+          "url": "https://huggingface.co/google/gemma-4-12b-it/tree/43c9d014b231474fa7212dbb48a762566c2b255d",
+          "retrieved_at": "2026-12-10"
+        }
+      ],
+      "unit": "params",
+      "note": "Final norm.weight + lm_head.weight (head.weight in DeepSeek-V4; no lm_head when tied).",
+      "verified_by": "verify_hf",
+      "verified_at": "2026-12-10"
     }
   },
   "notes": [
