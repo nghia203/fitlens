@@ -161,8 +161,55 @@ class ParseTests(unittest.TestCase):
         h = unpack_quantized({"text_config": {"quantization_config": {"quant_method": "awq", "bits": 4}}}, awq)
         self.assertEqual(count_params(h)[0], 128)
         self.assertFalse(any(is_packed(n, i) for n, i in h[0].items()))
-        h = unpack_quantized({"quantization_config": {"quant_method": "gptq", "bits": 4}}, awq)
+        h = unpack_quantized({"quantization_config": {"quant_method": "bitsandbytes", "bits": 4}}, awq)
         self.assertTrue(any(is_packed(n, i) for n, i in h[0].items()))
+        h = unpack_quantized({"quantization_config": {"quant_method": "modelopt_mixed"}}, nv)
+        self.assertEqual(count_params(h)[0], 64 + 4)
+
+    def test_gptq_qweight_is_transposed_and_unpacked(self):
+        # Qwen/Qwen3.5-122B-A10B-GPTQ-Int4: qweight I32 [in/8, out], qzeros I32 [in/128, out/8], scales [in/128, out], g_idx [in].
+        t = lambda d, *s: {"dtype": d, "shape": list(s)}
+        g = [{"m.k_proj.qweight": t("I32", 32, 64), "m.k_proj.qzeros": t("I32", 2, 8), "m.k_proj.scales": t("F16", 2, 64),
+              "m.k_proj.g_idx": t("I32", 256), "m.norm.weight": t("BF16", 64)}]
+        h = unpack_quantized({"quantization_config": {"quant_method": "gptq", "bits": 4}}, g)
+        self.assertEqual(h[0]["m.k_proj.weight"]["shape"], [64, 256])  # torch [out, in], so head_dim reads rows
+        self.assertEqual(count_params(h)[0], 64 * 256 + 64)
+        self.assertFalse(any(is_packed(n, i) for n, i in h[0].items()))
+
+    def test_ct_fp4_pack_quantized_unpacks(self):
+        # ibm-granite/granite-4.2-8b-nvfp4 / -mxfp4: U8 weight_packed [out, in/2]; scales (F8_E4M3 or U8) and global scales drop.
+        t = lambda d, *s: {"dtype": d, "shape": list(s)}
+        for fmt, scale in (("nvfp4-pack-quantized", "F8_E4M3"), ("mxfp4-pack-quantized", "U8")):
+            g = [{"m.k_proj.weight_packed": t("U8", 16, 32), "m.k_proj.weight_scale": t(scale, 16, 4),
+                  "m.k_proj.weight_global_scale": t("F32", 1), "m.k_proj.input_global_scale": t("F32", 1), "m.norm.weight": t("BF16", 16)}]
+            h = unpack_quantized({"quantization_config": {"quant_method": "compressed-tensors", "format": fmt}}, g)
+            self.assertEqual(h[0]["m.k_proj.weight"]["shape"], [16, 64], fmt)
+            self.assertEqual(count_params(h)[0], 16 * 64 + 16, fmt)
+            self.assertFalse(any(is_packed(n, i) for n, i in h[0].items()), fmt)
+
+    def test_hub_nvfp4_u8_counted_once_or_twice(self):
+        # Hub per-dtype U8 is bytes in Kimi-K3.1-Pro-NVFP4 but values in Qwen3.6-35B-A3B-NVFP4; both readings pass.
+        t = lambda d, *s: {"dtype": d, "shape": list(s)}
+        cfg = {"model_type": "qwen3", "num_hidden_layers": 1, "hidden_size": 8, "num_attention_heads": 1, "head_dim": 8,
+               "max_position_embeddings": 64, "quantization_config": {"quant_method": "modelopt"}}
+        hdr = [{"model.layers.0.mlp.weight": t("U8", 8, 4), "model.embed_tokens.weight": t("BF16", 8, 8)}]
+        for api in (64 + 64, (32 + 64, 32 + 64 + 32)):
+            rec = build_profile("x/y", SHA, cfg, hdr, api, SUPPORTED)
+            self.assertFalse([n for n in rec["notes"] if "Hub API" in n and "differ" in n], api)
+        rec = build_profile("x/y", SHA, cfg, hdr, (50, 70), SUPPORTED)
+        self.assertTrue([n for n in rec["notes"] if "differ" in n])
+
+    def test_quantized_base_model_count_is_the_fallback(self):
+        # nvidia/DeepSeek-V4.1-Flash-1017-NVFP4: unpacked header = base model count; the Hub's own count fits neither reading.
+        t = lambda d, *s: {"dtype": d, "shape": list(s)}
+        cfg = {"model_type": "qwen3", "num_hidden_layers": 1, "hidden_size": 8, "num_attention_heads": 1, "head_dim": 8,
+               "max_position_embeddings": 64}
+        hdr = [{"model.layers.0.mlp.weight": t("BF16", 8, 8), "model.embed_tokens.weight": t("BF16", 8, 8)}]
+        rec = build_profile("x/y", SHA, cfg, hdr, 100, SUPPORTED, ("org/base", 128))
+        self.assertFalse([n for n in rec["notes"] if n.startswith("BLOCKER") and "Hub API" in n])
+        self.assertTrue([n for n in rec["notes"] if "org/base" in n])
+        rec = build_profile("x/y", SHA, cfg, hdr, 100, SUPPORTED, ("org/base", 200))
+        self.assertTrue([n for n in rec["notes"] if "differ" in n and "BLOCKER" in n])
 
     def test_deepseek_v4_fp4_experts_unpack(self):
         # DeepSeek-V4-Flash: Hub counts I8 x2 (I8 283467841536) and has no F8_E8M0 entry for the block scales.

@@ -1,0 +1,172 @@
+{
+  "record": "data/models/ibm-granite--granite-4.2-8b-nvfp4.json",
+  "verifier": "tools/verify_hf.py",
+  "date": "2026-12-10",
+  "verdict": "agree",
+  "fields": {
+    "num_hidden_layers": {
+      "file_value": 40,
+      "extracted": 40,
+      "match": true,
+      "source_url": "https://huggingface.co/ibm-granite/granite-4.2-8b-nvfp4/tree/fd3b6082de9225a8e866d7f80d96cdc22f1ae89e"
+    },
+    "hidden_size": {
+      "file_value": 4096,
+      "extracted": 4096,
+      "match": true,
+      "source_url": "https://huggingface.co/ibm-granite/granite-4.2-8b-nvfp4/tree/fd3b6082de9225a8e866d7f80d96cdc22f1ae89e"
+    },
+    "num_attention_heads": {
+      "file_value": 32,
+      "extracted": 32,
+      "match": true,
+      "source_url": "https://huggingface.co/ibm-granite/granite-4.2-8b-nvfp4/tree/fd3b6082de9225a8e866d7f80d96cdc22f1ae89e"
+    },
+    "vocab_size": {
+      "file_value": 100352,
+      "extracted": 100352,
+      "match": true,
+      "source_url": "https://huggingface.co/ibm-granite/granite-4.2-8b-nvfp4/tree/fd3b6082de9225a8e866d7f80d96cdc22f1ae89e"
+    },
+    "torch_dtype": {
+      "file_value": "bfloat16",
+      "extracted": "bfloat16",
+      "match": true,
+      "source_url": "https://huggingface.co/ibm-granite/granite-4.2-8b-nvfp4/tree/fd3b6082de9225a8e866d7f80d96cdc22f1ae89e"
+    },
+    "tie_word_embeddings": {
+      "file_value": false,
+      "extracted": false,
+      "match": true,
+      "source_url": "https://huggingface.co/ibm-granite/granite-4.2-8b-nvfp4/tree/fd3b6082de9225a8e866d7f80d96cdc22f1ae89e"
+    },
+    "num_key_value_heads": {
+      "file_value": 8,
+      "extracted": 8,
+      "match": true,
+      "source_url": "https://huggingface.co/ibm-granite/granite-4.2-8b-nvfp4/tree/fd3b6082de9225a8e866d7f80d96cdc22f1ae89e"
+    },
+    "head_dim": {
+      "file_value": 128,
+      "extracted": 128,
+      "match": true,
+      "source_url": "https://huggingface.co/ibm-granite/granite-4.2-8b-nvfp4/tree/fd3b6082de9225a8e866d7f80d96cdc22f1ae89e"
+    },
+    "max_context": {
+      "file_value": 131072,
+      "extracted": 131072,
+      "match": true,
+      "source_url": "https://huggingface.co/ibm-granite/granite-4.2-8b-nvfp4/tree/fd3b6082de9225a8e866d7f80d96cdc22f1ae89e"
+    },
+    "params_total": {
+      "file_value": 8791592960,
+      "extracted": 8791592960,
+      "match": true,
+      "source_url": "https://huggingface.co/ibm-granite/granite-4.2-8b-nvfp4/tree/fd3b6082de9225a8e866d7f80d96cdc22f1ae89e"
+    },
+    "params_per_layer": {
+      "file_value": [
+        199237632,
+        199237632,
+        199237632,
+        199237632,
+        199237632,
+        199237632,
+        199237632,
+        199237632,
+        199237632,
+        199237632,
+        199237632,
+        199237632,
+        199237632,
+        199237632,
+        199237632,
+        199237632,
+        199237632,
+        199237632,
+        199237632,
+        199237632,
+        199237632,
+        199237632,
+        199237632,
+        199237632,
+        199237632,
+        199237632,
+        199237632,
+        199237632,
+        199237632,
+        199237632,
+        199237632,
+        199237632,
+        199237632,
+        199237632,
+        199237632,
+        199237632,
+        199237632,
+        199237632,
+        199237632,
+        199237632
+      ],
+      "extracted": [
+        199237632,
+        199237632,
+        199237632,
+        199237632,
+        199237632,
+        199237632,
+        199237632,
+        199237632,
+        199237632,
+        199237632,
+        199237632,
+        199237632,
+        199237632,
+        199237632,
+        199237632,
+        199237632,
+        199237632,
+        199237632,
+        199237632,
+        199237632,
+        199237632,
+        199237632,
+        199237632,
+        199237632,
+        199237632,
+        199237632,
+        199237632,
+        199237632,
+        199237632,
+        199237632,
+        199237632,
+        199237632,
+        199237632,
+        199237632,
+        199237632,
+        199237632,
+        199237632,
+        199237632,
+        199237632,
+        199237632
+      ],
+      "match": true,
+      "source_url": "https://huggingface.co/ibm-granite/granite-4.2-8b-nvfp4/tree/fd3b6082de9225a8e866d7f80d96cdc22f1ae89e"
+    },
+    "params_embedding": {
+      "file_value": 411041792,
+      "extracted": 411041792,
+      "match": true,
+      "source_url": "https://huggingface.co/ibm-granite/granite-4.2-8b-nvfp4/tree/fd3b6082de9225a8e866d7f80d96cdc22f1ae89e"
+    },
+    "params_output": {
+      "file_value": 411045888,
+      "extracted": 411045888,
+      "match": true,
+      "source_url": "https://huggingface.co/ibm-granite/granite-4.2-8b-nvfp4/tree/fd3b6082de9225a8e866d7f80d96cdc22f1ae89e"
+    }
+  },
+  "issues": [],
+  "notes": [
+    "params_total 8791592960 vs Hub API 5305078320 (+65.720%)"
+  ]
+}
