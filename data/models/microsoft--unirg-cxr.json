@@ -1,0 +1,255 @@
+{
+  "id": "microsoft/UniRG-CXR",
+  "revision": "cd5a95fa837c92180e14ed0ddd7f079150a2559a",
+  "status": "verified",
+  "engine_supported": true,
+  "architecture": {
+    "model_type": "qwen3_vl_text",
+    "architectures": [
+      "Qwen3VLForConditionalGeneration"
+    ],
+    "attention": "gqa"
+  },
+  "fields": {
+    "num_hidden_layers": {
+      "value": 36,
+      "method": "file_metadata",
+      "status": "verified",
+      "sources": [
+        {
+          "url": "https://huggingface.co/microsoft/UniRG-CXR/blob/cd5a95fa837c92180e14ed0ddd7f079150a2559a/config.json",
+          "retrieved_at": "2026-12-10",
+          "excerpt": "num_hidden_layers: 36"
+        }
+      ],
+      "verified_by": "verify_hf",
+      "verified_at": "2026-12-10"
+    },
+    "hidden_size": {
+      "value": 4096,
+      "method": "file_metadata",
+      "status": "verified",
+      "sources": [
+        {
+          "url": "https://huggingface.co/microsoft/UniRG-CXR/blob/cd5a95fa837c92180e14ed0ddd7f079150a2559a/config.json",
+          "retrieved_at": "2026-12-10",
+          "excerpt": "hidden_size: 4096"
+        }
+      ],
+      "verified_by": "verify_hf",
+      "verified_at": "2026-12-10"
+    },
+    "num_attention_heads": {
+      "value": 32,
+      "method": "file_metadata",
+      "status": "verified",
+      "sources": [
+        {
+          "url": "https://huggingface.co/microsoft/UniRG-CXR/blob/cd5a95fa837c92180e14ed0ddd7f079150a2559a/config.json",
+          "retrieved_at": "2026-12-10",
+          "excerpt": "num_attention_heads: 32"
+        }
+      ],
+      "verified_by": "verify_hf",
+      "verified_at": "2026-12-10"
+    },
+    "vocab_size": {
+      "value": 151936,
+      "method": "file_metadata",
+      "status": "verified",
+      "sources": [
+        {
+          "url": "https://huggingface.co/microsoft/UniRG-CXR/blob/cd5a95fa837c92180e14ed0ddd7f079150a2559a/config.json",
+          "retrieved_at": "2026-12-10",
+          "excerpt": "vocab_size: 151936"
+        }
+      ],
+      "verified_by": "verify_hf",
+      "verified_at": "2026-12-10"
+    },
+    "torch_dtype": {
+      "value": "bfloat16",
+      "method": "file_metadata",
+      "status": "verified",
+      "sources": [
+        {
+          "url": "https://huggingface.co/microsoft/UniRG-CXR/blob/cd5a95fa837c92180e14ed0ddd7f079150a2559a/config.json",
+          "retrieved_at": "2026-12-10",
+          "excerpt": "dtype: bfloat16"
+        }
+      ],
+      "verified_by": "verify_hf",
+      "verified_at": "2026-12-10"
+    },
+    "tie_word_embeddings": {
+      "value": false,
+      "method": "file_metadata",
+      "status": "verified",
+      "sources": [
+        {
+          "url": "https://huggingface.co/microsoft/UniRG-CXR/blob/cd5a95fa837c92180e14ed0ddd7f079150a2559a/config.json",
+          "retrieved_at": "2026-12-10",
+          "excerpt": "tie_word_embeddings: False"
+        }
+      ],
+      "verified_by": "verify_hf",
+      "verified_at": "2026-12-10"
+    },
+    "num_key_value_heads": {
+      "value": 8,
+      "method": "file_metadata",
+      "status": "verified",
+      "sources": [
+        {
+          "url": "https://huggingface.co/microsoft/UniRG-CXR/blob/cd5a95fa837c92180e14ed0ddd7f079150a2559a/config.json",
+          "retrieved_at": "2026-12-10",
+          "excerpt": "num_key_value_heads: 8"
+        }
+      ],
+      "verified_by": "verify_hf",
+      "verified_at": "2026-12-10"
+    },
+    "head_dim": {
+      "value": 128,
+      "method": "file_metadata",
+      "status": "verified",
+      "sources": [
+        {
+          "url": "https://huggingface.co/microsoft/UniRG-CXR/blob/cd5a95fa837c92180e14ed0ddd7f079150a2559a/config.json",
+          "retrieved_at": "2026-12-10",
+          "excerpt": "head_dim: 128"
+        }
+      ],
+      "verified_by": "verify_hf",
+      "verified_at": "2026-12-10"
+    },
+    "max_context": {
+      "value": 262144,
+      "method": "file_metadata",
+      "status": "verified",
+      "sources": [
+        {
+          "url": "https://huggingface.co/microsoft/UniRG-CXR/blob/cd5a95fa837c92180e14ed0ddd7f079150a2559a/config.json",
+          "retrieved_at": "2026-12-10",
+          "excerpt": "max_position_embeddings: 262144"
+        }
+      ],
+      "unit": "tokens",
+      "verified_by": "verify_hf",
+      "verified_at": "2026-12-10"
+    },
+    "params_total": {
+      "value": 8767123696,
+      "method": "file_metadata",
+      "status": "verified",
+      "sources": [
+        {
+          "url": "https://huggingface.co/microsoft/UniRG-CXR/tree/cd5a95fa837c92180e14ed0ddd7f079150a2559a",
+          "retrieved_at": "2026-12-10"
+        }
+      ],
+      "note": "Parameters by storage dtype (MXFP4 *_blocks and ModelOpt NVFP4 U8 *.weight count 2 per byte, AWQ I32 *.qweight 32/bits per element; quantization scales and zero points excluded): {'BF16': 8767123696} Multimodal repo: includes non-language towers (e.g. vision encoder, projector), which are loaded too.",
+      "verified_by": "verify_hf",
+      "verified_at": "2026-12-10"
+    },
+    "params_language": {
+      "value": 8190735360,
+      "method": "file_metadata",
+      "status": "verified",
+      "sources": [
+        {
+          "url": "https://huggingface.co/microsoft/UniRG-CXR/tree/cd5a95fa837c92180e14ed0ddd7f079150a2559a",
+          "retrieved_at": "2026-12-10"
+        }
+      ],
+      "note": "params_total minus vision-tower tensors (576388336), MTP-head tensors mtp.* (0): the weights llama.cpp loads for the language model.",
+      "verified_by": "verify_hf",
+      "verified_at": "2026-12-10"
+    },
+    "params_per_layer": {
+      "value": [
+        192946432,
+        192946432,
+        192946432,
+        192946432,
+        192946432,
+        192946432,
+        192946432,
+        192946432,
+        192946432,
+        192946432,
+        192946432,
+        192946432,
+        192946432,
+        192946432,
+        192946432,
+        192946432,
+        192946432,
+        192946432,
+        192946432,
+        192946432,
+        192946432,
+        192946432,
+        192946432,
+        192946432,
+        192946432,
+        192946432,
+        192946432,
+        192946432,
+        192946432,
+        192946432,
+        192946432,
+        192946432,
+        192946432,
+        192946432,
+        192946432,
+        192946432
+      ],
+      "method": "file_metadata",
+      "status": "verified",
+      "sources": [
+        {
+          "url": "https://huggingface.co/microsoft/UniRG-CXR/tree/cd5a95fa837c92180e14ed0ddd7f079150a2559a",
+          "retrieved_at": "2026-12-10"
+        }
+      ],
+      "unit": "params",
+      "note": "Sum of tensors named *layers.N.* per N (vision, mtp.* and lazily read Engram tables excluded). llama.cpp placement: embedding on CPU, layers.N on layer N's device, final norm + lm_head on the output layer's device.",
+      "verified_by": "verify_hf",
+      "verified_at": "2026-12-10"
+    },
+    "params_embedding": {
+      "value": 622329856,
+      "method": "file_metadata",
+      "status": "verified",
+      "sources": [
+        {
+          "url": "https://huggingface.co/microsoft/UniRG-CXR/tree/cd5a95fa837c92180e14ed0ddd7f079150a2559a",
+          "retrieved_at": "2026-12-10"
+        }
+      ],
+      "unit": "params",
+      "note": "Tensor *embed_tokens.weight (embed.weight in DeepSeek-V4).",
+      "verified_by": "verify_hf",
+      "verified_at": "2026-12-10"
+    },
+    "params_output": {
+      "value": 622333952,
+      "method": "file_metadata",
+      "status": "verified",
+      "sources": [
+        {
+          "url": "https://huggingface.co/microsoft/UniRG-CXR/tree/cd5a95fa837c92180e14ed0ddd7f079150a2559a",
+          "retrieved_at": "2026-12-10"
+        }
+      ],
+      "unit": "params",
+      "note": "Final norm.weight + lm_head.weight (head.weight in DeepSeek-V4; no lm_head when tied).",
+      "verified_by": "verify_hf",
+      "verified_at": "2026-12-10"
+    }
+  },
+  "notes": [
+    "Hub API parameter count agrees within 0.000%."
+  ]
+}

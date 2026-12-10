@@ -1,0 +1,167 @@
+{
+  "record": "data/models/microsoft--unirg-cxr.json",
+  "verifier": "tools/verify_hf.py",
+  "date": "2026-12-10",
+  "verdict": "agree",
+  "fields": {
+    "num_hidden_layers": {
+      "file_value": 36,
+      "extracted": 36,
+      "match": true,
+      "source_url": "https://huggingface.co/microsoft/UniRG-CXR/tree/cd5a95fa837c92180e14ed0ddd7f079150a2559a"
+    },
+    "hidden_size": {
+      "file_value": 4096,
+      "extracted": 4096,
+      "match": true,
+      "source_url": "https://huggingface.co/microsoft/UniRG-CXR/tree/cd5a95fa837c92180e14ed0ddd7f079150a2559a"
+    },
+    "num_attention_heads": {
+      "file_value": 32,
+      "extracted": 32,
+      "match": true,
+      "source_url": "https://huggingface.co/microsoft/UniRG-CXR/tree/cd5a95fa837c92180e14ed0ddd7f079150a2559a"
+    },
+    "vocab_size": {
+      "file_value": 151936,
+      "extracted": 151936,
+      "match": true,
+      "source_url": "https://huggingface.co/microsoft/UniRG-CXR/tree/cd5a95fa837c92180e14ed0ddd7f079150a2559a"
+    },
+    "torch_dtype": {
+      "file_value": "bfloat16",
+      "extracted": "bfloat16",
+      "match": true,
+      "source_url": "https://huggingface.co/microsoft/UniRG-CXR/tree/cd5a95fa837c92180e14ed0ddd7f079150a2559a"
+    },
+    "tie_word_embeddings": {
+      "file_value": false,
+      "extracted": false,
+      "match": true,
+      "source_url": "https://huggingface.co/microsoft/UniRG-CXR/tree/cd5a95fa837c92180e14ed0ddd7f079150a2559a"
+    },
+    "num_key_value_heads": {
+      "file_value": 8,
+      "extracted": 8,
+      "match": true,
+      "source_url": "https://huggingface.co/microsoft/UniRG-CXR/tree/cd5a95fa837c92180e14ed0ddd7f079150a2559a"
+    },
+    "head_dim": {
+      "file_value": 128,
+      "extracted": 128,
+      "match": true,
+      "source_url": "https://huggingface.co/microsoft/UniRG-CXR/tree/cd5a95fa837c92180e14ed0ddd7f079150a2559a"
+    },
+    "max_context": {
+      "file_value": 262144,
+      "extracted": 262144,
+      "match": true,
+      "source_url": "https://huggingface.co/microsoft/UniRG-CXR/tree/cd5a95fa837c92180e14ed0ddd7f079150a2559a"
+    },
+    "params_total": {
+      "file_value": 8767123696,
+      "extracted": 8767123696,
+      "match": true,
+      "source_url": "https://huggingface.co/microsoft/UniRG-CXR/tree/cd5a95fa837c92180e14ed0ddd7f079150a2559a"
+    },
+    "params_language": {
+      "file_value": 8190735360,
+      "extracted": 8190735360,
+      "match": true,
+      "source_url": "https://huggingface.co/microsoft/UniRG-CXR/tree/cd5a95fa837c92180e14ed0ddd7f079150a2559a"
+    },
+    "params_per_layer": {
+      "file_value": [
+        192946432,
+        192946432,
+        192946432,
+        192946432,
+        192946432,
+        192946432,
+        192946432,
+        192946432,
+        192946432,
+        192946432,
+        192946432,
+        192946432,
+        192946432,
+        192946432,
+        192946432,
+        192946432,
+        192946432,
+        192946432,
+        192946432,
+        192946432,
+        192946432,
+        192946432,
+        192946432,
+        192946432,
+        192946432,
+        192946432,
+        192946432,
+        192946432,
+        192946432,
+        192946432,
+        192946432,
+        192946432,
+        192946432,
+        192946432,
+        192946432,
+        192946432
+      ],
+      "extracted": [
+        192946432,
+        192946432,
+        192946432,
+        192946432,
+        192946432,
+        192946432,
+        192946432,
+        192946432,
+        192946432,
+        192946432,
+        192946432,
+        192946432,
+        192946432,
+        192946432,
+        192946432,
+        192946432,
+        192946432,
+        192946432,
+        192946432,
+        192946432,
+        192946432,
+        192946432,
+        192946432,
+        192946432,
+        192946432,
+        192946432,
+        192946432,
+        192946432,
+        192946432,
+        192946432,
+        192946432,
+        192946432,
+        192946432,
+        192946432,
+        192946432,
+        192946432
+      ],
+      "match": true,
+      "source_url": "https://huggingface.co/microsoft/UniRG-CXR/tree/cd5a95fa837c92180e14ed0ddd7f079150a2559a"
+    },
+    "params_embedding": {
+      "file_value": 622329856,
+      "extracted": 622329856,
+      "match": true,
+      "source_url": "https://huggingface.co/microsoft/UniRG-CXR/tree/cd5a95fa837c92180e14ed0ddd7f079150a2559a"
+    },
+    "params_output": {
+      "file_value": 622333952,
+      "extracted": 622333952,
+      "match": true,
+      "source_url": "https://huggingface.co/microsoft/UniRG-CXR/tree/cd5a95fa837c92180e14ed0ddd7f079150a2559a"
+    }
+  },
+  "issues": []
+}
