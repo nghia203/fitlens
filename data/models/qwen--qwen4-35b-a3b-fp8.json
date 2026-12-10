@@ -346,20 +346,6 @@
       "verified_by": "verify_hf",
       "verified_at": "2026-12-10"
     },
-    "params_language": {
-      "value": 55520031908,
-      "method": "file_metadata",
-      "status": "verified",
-      "sources": [
-        {
-          "url": "https://huggingface.co/Qwen/Qwen4-35B-A3B-FP8/tree/96ea0a8503cae69ab63ba4710bce595e50d2998e",
-          "retrieved_at": "2026-12-10"
-        }
-      ],
-      "note": "params_total minus vision-tower tensors (446571248), MTP-head tensors mtp.* (858673920): the weights llama.cpp loads for the language model.",
-      "verified_by": "verify_hf",
-      "verified_at": "2026-12-10"
-    },
     "params_mtp": {
       "value": 858673920,
       "method": "file_metadata",
@@ -374,8 +360,108 @@
       "verified_by": "verify_hf",
       "verified_at": "2026-12-10"
     },
+    "params_language": {
+      "value": 35039573156,
+      "method": "file_metadata",
+      "status": "verified",
+      "sources": [
+        {
+          "url": "https://huggingface.co/Qwen/Qwen4-35B-A3B-FP8/tree/96ea0a8503cae69ab63ba4710bce595e50d2998e",
+          "retrieved_at": "2026-12-10"
+        }
+      ],
+      "note": "params_total minus vision-tower tensors (446571248), MTP-head tensors mtp.* (858673920) and n-gram tables (DeepSeek-V4.1 *.engram.embed.weight, Qwen4 *.ngram_embedding.shard_K.weight; 20480458752), which llama.cpp reads lazily from disk (mmap, --lazy auto) instead of loading them: the weights llama.cpp loads for the language model.",
+      "verified_by": "data-verifier",
+      "verified_at": "2026-12-10"
+    },
+    "params_per_layer": {
+      "value": [
+        851216576,
+        872245476,
+        851216576,
+        846072576,
+        851216576,
+        851216576,
+        851216576,
+        846072576,
+        851216576,
+        851216576,
+        851216576,
+        846072576,
+        851216576,
+        851216576,
+        851216576,
+        846072576,
+        851216576,
+        851216576,
+        851216576,
+        846072576,
+        851216576,
+        851216576,
+        851216576,
+        846072576,
+        851216576,
+        851216576,
+        851216576,
+        846072576,
+        851216576,
+        851216576,
+        851216576,
+        846072576,
+        851216576,
+        851216576,
+        851216576,
+        846072576,
+        851216576,
+        851216576,
+        851216576,
+        846072576
+      ],
+      "method": "file_metadata",
+      "status": "verified",
+      "sources": [
+        {
+          "url": "https://huggingface.co/Qwen/Qwen4-35B-A3B-FP8/tree/96ea0a8503cae69ab63ba4710bce595e50d2998e",
+          "retrieved_at": "2026-12-10"
+        }
+      ],
+      "unit": "params",
+      "note": "Sum of tensors named *layers.N.* per N (vision, mtp.* and lazily read Engram tables excluded). llama.cpp placement: embedding on CPU, layers.N on layer N's device, final norm + lm_head on the output layer's device.",
+      "verified_by": "data-verifier",
+      "verified_at": "2026-12-10"
+    },
+    "params_embedding": {
+      "value": 508559360,
+      "method": "file_metadata",
+      "status": "verified",
+      "sources": [
+        {
+          "url": "https://huggingface.co/Qwen/Qwen4-35B-A3B-FP8/tree/96ea0a8503cae69ab63ba4710bce595e50d2998e",
+          "retrieved_at": "2026-12-10"
+        }
+      ],
+      "unit": "params",
+      "note": "Tensor *embed_tokens.weight (embed.weight in DeepSeek-V4).",
+      "verified_by": "data-verifier",
+      "verified_at": "2026-12-10"
+    },
+    "params_output": {
+      "value": 512761856,
+      "method": "file_metadata",
+      "status": "verified",
+      "sources": [
+        {
+          "url": "https://huggingface.co/Qwen/Qwen4-35B-A3B-FP8/tree/96ea0a8503cae69ab63ba4710bce595e50d2998e",
+          "retrieved_at": "2026-12-10"
+        }
+      ],
+      "unit": "params",
+      "note": "Final norm.weight + lm_head.weight (head.weight in DeepSeek-V4; no lm_head when tied).",
+      "verified_by": "data-verifier",
+      "verified_at": "2026-12-10"
+    },
     "params_active": {
-      "value": 24837562516,
+      "value": 4357103764,
       "method": "derived",
       "status": "verified",
       "sources": [
@@ -384,16 +470,16 @@
           "retrieved_at": "2026-12-10"
         }
       ],
-      "note": "params_total - routed + routed * k / E, with routed-expert elements=33019576320 (tensors named *.experts.*), k=8, E=256.",
+      "note": "params_total - routed + routed * k / E minus lazily read n-gram tables (20480458752; a token gathers a few rows), with routed-expert elements=33019576320 (tensors named *.experts.*), k=8, E=256.",
       "derived_from": {
-        "formula": "params_total - routed_expert_params * (1 - num_experts_per_tok / num_experts)",
+        "formula": "params_total - routed_expert_params * (1 - num_experts_per_tok / num_experts) - lazy_engram_params",
         "inputs": [
           "params_total",
           "num_experts",
           "num_experts_per_tok"
         ]
       },
-      "verified_by": "verify_hf",
+      "verified_by": "data-verifier",
       "verified_at": "2026-12-10"
     }
   },
