@@ -9,8 +9,15 @@ export const TITLE = "Phục vụ được bao nhiêu người?";
 // engine/src/concurrency.ts VLLM_KV_DTYPES (the engine refuses the others for vLLM).
 export const VLLM_KV: KvDtype[] = ["bf16", "f16", "fp8"];
 // vLLM loads the checkpoint dtype. Only 16-bit is offered: GGUF bpw from data/quant are llama.cpp formats, not vLLM's.
-export const WEIGHT_DTYPES = [{ id: "bf16", label: "BF16 / FP16 (16 bpw, 2 byte mỗi tham số)", bpw: 16 }];
-export const WEIGHT_NOTE = "vLLM nạp đúng dtype của checkpoint. Hiện chỉ có 16 bpw (BF16/FP16). Checkpoint đã lượng tử hoá (FP8, AWQ, NVFP4…) có trọng số nhỏ hơn: hồ sơ model chưa có dtype lưu trữ của checkpoint nên chưa tính. Không dùng bpw của GGUF (llama.cpp) cho vLLM.";
+// Checkpoint storage precision. bpw adds the per-group scales: FP8 block scales are negligible; INT4 AWQ/GPTQ group 128 adds an FP16 scale
+// and packed zero per group (~0.25); NVFP4 adds one FP8 scale per 16 values (0.5).
+export const WEIGHT_DTYPES = [
+  { id: "bf16", label: "BF16 / FP16 (16 bpw, 2 byte mỗi tham số)", bpw: 16 },
+  { id: "fp8", label: "FP8 (8 bpw, scale theo block)", bpw: 8 },
+  { id: "int4", label: "INT4 AWQ / GPTQ, group 128 (~4.25 bpw gồm scale và zero)", bpw: 4.25 },
+  { id: "nvfp4", label: "NVFP4 (4.5 bpw gồm scale FP8 mỗi 16 giá trị)", bpw: 4.5 },
+];
+export const WEIGHT_NOTE = "vLLM nạp đúng dtype của checkpoint: chọn mức khớp với checkpoint bạn chạy (model có đuôi FP8/AWQ/NVFP4 thường đã lượng tử hoá sẵn). bpw áp cho mọi tham số, trong khi checkpoint lượng tử hoá thường giữ embedding và lm_head ở 16 bit, nên với FP8/INT4/NVFP4 trọng số thực tế có thể lớn hơn số này một chút. Không dùng bpw của GGUF (llama.cpp) cho vLLM.";
 
 export interface ServeConfig {
   model: string; hw: string; wdtype: string; kv: KvDtype;
