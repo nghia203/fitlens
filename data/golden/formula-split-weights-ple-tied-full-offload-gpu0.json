@@ -1,0 +1,87 @@
+{
+  "id": "formula-split-weights-ple-tied-full-offload-gpu0",
+  "kind": "formula",
+  "status": "candidate",
+  "note": "Toàn bộ layer lên một GPU (-ngl 11 = n_layer + 1 với 10 layer, -ts 1): đây là cấu hình view 'có vừa không' giả định. Mô hình như formula-split-weights-ple-tied-gpu1 (layer i có (i+1) x 1e6 tham số, token_embd 5e6, bảng PLE 7e6, norm 4096, tied, bpw 4.5). GPU0 = 10 layer 55e6 + norm 4096 + bản sao token_embd 5e6 (tied) = 60004096 tham số -> 33752304 byte. token_embd gốc và bảng PLE 12e6 ở lại CPU (dev_input). So với params_total 67004096, GPU ít hơn đúng 7e6 = bảng PLE.",
+  "input": {
+    "model": {
+      "attention": "gqa",
+      "num_hidden_layers": 10,
+      "num_attention_heads": 8,
+      "num_key_value_heads": 2,
+      "head_dim": 64,
+      "params_per_layer": [
+        1000000,
+        2000000,
+        3000000,
+        4000000,
+        5000000,
+        6000000,
+        7000000,
+        8000000,
+        9000000,
+        10000000
+      ],
+      "params_embedding": 5000000,
+      "params_output": 4096,
+      "tie_word_embeddings": true,
+      "params_total": 67004096,
+      "params_embedding_per_layer": 7000000
+    },
+    "runtime": "llama.cpp",
+    "weight_bpw": 4.5,
+    "n_gpu_layers": 11,
+    "tensor_split": [
+      1
+    ],
+    "device": 0
+  },
+  "expected": {
+    "metric": "device_weights_bytes",
+    "value": 33752304,
+    "unit": "bytes"
+  },
+  "tolerance_pct": 0.01,
+  "sources": [
+    {
+      "url": "https://github.com/ggml-org/llama.cpp/blob/c09e86b49dcf6011ecbc23eca1395a17cf3db13f/src/models/gemma4.cpp#L57-L68",
+      "retrieved_at": "2026-12-10",
+      "excerpt": "output = create_tensor(tn(LLM_TENSOR_TOKEN_EMBD, \"weight\"), ..., TENSOR_DUPLICATED); per_layer_tok_embd = create_tensor(tn(LLM_TENSOR_PER_LAYER_TOKEN_EMBD, \"weight\"), ..., TENSOR_READ_LAZY); per_layer_model_proj = create_tensor(tn(..., \"weight\", 0), ...)"
+    },
+    {
+      "url": "https://github.com/ggml-org/llama.cpp/blob/c09e86b49dcf6011ecbc23eca1395a17cf3db13f/src/llama-arch.cpp#L1233-L1235",
+      "retrieved_at": "2026-12-10",
+      "excerpt": "{LLM_TENSOR_PER_LAYER_TOKEN_EMBD, {LLM_TENSOR_LAYER_INPUT, GGML_OP_GET_ROWS}}, {LLM_TENSOR_PER_LAYER_MODEL_PROJ, {LLM_TENSOR_LAYER_REPEATING, GGML_OP_MUL_MAT}}, {LLM_TENSOR_PER_LAYER_PROJ_NORM, {LLM_TENSOR_LAYER_REPEATING, GGML_OP_MUL}}"
+    },
+    {
+      "url": "https://github.com/ggml-org/llama.cpp/blob/1579b02545274244eb159d204218d8dfab37baf0/src/llama-model.cpp#L1926-L1953",
+      "retrieved_at": "2026-12-08",
+      "excerpt": "// there is very little benefit to offloading the input layer, so always keep it on the CPU\npimpl->dev_input = { cpu_dev, &pimpl->cpu_buft_list }; ... pimpl->dev_output = get_layer_buft_list(n_layer_all);"
+    },
+    {
+      "url": "https://github.com/ggml-org/llama.cpp/blob/1579b02545274244eb159d204218d8dfab37baf0/src/llama-arch.cpp#L987-L1017",
+      "retrieved_at": "2026-12-08",
+      "excerpt": "{LLM_TENSOR_TOKEN_EMBD, {LLM_TENSOR_LAYER_INPUT, GGML_OP_GET_ROWS}}, {LLM_TENSOR_OUTPUT, {LLM_TENSOR_LAYER_OUTPUT, GGML_OP_MUL_MAT}}, {LLM_TENSOR_OUTPUT_NORM, {LLM_TENSOR_LAYER_OUTPUT, GGML_OP_MUL}}"
+    },
+    {
+      "url": "https://github.com/ggml-org/llama.cpp/blob/1579b02545274244eb159d204218d8dfab37baf0/src/llama-model-loader.cpp#L1370-L1380",
+      "retrieved_at": "2026-12-08",
+      "excerpt": "case LLM_TENSOR_LAYER_INPUT: buft_list = buft_list_input; case LLM_TENSOR_LAYER_OUTPUT: buft_list = buft_list_output; case LLM_TENSOR_LAYER_REPEATING: buft_list = buft_list_layer;"
+    },
+    {
+      "url": "https://github.com/ggml-org/llama.cpp/blob/1579b02545274244eb159d204218d8dfab37baf0/src/models/qwen35moe.cpp#L43-L52",
+      "retrieved_at": "2026-12-08",
+      "excerpt": "output = create_tensor(tn(LLM_TENSOR_OUTPUT, \"weight\"), { n_embd, n_vocab }, TENSOR_NOT_REQUIRED); // if output is NULL, init from the input tok embed ... TENSOR_DUPLICATED);"
+    },
+    {
+      "url": "https://github.com/ggml-org/llama.cpp/blob/1579b02545274244eb159d204218d8dfab37baf0/src/llama-model-loader.cpp#L1258-L1264",
+      "retrieved_at": "2026-12-08",
+      "excerpt": "some models use the token embedding tensor as the output ... the tensor is duplicated ... if (tn.tensor == LLM_TENSOR_TOKEN_EMBD && (flags & TENSOR_DUPLICATED)) { tn_tensor = LLM_TENSOR_OUTPUT; }"
+    },
+    {
+      "url": "https://github.com/ggml-org/llama.cpp/blob/1579b02545274244eb159d204218d8dfab37baf0/src/llama-model-loader.cpp#L1528-L1534",
+      "retrieved_at": "2026-12-08",
+      "excerpt": "// if duplicated, check if the original tensor was allocated in the same buffer type context and avoid creating a new one"
+    }
+  ]
+}

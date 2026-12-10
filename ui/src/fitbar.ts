@@ -207,6 +207,19 @@ export function buildView(d: UiData, c: Config, r: FitResult, unit: Unit): View 
   if (r.free.typical > 0) {
     segments.push({ part: "free", label: "Còn trống", from: r.used.typical, to: r.capacityBytes, text: fmtRange(r.free, unit) });
   }
+  const details = memoryDetails(d, c, r.recurrent != null);
+  if (r.gpuWeightsExact) {
+    // The bar holds what llama.cpp puts on the GPU (all layers offloaded); the rest of the weights stay in system RAM.
+    const w = details.weights;
+    details.weights = {
+      ...w,
+      title: "Trọng số trên GPU",
+      formula: "weightsBytes (GPU) = (Σ params_per_layer + params_output + params_embedding nếu tied) × bpw / 8; params_embedding và params_embedding_per_layer ở RAM hệ thống",
+      inputs: [...["params_per_layer", "params_embedding", "params_embedding_per_layer", "params_output", "tie_word_embeddings"].map((k) => field(m, k)),
+        ...w.inputs.filter((x) => !/^params_(total|language)$/.test(x.name))].filter((x): x is Input => !!x),
+      note: [`llama.cpp luôn giữ lớp input (embedding${m.fields.params_embedding_per_layer ? ", bảng Per-Layer Embeddings" : ""}) ở CPU, kể cả khi mọi layer lên GPU; model tied nạp thêm một bản embedding lên GPU làm output. Phần ở RAM hệ thống: ${fmtRange(r.cpuWeights!, unit)}, không tính vào thanh.`, w.note].filter(Boolean).join(" "),
+    };
+  }
   const capInputs = [field(h, "memory_gb"), field(h, "gpu_memory_fraction_default")].filter((x): x is Input => !!x);
   const all = [m.status, h.status, q.entry.status, ...Object.values(m.fields).map((f) => f.status),
     ...capInputs.map((i) => i.status)];
@@ -221,7 +234,7 @@ export function buildView(d: UiData, c: Config, r: FitResult, unit: Unit): View 
     segments,
     unverified: all.includes("provisional"),
     details: {
-      ...memoryDetails(d, c, r.recurrent != null),
+      ...details,
       overhead: OVERHEAD,
       free: {
         title: "Còn trống",

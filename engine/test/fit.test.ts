@@ -62,3 +62,17 @@ test("fitMemory passes nUbatch to sliding layers (llama.cpp padded SWA cache)", 
   assert.equal(fitMemory({ ...base, model: m }).kv.typical, 2 * 256 * 128);
   assert.equal(fitMemory({ ...base, model: m, nUbatch: 512 }).kv.typical, 2 * 256 * 768); // pad256(min(1000, 640))
 });
+
+test("fitMemory counts only GPU-resident weights when the placement is known", () => {
+  // Tied model, 2 layers of 4e8, embedding 1e8 (copied to the GPU as the output), PLE table 1e8 (CPU only), norm 0.
+  const model = { ...base.model, params_total: 1e9, params_per_layer: [4e8, 4e8], params_embedding: 1e8,
+    params_embedding_per_layer: 1e8, params_output: 0, tie_word_embeddings: true };
+  const r = fitMemory({ ...base, model });
+  assert.equal(r.gpuWeightsExact, true);
+  assert.equal(r.weights.typical, 9e8); // layers 8e8 + embedding copy 1e8
+  assert.equal(r.cpuWeights!.typical, 2e8); // embedding + PLE table
+  const untied = fitMemory({ ...base, model: { ...model, tie_word_embeddings: false, params_output: 1e8, params_total: 1.1e9 } });
+  assert.equal(untied.weights.typical, 9e8); // layers 8e8 + lm_head 1e8; embedding stays on the CPU
+  assert.equal(fitMemory(base).gpuWeightsExact, false); // no placement params: whole model, as before
+  assert.equal(fitMemory(base).cpuWeights, null);
+});
