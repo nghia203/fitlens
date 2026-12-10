@@ -89,7 +89,7 @@ def tensor_group(name: str) -> str:
     parts = name.split(".")
     if parts[0] == "mtp" or parts[:2] == ["model", "mtp"]:
         return "mtp"
-    if any(p in ("visual", "vision_tower", "vision_model", "multi_modal_projector", "audio_tower", "embed_vision", "embed_audio") for p in parts):
+    if any(p in ("visual", "vision_tower", "vision_model", "vision_embedder", "multi_modal_projector", "audio_tower", "embed_vision", "embed_audio") for p in parts):
         return "vision"
     # DeepSeek-V4.1: root vision.* / aligner.* / image_* go to the mmproj (llama.cpp conversion/deepseek41.py)
     if parts[0] in ("vision", "aligner") or name in ("image_start", "image_end", "image_newline"):
