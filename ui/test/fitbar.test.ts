@@ -53,14 +53,15 @@ test("view 1 snapshot on RTX 5090: tight", () => {
   assert.equal(v.verdictText, "Sát ngưỡng: tuỳ sai số");
   assert.equal(v.unverified, true); // Q8_0 bpw is still provisional
   assert.deepEqual(v.segments.map((s) => [s.part, s.label, s.text]), [
-    ["weights", "Trọng số", "26.6 GiB (20.0 – 33.3)"],
+    ["weights", "Trọng số", "25.4 GiB (19.0 – 31.7)"],
     ["kv", "KV cache", "8.5 GiB (6.4 – 10.6)"],
     ["recurrent", "Trạng thái hồi quy", "0.3 GiB (0.2 – 0.4)"],
   ]); // used.typical > capacity, so no free segment
   assert.equal(v.details.overhead.formula, "chưa mô hình hoá");
   assert.deepEqual(v.details.overhead.inputs, []);
   assert.deepEqual(inputs("nvidia-rtx-5090"), {
-    weights: ["params_language=26895998464|verified", "bpw (Q8_0, đo trên meta-llama/Llama-3.1-8B)=8.5008 bits/weight|provisional", "relErr=±25%|"],
+    weights: ["params_per_layer=[64 mục]|verified", "params_embedding=1271398400 params|verified", "params_output=1271403520 params|verified",
+      "tie_word_embeddings=false|verified", "bpw (Q8_0, đo trên meta-llama/Llama-3.1-8B)=8.5008 bits/weight|provisional", "relErr=±25%|"],
     kv: ["num_hidden_layers=64|verified", "num_key_value_heads=4|verified", "head_dim=256|verified", "layer_types=[64 mục]|verified",
       "kv_dtype=q8_0|", "context_tokens=131072|", "sequences=2|", "relErr=±25%|"],
     recurrent: ["layer_types=[64 mục]|verified", "linear_conv_kernel_dim=4|verified", "linear_num_key_heads=16|verified",
@@ -76,10 +77,10 @@ test("view 1 snapshot on H100: fits", () => {
   const v = view("nvidia-h100-sxm");
   assert.equal(v.verdict, "fits");
   assert.deepEqual(v.segments.map((s) => [s.part, s.text]), [
-    ["weights", "26.6 GiB (20.0 – 33.3)"],
+    ["weights", "25.4 GiB (19.0 – 31.7)"],
     ["kv", "8.5 GiB (6.4 – 10.6)"],
     ["recurrent", "0.3 GiB (0.2 – 0.4)"],
-    ["free", "39.1 GiB (30.2 – 47.9)"],
+    ["free", "40.4 GiB (31.8 – 48.9)"],
   ]);
   assert.equal(v.segments[3].to, v.capacity);
   assert.equal(v.segments[2].to, v.segments[3].from);
