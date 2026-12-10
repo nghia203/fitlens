@@ -8,6 +8,8 @@ test("model ids fall into their family", () => {
   assert.equal(f("Qwen/Qwen3.6-27B"), "Qwen3.6");
   assert.equal(f("Qwen/Qwen3-Coder-Next-FP8"), "Qwen3-Coder");
   assert.equal(f("Qwen/Qwen3-14B-AWQ"), "Qwen3");
+  assert.equal(f("Qwen/Qwen4-35B-A3B"), "Qwen4");
+  assert.equal(f("Qwen/Qwen4-35B-A3B-FP8"), "Qwen4");
   assert.equal(f("Qwen/WebWorld-8B"), "Qwen (khác)");
   assert.equal(f("google/gemma-4-31B-it"), "Gemma 4");
   assert.equal(f("nvidia/Gemma-4-26B-A4B-NVFP4"), "Gemma 4");
