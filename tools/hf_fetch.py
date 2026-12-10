@@ -274,6 +274,15 @@ def count_params(headers: list[dict]) -> tuple[int, dict[str, int]]:
 VISION_TENSOR = re.compile(r"(^|\.)(visual|vision_tower|vision_model|vision_embedder|multi_modal_projector|audio_tower|embed_vision|embed_audio)\."
                            r"|^(vision|aligner)\.|^image_(start|end|newline)$")
 MTP_TENSOR = re.compile(r"^(model\.)?mtp\.")
+
+
+def is_mtp(name: str, nextn_from: int | None) -> bool:
+    """mtp.* heads, or NextN blocks stored as layers.N with N >= num_hidden_layers (GLM-5.3: llama.cpp 1579b02
+    src/models/glm5-next.cpp L79-80 is_nextn = i >= n_layer). nextn_from is None unless num_nextn_predict_layers > 0."""
+    if MTP_TENSOR.search(name):
+        return True
+    m = LAYER_TENSOR.search(name) if nextn_from is not None else None
+    return bool(m) and int(m.group(2)) >= nextn_from
 # DeepSeek-V4.1 Engram n-gram tables (~197B params): llama.cpp writes them as one per_layer_token_embd marked
 # TENSOR_READ_LAZY, which the default --lazy auto (mmap on, tensor > 4 GiB) leaves on disk and reads row by row
 # (src/models/deepseek41.cpp, src/llama-model-loader.cpp lazy_read::add). Not in RAM/VRAM, not read whole per token.
@@ -283,7 +292,7 @@ MTP_TENSOR = re.compile(r"^(model\.)?mtp\.")
 LAZY_TENSOR = re.compile(r"(^|\.)layers\.\d+\.engram\.embed\.weight$|(^|\.)layers\.\d+\.ple\.ple_embedding\.ngram_embedding\.shard_\d+\.weight$")
 
 
-def split_params(headers: list[dict]) -> tuple[int, int, int, int]:
+def split_params(headers: list[dict], nextn_from: int | None = None) -> tuple[int, int, int, int]:
     """(language, vision, mtp, lazy) parameter counts; language = everything that is none of the others."""
     lang = vis = mtp = lazy = 0
     for header in headers:
@@ -293,7 +302,7 @@ def split_params(headers: list[dict]) -> tuple[int, int, int, int]:
             n = tensor_params(name, info)
             if VISION_TENSOR.search(name):
                 vis += n
-            elif MTP_TENSOR.search(name):
+            elif is_mtp(name, nextn_from):
                 mtp += n
             elif LAZY_TENSOR.search(name):
                 lazy += n
@@ -329,7 +338,7 @@ OUTPUT_TENSOR = re.compile(r"^(model\.)?(language_model\.)?(norm\.weight|hyper_c
                            r"|(^|\.)lm_head\.weight$|^head\.weight$")
 
 
-def placement_params(headers: list[dict], n_layers: int) -> tuple[list[int], int, int, int, bool]:
+def placement_params(headers: list[dict], n_layers: int, nextn_from: int | None = None) -> tuple[list[int], int, int, int, bool]:
     """Language-model params grouped as llama.cpp places them: (per repeating layer, input embedding, per-layer
     embedding table (Gemma 4, 0 if none), output layer = final norm + lm_head, lm_head present). Raises ValueError rather than guess at a tensor."""
     per = [0] * n_layers
@@ -337,7 +346,7 @@ def placement_params(headers: list[dict], n_layers: int) -> tuple[list[int], int
     has_head = False
     for header in headers:
         for name, info in header.items():
-            if name == "__metadata__" or VISION_TENSOR.search(name) or MTP_TENSOR.search(name) or LAZY_TENSOR.search(name):
+            if name == "__metadata__" or VISION_TENSOR.search(name) or is_mtp(name, nextn_from) or LAZY_TENSOR.search(name):
                 continue
             n = tensor_params(name, info)
             m = LAYER_TENSOR.search(name)
@@ -529,21 +538,24 @@ def build_profile(repo: str, sha: str, cfg: dict, headers: list[dict], api_total
         if tc is not cfg:
             note += " Multimodal repo: includes non-language towers (e.g. vision encoder, projector), which are loaded too."
         fields["params_total"] = fld(total, src=hdr_url, note=note)
-        lang, vis, mtp, lazy = split_params(headers)
+        n_main = tc.get("num_hidden_layers")
+        nextn_from = n_main if tc.get("num_nextn_predict_layers") and n_main else None
+        mtp_names = f"mtp.* and NextN blocks layers.N >= {nextn_from}" if nextn_from is not None else "mtp.*"
+        lang, vis, mtp, lazy = split_params(headers, nextn_from)
         if vis or mtp or lazy:
             lazy_note = (f" and n-gram tables (DeepSeek-V4.1 *.engram.embed.weight, Qwen4 *.ngram_embedding.shard_K.weight; "
                          f"{lazy}), which llama.cpp reads lazily from disk (mmap, --lazy auto) instead of loading them") if lazy else ""
             fields["params_language"] = fld(lang, src=hdr_url, note=(
-                f"params_total minus vision-tower tensors ({vis}), MTP-head tensors mtp.* ({mtp}){lazy_note}: "
+                f"params_total minus vision-tower tensors ({vis}), MTP-head tensors {mtp_names} ({mtp}){lazy_note}: "
                 "the weights llama.cpp loads for the language model."))
         if mtp:
             dspark = str(tc.get("model_type", "")).startswith("deepseek_v41")
             fields["params_mtp"] = fld(mtp, src=hdr_url, note=(
                 "DSpark speculative draft (mtp.*): llama.cpp converts it to a separate --dspark GGUF, never into the main one."
-                if dspark else "MTP head tensors (mtp.*); recent GGUF conversions include them."))
+                if dspark else f"MTP head tensors ({mtp_names}); recent GGUF conversions include them."))
         tie = fields.get("tie_word_embeddings", {}).get("value")
         try:
-            per, emb, ple, out, has_head = placement_params(headers, tc.get("num_hidden_layers") or 0)
+            per, emb, ple, out, has_head = placement_params(headers, tc.get("num_hidden_layers") or 0, nextn_from)
             if tie is None or has_head == bool(tie):
                 raise ValueError(f"tie_word_embeddings={tie} but lm_head.weight {'present' if has_head else 'absent'}")
             if sum(per) + emb + ple + out != (lang if (vis or mtp or lazy) else total):

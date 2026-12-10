@@ -444,6 +444,21 @@ class Qwen4ExpTensors(unittest.TestCase):
         self.assertEqual(sum(per) + emb + out, lang)
 
 
+class NextNLayers(unittest.TestCase):
+    # zai-org/GLM-5.3-Flash: num_hidden_layers 45, num_nextn_predict_layers 1, NextN block stored as layers.45.
+    def test_layers_past_num_hidden_layers_are_mtp_only_with_nextn(self):
+        t = lambda d, *s: {"dtype": d, "shape": list(s)}
+        hdr = [{"model.embed_tokens.weight": t("BF16", 4, 8), "lm_head.weight": t("BF16", 4, 8), "model.norm.weight": t("BF16", 8),
+                "model.layers.0.mlp.down_proj.weight": t("BF16", 8, 8), "model.layers.1.enorm.weight": t("BF16", 8),
+                "model.layers.1.eh_proj.weight": t("BF16", 8, 16)}]
+        self.assertEqual(split_params(hdr, 1)[2], 8 + 128)
+        self.assertEqual(split_params(hdr)[2], 0)
+        per, emb, _, out, _ = placement_params(hdr, 1, 1)
+        self.assertEqual((per, emb, out), ([64], 32, 40))
+        with self.assertRaises(ValueError):  # without NextN in config a layer past the count is still an error
+            placement_params(hdr, 1)
+
+
 class VisionTensors(unittest.TestCase):
     def test_gemma4_unified_vision_embedder_goes_to_mmproj(self):
         # llama.cpp TextModel.filter_tensors drops any name containing "vision_".
