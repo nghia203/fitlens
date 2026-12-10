@@ -94,3 +94,9 @@ test("view 6 hybrid: Olmo-3.1-32B-Think (sliding + full) on H100 sums blocks ove
   assert.match(f, /tổng qua 4 nhóm KV của vLLM = nhóm 1 full \(16 layer\): 157 \+ nhóm 2 sliding \(16 layer\): 65/);
   assert.match(errorText("vLLM Gated DeltaNet state needs torch_dtype (and mamba_ssm_dtype when config.json sets it)"), /thiếu torch_dtype/);
 });
+
+test("view 6 weight precision: FP8 checkpoint weights are half of BF16", () => {
+  const bf16 = buildServe(serveInput(data, cfg)).r.weights.typical;
+  const fp8 = buildServe(serveInput(data, { ...cfg, wdtype: "fp8" })).r.weights.typical;
+  assert.equal(fp8 * 2, bf16);
+});
