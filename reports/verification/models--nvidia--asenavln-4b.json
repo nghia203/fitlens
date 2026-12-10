@@ -1,0 +1,78 @@
+{
+  "record": "data/models/nvidia--asenavln-4b.json",
+  "verifier": "tools/verify_hf.py",
+  "date": "2026-12-10",
+  "verdict": "agree",
+  "fields": {
+    "num_hidden_layers": {
+      "file_value": 36,
+      "extracted": 36,
+      "match": true,
+      "source_url": "https://huggingface.co/nvidia/asenavln-4b/tree/99061da317e612db070ce3eeef3e3fade5bc2bc4"
+    },
+    "hidden_size": {
+      "file_value": 2560,
+      "extracted": 2560,
+      "match": true,
+      "source_url": "https://huggingface.co/nvidia/asenavln-4b/tree/99061da317e612db070ce3eeef3e3fade5bc2bc4"
+    },
+    "num_attention_heads": {
+      "file_value": 32,
+      "extracted": 32,
+      "match": true,
+      "source_url": "https://huggingface.co/nvidia/asenavln-4b/tree/99061da317e612db070ce3eeef3e3fade5bc2bc4"
+    },
+    "vocab_size": {
+      "file_value": 153279,
+      "extracted": 153279,
+      "match": true,
+      "source_url": "https://huggingface.co/nvidia/asenavln-4b/tree/99061da317e612db070ce3eeef3e3fade5bc2bc4"
+    },
+    "tie_word_embeddings": {
+      "file_value": true,
+      "extracted": true,
+      "match": true,
+      "source_url": "https://huggingface.co/nvidia/asenavln-4b/tree/99061da317e612db070ce3eeef3e3fade5bc2bc4"
+    },
+    "torch_dtype": {
+      "file_value": "bfloat16",
+      "extracted": "bfloat16",
+      "match": true,
+      "source_url": "https://huggingface.co/nvidia/asenavln-4b/tree/99061da317e612db070ce3eeef3e3fade5bc2bc4"
+    },
+    "num_key_value_heads": {
+      "file_value": 8,
+      "extracted": 8,
+      "match": true,
+      "source_url": "https://huggingface.co/nvidia/asenavln-4b/tree/99061da317e612db070ce3eeef3e3fade5bc2bc4"
+    },
+    "head_dim": {
+      "file_value": 128,
+      "extracted": 128,
+      "match": true,
+      "source_url": "https://huggingface.co/nvidia/asenavln-4b/tree/99061da317e612db070ce3eeef3e3fade5bc2bc4"
+    },
+    "max_context": {
+      "file_value": 262144,
+      "extracted": 262144,
+      "match": true,
+      "source_url": "https://huggingface.co/nvidia/asenavln-4b/tree/99061da317e612db070ce3eeef3e3fade5bc2bc4"
+    },
+    "params_total": {
+      "file_value": 4833648128,
+      "extracted": 4833648128,
+      "match": true,
+      "source_url": "https://huggingface.co/nvidia/asenavln-4b/tree/99061da317e612db070ce3eeef3e3fade5bc2bc4"
+    },
+    "params_language": {
+      "file_value": 4418300416,
+      "extracted": 4418300416,
+      "match": true,
+      "source_url": "https://huggingface.co/nvidia/asenavln-4b/tree/99061da317e612db070ce3eeef3e3fade5bc2bc4"
+    }
+  },
+  "issues": [],
+  "notes": [
+    "params_total 4833648128 vs Hub API 4441253888 (+8.835%)"
+  ]
+}
