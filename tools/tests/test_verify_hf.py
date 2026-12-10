@@ -220,6 +220,10 @@ class NemotronH(unittest.TestCase):
         self.assertEqual(values["layer_types"], ["mamba", "moe", "attention"])
         self.assertFalse([i for i in issues if "nemotron_h" in i])
 
+    def test_qwen4_ngram_shards_are_lazy(self):
+        self.assertEqual(tensor_group("model.language_model.layers.1.ple.ple_embedding.ngram_embedding.shard_3.weight"), "lazy")
+        self.assertEqual(tensor_group("model.language_model.layers.1.ple.key_proj.weight"), "language")
+
     def test_bad_pattern_is_an_issue(self):
         _, _, issues = extract({**self.CFG, "hybrid_override_pattern": "ME*M"}, [])
         self.assertTrue(any("nemotron_h" in i for i in issues))

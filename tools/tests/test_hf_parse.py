@@ -4,7 +4,7 @@ import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from hf_fetch import build_profile, check_task, count_params, merge_new_fields, detect_attention, head_dim_from_tensors, in_scope_new, is_packed, parked_repos, VISION_TENSOR, placement_params, unpack_quantized  # noqa: E402
+from hf_fetch import split_params, build_profile, check_task, count_params, merge_new_fields, detect_attention, head_dim_from_tensors, in_scope_new, is_packed, parked_repos, VISION_TENSOR, placement_params, unpack_quantized  # noqa: E402
 
 SUPPORTED = {
     "attention": ["mha", "gqa", "mqa", "mla", "hybrid"],
@@ -423,6 +423,25 @@ class CheckTaskTest(unittest.TestCase):
         for tag in ("feature-extraction", "text-ranking", "sentence-similarity", None):
             with self.assertRaises(SystemExit):
                 check_task("org/x", {"pipeline_tag": tag})
+
+
+class Qwen4ExpTensors(unittest.TestCase):
+    # Qwen/Qwen3.8-Flash-Next: PLE n-gram shards are read lazily; the trunk's hyper_connection_mixer is the output head.
+    def test_ngram_shards_lazy_and_hc_mixer_on_output(self):
+        t = lambda d, *s: {"dtype": d, "shape": list(s)}
+        p = "model.language_model."
+        hdr = [{p + "embed_tokens.weight": t("BF16", 4, 8), "lm_head.weight": t("BF16", 4, 8),
+                p + "hyper_connection_mixer.hc_norm.weight": t("BF16", 8, 2),
+                p + "hyper_connection_mixer.input_mix_weight_down.weight": t("BF16", 4, 16),
+                p + "layers.0.mlp.down_proj.weight": t("BF16", 8, 8),
+                p + "layers.0.ple.key_proj.weight": t("BF16", 8, 2),
+                p + "layers.0.ple.ple_embedding.ngram_embedding.shard_0.weight": t("BF16", 100, 8),
+                p + "layers.0.ple.ple_embedding.ngram_embedding.shard_1.weight": t("BF16", 100, 8)}]
+        lang, _, _, lazy = split_params(hdr)
+        self.assertEqual(lazy, 1600)
+        per, emb, _, out, has_head = placement_params(hdr, 1)
+        self.assertEqual((per, emb, out, has_head), ([64 + 16], 32, 32 + 16 + 64, True))
+        self.assertEqual(sum(per) + emb + out, lang)
 
 
 class VisionTensors(unittest.TestCase):
