@@ -77,7 +77,22 @@ jobs:
     permissions:
       contents: write
       pull-requests: write
+      actions: write
     steps:
       - env:
           GH_TOKEN: ${{ github.token }}
         run: gh pr merge "${{ github.event.pull_request.number }}" --repo "$GITHUB_REPOSITORY" --auto --squash
+      # A merge made with GITHUB_TOKEN does not fire push workflows, so Pages would never see bot data.
+      # workflow_dispatch is the one trigger GITHUB_TOKEN may fire: wait for the merge, then deploy.
+      - name: Deploy Pages once merged
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+        run: |
+          for i in $(seq 1 60); do
+            state=$(gh pr view "$PR" --repo "$GITHUB_REPOSITORY" --json state -q .state)
+            if [ "$state" = "MERGED" ]; then gh workflow run pages.yml --repo "$GITHUB_REPOSITORY" --ref main; exit 0; fi
+            if [ "$state" = "CLOSED" ]; then echo "PR closed without merge"; exit 0; fi
+            sleep 30
+          done
+          echo "PR not merged after 30 minutes; Pages deploys on the next push to main"
