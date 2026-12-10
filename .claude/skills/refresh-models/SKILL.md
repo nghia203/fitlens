@@ -12,6 +12,8 @@ Mục tiêu: model mới phổ biến lên `provisional` trong 24 giờ, không 
 
 - Nếu có tham số: chỉ xử lý `$ARGUMENTS`.
 - Nếu không: chạy `uv run python3 tools/hf_fetch.py discover`. Lấy tối đa **20 repo** mỗi lượt theo thứ tự: repo trong `recheck` có `revision: pending` → repo mới → các repo `recheck` còn lại. Phần còn lại để lượt sau; ghi số lượng bị hoãn vào báo cáo.
+- `parked` là repo đã có ghi chú `reports/needs/` nhưng chưa có hồ sơ (lượt trước đã kẹt ở blocker không tự gỡ được). Không xử lý lại, trừ khi `$ARGUMENTS` nêu tên (sau khi tool hoặc engine đã sửa). Ghi số lượng `parked` vào báo cáo.
+- Repo bỏ qua vì lý do lâu dài (không có `config.json`, chỉ có GGUF, HTTP 403/404, kiến trúc engine chưa hỗ trợ mà không ghi được hồ sơ): viết `reports/needs/<slug>.md` nêu lý do để lượt sau gác lại. Lỗi tạm thời (hết thời gian chờ, lỗi mạng) thì không viết, để lượt sau thử lại.
 
 ## 2. Tạo hồ sơ
 
@@ -36,7 +38,7 @@ Nếu `validate_data` hoặc `accuracy` trượt: hoàn lại hồ sơ gây lỗ
 
 ## 5. Báo cáo và PR
 
-Viết `reports/runs/<YYYY-MM-DD>-models.md`: số repo xử lý / hoãn, bảng `repo | trạng thái | lý do`, kết quả cổng, quyết định của diff guard.
+Viết `reports/runs/<YYYY-MM-DD>-<HHMM>-models.md` (giờ UTC lúc bắt đầu, `date -u +%Y-%m-%d-%H%M`; nhiều lượt trong một ngày không được ghi đè nhau): số repo xử lý / hoãn, bảng `repo | trạng thái | lý do`, kết quả cổng, quyết định của diff guard.
 
 Nếu biến môi trường `CI` là `true`:
 

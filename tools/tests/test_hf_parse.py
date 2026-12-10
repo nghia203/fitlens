@@ -4,7 +4,7 @@ import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from hf_fetch import build_profile, check_task, count_params, merge_new_fields, detect_attention, head_dim_from_tensors, in_scope_new, is_packed, VISION_TENSOR, placement_params, unpack_quantized  # noqa: E402
+from hf_fetch import build_profile, check_task, count_params, merge_new_fields, detect_attention, head_dim_from_tensors, in_scope_new, is_packed, parked_repos, VISION_TENSOR, placement_params, unpack_quantized  # noqa: E402
 
 SUPPORTED = {
     "attention": ["mha", "gqa", "mqa", "mla", "hybrid"],
@@ -411,6 +411,11 @@ class Discover(unittest.TestCase):
                              "library_name": "mlx", "tags": ["mlx"]},
         }
         self.assertEqual(in_scope_new(listed, {"a/known"}, disc), ["a/hit", "a/tail"])
+
+    def test_repos_with_a_needs_note_and_no_record_are_parked(self):
+        listed = {"Org/Stuck-VL": {}, "org/new": {}, "org/known": {}}
+        needs = {"org--stuck-vl", "org--known"}  # a resolved model keeps its needs note next to its record
+        self.assertEqual(parked_repos(listed, {"org/known"}, needs), ["Org/Stuck-VL"])
 
 
 if __name__ == "__main__":

@@ -613,6 +613,12 @@ def in_scope_new(listed: dict[str, dict], existing: set[str], disc: dict) -> lis
     return sorted(keep, key=lambda r: (-(listed[r].get("downloads") or 0), r))
 
 
+def parked_repos(listed: dict[str, dict], existing: set[str], needs_slugs: set[str]) -> list[str]:
+    """Repos with a reports/needs note but no record: a run already hit a blocker it cannot fix (no config.json,
+    unsupported architecture, gated). Retry them only when named explicitly, after the tool or engine is fixed."""
+    return sorted(r for r in listed if r not in existing and model_slug(r) in needs_slugs)
+
+
 def discover() -> dict:
     pol = load_policy()["datasets"]["models"]
     disc = pol["discovery"]
@@ -640,10 +646,11 @@ def discover() -> dict:
 
     recheck_after = parse_duration(pol["slo"]["revision_recheck_every"])
     now = datetime.now(timezone.utc).date()
-    new = in_scope_new(seen, set(existing), disc)
+    parked = parked_repos(seen, set(existing), {p.stem for p in (ROOT / "reports" / "needs").glob("*.md")})
+    new = in_scope_new(seen, set(existing) | set(parked), disc)
     recheck = sorted(r for r, e in existing.items()
                      if e["revision"] == "pending" or now - date.fromisoformat(e["newest"]) >= recheck_after)
-    return {"new": new, "recheck": recheck, "errors": errors}
+    return {"new": new, "recheck": recheck, "parked": parked, "errors": errors}
 
 
 def merge_new_fields(old: dict, new: dict) -> dict:
