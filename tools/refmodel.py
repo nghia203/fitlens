@@ -381,9 +381,11 @@ def device_weights_bytes(model: dict, device, n_gpu_layers: int, tensor_split: l
     per_layer = model["params_per_layer"]
     if len(per_layer) != n:
         raise EngineError("params_per_layer length must equal num_hidden_layers")
-    if sum(per_layer) + model["params_embedding"] + model["params_output"] != gguf_params(model):
-        raise EngineError("per-layer + embedding + output params must equal params_language (or params_total)")
-    params = model["params_embedding"] if device == "cpu" else 0
+    # Gemma 4 Per-Layer Embeddings: an input tensor (CPU) that llama.cpp never loads again as the output.
+    ple = model.get("params_embedding_per_layer") or 0
+    if sum(per_layer) + model["params_embedding"] + ple + model["params_output"] != gguf_params(model):
+        raise EngineError("per-layer + embedding (+ per-layer embedding) + output params must equal params_language (or params_total)")
+    params = model["params_embedding"] + ple if device == "cpu" else 0
     params += sum(p for il, p in enumerate(per_layer) if layer_device(il, n, n_gpu_layers, tensor_split) == device)
     if layer_device(n, n, n_gpu_layers, tensor_split) == device:
         params += model["params_output"]

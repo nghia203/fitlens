@@ -277,6 +277,109 @@
       "note": "params_total minus vision-tower tensors (478088384) and MTP-head tensors mtp.* (0): what a llama.cpp GGUF of the language model holds.",
       "verified_by": "data-verifier",
       "verified_at": "2026-12-09"
+    },
+    "params_per_layer": {
+      "value": [
+        120599809,
+        93074433,
+        93074433,
+        93074433,
+        93074433,
+        106182145,
+        93074433,
+        93074433,
+        93074433,
+        93074433,
+        93074433,
+        106182145,
+        93074433,
+        93074433,
+        93074433,
+        93074433,
+        93074433,
+        106182145,
+        93074433,
+        93074433,
+        93074433,
+        93074433,
+        93074433,
+        106182145,
+        93074433,
+        93074433,
+        93074433,
+        93074433,
+        93074433,
+        106182145,
+        93074433,
+        93074433,
+        93074433,
+        93074433,
+        93074433,
+        106182145,
+        93074433,
+        93074433,
+        93074433,
+        93074433,
+        93074433,
+        106182145
+      ],
+      "method": "file_metadata",
+      "status": "verified",
+      "sources": [
+        {
+          "url": "https://huggingface.co/google/gemma-4-E4B-it/tree/4ecc2ba63bcac23ba4a767fc87025b1450f84c9c",
+          "retrieved_at": "2026-12-10"
+        }
+      ],
+      "unit": "params",
+      "note": "Sum of tensors named *layers.N.* per N (vision, mtp.* and lazily read Engram tables excluded). llama.cpp placement: embedding on CPU, layers.N on layer N's device, final norm + lm_head on the output layer's device.",
+      "verified_by": "verify_hf",
+      "verified_at": "2026-12-10"
+    },
+    "params_embedding": {
+      "value": 671088640,
+      "method": "file_metadata",
+      "status": "verified",
+      "sources": [
+        {
+          "url": "https://huggingface.co/google/gemma-4-E4B-it/tree/4ecc2ba63bcac23ba4a767fc87025b1450f84c9c",
+          "retrieved_at": "2026-12-10"
+        }
+      ],
+      "unit": "params",
+      "note": "Tensor *embed_tokens.weight (embed.weight in DeepSeek-V4).",
+      "verified_by": "verify_hf",
+      "verified_at": "2026-12-10"
+    },
+    "params_embedding_per_layer": {
+      "value": 2818572288,
+      "method": "file_metadata",
+      "status": "verified",
+      "sources": [
+        {
+          "url": "https://huggingface.co/google/gemma-4-E4B-it/tree/4ecc2ba63bcac23ba4a767fc87025b1450f84c9c",
+          "retrieved_at": "2026-12-10"
+        }
+      ],
+      "unit": "params",
+      "note": "Tensor *embed_tokens_per_layer.weight (Gemma 4 Per-Layer Embeddings): llama.cpp input tensor, on the CPU (read lazily from disk when > 4 GiB), never duplicated as the output.",
+      "verified_by": "verify_hf",
+      "verified_at": "2026-12-10"
+    },
+    "params_output": {
+      "value": 2560,
+      "method": "file_metadata",
+      "status": "verified",
+      "sources": [
+        {
+          "url": "https://huggingface.co/google/gemma-4-E4B-it/tree/4ecc2ba63bcac23ba4a767fc87025b1450f84c9c",
+          "retrieved_at": "2026-12-10"
+        }
+      ],
+      "unit": "params",
+      "note": "Final norm.weight + lm_head.weight (head.weight in DeepSeek-V4; no lm_head when tied).",
+      "verified_by": "verify_hf",
+      "verified_at": "2026-12-10"
     }
   },
   "notes": [

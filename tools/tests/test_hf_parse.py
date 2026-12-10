@@ -4,7 +4,7 @@ import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from hf_fetch import build_profile, check_task, count_params, merge_new_fields, detect_attention, head_dim_from_tensors, is_packed, unpack_quantized  # noqa: E402
+from hf_fetch import build_profile, check_task, count_params, merge_new_fields, detect_attention, head_dim_from_tensors, is_packed, placement_params, unpack_quantized  # noqa: E402
 
 SUPPORTED = {
     "attention": ["mha", "gqa", "mqa", "mla", "hybrid"],
@@ -224,6 +224,18 @@ class ParseTests(unittest.TestCase):
         self.assertEqual(f["params_per_layer"]["value"], [8, 20])
         self.assertEqual((f["params_embedding"]["value"], f["params_output"]["value"]), (40, 44))
         self.assertEqual(sum(f["params_per_layer"]["value"]) + 40 + 44, f["params_language"]["value"])
+
+    def test_gemma4_per_layer_embeddings_placement(self):
+        # llama.cpp c09e86b gemma4.cpp L66-68: embed_tokens_per_layer is an input tensor (CPU, own field: never duplicated as
+        # the output of a tied model); the PLE projection and its norm are layer 0 tensors.
+        bf = lambda *shape: {"dtype": "BF16", "shape": list(shape)}  # noqa: E731
+        h = {"model.language_model.embed_tokens.weight": bf(10, 4), "model.language_model.norm.weight": bf(4),
+             "model.language_model.embed_tokens_per_layer.weight": bf(10, 6),
+             "model.language_model.per_layer_model_projection.weight": bf(6, 4),
+             "model.language_model.per_layer_projection_norm.weight": bf(3),
+             "model.language_model.layers.0.self_attn.k_proj.weight": bf(2, 4),
+             "model.language_model.layers.1.self_attn.k_proj.weight": bf(2, 4)}
+        self.assertEqual(placement_params([h], 2), ([8 + 24 + 3, 8], 40, 60, 4, False))
 
     def test_deepseek_v41_engram_vision_and_dspark_split(self):
         # V4.1 root names: embed/head, vision.*/aligner.*/image_* (mmproj), mtp.* (--dspark GGUF), and the Engram

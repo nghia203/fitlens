@@ -40,6 +40,8 @@ export interface ModelShape {
   // (always on the CPU) and the output layer (final norm + lm_head). They sum to params_language ?? params_total.
   params_per_layer?: number[];
   params_embedding?: number;
+  // Gemma 4 Per-Layer Embeddings table: an input tensor, always on the CPU, never duplicated as the output (tied or not).
+  params_embedding_per_layer?: number;
   params_output?: number;
   // Tied: no lm_head tensor; llama.cpp loads a second copy of the embedding as the output.
   tie_word_embeddings?: boolean;

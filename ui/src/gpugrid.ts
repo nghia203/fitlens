@@ -137,10 +137,10 @@ export function cellDetails(d: UiData, c: GridConfig, g: GridResult, idx: number
       ? { ...total.weights, title: `Trọng số: ${t.weights}. Tổng cả model: ${fmtSpan(g.weights, unit)}`,
         note: [NO_DEVICE_WEIGHTS, total.weights.note].filter(Boolean).join(" ") }
       : { title: `Trọng số trên ${t.name}: ${t.weights}. Tổng cả model: ${fmtSpan(g.weights, unit)}`,
-        formula: "bytes = (embedding nếu là CPU + Σ params_per_layer[il] của layer trên thiết bị + params_output nếu giữ layer output, cộng embedding nếu tied và output ở GPU) × bpw / 8",
-        inputs: [...LAYER_FIELDS.map((f) => field(m, f)), ...total.weights.inputs.filter((x) => !/^params_(total|language)$/.test(x.name)), ...run,
+        formula: "bytes = (embedding + params_embedding_per_layer nếu là CPU + Σ params_per_layer[il] của layer trên thiết bị + params_output nếu giữ layer output, cộng embedding nếu tied và output ở GPU) × bpw / 8",
+        inputs: [...[...LAYER_FIELDS, "params_embedding_per_layer"].map((f) => field(m, f)), ...total.weights.inputs.filter((x) => !/^params_(total|language)$/.test(x.name)), ...run,
           { name: "llama.cpp --split-mode layer", value: "1579b02", sources: [SPLIT_SOURCE] }].filter((x): x is Input => !!x),
-        note: "Embedding đầu vào luôn ở CPU. Model tied có output trên GPU thì llama.cpp nạp thêm một bản embedding lên GPU đó, nên tổng các thiết bị lớn hơn trọng số cả model. bpw là trung bình toàn model, áp cho từng layer; quant trộn kiểu (vd. Q4_K_M) có thể lệch ở thiết bị giữ embedding/output." },
+        note: "Embedding đầu vào luôn ở CPU, kể cả bảng Per-Layer Embeddings của Gemma 4 (params_embedding_per_layer; llama.cpp đọc lười từ đĩa khi > 4 GiB và không bao giờ nhân bản bảng này). Model tied có output trên GPU thì llama.cpp nạp thêm một bản embedding lên GPU đó, nên tổng các thiết bị lớn hơn trọng số cả model. bpw là trung bình toàn model, áp cho từng layer; quant trộn kiểu (vd. Q4_K_M) có thể lệch ở thiết bị giữ embedding/output." },
     kv: { ...own(total.kv), title: `KV cache trên ${t.name}: ${t.kv}`,
       inputs: [...total.kv.inputs, ...run, { name: "KV đặt theo layer", value: "llama.cpp 1579b02", sources: [KV_SOURCE] }],
       note: "KV của một layer nằm trên thiết bị giữ layer đó." },

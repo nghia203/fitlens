@@ -32,7 +32,7 @@
           "num_attention_heads", "num_key_value_heads", "head_dim", "max_context",
           "sliding_window", "layer_types", "kv_lora_rank", "qk_rope_head_dim", "index_head_dim",
           "num_experts", "num_experts_per_tok", "torch_dtype", "vocab_size", "tie_word_embeddings",
-          "params_language", "params_mtp", "params_per_layer", "params_embedding", "params_output",
+          "params_language", "params_mtp", "params_per_layer", "params_embedding", "params_embedding_per_layer", "params_output",
           "linear_conv_kernel_dim", "linear_num_key_heads", "linear_key_head_dim", "linear_num_value_heads", "linear_value_head_dim",
           "global_head_dim", "num_global_key_value_heads", "attention_k_eq_v", "num_kv_shared_layers", "mamba_ssm_dtype",
           "compress_ratios", "kv_source_layer_ids", "mamba_num_heads", "mamba_head_dim", "ssm_state_size", "conv_kernel", "n_groups"
