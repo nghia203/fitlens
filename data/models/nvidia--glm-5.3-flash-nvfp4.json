@@ -379,20 +379,6 @@
       "verified_by": "verify_hf",
       "verified_at": "2026-12-10"
     },
-    "params_language": {
-      "value": 320759404382,
-      "method": "file_metadata",
-      "status": "verified",
-      "sources": [
-        {
-          "url": "https://huggingface.co/nvidia/GLM-5.3-Flash-NVFP4/tree/1d00738646cbb0c6d0a9eb403dac5f366f1473a7",
-          "retrieved_at": "2026-12-10"
-        }
-      ],
-      "note": "params_total minus vision-tower tensors (563627008), MTP-head tensors mtp.* (0): the weights llama.cpp loads for the language model.",
-      "verified_by": "verify_hf",
-      "verified_at": "2026-12-10"
-    },
     "params_active": {
       "value": 18326510430,
       "method": "derived",
@@ -413,6 +399,125 @@
         ]
       },
       "verified_by": "verify_hf",
+      "verified_at": "2026-12-10"
+    },
+    "params_language": {
+      "value": 313326811966,
+      "method": "file_metadata",
+      "status": "verified",
+      "sources": [
+        {
+          "url": "https://huggingface.co/nvidia/GLM-5.3-Flash-NVFP4/tree/1d00738646cbb0c6d0a9eb403dac5f366f1473a7",
+          "retrieved_at": "2026-12-10"
+        }
+      ],
+      "note": "params_total minus vision-tower tensors (563627008), MTP-head tensors mtp.* and NextN blocks layers.N >= 45 (7432592416): the weights llama.cpp loads for the language model.",
+      "verified_by": "data-verifier",
+      "verified_at": "2026-12-10"
+    },
+    "params_mtp": {
+      "value": 7432592416,
+      "method": "file_metadata",
+      "status": "verified",
+      "sources": [
+        {
+          "url": "https://huggingface.co/nvidia/GLM-5.3-Flash-NVFP4/tree/1d00738646cbb0c6d0a9eb403dac5f366f1473a7",
+          "retrieved_at": "2026-12-10"
+        }
+      ],
+      "note": "MTP head tensors (mtp.* and NextN blocks layers.N >= 45); recent GGUF conversions include them.",
+      "verified_by": "data-verifier",
+      "verified_at": "2026-12-10"
+    },
+    "params_per_layer": {
+      "value": [
+        289521910,
+        289521910,
+        289521910,
+        7399812182,
+        7412630038,
+        7412630038,
+        7412630038,
+        7399812182,
+        7412630038,
+        7412630038,
+        7412630038,
+        7399812182,
+        7412630038,
+        7412630038,
+        7412630038,
+        7399812182,
+        7412630038,
+        7412630038,
+        7412630038,
+        7399812182,
+        7412630038,
+        7412630038,
+        7412630038,
+        7399812182,
+        7412630038,
+        7412630038,
+        7412630038,
+        7399812182,
+        7412630038,
+        7412630038,
+        7412630038,
+        7399812182,
+        7412630038,
+        7412630038,
+        7412630038,
+        7399812182,
+        7412630038,
+        7412630038,
+        7412630038,
+        7399812182,
+        7412630038,
+        7412630038,
+        7412630038,
+        7399812182,
+        7412630038
+      ],
+      "method": "file_metadata",
+      "status": "verified",
+      "sources": [
+        {
+          "url": "https://huggingface.co/nvidia/GLM-5.3-Flash-NVFP4/tree/1d00738646cbb0c6d0a9eb403dac5f366f1473a7",
+          "retrieved_at": "2026-12-10"
+        }
+      ],
+      "unit": "params",
+      "note": "Sum of tensors named *layers.N.* per N (vision, mtp.* and lazily read Engram tables excluded). llama.cpp placement: embedding on CPU, layers.N on layer N's device, final norm + lm_head on the output layer's device.",
+      "verified_by": "data-verifier",
+      "verified_at": "2026-12-10"
+    },
+    "params_embedding": {
+      "value": 634388480,
+      "method": "file_metadata",
+      "status": "verified",
+      "sources": [
+        {
+          "url": "https://huggingface.co/nvidia/GLM-5.3-Flash-NVFP4/tree/1d00738646cbb0c6d0a9eb403dac5f366f1473a7",
+          "retrieved_at": "2026-12-10"
+        }
+      ],
+      "unit": "params",
+      "note": "Tensor *embed_tokens.weight (embed.weight in DeepSeek-V4).",
+      "verified_by": "data-verifier",
+      "verified_at": "2026-12-10"
+    },
+    "params_output": {
+      "value": 634392576,
+      "method": "file_metadata",
+      "status": "verified",
+      "sources": [
+        {
+          "url": "https://huggingface.co/nvidia/GLM-5.3-Flash-NVFP4/tree/1d00738646cbb0c6d0a9eb403dac5f366f1473a7",
+          "retrieved_at": "2026-12-10"
+        }
+      ],
+      "unit": "params",
+      "note": "Final norm.weight + lm_head.weight (head.weight in DeepSeek-V4; no lm_head when tied).",
+      "verified_by": "data-verifier",
       "verified_at": "2026-12-10"
     }
   },

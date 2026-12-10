@@ -95,12 +95,16 @@ def tensor_param_count(name: str, dtype: str, shape: list[int], quant: tuple[str
     return n
 
 
-def tensor_group(name: str) -> str:
+def tensor_group(name: str, nextn_from: int | None = None) -> str:
     """'vision' (not in a language GGUF), 'mtp' (multi-token-prediction head), 'lazy' (left on disk by llama.cpp)
-    or 'language'."""
+    or 'language'. nextn_from: first NextN block index (= num_hidden_layers when num_nextn_predict_layers > 0)."""
     parts = name.split(".")
     if parts[0] == "mtp" or parts[:2] == ["model", "mtp"]:
         return "mtp"
+    if nextn_from is not None:  # GLM-5.3: NextN blocks are layers.N, N >= n_layer (llama.cpp glm5-next.cpp is_nextn)
+        idx = next((int(parts[i + 1]) for i, p in enumerate(parts[:-1]) if p == "layers" and parts[i + 1].isdigit()), None)
+        if idx is not None and idx >= nextn_from:
+            return "mtp"
     if any(p in ("visual", "vision_tower", "vision_model", "vision_embedder", "multi_modal_projector", "audio_tower", "embed_vision", "embed_audio") for p in parts):
         return "vision"
     # DeepSeek-V4.1: root vision.* / aligner.* / image_* go to the mmproj (llama.cpp conversion/deepseek41.py)
@@ -115,7 +119,7 @@ def tensor_group(name: str) -> str:
     return "language"
 
 
-def count_parameters(headers: list[dict], quant: tuple = (None, None)) -> tuple[int, int, list[str], dict[str, int]]:
+def count_parameters(headers: list[dict], quant: tuple = (None, None), nextn_from: int | None = None) -> tuple[int, int, list[str], dict[str, int]]:
     """(total, routed-expert, tensors with unknown packing, per-group counts). Routed experts = names with '.experts.'."""
     total = routed = 0
     unknown: list[str] = []
@@ -129,19 +133,19 @@ def count_parameters(headers: list[dict], quant: tuple = (None, None)) -> tuple[
                 unknown.append(name)
                 continue
             total += n
-            groups[tensor_group(name)] += n
+            groups[tensor_group(name, nextn_from)] += n
             if ".experts." in name:
                 routed += n
     return total, routed, unknown, groups
 
 
-def placement_counts(headers: list[dict], n_layers: int, quant: tuple = (None, None)) -> tuple[list[int], int, int, int] | None:
+def placement_counts(headers: list[dict], n_layers: int, quant: tuple = (None, None), nextn_from: int | None = None) -> tuple[list[int], int, int, int] | None:
     """Language params by llama.cpp placement: (per layer, embed_tokens, Gemma 4 embed_tokens_per_layer, final norm + lm_head);
     None if any tensor fits none."""
     layers, embed, ple, output = [0] * n_layers, 0, 0, 0
     for header in headers:
         for name, info in header.items():
-            if name == "__metadata__" or tensor_group(name) != "language":
+            if name == "__metadata__" or tensor_group(name, nextn_from) != "language":
                 continue
             n = tensor_param_count(name, info["dtype"], info["shape"], quant)
             parts = name.removesuffix("_packed").split(".")  # compressed-tensors weight_packed sits where weight would
@@ -283,7 +287,8 @@ def extract(cfg: dict, headers: list[dict]) -> tuple[dict, dict, list[str]]:
         v["head_dim"] = measured
 
     quant = quant_format(cfg)
-    total, routed, unknown, groups = count_parameters(headers, quant)
+    nextn_from = tc.get("num_hidden_layers") if tc.get("num_nextn_predict_layers") else None
+    total, routed, unknown, groups = count_parameters(headers, quant, nextn_from)
     if unknown:
         issues.append(f"{len(unknown)} tensors with unknown packing (e.g. {unknown[0]}); params not checked")
     elif total:
@@ -292,7 +297,7 @@ def extract(cfg: dict, headers: list[dict]) -> tuple[dict, dict, list[str]]:
             v["params_language"] = groups["language"]
         if groups["mtp"]:
             v["params_mtp"] = groups["mtp"]
-        placed = placement_counts(headers, v.get("num_hidden_layers") or 0, quant)
+        placed = placement_counts(headers, v.get("num_hidden_layers") or 0, quant, nextn_from)
         if placed:
             v["params_per_layer"], v["params_embedding"], ple, v["params_output"] = placed
             if ple:
