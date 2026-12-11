@@ -433,26 +433,26 @@
       "verified_at": "2026-12-08"
     },
     "params_active": {
-      "value": 3966060400,
+      "value": 3454988928,
       "method": "derived",
       "status": "verified",
       "sources": [
         {
           "url": "https://huggingface.co/nvidia/Qwen3.6-35B-A3B-NVFP4/tree/1355db6a052410cfd62085d94b58866fd0f2c3c5",
-          "retrieved_at": "2026-12-08"
+          "retrieved_at": "2026-12-11"
         }
       ],
-      "note": "params_total - routed + routed * k / E with routed-expert elements=33017561088 (tensors named *.experts.*), k=8, E=256.",
+      "note": "params_language - routed + routed * k / E, with language routed-expert elements=32212254720 (tensors named *.experts.*, not in towers or MTP heads), k=8, E=256.",
       "derived_from": {
-        "formula": "params_total - routed_expert_params * (1 - num_experts_per_tok / num_experts)",
+        "formula": "params_language - routed_expert_params * (1 - num_experts_per_tok / num_experts)",
         "inputs": [
-          "params_total",
+          "params_language",
           "num_experts",
           "num_experts_per_tok"
         ]
       },
-      "verified_by": "verify_hf",
-      "verified_at": "2026-12-08"
+      "verified_by": "data-verifier",
+      "verified_at": "2026-12-11"
     }
   },
   "notes": [

@@ -449,26 +449,26 @@
       "verified_at": "2026-12-10"
     },
     "params_active": {
-      "value": 10406346992,
+      "value": 9771788544,
       "method": "derived",
       "status": "verified",
       "sources": [
         {
           "url": "https://huggingface.co/Qwen/Qwen3.5-122B-A10B-FP8/tree/a099dee70ccfcd8d5dda56aaa0b60cb8ecadabc9",
-          "retrieved_at": "2026-12-10"
+          "retrieved_at": "2026-12-11"
         }
       ],
-      "note": "params_total - routed + routed * k / E, with routed-expert elements=118387261440 (tensors named *.experts.*), k=8, E=256.",
+      "note": "params_language - routed + routed * k / E, with language routed-expert elements=115971194880 (tensors named *.experts.*, not in towers or MTP heads), k=8, E=256.",
       "derived_from": {
-        "formula": "params_total - routed_expert_params * (1 - num_experts_per_tok / num_experts)",
+        "formula": "params_language - routed_expert_params * (1 - num_experts_per_tok / num_experts)",
         "inputs": [
-          "params_total",
+          "params_language",
           "num_experts",
           "num_experts_per_tok"
         ]
       },
-      "verified_by": "verify_hf",
-      "verified_at": "2026-12-10"
+      "verified_by": "data-verifier",
+      "verified_at": "2026-12-11"
     }
   },
   "notes": [

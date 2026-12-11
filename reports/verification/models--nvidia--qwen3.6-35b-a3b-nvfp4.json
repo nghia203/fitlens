@@ -1,7 +1,7 @@
 {
   "record": "data/models/nvidia--qwen3.6-35b-a3b-nvfp4.json",
   "verifier": "tools/verify_hf.py",
-  "date": "2026-12-08",
+  "date": "2026-12-11",
   "verdict": "agree",
   "fields": {
     "num_hidden_layers": {
@@ -313,8 +313,8 @@
       "source_url": "https://huggingface.co/nvidia/Qwen3.6-35B-A3B-NVFP4/tree/1355db6a052410cfd62085d94b58866fd0f2c3c5"
     },
     "params_active": {
-      "file_value": 3966060400,
-      "extracted": 3966060400,
+      "file_value": 3454988928,
+      "extracted": 3454988928,
       "match": true,
       "source_url": "https://huggingface.co/nvidia/Qwen3.6-35B-A3B-NVFP4/tree/1355db6a052410cfd62085d94b58866fd0f2c3c5"
     }

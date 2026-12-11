@@ -1,7 +1,7 @@
 {
   "record": "data/models/nvidia--gemma-4-26b-a4b-nvfp4.json",
   "verifier": "tools/verify_hf.py",
-  "date": "2026-12-10",
+  "date": "2026-12-11",
   "verdict": "agree",
   "fields": {
     "num_hidden_layers": {
@@ -261,8 +261,8 @@
       "source_url": "https://huggingface.co/nvidia/Gemma-4-26B-A4B-NVFP4/tree/a19cfe00be84568a6867111c9a68c9c44fdcffe6"
     },
     "params_active": {
-      "file_value": 4395325006,
-      "extracted": 4395325006,
+      "file_value": 3822530590,
+      "extracted": 3822530590,
       "match": true,
       "source_url": "https://huggingface.co/nvidia/Gemma-4-26B-A4B-NVFP4/tree/a19cfe00be84568a6867111c9a68c9c44fdcffe6"
     }

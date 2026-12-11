@@ -1,7 +1,7 @@
 {
   "record": "data/models/qwen--qwen3.5-35b-a3b.json",
   "verifier": "tools/verify_hf.py",
-  "date": "2026-12-08",
+  "date": "2026-12-11",
   "verdict": "agree",
   "fields": {
     "num_hidden_layers": {
@@ -149,12 +149,6 @@
     "params_total": {
       "file_value": 35951822704,
       "extracted": 35951822704,
-      "match": true,
-      "source_url": "https://huggingface.co/Qwen/Qwen3.5-35B-A3B/tree/2508b2437e382c605eb0fc52b83f5545960f6b4a"
-    },
-    "params_active": {
-      "file_value": 3966060400,
-      "extracted": 3966060400,
       "match": true,
       "source_url": "https://huggingface.co/Qwen/Qwen3.5-35B-A3B/tree/2508b2437e382c605eb0fc52b83f5545960f6b4a"
     },
@@ -315,6 +309,12 @@
     "mamba_ssm_dtype": {
       "file_value": "float32",
       "extracted": "float32",
+      "match": true,
+      "source_url": "https://huggingface.co/Qwen/Qwen3.5-35B-A3B/tree/2508b2437e382c605eb0fc52b83f5545960f6b4a"
+    },
+    "params_active": {
+      "file_value": 3454988928,
+      "extracted": 3454988928,
       "match": true,
       "source_url": "https://huggingface.co/Qwen/Qwen3.5-35B-A3B/tree/2508b2437e382c605eb0fc52b83f5545960f6b4a"
     }

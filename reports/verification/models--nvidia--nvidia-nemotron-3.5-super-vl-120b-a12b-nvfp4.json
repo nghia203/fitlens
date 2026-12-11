@@ -1,7 +1,7 @@
 {
   "record": "data/models/nvidia--nvidia-nemotron-3.5-super-vl-120b-a12b-nvfp4.json",
   "verifier": "tools/verify_hf.py",
-  "date": "2026-12-10",
+  "date": "2026-12-11",
   "verdict": "agree",
   "fields": {
     "num_hidden_layers": {
@@ -290,12 +290,6 @@
       "match": true,
       "source_url": "https://huggingface.co/nvidia/NVIDIA-Nemotron-3.5-Super-VL-120B-A12B-NVFP4/tree/ae1368329b1fc76b71534c5d04b87b35d9cc6e15"
     },
-    "params_active": {
-      "file_value": 13857463818,
-      "extracted": 13857463818,
-      "match": true,
-      "source_url": "https://huggingface.co/nvidia/NVIDIA-Nemotron-3.5-Super-VL-120B-A12B-NVFP4/tree/ae1368329b1fc76b71534c5d04b87b35d9cc6e15"
-    },
     "params_language": {
       "file_value": 123611033090,
       "extracted": 123611033090,
@@ -495,6 +489,12 @@
     "params_output": {
       "file_value": 536875008,
       "extracted": 536875008,
+      "match": true,
+      "source_url": "https://huggingface.co/nvidia/NVIDIA-Nemotron-3.5-Super-VL-120B-A12B-NVFP4/tree/ae1368329b1fc76b71534c5d04b87b35d9cc6e15"
+    },
+    "params_active": {
+      "file_value": 13015100930,
+      "extracted": 13015100930,
       "match": true,
       "source_url": "https://huggingface.co/nvidia/NVIDIA-Nemotron-3.5-Super-VL-120B-A12B-NVFP4/tree/ae1368329b1fc76b71534c5d04b87b35d9cc6e15"
     }

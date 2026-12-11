@@ -1,7 +1,7 @@
 {
   "record": "data/models/qwen--qwen3.5-397b-a17b-gptq-int4.json",
   "verifier": "tools/verify_hf.py",
-  "date": "2026-12-10",
+  "date": "2026-12-11",
   "verdict": "agree",
   "fields": {
     "num_hidden_layers": {
@@ -393,8 +393,8 @@
       "source_url": "https://huggingface.co/Qwen/Qwen3.5-397B-A17B-GPTQ-Int4/tree/df333de344e06b492063d1ca04e2d4ee878f7595"
     },
     "params_active": {
-      "file_value": 18083997680,
-      "extracted": 18083997680,
+      "file_value": 17349040896,
+      "extracted": 17349040896,
       "match": true,
       "source_url": "https://huggingface.co/Qwen/Qwen3.5-397B-A17B-GPTQ-Int4/tree/df333de344e06b492063d1ca04e2d4ee878f7595"
     }

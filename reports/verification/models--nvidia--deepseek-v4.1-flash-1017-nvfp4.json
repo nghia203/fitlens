@@ -1,7 +1,7 @@
 {
   "record": "data/models/nvidia--deepseek-v4.1-flash-1017-nvfp4.json",
   "verifier": "tools/verify_hf.py",
-  "date": "2026-12-10",
+  "date": "2026-12-11",
   "verdict": "agree",
   "fields": {
     "num_hidden_layers": {
@@ -311,8 +311,8 @@
       "source_url": "https://huggingface.co/nvidia/DeepSeek-V4.1-Flash-1017-NVFP4/tree/3ae9c0d3fbbea5370bd06e679d22044db15883f1"
     },
     "params_active": {
-      "file_value": 18125925074,
-      "extracted": 18125925074,
+      "file_value": 16792502384,
+      "extracted": 16792502384,
       "match": true,
       "source_url": "https://huggingface.co/nvidia/DeepSeek-V4.1-Flash-1017-NVFP4/tree/3ae9c0d3fbbea5370bd06e679d22044db15883f1"
     }

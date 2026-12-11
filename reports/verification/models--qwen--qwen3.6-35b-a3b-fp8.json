@@ -1,7 +1,7 @@
 {
   "record": "data/models/qwen--qwen3.6-35b-a3b-fp8.json",
   "verifier": "tools/verify_hf.py",
-  "date": "2026-12-10",
+  "date": "2026-12-11",
   "verdict": "agree",
   "fields": {
     "num_hidden_layers": {
@@ -313,8 +313,8 @@
       "source_url": "https://huggingface.co/Qwen/Qwen3.6-35B-A3B-FP8/tree/c653bba46dfa06e9658dcc0b0dc87fe4685f14a2"
     },
     "params_active": {
-      "file_value": 3966210992,
-      "extracted": 3966210992,
+      "file_value": 3455136128,
+      "extracted": 3455136128,
       "match": true,
       "source_url": "https://huggingface.co/Qwen/Qwen3.6-35B-A3B-FP8/tree/c653bba46dfa06e9658dcc0b0dc87fe4685f14a2"
     }

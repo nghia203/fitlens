@@ -400,26 +400,26 @@
       "verified_at": "2026-12-10"
     },
     "params_active": {
-      "value": 18125925074,
+      "value": 16792502384,
       "method": "derived",
       "status": "verified",
       "sources": [
         {
           "url": "https://huggingface.co/nvidia/DeepSeek-V4.1-Flash-1017-NVFP4/tree/3ae9c0d3fbbea5370bd06e679d22044db15883f1",
-          "retrieved_at": "2026-12-10"
+          "retrieved_at": "2026-12-11"
         }
       ],
-      "note": "params_total - routed + routed * k / E minus lazily read Engram tables (196613849600; a token gathers a few rows), with routed-expert elements=557171343360 (tensors named *.experts.*), k=6, E=384.",
+      "note": "params_language - routed + routed * k / E, with language routed-expert elements=543581798400 (tensors named *.experts.*, not in towers or MTP heads), k=6, E=384.",
       "derived_from": {
-        "formula": "params_total - routed_expert_params * (1 - num_experts_per_tok / num_experts) - lazy_engram_params",
+        "formula": "params_language - routed_expert_params * (1 - num_experts_per_tok / num_experts)",
         "inputs": [
-          "params_total",
+          "params_language",
           "num_experts",
           "num_experts_per_tok"
         ]
       },
       "verified_by": "data-verifier",
-      "verified_at": "2026-12-10"
+      "verified_at": "2026-12-11"
     }
   },
   "notes": [

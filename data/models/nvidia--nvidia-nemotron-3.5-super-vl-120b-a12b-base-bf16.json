@@ -378,28 +378,6 @@
       "verified_by": "data-verifier",
       "verified_at": "2026-12-10"
     },
-    "params_active": {
-      "value": 13857463814,
-      "method": "derived",
-      "status": "verified",
-      "sources": [
-        {
-          "url": "https://huggingface.co/nvidia/NVIDIA-Nemotron-3.5-Super-VL-120B-A12B-Base-BF16/tree/5d80455a9bf1305b898a1088f8824b02ba451c93",
-          "retrieved_at": "2026-12-10"
-        }
-      ],
-      "note": "params_total - routed + routed * k / E, with routed-expert elements=115561463808 (tensors named *.experts.*), k=22, E=512.",
-      "derived_from": {
-        "formula": "params_total - routed_expert_params * (1 - num_experts_per_tok / num_experts)",
-        "inputs": [
-          "params_total",
-          "num_experts",
-          "num_experts_per_tok"
-        ]
-      },
-      "verified_by": "data-verifier",
-      "verified_at": "2026-12-10"
-    },
     "params_language": {
       "value": 123611033088,
       "method": "file_metadata",
@@ -547,6 +525,28 @@
       "note": "Final norm.weight + lm_head.weight (head.weight in DeepSeek-V4; no lm_head when tied).",
       "verified_by": "data-verifier",
       "verified_at": "2026-12-10"
+    },
+    "params_active": {
+      "value": 13015100928,
+      "method": "derived",
+      "status": "verified",
+      "sources": [
+        {
+          "url": "https://huggingface.co/nvidia/NVIDIA-Nemotron-3.5-Super-VL-120B-A12B-Base-BF16/tree/5d80455a9bf1305b898a1088f8824b02ba451c93",
+          "retrieved_at": "2026-12-11"
+        }
+      ],
+      "note": "params_language - routed + routed * k / E, with language routed-expert elements=115561463808 (tensors named *.experts.*, not in towers or MTP heads), k=22, E=512.",
+      "derived_from": {
+        "formula": "params_language - routed_expert_params * (1 - num_experts_per_tok / num_experts)",
+        "inputs": [
+          "params_language",
+          "num_experts",
+          "num_experts_per_tok"
+        ]
+      },
+      "verified_by": "data-verifier",
+      "verified_at": "2026-12-11"
     }
   },
   "notes": [

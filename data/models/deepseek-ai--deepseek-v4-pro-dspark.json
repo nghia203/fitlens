@@ -330,26 +330,26 @@
       "verified_at": "2026-12-10"
     },
     "params_active": {
-      "value": 52367449610,
+      "value": 49781408099,
       "method": "derived",
       "status": "verified",
       "sources": [
         {
           "url": "https://huggingface.co/deepseek-ai/DeepSeek-V4-Pro-DSpark/tree/7c09739fd136abfb70a49ec334157f65f45b52cd",
-          "retrieved_at": "2026-12-10"
+          "retrieved_at": "2026-12-11"
         }
       ],
-      "note": "params_total - routed + routed * k / E, with routed-expert elements=1623497637888 (tensors named *.experts.*), k=6, E=384.",
+      "note": "params_language - routed + routed * k / E, with language routed-expert elements=1547396186112 (tensors named *.experts.*, not in towers or MTP heads), k=6, E=384.",
       "derived_from": {
-        "formula": "params_total - routed_expert_params * (1 - num_experts_per_tok / num_experts)",
+        "formula": "params_language - routed_expert_params * (1 - num_experts_per_tok / num_experts)",
         "inputs": [
-          "params_total",
+          "params_language",
           "num_experts",
           "num_experts_per_tok"
         ]
       },
-      "verified_by": "verify_hf",
-      "verified_at": "2026-12-10"
+      "verified_by": "data-verifier",
+      "verified_at": "2026-12-11"
     }
   },
   "notes": [
