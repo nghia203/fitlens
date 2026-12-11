@@ -179,3 +179,11 @@ test("nemotron_h: Mamba2 state per layer, ffn layers cache nothing, sizes requir
   const { layer_types: __, ...noTypes } = m;
   assert.throws(() => kvCacheBytes(noTypes, 10), /without layer_types/);
 });
+
+test("DSA: shared-indexer layers cache no indexer keys; a KV-shared layer still owns its indexer", () => {
+  const m: ModelShape = { attention: "mla", num_hidden_layers: 3, kv_lora_rank: 6, qk_rope_head_dim: 2, index_head_dim: 4,
+    layer_types: Array(3).fill("indexed_attention"), indexer_types: ["full", "shared", "full"], kv_source_layers: [0, 1, 0] };
+  assert.deepEqual(layerMemory(m, 10).map((l) => l.kv_cache_bytes), [(8 + 4) * 20, 8 * 20, 4 * 20]);
+  assert.throws(() => kvCacheBytes({ ...m, indexer_types: ["full"] }, 10), EngineError);
+  assert.throws(() => kvCacheBytes({ ...m, kv_source_layers: [0] }, 10), EngineError);
+});

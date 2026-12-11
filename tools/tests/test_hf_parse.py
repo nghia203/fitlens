@@ -49,8 +49,38 @@ class ParseTests(unittest.TestCase):
                           "linear_num_value_heads", "linear_value_head_dim")], [4, 64, 128, 64, 128])
         self.assertIn("derived_from", f["linear_num_value_heads"])
         cfg["indexer_types"] = ["shared"]
-        notes = build_profile("x/y", SHA, cfg, [header(8, 128, 5120)], None, SUPPORTED)["notes"]
-        self.assertTrue([n for n in notes if "indexer_types" in n])
+        f = build_profile("x/y", SHA, cfg, [header(8, 128, 5120)], None, SUPPORTED)["fields"]
+        self.assertEqual(f["indexer_types"]["value"], ["shared"])
+
+    def test_kimi_layers_indexer_and_experts_per_token(self):
+        # As in nvidia/Kimi-K3.1-Pro-NVFP4: 1-indexed layer lists, dsa_config, num_experts_per_token.
+        cfg = {"model_type": "kimi_linear", "num_hidden_layers": 2, "hidden_size": 64, "num_attention_heads": 4, "kv_lora_rank": 8,
+               "qk_rope_head_dim": 4, "max_position_embeddings": 4096, "num_experts": 8, "num_experts_per_token": 2,
+               "linear_attn_config": {"num_heads": 4, "head_dim": 16, "short_conv_kernel_size": 4, "kda_layers": [1], "full_attn_layers": [2]},
+               "dsa_config": {"dsa_layers": [2], "index_head_dim": 128}}
+        f = build_profile("x/y", SHA, cfg, [], None, SUPPORTED)["fields"]
+        self.assertEqual(f["layer_types"]["value"], ["linear_attention", "full_attention"])
+        self.assertEqual((f["index_head_dim"]["value"], f["num_experts_per_tok"]["value"]), (128, 2))
+        cfg["dsa_config"]["dsa_layers"] = [1]
+        cfg["linear_attn_config"]["kda_layers"] = []
+        notes = " ".join(build_profile("x/y", SHA, cfg, [], None, SUPPORTED)["notes"])
+        self.assertIn("dsa_layers != full_attn_layers", notes)
+        self.assertIn("does not split the layers", notes)
+
+    def test_glm_moe_dsa_indexer_pattern_not_guessed(self):
+        cfg = {"model_type": "glm_moe_dsa", "num_hidden_layers": 2, "num_attention_heads": 4, "kv_lora_rank": 8, "qk_rope_head_dim": 4}
+        for ctx, blocked in ((1048576, True), (202752, False)):
+            notes = " ".join(build_profile("x/y", SHA, {**cfg, "max_position_embeddings": ctx}, [], None, SUPPORTED)["notes"])
+            self.assertEqual("indexer_types missing" in notes, blocked)
+
+    def test_mistral_native_tensor_names(self):
+        w = lambda *shape: {"dtype": "BF16", "shape": list(shape)}
+        h = {"tok_embeddings.weight": w(10, 2), "norm.weight": w(2), "output.weight": w(10, 2), "lerope.alpha": w(4),
+             "layers.0.attention.wo.weight": w(2, 2), "vision_encoder.transformer.layers.0.attention.wk.weight": w(3, 3),
+             "patch_merger.merging_layer.weight": w(5), "mtp_dspark.backbone.layers.0.attention.wo.weight": w(7)}
+        self.assertEqual(split_params([h]), (50, 14, 7, 0))
+        self.assertEqual(placement_params([h], 1), ([8], 20, 0, 22, True))
+        self.assertIsNone(head_dim_from_tensors([h], 1))
 
     def test_qwen4_qsa_indexer_fields(self):
         cfg = {"model_type": "qwen3", "num_hidden_layers": 2, "hidden_size": 5120, "num_attention_heads": 64,

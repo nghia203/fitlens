@@ -27,6 +27,16 @@ class LayerMemory(unittest.TestCase):
         self.assertEqual(layers[2]["recurrent_state_bytes"], 0.0)
 
 
+class SharedIndexer(unittest.TestCase):
+    def test_shared_indexer_and_kv_source_layers(self):
+        m = {"attention": "mla", "num_hidden_layers": 3, "kv_lora_rank": 6, "qk_rope_head_dim": 2, "index_head_dim": 4,
+             "layer_types": ["indexed_attention"] * 3, "indexer_types": ["full", "shared", "full"], "kv_source_layers": [0, 1, 0]}
+        self.assertEqual([l["kv_cache_bytes"] for l in refmodel.layer_memory(m, 10)], [240, 160, 80])
+        for key in ("indexer_types", "kv_source_layers"):
+            with self.assertRaises(refmodel.EngineError):
+                refmodel.layer_memory({**m, key: m[key][:1]}, 10)
+
+
 class CompressedAttention(unittest.TestCase):
     def test_deepseek_v4_layers_sum_and_refusals(self):
         model = json.loads((CASE.parent / "formula-layer-kv-compressed-csa.json").read_text())["input"]["model"]

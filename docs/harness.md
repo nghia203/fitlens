@@ -84,7 +84,7 @@ Cập nhật 2026-12-10. Số liệu lấy từ `validate_data.py`, `accuracy.py
 - `validate_data`: 638 file, 0 lỗi. 102 test Python và 112 test TypeScript (engine + UI) qua. Cổng độ chính xác qua.
 - Dữ liệu model: 144 `verified`, 9 `provisional`, 44 `candidate`, 37 `deprecated`. Hồ sơ model đi qua `hf_fetch.py`, `verify_hf.py` rồi `promote.py`, không cần LLM. Phần cứng: 51 hồ sơ.
 - Golden case: 64 ca đo bộ nhớ thật `verified` (log `llama_kv_cache` của llama.cpp; cổng 1 của lộ trình cần 30), 96 ca tốc độ `verified` (Apple Silicon, NVIDIA CUDA, AMD ROCm), 8 ca `formula` `verified` và 32 ca `provisional`. Sai số trung vị: bộ nhớ 0,0%, tốc độ khoảng 4,1%.
-- Kiến trúc có golden case (`engine/supported.json`): qwen3, qwen3_next, qwen3_5 (dense + MoE), qwen4_moe_text, qwen4_exp_text, deepseek_v3, deepseek_v32, deepseek_v4, deepseek_v41_text, gpt_oss, gemma4_text, gemma4_unified_text, nemotron_h, glm5_next_text, olmo3, olmicro, aion_instruct. Model attention chuẩn (MHA/GQA/MQA, ví dụ Granite) không cần golden riêng.
+- Kiến trúc có golden case (`engine/supported.json`): qwen3, qwen3_next, qwen3_5 (dense + MoE), qwen4_moe_text, qwen4_exp_text, deepseek_v3, deepseek_v32, deepseek_v4, deepseek_v41_text, gpt_oss, gemma4_text, gemma4_unified_text, nemotron_h, glm5_next_text, mistral_large4_text, glm_moe_dsa, kimi_linear, olmo3, olmicro, aion_instruct. Model attention chuẩn (MHA/GQA/MQA, ví dụ Granite) không cần golden riêng.
 - Định dạng checkpoint đếm được tham số từ header safetensors: BF16/FP16/FP8, MXFP4 (gpt-oss), ModelOpt NVFP4 và `modelopt_mixed`, AWQ, GPTQ, compressed-tensors `pack-quantized` và `nvfp4-/mxfp4-pack-quantized`, FP4 expert của DeepSeek-V4 (I8 hoặc U8 kiểu ModelOpt). Nếu số của Hub API không khớp cách đọc nào, tool đối chiếu với model gốc khai báo qua tag `base_model:quantized:<repo>`.
 - Bảng n-gram đọc lazy từ đĩa (Engram của DeepSeek-V4.1, PLE n-gram của Qwen4/Qwen3.8) không tính vào trọng số. Khối MTP (`mtp.*`, hoặc khối NextN lưu thành `layers.N` với N ≥ `num_hidden_layers` như GLM-5.3) tách thành `params_mtp`.
 - Giao diện: 8 view, build được và deploy lên GitHub Pages.
@@ -92,7 +92,7 @@ Cập nhật 2026-12-10. Số liệu lấy từ `validate_data.py`, `accuracy.py
 Chưa làm hoặc còn hạn chế (`reports/needs/`, 60 file):
 
 - Các bản "assistant" của Gemma 4 (10 repo) là drafter dùng chung KV với model chính. Cần quyết định thiết kế (hiện riêng hay gộp vào model chính) trước khi làm.
-- Kiến trúc engine chưa hỗ trợ: byte-level của allenai (Bolmo, Bwen, Blama; 8 repo), `kimi_linear` (Kimi K3.1), `mistral_large4_text` (thêm `indexer_types` không phải full), `glm_moe_dsa`, `diffusion` Gemma.
+- Kiến trúc engine chưa hỗ trợ: byte-level của allenai (Bolmo, Bwen, Blama; 8 repo), `diffusion` Gemma.
 - MiMo-V2.6 NVFP4: đếm tham số đã đúng, nhưng tháp âm thanh `audio_encoder.*` và `speech_embeddings.*` đang bị tính vào `params_language`. Cần nguồn từ converter llama.cpp trước khi loại ra.
 - Gemma 4 `qat-mobile` (4 repo): số bit thay đổi theo module (2 và 4 bit), nên chưa đếm được bằng một hệ số đóng gói cho cả repo.
 - Không có `head_dim` trong config và không đo được từ tensor (4 repo), hoặc `head_dim` mâu thuẫn với shape `k_proj` (3 repo). Theo quy tắc, tool không đoán.

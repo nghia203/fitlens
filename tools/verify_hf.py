@@ -99,7 +99,7 @@ def tensor_group(name: str, nextn_from: int | None = None) -> str:
     """'vision' (not in a language GGUF), 'mtp' (multi-token-prediction head), 'lazy' (left on disk by llama.cpp)
     or 'language'. nextn_from: first NextN block index (= num_hidden_layers when num_nextn_predict_layers > 0)."""
     parts = name.split(".")
-    if parts[0] == "mtp" or parts[:2] == ["model", "mtp"]:
+    if parts[0] in ("mtp", "mtp_dspark") or parts[:2] == ["model", "mtp"]:
         return "mtp"
     if nextn_from is not None:  # GLM-5.3: NextN blocks are layers.N, N >= n_layer (llama.cpp glm5-next.cpp is_nextn)
         idx = next((int(parts[i + 1]) for i, p in enumerate(parts[:-1]) if p == "layers" and parts[i + 1].isdigit()), None)
@@ -109,7 +109,9 @@ def tensor_group(name: str, nextn_from: int | None = None) -> str:
         return "vision"
     # DeepSeek-V4.1: root vision.* / aligner.* / image_* go to the mmproj (llama.cpp conversion/deepseek41.py)
     # Nemotron VL/Omni: root mlp1.* / vision_projector.* / sound_encoder.* / sound_projection.* go to the mmproj (llama.cpp conversion/nemotron.py)
-    if parts[0] in ("vision", "aligner", "mlp1", "vision_projector", "sound_encoder", "sound_projection") or name in ("image_start", "image_end", "image_newline"):
+    if parts[0] in ("vision", "aligner", "mlp1", "vision_projector", "sound_encoder", "sound_projection",
+                    # Mistral native names, Kimi K3 projector
+                    "vision_encoder", "vision_language_adapter", "patch_merger", "pre_mm_projector_norm", "mm_projector") or name in ("image_start", "image_end", "image_newline"):
         return "vision"
     # DeepSeek-V4.1 Engram tables: TENSOR_READ_LAZY, read row by row from the mmapped file (src/models/deepseek41.cpp)
     if parts[-3:] == ["engram", "embed", "weight"]:
@@ -158,13 +160,14 @@ def placement_counts(headers: list[dict], n_layers: int, quant: tuple = (None, N
                 continue
             if idx is not None and idx < n_layers:
                 layers[idx] += n
-            elif parts[-2:] == ["embed_tokens", "weight"] or name == "embed.weight" or name.removeprefix("language_model.") == "backbone.embeddings.weight":
+            elif parts[-2:] == ["embed_tokens", "weight"] or name in ("embed.weight", "tok_embeddings.weight") or name.removeprefix("language_model.") == "backbone.embeddings.weight":
                 embed += n
             elif parts[-2:] == ["embed_tokens_per_layer", "weight"]:
                 ple += n  # Gemma 4 Per-Layer Embeddings: input tensor on the CPU, not duplicated (llama.cpp c09e86b gemma4.cpp L66)
-            elif parts[-2:] in (["per_layer_model_projection", "weight"], ["per_layer_projection_norm", "weight"]) and n_layers:
+            elif parts[-2:] in (["per_layer_model_projection", "weight"], ["per_layer_projection_norm", "weight"], ["lerope", "alpha"]) and n_layers:
                 layers[0] += n  # created with layer index 0 (gemma4.cpp L67-68)
-            elif name.removeprefix("language_model.") in ("lm_head.weight", "head.weight", "norm.weight", "model.norm.weight",
+            elif name.removeprefix("language_model.") in ("lm_head.weight", "head.weight", "output.weight", "norm.weight", "model.norm.weight",
+                                                          "model.output_attn_res_norm.weight", "model.output_attn_res_proj.weight",
                                                           "model.language_model.norm.weight", "backbone.norm_f.weight"):
                 output += n
             elif name.startswith("model.language_model.hyper_connection_mixer."):
@@ -180,7 +183,7 @@ def measured_head_dim(headers: list[dict], heads: int | None, kv: int | None) ->
         for name, info in header.items():
             # linear_attn k_proj (Gated DeltaNet key_dim) is not the attention KV width
             # audio/vision towers have their own layers.0 attention (Nemotron Omni sound_encoder)
-            if (name == "__metadata__" or ".layers.0." not in f".{name}" or re.search(r"vision|visual|linear_attn", name)
+            if (name == "__metadata__" or ".layers.0." not in f".{name}" or re.search(r"vision|visual|linear_attn|indexer", name)
                     or tensor_group(name) != "language"):
                 continue
             rows = info["shape"][0] if info["shape"] else 0
@@ -251,9 +254,12 @@ def extract(cfg: dict, headers: list[dict]) -> tuple[dict, dict, list[str]]:
                 "tie_word_embeddings", "kv_lora_rank", "qk_rope_head_dim", "layer_types", "num_experts_per_tok",
                 "index_head_dim", "linear_conv_kernel_dim", "linear_num_key_heads", "linear_key_head_dim",
                 "linear_num_value_heads", "linear_value_head_dim", "global_head_dim", "num_global_key_value_heads",
-                "attention_k_eq_v", "num_kv_shared_layers", "mamba_ssm_dtype", "compress_ratios", "kv_source_layer_ids"):
+                "attention_k_eq_v", "num_kv_shared_layers", "mamba_ssm_dtype", "compress_ratios", "kv_source_layer_ids",
+                "kv_source_layers"):
         if tc.get(key) is not None:
             v[key] = tc[key]
+    if set(tc.get("indexer_types") or []) - {"full"}:
+        v["indexer_types"] = tc["indexer_types"]
     if tc.get("index_kpool") is not None:  # GLM5-Next k-pool indexer
         v["index_kpool"] = tc["index_kpool"]
     lin = tc.get("linear_attn_config")
@@ -267,6 +273,17 @@ def extract(cfg: dict, headers: list[dict]) -> tuple[dict, dict, list[str]]:
             v["indexer_compress_ratio"] = tc["indexer_compress_ratio"]
     if "torch_dtype" not in v and tc.get("dtype") is not None:  # transformers >= 4.56 renamed torch_dtype
         v["torch_dtype"] = tc["dtype"]
+    if tc.get("model_type") == "kimi_linear" and isinstance(lin, dict) and "layer_types" not in v:
+        # Kimi: 1-based lists of KDA and full-attention layers; K3.1 adds a DSA indexer on the full ones.
+        kinds = {**{i: "linear_attention" for i in lin.get("kda_layers") or []}, **{i: "full_attention" for i in lin.get("full_attn_layers") or []}}
+        if set(kinds) == set(range(1, v["num_hidden_layers"] + 1)):
+            v["layer_types"] = [kinds[i] for i in sorted(kinds)]
+        else:
+            issues.append("kimi_linear: KDA + full-attention lists do not cover the layers")
+        if (tc.get("dsa_config") or {}).get("index_head_dim"):
+            v["index_head_dim"] = tc["dsa_config"]["index_head_dim"]
+    if "num_experts_per_tok" not in v and tc.get("num_experts_per_token"):  # Kimi
+        v["num_experts_per_tok"] = tc["num_experts_per_token"]
     if "num_experts_per_tok" not in v and tc.get("top_k_experts"):  # Gemma 4
         v["num_experts_per_tok"] = tc["top_k_experts"]
     if "tie_word_embeddings" not in v and cfg.get("tie_word_embeddings") is not None:
@@ -369,7 +386,9 @@ def weight_files(repo: str, rev: str) -> list[str]:
         index = fetch_json(f"{HUB}/{repo}/resolve/{rev}/model.safetensors.index.json")
         return sorted(set(index["weight_map"].values()))
     # Top-level shards only: skips duplicates such as consolidated.safetensors or original/ copies.
-    return sorted(n for n in names if n.endswith(".safetensors") and "/" not in n and not n.startswith("consolidated"))
+    top = sorted(n for n in names if n.endswith(".safetensors") and "/" not in n)
+    # Mistral Large 4 ships only the consolidated files.
+    return [n for n in top if not n.startswith("consolidated")] or top
 
 
 def verify(path: Path) -> dict:

@@ -95,6 +95,23 @@ def qwen3_next_layer_types(n_layers: int, interval: int) -> list[str]:
     return ["linear_attention" if (i + 1) % interval else "full_attention" for i in range(n_layers)]
 
 
+KIMI_LAYERS_DERIVED = {"formula": "layer i is full_attention if i + 1 is in linear_attn_config.full_attn_layers, linear_attention if in kda_layers",
+                       "inputs": ["linear_attn_config"]}
+
+
+def kimi_linear_layer_types(tc: dict) -> list[str] | None:
+    """Kimi Linear / K3: the KDA and full-attention layer lists are 1-indexed (llama.cpp conversion/kimi_k3.py).
+    None for other models, or when the two lists do not partition the layers."""
+    lin = tc.get("linear_attn_config") or {}
+    if tc.get("model_type") != "kimi_linear" or tc.get("layer_types"):
+        return None
+    full, kda = lin.get("full_attn_layers") or [], lin.get("kda_layers") or []
+    n = tc.get("num_hidden_layers") or 0
+    if sorted(full + kda) != list(range(1, n + 1)):
+        return None
+    return ["full_attention" if i + 1 in full else "linear_attention" for i in range(n)]
+
+
 NEMOTRON_H_CONV_URL = ("https://github.com/ggml-org/llama.cpp/blob/a4e4ef8d00c417297e100ffa6a021b2f77b66663/"
                        "conversion/nemotron.py")
 NEMOTRON_H_EXCERPT = ('# M: Mamba2, *: Attention, -: MLP ... E: Expert\n'
@@ -275,8 +292,11 @@ def count_params(headers: list[dict]) -> tuple[int, dict[str, int]]:
 # Nemotron VL keeps its projector as mlp1.* / vision_projector.* at the root, Nemotron Omni its audio tower as
 # sound_encoder.* / sound_projection.*; all go to the mmproj (llama.cpp a4e4ef8 conversion/nemotron.py L197, L301).
 VISION_TENSOR = re.compile(r"(^|\.)(visual|vision_tower|vision_model|vision_embedder|multi_modal_projector|audio_tower|embed_vision|embed_audio)\."
-                           r"|^(vision|aligner|mlp1|vision_projector|sound_encoder|sound_projection)\.|^image_(start|end|newline)$")
-MTP_TENSOR = re.compile(r"^(model\.)?mtp\.")
+                           r"|^(vision|aligner|mlp1|vision_projector|sound_encoder|sound_projection"
+                           # Mistral native names (Mistral Large 4) and Kimi K3 (llama.cpp conversion/kimi_k3.py get_tensors skips mm_projector)
+                           r"|vision_encoder|vision_language_adapter|patch_merger|pre_mm_projector_norm|mm_projector)\.|^image_(start|end|newline)$")
+# mtp_dspark.*: Mistral Large 4 draft head, exported separately with --dspark (llama.cpp conversion/mistral4.py).
+MTP_TENSOR = re.compile(r"^(model\.)?mtp\.|^mtp_dspark\.")
 
 
 def is_mtp(name: str, nextn_from: int | None) -> bool:
@@ -331,18 +351,20 @@ def routed_expert_params(headers: list[dict], nextn_from: int | None = None) -> 
 LAYER_TENSOR = re.compile(r"(^|\.)layers\.(\d+)\.")
 # DeepSeek-V4 / V4.1 name them embed.weight and head.weight at the root.
 # Nemotron-H names it backbone.embeddings (llama.cpp a4e4ef8 gguf-py/gguf/tensor_mapping.py L26, "mamba-hf").
-EMBED_TENSOR = re.compile(r"(^|\.)embed_tokens\.weight$|^embed\.weight$|^(language_model\.)?backbone\.embeddings\.weight$")
+EMBED_TENSOR = re.compile(r"(^|\.)embed_tokens\.weight$|^(tok_embeddings|embed)\.weight$|^(language_model\.)?backbone\.embeddings\.weight$")
 # Gemma 3n/4 Per-Layer Embeddings (llama.cpp c09e86b src/models/gemma4.cpp L66-68): embed_tokens_per_layer is an input
 # tensor (CPU, read lazily from disk when > 4 GiB) that is never duplicated as the output; the PLE projection and its
 # norm are created as layer 0 tensors.
 PLE_TENSOR = re.compile(r"(^|\.)embed_tokens_per_layer\.weight$")
-LAYER0_TENSOR = re.compile(r"(^|\.)per_layer_(model_projection|projection_norm)\.weight$")
-HEAD_TENSOR = re.compile(r"(^|\.)lm_head\.weight$|^head\.weight$")
+LAYER0_TENSOR = re.compile(r"(^|\.)per_layer_(model_projection|projection_norm)\.weight$|^lerope\.alpha$")  # lerope.alpha: Mistral Large 4 rope_freqs, layer 0
+HEAD_TENSOR = re.compile(r"(^|\.)lm_head\.weight$|^(head|output)\.weight$")
 # Qwen4 / Qwen3.8 (llama.cpp qwen4exp) have no final norm: the trunk's hyper_connection_mixer becomes output_hc_norm /
 # _down / _up, LLM_TENSOR_LAYER_OUTPUT like output_norm (llama.cpp 74e7f44 src/llama-arch.cpp L1064-1066).
 # Nemotron-H final norm is backbone.norm_f (tensor_mapping.py L114); VL repos prefix it with language_model.
 OUTPUT_TENSOR = re.compile(r"^(model\.)?(language_model\.)?(norm\.weight|hyper_connection_mixer\.[a-z_]+\.weight|backbone\.norm_f\.weight)$"
-                           r"|(^|\.)lm_head\.weight$|^head\.weight$")
+                           r"|(^|\.)lm_head\.weight$|^(head|output)\.weight$"
+                           # Kimi K3: final norm and the last attention residual (llama.cpp OUTPUT_RES_SCORE, LAYER_OUTPUT)
+                           r"|^language_model\.model\.(norm|output_attn_res_norm|output_attn_res_proj)\.weight$")
 
 
 def placement_params(headers: list[dict], n_layers: int, nextn_from: int | None = None) -> tuple[list[int], int, int, int, bool]:
@@ -389,6 +411,10 @@ def build_profile(repo: str, sha: str, cfg: dict, headers: list[dict], api_total
     derived_n_layers = tc.get("model_type") == "nemotron_h" and tc.get("num_hidden_layers") is None and bool(nemotron_pattern)
     if derived_n_layers:
         tc = {**tc, "num_hidden_layers": len(nemotron_pattern)}
+    derived_kda = kimi_linear_layer_types(tc)
+    if derived_kda:
+        # DSA (Kimi K3.1): the converter asserts every full-attention layer owns an indexer.
+        tc = {**tc, "layer_types": derived_kda, **{k: v for k, v in (tc.get("dsa_config") or {}).items() if k == "index_head_dim"}}
     attention = detect_attention(tc)
     cfg_url = f"{HUB}/{repo}/blob/{sha}/config.json"
     hdr_url = f"{HUB}/{repo}/tree/{sha}"
@@ -444,7 +470,15 @@ def build_profile(repo: str, sha: str, cfg: dict, headers: list[dict], api_total
                 f["derived_from"] = KDA_DERIVED
                 fields[out] = f
     if tc.get("indexer_types") and any(t != "full" for t in tc["indexer_types"]):
-        blockers.append("indexer_types has non-full layers: the engine gives every attention layer its own indexer cache")
+        fields["indexer_types"] = fld(tc["indexer_types"], note="Only full layers cache indexer keys; shared layers reuse the previous full layer's top-k (llama.cpp filter_lid).")
+    if tc.get("kv_source_layers"):
+        fields["kv_source_layers"] = fld(tc["kv_source_layers"], note="Layer whose MLA cache each layer reads; only layers naming themselves hold KV.")
+    if tc.get("model_type") == "glm_moe_dsa" and not tc.get("indexer_types") and (tc.get("max_position_embeddings") or 0) >= 1048576:
+        blockers.append("glm_moe_dsa: indexer_types missing (llama.cpp fills the GLM-5.2 pattern); not guessing")
+    if tc.get("model_type") == "kimi_linear" and not tc.get("layer_types"):
+        blockers.append("kimi_linear: linear_attn_config does not split the layers into KDA and full attention; not guessing")
+    if tc.get("dsa_config") and sorted(tc["dsa_config"].get("dsa_layers") or []) != sorted((tc.get("linear_attn_config") or {}).get("full_attn_layers") or []):
+        blockers.append("kimi_linear: dsa_layers != full_attn_layers; indexer layers not modelled")
 
     # Multimodal configs keep tie_word_embeddings at the top level (the lm_head belongs to the outer model).
     if "tie_word_embeddings" not in fields and cfg.get("tie_word_embeddings") is not None:
@@ -487,6 +521,11 @@ def build_profile(repo: str, sha: str, cfg: dict, headers: list[dict], api_total
         f["sources"].append({"url": QWEN3_NEXT_CONFIG_URL, "retrieved_at": TODAY, "excerpt": QWEN3_NEXT_EXCERPT})
         f["derived_from"] = QWEN3_NEXT_DERIVED
         fields["layer_types"] = f
+    elif derived_kda:
+        f = fld(derived_kda, method="derived", excerpt=f"full_attn_layers: {tc['linear_attn_config']['full_attn_layers']}",
+                note="config.json has no layer_types; linear_attn_config lists the KDA and full-attention layers, 1-indexed.")
+        f["derived_from"] = KIMI_LAYERS_DERIVED
+        fields["layer_types"] = f
     elif tc.get("layer_types"):
         fields["layer_types"] = fld(tc["layer_types"])
     use_sw = tc.get("use_sliding_window", True)
@@ -497,7 +536,7 @@ def build_profile(repo: str, sha: str, cfg: dict, headers: list[dict], api_total
         if tc.get(key):
             fields["num_experts"] = fld(tc[key], excerpt=f"{key}: {tc[key]}")
             break
-    for key in ("num_experts_per_tok", "top_k_experts"):  # Gemma 4 names it top_k_experts
+    for key in ("num_experts_per_tok", "top_k_experts", "num_experts_per_token"):  # Gemma 4: top_k_experts, Kimi: num_experts_per_token
         if tc.get(key):
             fields["num_experts_per_tok"] = fld(tc[key], excerpt=f"{key}: {tc[key]}")
             break
@@ -556,7 +595,7 @@ def build_profile(repo: str, sha: str, cfg: dict, headers: list[dict], api_total
                 f"params_total minus vision-tower tensors ({vis}), MTP-head tensors {mtp_names} ({mtp}){lazy_note}: "
                 "the weights llama.cpp loads for the language model."))
         if mtp:
-            dspark = str(tc.get("model_type", "")).startswith("deepseek_v41")
+            dspark = str(tc.get("model_type", "")).startswith(("deepseek_v41", "mistral_large4"))
             fields["params_mtp"] = fld(mtp, src=hdr_url, note=(
                 "DSpark speculative draft (mtp.*): llama.cpp converts it to a separate --dspark GGUF, never into the main one."
                 if dspark else f"MTP head tensors ({mtp_names}); recent GGUF conversions include them."))

@@ -93,7 +93,7 @@ def _layer_kinds(model: dict) -> list[str]:
                 out.append("linear")
             elif "sliding" in k:
                 out.append("sliding")
-            elif "full" in k or k in ("attention", "deepseek_sparse_attention"):  # GLM5-Next DSA layers: full MLA cache
+            elif "full" in k or k in ("attention", "deepseek_sparse_attention", "indexed_attention"):  # GLM5-Next / Mistral Large 4 DSA layers: full MLA cache
                 out.append("full")
             elif k in ("moe", "mlp"):  # nemotron_h feed-forward-only blocks: weights, no cache
                 out.append("ffn")
@@ -299,6 +299,11 @@ def layer_memory(model: dict, context_tokens: int, sequences: int = 1, kv_dtype:
     kinds = _layer_kinds(model)
     owns = _owns_kv(model)
     index_bytes = indexer_key_bytes(model, indexer_dtype or kv_dtype)
+    # llama_kv_cache_dsa: shared-indexer layers cache no indexer keys; a layer reading another's MLA cache still owns its indexer.
+    indexers = model.get("indexer_types") or ["full"] * len(kinds)
+    sources = model.get("kv_source_layers") or list(range(len(kinds)))
+    if len(indexers) != len(kinds) or len(sources) != len(kinds):
+        raise EngineError("indexer_types / kv_source_layers must list every layer")
     n_linear = kinds.count("linear")
     try:
         state_one = recurrent_state_bytes(model, sequences) / n_linear if n_linear else 0.0
@@ -324,7 +329,9 @@ def layer_memory(model: dict, context_tokens: int, sequences: int = 1, kv_dtype:
         if not owns[i]:
             out.append({"index": i, "kind": kind, "tokens_cached": 0, "kv_cache_bytes": 0.0, "recurrent_state_bytes": 0.0})
             continue
-        per_token = kv_elems_per_token_per_layer(model, kind) * KV_BYTES[kv_dtype] + index_bytes
+        per_token = kv_elems_per_token_per_layer(model, kind) * KV_BYTES[kv_dtype] if sources[i] == i else 0.0
+        if indexers[i] == "full":
+            per_token += index_bytes
         if kind == "sliding" and window and n_ubatch is not None:
             # llama_kv_cache_iswa, unified: every sequence shares one SWA stream
             total_cells = _pad256(min(context_tokens * sequences, window * sequences + n_ubatch))

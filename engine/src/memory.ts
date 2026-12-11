@@ -21,6 +21,11 @@ export interface ModelShape {
   indexer_compress_ratio?: number;
   // GLM5-Next k-pool indexer (glm5_next_text): llama.cpp caches key | gate | pooled key per token, 3 x index_head_dim.
   index_kpool?: number;
+  // Per layer, "full" = owns an indexer key cache, "shared" = reuses the previous full layer's top-k and caches none
+  // (glm_moe_dsa, mistral_large4_text). Absent: every attention layer owns one.
+  indexer_types?: string[];
+  // Mistral Large 4: layer whose MLA cache each layer reads; only layers that name themselves hold KV (indexer keys are never shared).
+  kv_source_layers?: number[];
   // DeepSeek-V4: compression ratio per layer (0 = sliding window only, 4 = CSA + indexer, 128 = HCA).
   // config.json lists the MTP layers too; only the first num_hidden_layers entries are used.
   compress_ratios?: number[];
@@ -141,8 +146,8 @@ type LayerKind = "full" | "sliding" | "linear" | "ffn";
 function layerKind(t: string): LayerKind {
   if (t.includes("linear") || t === "mamba") return "linear";
   if (t.includes("sliding")) return "sliding";
-  // GLM5-Next: deepseek_sparse_attention layers hold the full MLA cache (+ indexer keys); the indexer only picks rows.
-  if (t.includes("full") || t === "attention" || t === "deepseek_sparse_attention") return "full";
+  // GLM5-Next deepseek_sparse_attention, Mistral Large 4 indexed_attention: the layers hold the full MLA cache (+ indexer keys); the indexer only picks rows.
+  if (t.includes("full") || t === "attention" || t === "deepseek_sparse_attention" || t === "indexed_attention") return "full";
   if (t === "moe" || t === "mlp") return "ffn";
   throw new EngineError(`unknown layer type ${t}`);
 }
@@ -232,7 +237,12 @@ export function layerMemory(
   const kinds = layerKinds(m);
   const idx = indexerBytesPerTokenPerLayer(m, indexerDtype);
   // Per kind, computed only for kinds that occur (a full-only model may lack head_dim), as refmodel does.
-  const per = (kind: "full" | "sliding") => kvElemsPerTokenPerLayer(m, kind === "full") * bytes + idx;
+  for (const a of [m.indexer_types, m.kv_source_layers]) {
+    if (a && a.length !== kinds.length) throw new EngineError("indexer_types / kv_source_layers length must equal num_hidden_layers");
+  }
+  const per = (kind: "full" | "sliding", i: number) =>
+    (m.kv_source_layers && m.kv_source_layers[i] !== i ? 0 : kvElemsPerTokenPerLayer(m, kind === "full") * bytes)
+    + (m.indexer_types && m.indexer_types[i] !== "full" ? 0 : idx);
   const win = m.sliding_window ?? null;
   const shared = m.num_kv_shared_layers ?? 0;
   // All layers shared = an assistant/drafter that reads the target model's cache; not a standalone model.
@@ -247,10 +257,10 @@ export function layerMemory(
     if (index >= firstShared) return { index, kind, tokens_cached: 0, kv_cache_bytes: 0, recurrent_state_bytes: 0 };
     if (kind === "sliding" && win && nUbatch != null) {
       const cells = pad256(Math.min(contextTokens * sequences, win * sequences + nUbatch));
-      return { index, kind, tokens_cached: sequences ? cells / sequences : 0, kv_cache_bytes: per(kind) * cells, recurrent_state_bytes: 0 };
+      return { index, kind, tokens_cached: sequences ? cells / sequences : 0, kv_cache_bytes: per(kind, index) * cells, recurrent_state_bytes: 0 };
     }
     const tokens = kind === "sliding" && win ? Math.min(contextTokens, win) : contextTokens;
-    return { index, kind, tokens_cached: tokens, kv_cache_bytes: per(kind) * tokens * sequences, recurrent_state_bytes: 0 };
+    return { index, kind, tokens_cached: tokens, kv_cache_bytes: per(kind, index) * tokens * sequences, recurrent_state_bytes: 0 };
   });
 }
 
