@@ -142,7 +142,7 @@ function draw(box: HTMLElement, W: number) {
   if (pts.some((p) => p.r > 0)) s.append(part("recurrent", "Trạng thái hồi quy", area((p) => p.w + p.r, (p) => p.w), 0.85));
   s.append(part("kv", "KV cache", area((p) => p.w + p.r + p.kv, (p) => p.w + p.r), 0.85));
   const w0 = pts[0].w;
-  if (y(0) - y(w0) > 30) s.append(svg("text", { x: L + 16, y: y(w0 / 2) + 5, class: "on-weights" }, `Trọng số ${num1(w0, unit)} ${unit} — không đổi theo context`));
+  if (y(0) - y(w0) > 30 && W - L - R > 360) s.append(svg("text", { x: L + 16, y: y(w0 / 2) + 5, class: "on-weights" }, `Trọng số ${num1(w0, unit)} ${unit} — không đổi theo context`));
   // Capacity line.
   const capLine = svg("line", { x1: L, x2: W - R, y1: y(cap), y2: y(cap), stroke: "var(--text-primary)", "stroke-width": 1.5, "stroke-dasharray": "6 4", role: "button", tabindex: 0, "aria-label": "Dung lượng" });
   capLine.addEventListener("click", () => show("free"));
