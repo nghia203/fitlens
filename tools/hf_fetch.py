@@ -162,7 +162,8 @@ def head_dim_from_tensors(headers: list[dict], n_kv: int | None, n_heads: int | 
     qkv_pat = re.compile(r"(^|\.)layers\.0\.(self_attn|attention)\.qkv_proj\.weight$")
     for header in headers:
         for name, info in header.items():
-            if name == "__metadata__":
+            # towers have their own layers.0 attention (Nemotron Omni: sound_encoder.encoder.layers.0.self_attn.k_proj)
+            if name == "__metadata__" or VISION_TENSOR.search(name):
                 continue
             if k_pat.search(name):
                 rows, groups = info["shape"][0], n_kv
