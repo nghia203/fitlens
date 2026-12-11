@@ -52,6 +52,23 @@ class Extract(unittest.TestCase):
         self.assertEqual(values["index_kpool"], 4)
         self.assertEqual((values["linear_num_key_heads"], values["linear_value_head_dim"], values["linear_conv_kernel_dim"]), (64, 128, 4))
 
+    def test_kimi_layers_and_mistral_native_names(self):
+        cfg = {"model_type": "kimi_linear", "num_hidden_layers": 2, "num_attention_heads": 4, "kv_lora_rank": 8, "num_experts_per_token": 2,
+               "linear_attn_config": {"num_heads": 4, "head_dim": 16, "short_conv_kernel_size": 4, "kda_layers": [1], "full_attn_layers": [2]},
+               "dsa_config": {"dsa_layers": [2], "index_head_dim": 128}}
+        values, _, issues = extract(cfg, [])
+        self.assertEqual(values["layer_types"], ["linear_attention", "full_attention"])
+        self.assertEqual((values["index_head_dim"], values["num_experts_per_tok"], issues), (128, 2, []))
+        cfg = {"model_type": "mistral_large4_text", "num_hidden_layers": 1, "num_attention_heads": 1, "kv_lora_rank": 8, "head_dim": 64,
+               "indexer_types": ["shared"], "kv_source_layers": [0]}
+        h = {"tok_embeddings.weight": t("BF16", 10, 2), "norm.weight": t("BF16", 2), "output.weight": t("BF16", 10, 2), "lerope.alpha": t("BF16", 4),
+             "layers.0.attention.indexer.wk.weight": t("BF16", 2, 2), "vision_encoder.transformer.layers.0.attention.wk.weight": t("BF16", 3, 3),
+             "patch_merger.merging_layer.weight": t("BF16", 5), "mtp_dspark.backbone.layers.0.attention.wo.weight": t("BF16", 7)}
+        values, _, issues = extract(cfg, [h])
+        self.assertEqual(issues, [])
+        self.assertEqual([values[k] for k in ("indexer_types", "kv_source_layers", "params_language", "params_mtp", "params_per_layer",
+                          "params_embedding", "params_output")], [["shared"], [0], 50, 7, [8], 20, 22])
+
     def test_qwen4_qsa_indexer_keys(self):
         cfg = {"model_type": "qwen4_moe", "text_config": {"model_type": "qwen4_moe_text", "num_hidden_layers": 1,
                "num_attention_heads": 4, "num_key_value_heads": 1, "head_dim": 16, "indexer_head_dim": 128,

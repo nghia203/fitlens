@@ -2,6 +2,6 @@
   "description": "Kiến trúc engine đã hỗ trợ. tools/hf_fetch.py dùng file này để quyết định model mới được lên provisional hay phải ở candidate chờ engine-engineer.",
   "attention": ["mha", "gqa", "mqa", "mla", "hybrid", "compressed"],
   "standard_attention": ["mha", "gqa", "mqa"],
-  "model_types_with_golden_case": ["qwen3", "deepseek_v3", "gpt_oss", "qwen3_5_text", "qwen3_5_moe_text", "deepseek_v32", "gemma4_text", "gemma4_unified_text", "olmicro", "aion_instruct", "qwen3_next", "olmo3", "deepseek_v4", "deepseek_v41_text", "nemotron_h", "qwen4_moe_text", "qwen4_exp_text", "glm5_next_text"],
+  "model_types_with_golden_case": ["qwen3", "deepseek_v3", "gpt_oss", "qwen3_5_text", "qwen3_5_moe_text", "deepseek_v32", "gemma4_text", "gemma4_unified_text", "olmicro", "aion_instruct", "qwen3_next", "olmo3", "deepseek_v4", "deepseek_v41_text", "nemotron_h", "qwen4_moe_text", "qwen4_exp_text", "glm5_next_text", "mistral_large4_text", "glm_moe_dsa", "kimi_linear"],
   "kv_dtypes": ["f32", "f16", "bf16", "fp8", "q8_0", "q4_0"]
 }

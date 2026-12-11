@@ -122,7 +122,7 @@ export function field(rec: { fields: Record<string, Sourced> }, name: string): I
 
 // Model fields each KV formula branch in engine/src/memory.ts reads.
 const KV_FIELDS: Record<string, string[]> = {
-  mla: ["num_hidden_layers", "kv_lora_rank", "qk_rope_head_dim"],
+  mla: ["num_hidden_layers", "kv_lora_rank", "qk_rope_head_dim", "index_head_dim", "indexer_types", "kv_source_layers", "layer_types"],
   mha: ["num_hidden_layers", "num_attention_heads", "head_dim", "sliding_window", "layer_types"],
   other: ["num_hidden_layers", "num_key_value_heads", "head_dim", "sliding_window", "layer_types",
     "global_head_dim", "num_global_key_value_heads", "attention_k_eq_v", "num_kv_shared_layers"],
@@ -155,6 +155,8 @@ export function memoryDetails(d: UiData, c: Omit<Config, "hw">, hasRecurrent: bo
       title: "KV cache",
       formula: m.attention === "mla"
         ? "kvCacheBytes = Σ_layer (kv_lora_rank + qk_rope_head_dim) × bytes(kv_dtype) × tokens × sequences"
+          + (m.fields.kv_source_layers ? "; layer đọc KV của layer khác: 0" : "")
+          + (m.fields.indexer_types ? "; chỉ layer indexer full cộng thêm key của indexer" : "")
         : "kvCacheBytes = Σ_layer 2 × n_kv_heads × head_dim × bytes(kv_dtype) × tokens_layer × sequences; tokens_layer = min(context, sliding_window) với layer sliding; llama.cpp cấp cho cả nhóm sliding pad256(min(context × sequences, sliding_window × sequences + n_ubatch)) ô (n_ubatch = ô -ub, mặc định 512)"
           + (m.fields.global_head_dim ? "; layer full dùng head_dim = global_head_dim, n_kv_heads = num_global_key_value_heads khi attention_k_eq_v" : "")
           + (m.fields.num_kv_shared_layers?.value ? "; num_kv_shared_layers layer cuối dùng lại KV của layer trước: 0" : ""),
