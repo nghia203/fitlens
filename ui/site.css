@@ -256,7 +256,7 @@ button.fb-seg:hover { filter: brightness(1.08); }
 .kv-row .v { font: 500 12px/18px var(--mono); color: var(--text-primary); text-align: right; overflow-wrap: anywhere; }
 .kv-row .s { font-size: 12px; line-height: 18px; color: var(--text-tertiary); text-align: right; overflow-wrap: anywhere; }
 .kv-row .s.unv { color: var(--status-tight); }
-.kv-row .note { grid-column: 1 / -1; font-size: 12px; line-height: 16px; color: var(--text-tertiary); }
+.kv-row .note { grid-column: 1 / -1; font-size: 12px; line-height: 16px; color: var(--text-tertiary); overflow-wrap: anywhere; }
 
 /* ───────── app shell ───────── */
 body.app { display: grid; grid-template-columns: 240px minmax(0, 1fr); grid-template-rows: 56px auto; min-height: 100vh; }
@@ -483,13 +483,15 @@ body.lp { display: block; }
   .config-summary .chips { display: flex; flex-wrap: wrap; gap: 8px; }
   .config-summary .chip { font-family: var(--mono); font-size: 13px; color: var(--text-primary); }
   .config-summary .edit { margin-left: auto; background: none; border: none; color: var(--accent); font-size: 15px; font-weight: 500; padding: 0; }
-  .configbar { position: fixed; z-index: 50; left: 0; right: 0; bottom: 0; max-height: 88vh; overflow-y: auto; flex-direction: column; align-items: stretch; flex-wrap: nowrap;
+  .config-summary:empty { display: none; }
+  .configbar, .configbar:has([data-f=adv]) { position: fixed; z-index: 50; left: 0; right: 0; bottom: 0; max-height: 88vh; overflow-y: auto; flex-direction: column; align-items: stretch; flex-wrap: nowrap;
     padding: 8px 20px 28px; border: 1px solid var(--border-strong); border-bottom: none; border-radius: var(--radius-2xl) var(--radius-2xl) 0 0; background: var(--bg-overlay);
     box-shadow: var(--shadow-2); transform: translateY(105%); transition: transform .2s ease; visibility: hidden; }
   .configbar.open { transform: none; visibility: visible; }
   .configbar .sheet-head { display: flex; flex-direction: column; align-items: stretch; gap: 10px; }
   .configbar .sheet-head .grab { width: 40px; height: 4px; border-radius: 2px; background: var(--border-strong); align-self: center; margin: 4px 0 8px; }
   .configbar .field, .configbar .f-model, .configbar .f-hw, .configbar .ctx-slider { width: 100%; }
+  .configbar > [data-f] { flex: none; } /* the desktop flex-basis would be a height here */
   .configbar [data-f=adv] { position: static; }
   .configbar .seg { overflow-x: auto; max-width: 100%; }
   .pop { position: fixed; z-index: 60; left: 0; right: 0; top: auto; bottom: 0; width: 100%; max-width: none; max-height: 86vh; border-radius: var(--radius-2xl) var(--radius-2xl) 0 0; border-bottom: none; }
@@ -506,15 +508,20 @@ body.lp { display: block; }
   .grid-2 { grid-template-columns: minmax(0, 1fr); }
   .sugg { display: grid; grid-template-columns: 40px minmax(0, 1fr) auto; gap: 8px 12px; padding: 14px 16px; }
   .sugg > .grow { grid-column: 2 / 4; } .sugg > .t-mono { grid-column: 2; } .sugg > svg.i { display: none; }
+  .field.grow { flex: 1 1 0; } /* .field is flex: none, so a long picker pushed the page wide */
+  .banner { flex-wrap: wrap; } .banner > .grow, .chart-head > .grow { flex-basis: 220px; }
   .section-head { flex-wrap: wrap; } .section-head .end { margin-left: 0; width: 100%; }
   body.nav-sheet .sidebar { display: flex; position: fixed; z-index: 55; left: 0; right: 0; bottom: 0; top: auto; height: auto; max-height: 86vh; overflow-y: auto;
     padding: 20px 16px 96px; border-radius: var(--radius-2xl) var(--radius-2xl) 0 0; border: 1px solid var(--border-strong); border-bottom: none; background: var(--bg-overlay); box-shadow: var(--shadow-2); }
   body.nav-sheet .nav-scrim { z-index: 54; }
+  body.nav-sheet .sidebar { align-items: stretch; }
+  body.nav-sheet .sidebar .nav-item { width: auto; height: 44px; justify-content: flex-start; padding: 0 10px; }
   body.nav-sheet .sidebar .nav-group, body.nav-sheet .sidebar .nav-item span, body.nav-sheet .sidebar .data-card { display: revert; }
   /* landing */
   .lp-nav { height: 60px; } .lp-nav #nav-gh { display: none; }
   .lp main { gap: 72px; }
   .lp-hero { padding: 48px 20px 0; gap: 20px; }
+  .lp-pill { height: auto; min-height: 34px; padding-block: 4px; }
   .lp-h1 { font-size: 38px; line-height: 44px; letter-spacing: -1.3px; } .lp-h1 span { display: inline; }
   .lp-lead { font-size: 16px; line-height: 25px; }
   .lp-ask { height: auto; flex-wrap: wrap; padding: 12px; } .lp-ask input { height: 40px; font-size: 16px; } .lp-ask .btn { width: 100%; justify-content: center; }

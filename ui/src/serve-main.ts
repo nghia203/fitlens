@@ -85,7 +85,7 @@ function inputs(): HTMLElement {
     return field(label, i);
   };
   const int1 = (k: "block" | "users" | "prompt" | "output", min: number) => (v: string) => { if (v !== "" && Number(v) >= min) cfg[k] = Math.floor(Number(v)); };
-  return el("section", { className: "card pad-m", style: "display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px" },
+  return el("section", { className: "card pad-m", style: "display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px" },
     num("gpu_memory_utilization", util == null ? "" : String(util), (v) => { const x = Number(v); cfg.util = v === "" ? null : x > 0 && x <= 1 ? x : cfg.util; },
       { step: "0.01", min: "0.05", max: "1", title: cfg.util == null ? "mặc định của vLLM (data/runtimes/vllm.json)" : "bạn nhập" }),
     num("block_size", String(cfg.block), int1("block", 1)),
