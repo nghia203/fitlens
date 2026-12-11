@@ -1,7 +1,7 @@
 {
   "record": "data/models/allenai--olmo-3.1-32b-think.json",
   "verifier": "tools/verify_hf.py",
-  "date": "2026-12-08",
+  "date": "2026-12-10",
   "verdict": "agree",
   "fields": {
     "num_hidden_layers": {
@@ -31,6 +31,12 @@
     "tie_word_embeddings": {
       "file_value": false,
       "extracted": false,
+      "match": true,
+      "source_url": "https://huggingface.co/allenai/Olmo-3.1-32B-Think/tree/97ade57a9cc55ed48bcd76be4b7a3b6fee61b80d"
+    },
+    "torch_dtype": {
+      "file_value": "bfloat16",
+      "extracted": "bfloat16",
       "match": true,
       "source_url": "https://huggingface.co/allenai/Olmo-3.1-32B-Think/tree/97ade57a9cc55ed48bcd76be4b7a3b6fee61b80d"
     },

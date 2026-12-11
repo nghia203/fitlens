@@ -1,7 +1,7 @@
 {
   "record": "data/models/microsoft--aion-1.0-instruct-2.3b.json",
   "verifier": "tools/verify_hf.py",
-  "date": "2026-12-08",
+  "date": "2026-12-10",
   "verdict": "agree",
   "fields": {
     "num_hidden_layers": {
@@ -31,6 +31,12 @@
     "tie_word_embeddings": {
       "file_value": true,
       "extracted": true,
+      "match": true,
+      "source_url": "https://huggingface.co/microsoft/Aion-1.0-Instruct-2.3B/tree/c29e95f3e7ad3df7f539aba7c362d3f654091563"
+    },
+    "torch_dtype": {
+      "file_value": "bfloat16",
+      "extracted": "bfloat16",
       "match": true,
       "source_url": "https://huggingface.co/microsoft/Aion-1.0-Instruct-2.3B/tree/c29e95f3e7ad3df7f539aba7c362d3f654091563"
     },

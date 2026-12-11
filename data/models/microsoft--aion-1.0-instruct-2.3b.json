@@ -1,7 +1,7 @@
 {
   "id": "microsoft/Aion-1.0-Instruct-2.3B",
   "revision": "c29e95f3e7ad3df7f539aba7c362d3f654091563",
-  "status": "provisional",
+  "status": "verified",
   "engine_supported": true,
   "architecture": {
     "model_type": "aion_instruct",
@@ -14,99 +14,129 @@
     "num_hidden_layers": {
       "value": 28,
       "method": "file_metadata",
-      "status": "provisional",
+      "status": "verified",
       "sources": [
         {
           "url": "https://huggingface.co/microsoft/Aion-1.0-Instruct-2.3B/blob/c29e95f3e7ad3df7f539aba7c362d3f654091563/config.json",
-          "retrieved_at": "2026-12-08",
+          "retrieved_at": "2026-12-10",
           "excerpt": "num_hidden_layers: 28"
         }
-      ]
+      ],
+      "verified_by": "data-verifier",
+      "verified_at": "2026-12-10"
     },
     "hidden_size": {
       "value": 2048,
       "method": "file_metadata",
-      "status": "provisional",
+      "status": "verified",
       "sources": [
         {
           "url": "https://huggingface.co/microsoft/Aion-1.0-Instruct-2.3B/blob/c29e95f3e7ad3df7f539aba7c362d3f654091563/config.json",
-          "retrieved_at": "2026-12-08",
+          "retrieved_at": "2026-12-10",
           "excerpt": "hidden_size: 2048"
         }
-      ]
+      ],
+      "verified_by": "data-verifier",
+      "verified_at": "2026-12-10"
     },
     "num_attention_heads": {
       "value": 24,
       "method": "file_metadata",
-      "status": "provisional",
+      "status": "verified",
       "sources": [
         {
           "url": "https://huggingface.co/microsoft/Aion-1.0-Instruct-2.3B/blob/c29e95f3e7ad3df7f539aba7c362d3f654091563/config.json",
-          "retrieved_at": "2026-12-08",
+          "retrieved_at": "2026-12-10",
           "excerpt": "num_attention_heads: 24"
         }
-      ]
+      ],
+      "verified_by": "data-verifier",
+      "verified_at": "2026-12-10"
     },
     "vocab_size": {
       "value": 200029,
       "method": "file_metadata",
-      "status": "provisional",
+      "status": "verified",
       "sources": [
         {
           "url": "https://huggingface.co/microsoft/Aion-1.0-Instruct-2.3B/blob/c29e95f3e7ad3df7f539aba7c362d3f654091563/config.json",
-          "retrieved_at": "2026-12-08",
+          "retrieved_at": "2026-12-10",
           "excerpt": "vocab_size: 200029"
         }
-      ]
+      ],
+      "verified_by": "data-verifier",
+      "verified_at": "2026-12-10"
     },
     "tie_word_embeddings": {
       "value": true,
       "method": "file_metadata",
-      "status": "provisional",
+      "status": "verified",
       "sources": [
         {
           "url": "https://huggingface.co/microsoft/Aion-1.0-Instruct-2.3B/blob/c29e95f3e7ad3df7f539aba7c362d3f654091563/config.json",
-          "retrieved_at": "2026-12-08",
+          "retrieved_at": "2026-12-10",
           "excerpt": "tie_word_embeddings: True"
         }
-      ]
+      ],
+      "verified_by": "data-verifier",
+      "verified_at": "2026-12-10"
+    },
+    "torch_dtype": {
+      "value": "bfloat16",
+      "method": "file_metadata",
+      "status": "verified",
+      "sources": [
+        {
+          "url": "https://huggingface.co/microsoft/Aion-1.0-Instruct-2.3B/blob/c29e95f3e7ad3df7f539aba7c362d3f654091563/config.json",
+          "retrieved_at": "2026-12-10",
+          "excerpt": "dtype: bfloat16"
+        }
+      ],
+      "verified_by": "data-verifier",
+      "verified_at": "2026-12-10"
     },
     "num_key_value_heads": {
       "value": 8,
       "method": "file_metadata",
-      "status": "provisional",
+      "status": "verified",
       "sources": [
         {
           "url": "https://huggingface.co/microsoft/Aion-1.0-Instruct-2.3B/blob/c29e95f3e7ad3df7f539aba7c362d3f654091563/config.json",
-          "retrieved_at": "2026-12-08",
+          "retrieved_at": "2026-12-10",
           "excerpt": "num_key_value_heads: 8"
         }
-      ]
+      ],
+      "verified_by": "data-verifier",
+      "verified_at": "2026-12-10"
     },
     "head_dim": {
       "value": 128,
       "method": "file_metadata",
-      "status": "provisional",
+      "status": "verified",
       "sources": [
         {
           "url": "https://huggingface.co/microsoft/Aion-1.0-Instruct-2.3B/blob/c29e95f3e7ad3df7f539aba7c362d3f654091563/config.json",
-          "retrieved_at": "2026-12-08",
+          "retrieved_at": "2026-12-10",
           "excerpt": "head_dim: 128"
         }
-      ]
+      ],
+      "verified_by": "data-verifier",
+      "verified_at": "2026-12-10"
     },
     "max_context": {
       "value": 32768,
       "method": "file_metadata",
-      "status": "provisional",
+      "status": "verified",
       "sources": [
         {
           "url": "https://huggingface.co/microsoft/Aion-1.0-Instruct-2.3B/blob/c29e95f3e7ad3df7f539aba7c362d3f654091563/config.json",
-          "retrieved_at": "2026-12-08",
+          "retrieved_at": "2026-12-10",
           "excerpt": "max_position_embeddings: 32768"
         }
       ],
-      "unit": "tokens"
+      "unit": "tokens",
+      "verified_by": "data-verifier",
+      "verified_at": "2026-12-10"
     },
     "layer_types": {
       "value": [
@@ -140,37 +170,43 @@
         "sliding_attention"
       ],
       "method": "file_metadata",
-      "status": "provisional",
+      "status": "verified",
       "sources": [
         {
           "url": "https://huggingface.co/microsoft/Aion-1.0-Instruct-2.3B/blob/c29e95f3e7ad3df7f539aba7c362d3f654091563/config.json",
-          "retrieved_at": "2026-12-08"
+          "retrieved_at": "2026-12-10"
         }
-      ]
+      ],
+      "verified_by": "data-verifier",
+      "verified_at": "2026-12-10"
     },
     "sliding_window": {
       "value": 2048,
       "method": "file_metadata",
-      "status": "provisional",
+      "status": "verified",
       "sources": [
         {
           "url": "https://huggingface.co/microsoft/Aion-1.0-Instruct-2.3B/blob/c29e95f3e7ad3df7f539aba7c362d3f654091563/config.json",
-          "retrieved_at": "2026-12-08"
+          "retrieved_at": "2026-12-10"
         }
       ],
-      "unit": "tokens"
+      "unit": "tokens",
+      "verified_by": "data-verifier",
+      "verified_at": "2026-12-10"
     },
     "params_total": {
       "value": 2288831488,
       "method": "file_metadata",
-      "status": "provisional",
+      "status": "verified",
       "sources": [
         {
           "url": "https://huggingface.co/microsoft/Aion-1.0-Instruct-2.3B/tree/c29e95f3e7ad3df7f539aba7c362d3f654091563",
-          "retrieved_at": "2026-12-08"
+          "retrieved_at": "2026-12-10"
         }
       ],
-      "note": "Parameters by storage dtype (MXFP4 *_blocks and ModelOpt NVFP4 U8 *.weight count 2 per byte, AWQ I32 *.qweight 32/bits per element; quantization scales and zero points excluded): {'BF16': 2288831488}"
+      "note": "Parameters by storage dtype (MXFP4 *_blocks and ModelOpt NVFP4 U8 *.weight count 2 per byte, AWQ I32 *.qweight 32/bits per element; quantization scales and zero points excluded): {'BF16': 2288831488}",
+      "verified_by": "data-verifier",
+      "verified_at": "2026-12-10"
     },
     "params_per_layer": {
       "value": [
@@ -204,41 +240,47 @@
         67113216
       ],
       "method": "file_metadata",
-      "status": "provisional",
+      "status": "verified",
       "sources": [
         {
           "url": "https://huggingface.co/microsoft/Aion-1.0-Instruct-2.3B/tree/c29e95f3e7ad3df7f539aba7c362d3f654091563",
-          "retrieved_at": "2026-12-08"
+          "retrieved_at": "2026-12-10"
         }
       ],
       "unit": "params",
-      "note": "Sum of tensors named *layers.N.* per N (vision and mtp.* excluded). llama.cpp placement: embedding on CPU, layers.N on layer N's device, final norm + lm_head on the output layer's device."
+      "note": "Sum of tensors named *layers.N.* per N (vision, mtp.* and lazily read Engram tables excluded). llama.cpp placement: embedding on CPU, layers.N on layer N's device, final norm + lm_head on the output layer's device.",
+      "verified_by": "data-verifier",
+      "verified_at": "2026-12-10"
     },
     "params_embedding": {
       "value": 409659392,
       "method": "file_metadata",
-      "status": "provisional",
+      "status": "verified",
       "sources": [
         {
           "url": "https://huggingface.co/microsoft/Aion-1.0-Instruct-2.3B/tree/c29e95f3e7ad3df7f539aba7c362d3f654091563",
-          "retrieved_at": "2026-12-08"
+          "retrieved_at": "2026-12-10"
         }
       ],
       "unit": "params",
-      "note": "Tensor *embed_tokens.weight."
+      "note": "Tensor *embed_tokens.weight (embed.weight in DeepSeek-V4).",
+      "verified_by": "data-verifier",
+      "verified_at": "2026-12-10"
     },
     "params_output": {
       "value": 2048,
       "method": "file_metadata",
-      "status": "provisional",
+      "status": "verified",
       "sources": [
         {
           "url": "https://huggingface.co/microsoft/Aion-1.0-Instruct-2.3B/tree/c29e95f3e7ad3df7f539aba7c362d3f654091563",
-          "retrieved_at": "2026-12-08"
+          "retrieved_at": "2026-12-10"
         }
       ],
       "unit": "params",
-      "note": "Final norm.weight + lm_head.weight (no lm_head when tied)."
+      "note": "Final norm.weight + lm_head.weight (head.weight in DeepSeek-V4; no lm_head when tied).",
+      "verified_by": "data-verifier",
+      "verified_at": "2026-12-10"
     }
   },
   "notes": [
