@@ -379,28 +379,6 @@
       "verified_by": "verify_hf",
       "verified_at": "2026-12-10"
     },
-    "params_active": {
-      "value": 18326510430,
-      "method": "derived",
-      "status": "verified",
-      "sources": [
-        {
-          "url": "https://huggingface.co/nvidia/GLM-5.3-Flash-NVFP4/tree/1d00738646cbb0c6d0a9eb403dac5f366f1473a7",
-          "retrieved_at": "2026-12-10"
-        }
-      ],
-      "note": "params_total - routed + routed * k / E, with routed-expert elements=311653564416 (tensors named *.experts.*), k=8, E=288.",
-      "derived_from": {
-        "formula": "params_total - routed_expert_params * (1 - num_experts_per_tok / num_experts)",
-        "inputs": [
-          "params_total",
-          "num_experts",
-          "num_experts_per_tok"
-        ]
-      },
-      "verified_by": "verify_hf",
-      "verified_at": "2026-12-10"
-    },
     "params_language": {
       "value": 313326811966,
       "method": "file_metadata",
@@ -519,6 +497,28 @@
       "note": "Final norm.weight + lm_head.weight (head.weight in DeepSeek-V4; no lm_head when tied).",
       "verified_by": "data-verifier",
       "verified_at": "2026-12-10"
+    },
+    "params_active": {
+      "value": 17376721726,
+      "method": "derived",
+      "status": "verified",
+      "sources": [
+        {
+          "url": "https://huggingface.co/nvidia/GLM-5.3-Flash-NVFP4/tree/1d00738646cbb0c6d0a9eb403dac5f366f1473a7",
+          "retrieved_at": "2026-12-11"
+        }
+      ],
+      "note": "params_language - routed + routed * k / E, with language routed-expert elements=304405807104 (tensors named *.experts.*, not in towers or MTP heads), k=8, E=288.",
+      "derived_from": {
+        "formula": "params_language - routed_expert_params * (1 - num_experts_per_tok / num_experts)",
+        "inputs": [
+          "params_language",
+          "num_experts",
+          "num_experts_per_tok"
+        ]
+      },
+      "verified_by": "data-verifier",
+      "verified_at": "2026-12-11"
     }
   },
   "notes": [

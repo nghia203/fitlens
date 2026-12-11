@@ -1,7 +1,7 @@
 {
   "record": "data/models/baidu--unlimited-ocr.json",
   "verifier": "tools/verify_hf.py",
-  "date": "2026-12-10",
+  "date": "2026-12-11",
   "verdict": "agree",
   "fields": {
     "num_hidden_layers": {
@@ -83,8 +83,8 @@
       "source_url": "https://huggingface.co/baidu/Unlimited-OCR/tree/17613a82366d5139300f00cf8984aef90dbfe57f"
     },
     "params_active": {
-      "file_value": 1140977920,
-      "extracted": 1140977920,
+      "file_value": 837800192,
+      "extracted": 837800192,
       "match": true,
       "source_url": "https://huggingface.co/baidu/Unlimited-OCR/tree/17613a82366d5139300f00cf8984aef90dbfe57f"
     }

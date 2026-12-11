@@ -1,7 +1,7 @@
 {
   "id": "nvidia/Nemotron-3-Nano-Omni-30B-A3B-Reasoning-FP8",
   "revision": "0acd4b1c237eab45d3977b1b46631919e9a75774",
-  "status": "provisional",
+  "status": "verified",
   "engine_supported": true,
   "architecture": {
     "model_type": "nemotron_h",
@@ -14,103 +14,119 @@
     "num_hidden_layers": {
       "value": 52,
       "method": "file_metadata",
-      "status": "provisional",
+      "status": "verified",
       "sources": [
         {
           "url": "https://huggingface.co/nvidia/Nemotron-3-Nano-Omni-30B-A3B-Reasoning-FP8/blob/0acd4b1c237eab45d3977b1b46631919e9a75774/config.json",
           "retrieved_at": "2026-12-11",
           "excerpt": "num_hidden_layers: 52"
         }
-      ]
+      ],
+      "verified_by": "data-verifier",
+      "verified_at": "2026-12-11"
     },
     "hidden_size": {
       "value": 2688,
       "method": "file_metadata",
-      "status": "provisional",
+      "status": "verified",
       "sources": [
         {
           "url": "https://huggingface.co/nvidia/Nemotron-3-Nano-Omni-30B-A3B-Reasoning-FP8/blob/0acd4b1c237eab45d3977b1b46631919e9a75774/config.json",
           "retrieved_at": "2026-12-11",
           "excerpt": "hidden_size: 2688"
         }
-      ]
+      ],
+      "verified_by": "data-verifier",
+      "verified_at": "2026-12-11"
     },
     "num_attention_heads": {
       "value": 32,
       "method": "file_metadata",
-      "status": "provisional",
+      "status": "verified",
       "sources": [
         {
           "url": "https://huggingface.co/nvidia/Nemotron-3-Nano-Omni-30B-A3B-Reasoning-FP8/blob/0acd4b1c237eab45d3977b1b46631919e9a75774/config.json",
           "retrieved_at": "2026-12-11",
           "excerpt": "num_attention_heads: 32"
         }
-      ]
+      ],
+      "verified_by": "data-verifier",
+      "verified_at": "2026-12-11"
     },
     "vocab_size": {
       "value": 131072,
       "method": "file_metadata",
-      "status": "provisional",
+      "status": "verified",
       "sources": [
         {
           "url": "https://huggingface.co/nvidia/Nemotron-3-Nano-Omni-30B-A3B-Reasoning-FP8/blob/0acd4b1c237eab45d3977b1b46631919e9a75774/config.json",
           "retrieved_at": "2026-12-11",
           "excerpt": "vocab_size: 131072"
         }
-      ]
+      ],
+      "verified_by": "data-verifier",
+      "verified_at": "2026-12-11"
     },
     "torch_dtype": {
       "value": "bfloat16",
       "method": "file_metadata",
-      "status": "provisional",
+      "status": "verified",
       "sources": [
         {
           "url": "https://huggingface.co/nvidia/Nemotron-3-Nano-Omni-30B-A3B-Reasoning-FP8/blob/0acd4b1c237eab45d3977b1b46631919e9a75774/config.json",
           "retrieved_at": "2026-12-11",
           "excerpt": "torch_dtype: bfloat16"
         }
-      ]
+      ],
+      "verified_by": "data-verifier",
+      "verified_at": "2026-12-11"
     },
     "tie_word_embeddings": {
       "value": false,
       "method": "file_metadata",
-      "status": "provisional",
+      "status": "verified",
       "sources": [
         {
           "url": "https://huggingface.co/nvidia/Nemotron-3-Nano-Omni-30B-A3B-Reasoning-FP8/blob/0acd4b1c237eab45d3977b1b46631919e9a75774/config.json",
           "retrieved_at": "2026-12-11",
           "excerpt": "tie_word_embeddings: False"
         }
-      ]
+      ],
+      "verified_by": "data-verifier",
+      "verified_at": "2026-12-11"
     },
     "num_key_value_heads": {
       "value": 2,
       "method": "file_metadata",
-      "status": "provisional",
+      "status": "verified",
       "sources": [
         {
           "url": "https://huggingface.co/nvidia/Nemotron-3-Nano-Omni-30B-A3B-Reasoning-FP8/blob/0acd4b1c237eab45d3977b1b46631919e9a75774/config.json",
           "retrieved_at": "2026-12-11",
           "excerpt": "num_key_value_heads: 2"
         }
-      ]
+      ],
+      "verified_by": "data-verifier",
+      "verified_at": "2026-12-11"
     },
     "head_dim": {
       "value": 128,
       "method": "file_metadata",
-      "status": "provisional",
+      "status": "verified",
       "sources": [
         {
           "url": "https://huggingface.co/nvidia/Nemotron-3-Nano-Omni-30B-A3B-Reasoning-FP8/blob/0acd4b1c237eab45d3977b1b46631919e9a75774/config.json",
           "retrieved_at": "2026-12-11",
           "excerpt": "head_dim: 128"
         }
-      ]
+      ],
+      "verified_by": "data-verifier",
+      "verified_at": "2026-12-11"
     },
     "max_context": {
       "value": 262144,
       "method": "file_metadata",
-      "status": "provisional",
+      "status": "verified",
       "sources": [
         {
           "url": "https://huggingface.co/nvidia/Nemotron-3-Nano-Omni-30B-A3B-Reasoning-FP8/blob/0acd4b1c237eab45d3977b1b46631919e9a75774/config.json",
@@ -118,31 +134,37 @@
           "excerpt": "max_position_embeddings: 262144"
         }
       ],
-      "unit": "tokens"
+      "unit": "tokens",
+      "verified_by": "data-verifier",
+      "verified_at": "2026-12-11"
     },
     "num_experts": {
       "value": 128,
       "method": "file_metadata",
-      "status": "provisional",
+      "status": "verified",
       "sources": [
         {
           "url": "https://huggingface.co/nvidia/Nemotron-3-Nano-Omni-30B-A3B-Reasoning-FP8/blob/0acd4b1c237eab45d3977b1b46631919e9a75774/config.json",
           "retrieved_at": "2026-12-11",
           "excerpt": "n_routed_experts: 128"
         }
-      ]
+      ],
+      "verified_by": "data-verifier",
+      "verified_at": "2026-12-11"
     },
     "num_experts_per_tok": {
       "value": 6,
       "method": "file_metadata",
-      "status": "provisional",
+      "status": "verified",
       "sources": [
         {
           "url": "https://huggingface.co/nvidia/Nemotron-3-Nano-Omni-30B-A3B-Reasoning-FP8/blob/0acd4b1c237eab45d3977b1b46631919e9a75774/config.json",
           "retrieved_at": "2026-12-11",
           "excerpt": "num_experts_per_tok: 6"
         }
-      ]
+      ],
+      "verified_by": "data-verifier",
+      "verified_at": "2026-12-11"
     },
     "layer_types": {
       "value": [
@@ -200,7 +222,7 @@
         "moe"
       ],
       "method": "derived",
-      "status": "provisional",
+      "status": "verified",
       "sources": [
         {
           "url": "https://huggingface.co/nvidia/Nemotron-3-Nano-Omni-30B-A3B-Reasoning-FP8/blob/0acd4b1c237eab45d3977b1b46631919e9a75774/config.json",
@@ -220,91 +242,107 @@
           "hybrid_override_pattern",
           "layers_block_type"
         ]
-      }
+      },
+      "verified_by": "data-verifier",
+      "verified_at": "2026-12-11"
     },
     "mamba_num_heads": {
       "value": 64,
       "method": "file_metadata",
-      "status": "provisional",
+      "status": "verified",
       "sources": [
         {
           "url": "https://huggingface.co/nvidia/Nemotron-3-Nano-Omni-30B-A3B-Reasoning-FP8/blob/0acd4b1c237eab45d3977b1b46631919e9a75774/config.json",
           "retrieved_at": "2026-12-11",
           "excerpt": "mamba_num_heads: 64"
         }
-      ]
+      ],
+      "verified_by": "data-verifier",
+      "verified_at": "2026-12-11"
     },
     "mamba_head_dim": {
       "value": 64,
       "method": "file_metadata",
-      "status": "provisional",
+      "status": "verified",
       "sources": [
         {
           "url": "https://huggingface.co/nvidia/Nemotron-3-Nano-Omni-30B-A3B-Reasoning-FP8/blob/0acd4b1c237eab45d3977b1b46631919e9a75774/config.json",
           "retrieved_at": "2026-12-11",
           "excerpt": "mamba_head_dim: 64"
         }
-      ]
+      ],
+      "verified_by": "data-verifier",
+      "verified_at": "2026-12-11"
     },
     "ssm_state_size": {
       "value": 128,
       "method": "file_metadata",
-      "status": "provisional",
+      "status": "verified",
       "sources": [
         {
           "url": "https://huggingface.co/nvidia/Nemotron-3-Nano-Omni-30B-A3B-Reasoning-FP8/blob/0acd4b1c237eab45d3977b1b46631919e9a75774/config.json",
           "retrieved_at": "2026-12-11",
           "excerpt": "ssm_state_size: 128"
         }
-      ]
+      ],
+      "verified_by": "data-verifier",
+      "verified_at": "2026-12-11"
     },
     "conv_kernel": {
       "value": 4,
       "method": "file_metadata",
-      "status": "provisional",
+      "status": "verified",
       "sources": [
         {
           "url": "https://huggingface.co/nvidia/Nemotron-3-Nano-Omni-30B-A3B-Reasoning-FP8/blob/0acd4b1c237eab45d3977b1b46631919e9a75774/config.json",
           "retrieved_at": "2026-12-11",
           "excerpt": "conv_kernel: 4"
         }
-      ]
+      ],
+      "verified_by": "data-verifier",
+      "verified_at": "2026-12-11"
     },
     "n_groups": {
       "value": 8,
       "method": "file_metadata",
-      "status": "provisional",
+      "status": "verified",
       "sources": [
         {
           "url": "https://huggingface.co/nvidia/Nemotron-3-Nano-Omni-30B-A3B-Reasoning-FP8/blob/0acd4b1c237eab45d3977b1b46631919e9a75774/config.json",
           "retrieved_at": "2026-12-11",
           "excerpt": "n_groups: 8"
         }
-      ]
+      ],
+      "verified_by": "data-verifier",
+      "verified_at": "2026-12-11"
     },
     "params_total": {
       "value": 33015598936,
       "method": "file_metadata",
-      "status": "provisional",
+      "status": "verified",
       "sources": [
         {
           "url": "https://huggingface.co/nvidia/Nemotron-3-Nano-Omni-30B-A3B-Reasoning-FP8/tree/0acd4b1c237eab45d3977b1b46631919e9a75774",
           "retrieved_at": "2026-12-11"
         }
       ],
-      "note": "Parameters by storage dtype (MXFP4 *_blocks and ModelOpt NVFP4 U8 *.weight count 2 per byte, AWQ I32 *.qweight 32/bits per element; quantization scales and zero points excluded): {'F32': 7916416, 'BF16': 2143249344, 'F8_E4M3': 30864433152, 'I64': 24} Multimodal repo: includes non-language towers (e.g. vision encoder, projector), which are loaded too."
+      "note": "Parameters by storage dtype (MXFP4 *_blocks and ModelOpt NVFP4 U8 *.weight count 2 per byte, AWQ I32 *.qweight 32/bits per element; quantization scales and zero points excluded): {'F32': 7916416, 'BF16': 2143249344, 'F8_E4M3': 30864433152, 'I64': 24} Multimodal repo: includes non-language towers (e.g. vision encoder, projector), which are loaded too.",
+      "verified_by": "data-verifier",
+      "verified_at": "2026-12-11"
     },
     "params_language": {
       "value": 31577940288,
       "method": "file_metadata",
-      "status": "provisional",
+      "status": "verified",
       "sources": [
         {
           "url": "https://huggingface.co/nvidia/Nemotron-3-Nano-Omni-30B-A3B-Reasoning-FP8/tree/0acd4b1c237eab45d3977b1b46631919e9a75774",
           "retrieved_at": "2026-12-11"
         }
       ],
-      "note": "params_total minus vision-tower tensors (1437658648), MTP-head tensors mtp.* (0): the weights llama.cpp loads for the language model."
+      "note": "params_total minus vision-tower tensors (1437658648), MTP-head tensors mtp.* (0): the weights llama.cpp loads for the language model.",
+      "verified_by": "data-verifier",
+      "verified_at": "2026-12-11"
     },
     "params_per_layer": {
       "value": [
@@ -362,7 +400,7 @@
         1297468160
       ],
       "method": "file_metadata",
-      "status": "provisional",
+      "status": "verified",
       "sources": [
         {
           "url": "https://huggingface.co/nvidia/Nemotron-3-Nano-Omni-30B-A3B-Reasoning-FP8/tree/0acd4b1c237eab45d3977b1b46631919e9a75774",
@@ -370,12 +408,14 @@
         }
       ],
       "unit": "params",
-      "note": "Sum of tensors named *layers.N.* per N (vision, mtp.* and lazily read Engram tables excluded). llama.cpp placement: embedding on CPU, layers.N on layer N's device, final norm + lm_head on the output layer's device."
+      "note": "Sum of tensors named *layers.N.* per N (vision, mtp.* and lazily read Engram tables excluded). llama.cpp placement: embedding on CPU, layers.N on layer N's device, final norm + lm_head on the output layer's device.",
+      "verified_by": "data-verifier",
+      "verified_at": "2026-12-11"
     },
     "params_embedding": {
       "value": 352321536,
       "method": "file_metadata",
-      "status": "provisional",
+      "status": "verified",
       "sources": [
         {
           "url": "https://huggingface.co/nvidia/Nemotron-3-Nano-Omni-30B-A3B-Reasoning-FP8/tree/0acd4b1c237eab45d3977b1b46631919e9a75774",
@@ -383,12 +423,14 @@
         }
       ],
       "unit": "params",
-      "note": "Tensor *embed_tokens.weight (embed.weight in DeepSeek-V4)."
+      "note": "Tensor *embed_tokens.weight (embed.weight in DeepSeek-V4).",
+      "verified_by": "data-verifier",
+      "verified_at": "2026-12-11"
     },
     "params_output": {
       "value": 352324224,
       "method": "file_metadata",
-      "status": "provisional",
+      "status": "verified",
       "sources": [
         {
           "url": "https://huggingface.co/nvidia/Nemotron-3-Nano-Omni-30B-A3B-Reasoning-FP8/tree/0acd4b1c237eab45d3977b1b46631919e9a75774",
@@ -396,27 +438,31 @@
         }
       ],
       "unit": "params",
-      "note": "Final norm.weight + lm_head.weight (head.weight in DeepSeek-V4; no lm_head when tied)."
+      "note": "Final norm.weight + lm_head.weight (head.weight in DeepSeek-V4; no lm_head when tied).",
+      "verified_by": "data-verifier",
+      "verified_at": "2026-12-11"
     },
     "params_active": {
-      "value": 5017735000,
+      "value": 3580076352,
       "method": "derived",
-      "status": "provisional",
+      "status": "verified",
       "sources": [
         {
           "url": "https://huggingface.co/nvidia/Nemotron-3-Nano-Omni-30B-A3B-Reasoning-FP8/tree/0acd4b1c237eab45d3977b1b46631919e9a75774",
           "retrieved_at": "2026-12-11"
         }
       ],
-      "note": "params_total - routed + routed * k / E, with routed-expert elements=29374808064 (tensors named *.experts.*), k=6, E=128.",
+      "note": "params_language - routed + routed * k / E, with language routed-expert elements=29374808064 (tensors named *.experts.*, not in towers or MTP heads), k=6, E=128.",
       "derived_from": {
-        "formula": "params_total - routed_expert_params * (1 - num_experts_per_tok / num_experts)",
+        "formula": "params_language - routed_expert_params * (1 - num_experts_per_tok / num_experts)",
         "inputs": [
-          "params_total",
+          "params_language",
           "num_experts",
           "num_experts_per_tok"
         ]
-      }
+      },
+      "verified_by": "data-verifier",
+      "verified_at": "2026-12-11"
     }
   },
   "notes": [

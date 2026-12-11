@@ -1,7 +1,7 @@
 {
   "record": "data/models/nvidia--glm-5.3-flash-nvfp4.json",
   "verifier": "tools/verify_hf.py",
-  "date": "2026-12-10",
+  "date": "2026-12-11",
   "verdict": "agree",
   "fields": {
     "num_hidden_layers": {
@@ -222,12 +222,6 @@
       "match": true,
       "source_url": "https://huggingface.co/nvidia/GLM-5.3-Flash-NVFP4/tree/1d00738646cbb0c6d0a9eb403dac5f366f1473a7"
     },
-    "params_active": {
-      "file_value": 18326510430,
-      "extracted": 18326510430,
-      "match": true,
-      "source_url": "https://huggingface.co/nvidia/GLM-5.3-Flash-NVFP4/tree/1d00738646cbb0c6d0a9eb403dac5f366f1473a7"
-    },
     "params_language": {
       "file_value": 313326811966,
       "extracted": 313326811966,
@@ -347,6 +341,12 @@
     "params_output": {
       "file_value": 634392576,
       "extracted": 634392576,
+      "match": true,
+      "source_url": "https://huggingface.co/nvidia/GLM-5.3-Flash-NVFP4/tree/1d00738646cbb0c6d0a9eb403dac5f366f1473a7"
+    },
+    "params_active": {
+      "file_value": 17376721726,
+      "extracted": 17376721726,
       "match": true,
       "source_url": "https://huggingface.co/nvidia/GLM-5.3-Flash-NVFP4/tree/1d00738646cbb0c6d0a9eb403dac5f366f1473a7"
     }

@@ -1,7 +1,7 @@
 {
   "record": "data/models/deepseek-ai--deepseek-v4-flash-0731.json",
   "verifier": "tools/verify_hf.py",
-  "date": "2026-12-09",
+  "date": "2026-12-11",
   "verdict": "agree",
   "fields": {
     "num_hidden_layers": {
@@ -207,8 +207,8 @@
       "source_url": "https://huggingface.co/deepseek-ai/DeepSeek-V4-Flash-0731/tree/7872f01b1d1fe23eabc4c98b48bffcef5a386062"
     },
     "params_active": {
-      "file_value": 14773442494,
-      "extracted": 14773442494,
+      "file_value": 13801959511,
+      "extracted": 13801959511,
       "match": true,
       "source_url": "https://huggingface.co/deepseek-ai/DeepSeek-V4-Flash-0731/tree/7872f01b1d1fe23eabc4c98b48bffcef5a386062"
     }

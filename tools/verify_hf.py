@@ -134,8 +134,9 @@ def count_parameters(headers: list[dict], quant: tuple = (None, None), nextn_fro
                 unknown.append(name)
                 continue
             total += n
-            groups[tensor_group(name, nextn_from)] += n
-            if ".experts." in name:
+            group = tensor_group(name, nextn_from)
+            groups[group] += n
+            if ".experts." in name and group == "language":  # tower / MTP experts are off the decode path
                 routed += n
     return total, routed, unknown, groups
 
@@ -308,7 +309,7 @@ def extract(cfg: dict, headers: list[dict]) -> tuple[dict, dict, list[str]]:
                 v["params_embedding_per_layer"] = ple
         k = v.get("num_experts_per_tok")
         if experts and experts > 1 and k and routed:
-            v["params_active"] = round(total - routed * (1 - k / experts)) - groups["lazy"]
+            v["params_active"] = round(groups["language"] - routed * (1 - k / experts))
     arch = {"model_type": tc.get("model_type") or cfg.get("model_type"), "attention": classify_attention(tc)}
     return v, arch, issues
 

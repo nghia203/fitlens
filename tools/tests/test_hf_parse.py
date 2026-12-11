@@ -332,7 +332,7 @@ class ParseTests(unittest.TestCase):
         self.assertEqual(f["params_language"]["value"], 40 + 40 + 4 + 16 + 16 + 32 + 3)
         self.assertEqual(f["params_per_layer"]["value"], [16, 16 + 32 + 3])
         self.assertEqual((f["params_embedding"]["value"], f["params_output"]["value"]), (40, 44))
-        self.assertEqual(f["params_active"]["value"], f["params_total"]["value"] - 32 + 8 - 1000)
+        self.assertEqual(f["params_active"]["value"], f["params_language"]["value"] - 32 + 8)  # no vision, mtp or Engram table
         self.assertIn("--dspark", f["params_mtp"]["note"])
 
     def test_per_layer_params_not_guessed(self):

@@ -349,8 +349,8 @@
       "source_url": "https://huggingface.co/nvidia/Nemotron-3-Nano-Omni-30B-A3B-Reasoning-NVFP4/tree/16993199e436da4ba75ddc410855f87e0d996ee6"
     },
     "params_active": {
-      "file_value": 5017735000,
-      "extracted": 5017735000,
+      "file_value": 3580076352,
+      "extracted": 3580076352,
       "match": true,
       "source_url": "https://huggingface.co/nvidia/Nemotron-3-Nano-Omni-30B-A3B-Reasoning-NVFP4/tree/16993199e436da4ba75ddc410855f87e0d996ee6"
     }

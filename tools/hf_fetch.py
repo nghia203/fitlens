@@ -317,12 +317,14 @@ def split_params(headers: list[dict], nextn_from: int | None = None) -> tuple[in
 ROUTED_EXPERT = re.compile(r"\.experts\.")  # matches mlp.experts.N.* and fused mlp.experts.*, not shared_experts
 
 
-def routed_expert_params(headers: list[dict]) -> int:
-    """Elements in routed-expert tensors (shared experts and the router are always active)."""
+def routed_expert_params(headers: list[dict], nextn_from: int | None = None) -> int:
+    """Elements in the language model's routed-expert tensors (shared experts and the router are always active);
+    experts in MTP/NextN heads and towers are not on the per-token decode path."""
     return sum(
         tensor_params(name, info)
         for header in headers for name, info in header.items()
         if name != "__metadata__" and ROUTED_EXPERT.search(name)
+        and not (VISION_TENSOR.search(name) or is_mtp(name, nextn_from) or LAZY_TENSOR.search(name))
     )
 
 
@@ -592,21 +594,24 @@ def build_profile(repo: str, sha: str, cfg: dict, headers: list[dict], api_total
 
     n_exp, k = fields.get("num_experts", {}).get("value"), fields.get("num_experts_per_tok", {}).get("value")
     if n_exp and n_exp > 1:
-        routed = routed_expert_params(headers)
+        n_main = tc.get("num_hidden_layers")
+        nextn_from = n_main if tc.get("num_nextn_predict_layers") and n_main else None
+        routed = routed_expert_params(headers, nextn_from)
         if not (k and routed and total):
             blockers.append("MoE: cannot derive params_active (need num_experts_per_tok and routed-expert tensors)")
         else:
-            lazy = split_params(headers)[3]
-            active = round(total - routed + routed * k / n_exp) - lazy
-            lazy_note = f" minus lazily read n-gram tables ({lazy}; a token gathers a few rows)" if lazy else ""
+            # Decode reads the language weights only: towers (mmproj), MTP heads and lazily read tables stay out.
+            lang = split_params(headers, nextn_from)[0]
+            base = "params_language" if "params_language" in fields else "params_total"
+            active = round(lang - routed + routed * k / n_exp)
             fields["params_active"] = fld(
                 active, src=hdr_url, method="derived",
-                note=f"params_total - routed + routed * k / E{lazy_note}, with routed-expert elements={routed} (tensors named *.experts.*), k={k}, E={n_exp}.",
+                note=f"{base} - routed + routed * k / E, with language routed-expert elements={routed} "
+                     f"(tensors named *.experts.*, not in towers or MTP heads), k={k}, E={n_exp}.",
             )
             fields["params_active"]["derived_from"] = {
-                "formula": "params_total - routed_expert_params * (1 - num_experts_per_tok / num_experts)"
-                           + (" - lazy_engram_params" if lazy else ""),
-                "inputs": ["params_total", "num_experts", "num_experts_per_tok"],
+                "formula": f"{base} - routed_expert_params * (1 - num_experts_per_tok / num_experts)",
+                "inputs": [base, "num_experts", "num_experts_per_tok"],
             }
 
     engine_ok = attention in supported["attention"]

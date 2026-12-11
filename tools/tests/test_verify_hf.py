@@ -63,7 +63,7 @@ class Extract(unittest.TestCase):
         values, _, _ = extract(CFG, HEADERS)
         total = 32 * 64 + 4 * 64 + 400 + 1024 * 64
         self.assertEqual(values["params_total"], total)
-        self.assertEqual(values["params_active"], total - 400 + 100)
+        self.assertEqual(values["params_active"], total - 1024 * 64 - 400 + 100)  # the vision tower is not read per token
 
     def test_mxfp4_counts_like_the_hub(self):
         total, _, unknown, _ = count_parameters([{"a.experts.down_proj_blocks": t("U8", 2, 3, 16),
@@ -90,7 +90,7 @@ class Extract(unittest.TestCase):
         values, _, _ = extract(cfg, h)
         self.assertEqual(values["params_language"], 40 + 40 + 4 + 16)
         self.assertEqual((values["params_per_layer"], values["params_embedding"], values["params_output"]), ([16], 40, 44))
-        self.assertEqual(values["params_active"], values["params_total"] - 8 - 500)
+        self.assertEqual(values["params_active"], values["params_language"] - 8)  # no vision, mtp or Engram table
 
     def test_params_by_llama_cpp_placement(self):
         cfg = {"tie_word_embeddings": False, "text_config": dict(CFG, num_hidden_layers=2)}

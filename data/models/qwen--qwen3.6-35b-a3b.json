@@ -220,28 +220,6 @@
       "verified_by": "data-verifier",
       "verified_at": "2026-12-04"
     },
-    "params_active": {
-      "value": 3966060400,
-      "method": "derived",
-      "status": "verified",
-      "sources": [
-        {
-          "url": "https://huggingface.co/Qwen/Qwen3.6-35B-A3B/tree/345d467b117d1fd5eda9b879a5988de9ae5f47a7",
-          "retrieved_at": "2026-12-04"
-        }
-      ],
-      "note": "params_total - routed + routed * k / E with routed-expert elements=33017561088 (tensors named *.experts.*), k=8, E=256. Model card ghi '3B activated'; số này cao hơn vì gồm vision tower và MTP. Riêng phần ngôn ngữ: 3454988928.",
-      "derived_from": {
-        "formula": "params_total - routed_expert_params * (1 - num_experts_per_tok / num_experts)",
-        "inputs": [
-          "params_total",
-          "num_experts",
-          "num_experts_per_tok"
-        ]
-      },
-      "verified_by": "data-verifier",
-      "verified_at": "2026-12-04"
-    },
     "linear_conv_kernel_dim": {
       "value": 4,
       "method": "file_metadata",
@@ -453,6 +431,28 @@
       ],
       "verified_by": "verify_hf",
       "verified_at": "2026-12-08"
+    },
+    "params_active": {
+      "value": 3454988928,
+      "method": "derived",
+      "status": "verified",
+      "sources": [
+        {
+          "url": "https://huggingface.co/Qwen/Qwen3.6-35B-A3B/tree/345d467b117d1fd5eda9b879a5988de9ae5f47a7",
+          "retrieved_at": "2026-12-11"
+        }
+      ],
+      "note": "params_language - routed + routed * k / E, with language routed-expert elements=32212254720 (tensors named *.experts.*, not in towers or MTP heads), k=8, E=256.",
+      "derived_from": {
+        "formula": "params_language - routed_expert_params * (1 - num_experts_per_tok / num_experts)",
+        "inputs": [
+          "params_language",
+          "num_experts",
+          "num_experts_per_tok"
+        ]
+      },
+      "verified_by": "data-verifier",
+      "verified_at": "2026-12-11"
     }
   },
   "notes": [
