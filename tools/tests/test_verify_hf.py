@@ -145,6 +145,8 @@ class Extract(unittest.TestCase):
         from verify_hf import measured_head_dim
         packed = [{"model.layers.0.self_attn.k_proj.weight_packed": t("U8", 1024, 2048)}]  # granite-4.2-8b-nvfp4
         self.assertEqual(measured_head_dim(packed, 32, 8), 128)
+        omni = [{"sound_encoder.encoder.layers.0.self_attn.k_proj.weight": t("BF16", 1024, 1024)}]
+        self.assertIsNone(measured_head_dim(omni, 32, 2))
 
     def test_deepseek_v4_fp4_experts_count_like_the_hub(self):
         # deepseek-ai/DeepSeek-V4-Flash: I8 expert weight [out, in/2] = 2 FP4 per byte, F8_E8M0 .scale per 32 values;

@@ -178,7 +178,9 @@ def measured_head_dim(headers: list[dict], heads: int | None, kv: int | None) ->
     for header in headers:
         for name, info in header.items():
             # linear_attn k_proj (Gated DeltaNet key_dim) is not the attention KV width
-            if name == "__metadata__" or ".layers.0." not in f".{name}" or re.search(r"vision|visual|linear_attn", name):
+            # audio/vision towers have their own layers.0 attention (Nemotron Omni sound_encoder)
+            if (name == "__metadata__" or ".layers.0." not in f".{name}" or re.search(r"vision|visual|linear_attn", name)
+                    or tensor_group(name) != "language"):
                 continue
             rows = info["shape"][0] if info["shape"] else 0
             # compressed-tensors weight_packed packs along the input dim, so its rows are the k_proj output rows.

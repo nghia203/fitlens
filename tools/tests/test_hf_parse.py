@@ -372,6 +372,9 @@ class ParseTests(unittest.TestCase):
         h = {"model.layers.0.self_attn.qkv_proj.weight": {"dtype": "BF16", "shape": [7680, 5120]}}
         self.assertEqual(head_dim_from_tensors([h], 10, 40), 128)
         self.assertIsNone(head_dim_from_tensors([h], 10))  # without n_heads we cannot split it
+        # Nemotron Omni: the only layers.0 k_proj belongs to the audio tower, not the language model.
+        omni = {"sound_encoder.encoder.layers.0.self_attn.k_proj.weight": {"dtype": "BF16", "shape": [1024, 1024]}}
+        self.assertIsNone(head_dim_from_tensors([omni], 2))
 
 
 NEMOTRON = {"model_type": "nemotron_h", "num_hidden_layers": 5, "hidden_size": 64, "num_attention_heads": 4,
