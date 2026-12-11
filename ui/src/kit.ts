@@ -4,7 +4,7 @@ import { fitMemory } from "../../engine/src/fit.ts";
 import type { Verdict } from "../../engine/src/fit.ts";
 import type { Range } from "../../engine/src/memory.ts";
 import { fitInput, fmt, UNVERIFIED, type Config, type Detail, type HardwareRec, type ModelRec, type UiData, type Unit } from "./fitbar.ts";
-import { familyOf, vendorGroup } from "./picker.ts";
+import { byGeneration, familyOf, hwGroup } from "./picker.ts";
 import { ICONS } from "./icons.ts";
 
 export const SVG_NS = "http://www.w3.org/2000/svg";
@@ -359,15 +359,15 @@ export function modelItems(d: UiData, models = d.models, verdict?: (id: string) 
     badge: verdict ? () => { const v = verdict(m.id); return v ? badge(v) : null; } : undefined }));
 }
 export function hwItems(d: UiData, verdict?: (id: string) => Verdict | null): PickItem[] {
-  return d.hardware.map((h) => ({ id: h.id, main: shortHw(h), meta: hwMeta(h) + (h.status === "provisional" ? ` · ${UNVERIFIED}` : ""),
-    group: vendorGroup(h.vendor), ic: "microchip", keywords: `${h.name} ${h.vendor ?? ""}`,
+  return [...d.hardware].sort(byGeneration).map((h) => ({ id: h.id, main: shortHw(h), meta: hwMeta(h) + (h.status === "provisional" ? ` · ${UNVERIFIED}` : ""),
+    group: hwGroup(h.id), ic: "microchip", keywords: `${h.name} ${h.vendor ?? ""}`,
     badge: verdict ? () => { const v = verdict(h.id); return v ? badge(v) : null; } : undefined }));
 }
 export const HW_TABS = [
   { id: "all", label: "Tất cả", test: () => true },
-  { id: "nvidia", label: "NVIDIA", test: (it: PickItem) => it.group === "NVIDIA" },
-  { id: "amd", label: "AMD", test: (it: PickItem) => it.group === "AMD" },
-  { id: "apple", label: "Apple", test: (it: PickItem) => it.group === "Apple Silicon" },
+  { id: "nvidia", label: "NVIDIA", test: (it: PickItem) => it.group.startsWith("NVIDIA") },
+  { id: "amd", label: "AMD", test: (it: PickItem) => it.group.startsWith("AMD") },
+  { id: "apple", label: "Apple", test: (it: PickItem) => it.group.startsWith("Apple") },
 ];
 
 // ───────── Inspector content ("receipt"): formula → inputs → sources → warnings ─────────

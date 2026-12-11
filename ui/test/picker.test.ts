@@ -1,6 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { familyOf, groupOpts, vendorGroup } from "../src/picker.ts";
+import { readdirSync } from "node:fs";
+import { byGeneration, familyOf, groupOpts, hwGroup } from "../src/picker.ts";
 
 test("model ids fall into their family", () => {
   const f = (id: string) => familyOf(id);
@@ -21,8 +22,17 @@ test("model ids fall into their family", () => {
 });
 
 test("groups are sorted and keep every option", () => {
-  const g = groupOpts([{ v: "apple" }, { v: "nvidia" }, { v: "amd" }, { v: "apple" }], (o) => vendorGroup(o.v));
-  assert.deepEqual([...g.keys()], ["AMD", "Apple Silicon", "NVIDIA"]);
-  assert.equal(g.get("Apple Silicon")!.length, 2);
-  assert.equal(vendorGroup(undefined), "Khác");
+  const g = groupOpts([{ v: "b" }, { v: "c" }, { v: "a" }, { v: "b" }], (o) => o.v);
+  assert.deepEqual([...g.keys()], ["a", "b", "c"]);
+  assert.equal(g.get("b")!.length, 2);
+});
+
+test("every hardware record has a generation", () => {
+  const ids = readdirSync(new URL("../../data/hardware/", import.meta.url)).map((f) => f.replace(/\.json$/, ""));
+  assert.deepEqual(ids.filter((id) => hwGroup(id) === "Khác" && !id.startsWith("azure-")), []);
+  assert.equal(hwGroup("nvidia-rtx-5000-ada"), "NVIDIA · Workstation Ada");
+  assert.equal(hwGroup("nvidia-rtx-5090"), "NVIDIA · GeForce RTX 50");
+  assert.equal(hwGroup("nvidia-l40s"), "NVIDIA · Datacenter Ada");
+  const sorted = ["amd-rx-7900-xt", "nvidia-rtx-4090", "nvidia-rtx-5080", "nvidia-rtx-5090"].map((id) => ({ id })).sort(byGeneration).map((x) => x.id);
+  assert.deepEqual(sorted, ["nvidia-rtx-5090", "nvidia-rtx-5080", "nvidia-rtx-4090", "amd-rx-7900-xt"]);
 });
