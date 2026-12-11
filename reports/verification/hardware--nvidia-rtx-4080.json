@@ -1,0 +1,58 @@
+{
+  "record": "data/hardware/nvidia-rtx-4080.json",
+  "verifier": "data-verifier",
+  "date": "2026-12-11",
+  "verdict": "agree",
+  "fields": {
+    "memory_gb": {
+      "file_value": 16,
+      "file_unit": "GB",
+      "extracted": 16,
+      "match": true,
+      "source_url": "https://www.nvidia.com/en-us/geforce/graphics-cards/40-series/rtx-4080-family/",
+      "found_text": "Header cột: GeForce RTX 4080 SUPER | GeForce RTX 4080. Standard Memory Config | 16 GB GDDR6X | 16 GB GDDR6X",
+      "method": "vendor_spec"
+    },
+    "memory_type": {
+      "file_value": "GDDR6X",
+      "file_unit": null,
+      "extracted": "GDDR6X",
+      "match": true,
+      "source_url": "https://www.nvidia.com/en-us/geforce/graphics-cards/40-series/rtx-4080-family/",
+      "found_text": "Standard Memory Config | 16 GB GDDR6X (cột 4080)",
+      "method": "vendor_spec"
+    },
+    "memory_bus_bits": {
+      "file_value": 256,
+      "file_unit": "bit",
+      "extracted": 256,
+      "match": true,
+      "source_url": "https://www.nvidia.com/en-us/geforce/graphics-cards/40-series/rtx-4080-family/",
+      "found_text": "Memory Interface Width | 256-bit | 256-bit",
+      "method": "vendor_spec"
+    },
+    "memory_bandwidth_gbs": {
+      "file_value": 716.8,
+      "file_unit": "GB/s",
+      "extracted": 716.8,
+      "match": true,
+      "source_url": "https://images.nvidia.com/aem-dam/Solutions/geforce/blackwell/nvidia-rtx-blackwell-gpu-architecture.pdf",
+      "found_text": "Table 4 (cột RTX 3080 | RTX 4080 | RTX 5080): Memory Bandwidth 760 GB/sec 716.8 GB/sec 960 GB/sec; Memory Clock 22.4 Gbps (cột 4080)",
+      "method": "vendor_spec"
+    },
+    "tdp_w": {
+      "file_value": 320,
+      "file_unit": "W",
+      "extracted": 320,
+      "match": true,
+      "source_url": "https://www.nvidia.com/en-us/geforce/graphics-cards/40-series/rtx-4080-family/",
+      "found_text": "Total Graphics Power (W) | 320 | 320; whitepaper Table 4 cột RTX 4080 TGP 320 W",
+      "method": "vendor_spec"
+    }
+  },
+  "issues": [
+    "Không nguồn nào thuộc blocked_sources (techpowerup.com, corsproxy.io); nguồn là trang/whitepaper của hãng, tải bằng curl rồi tự trích.",
+    "Trang chung 4080 SUPER/4080: hai cột cùng giá trị cho các trường này, không có rủi ro nhầm cột.",
+    "Băng thông 716.8 lấy cột giữa (RTX 4080) của Table 4, đúng cột; 256-bit x 22.4 Gbps / 8 = 716.8, nhất quán."
+  ]
+}

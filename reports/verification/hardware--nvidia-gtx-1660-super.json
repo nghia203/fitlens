@@ -1,0 +1,49 @@
+{
+  "record": "data/hardware/nvidia-gtx-1660-super.json",
+  "verifier": "data-verifier",
+  "date": "2026-12-11",
+  "verdict": "agree",
+  "fields": {
+    "memory_gb": {
+      "file_value": 6,
+      "file_unit": "GB",
+      "extracted": 6,
+      "match": true,
+      "source_url": "https://www.nvidia.com/en-us/geforce/graphics-cards/compare/",
+      "found_text": "Cột 'GeForce GTX 1660 Super', dòng 'Standard Memory Config': 6GB GDDR6",
+      "method": "vendor_spec"
+    },
+    "memory_type": {
+      "file_value": "GDDR6",
+      "file_unit": null,
+      "extracted": "GDDR6",
+      "match": true,
+      "source_url": "https://www.nvidia.com/en-us/geforce/graphics-cards/compare/",
+      "found_text": "Cột 'GeForce GTX 1660 Super', dòng 'Standard Memory Config': 6GB GDDR6",
+      "method": "vendor_spec"
+    },
+    "memory_bus_bits": {
+      "file_value": 192,
+      "file_unit": "bit",
+      "extracted": 192,
+      "match": true,
+      "source_url": "https://www.nvidia.com/en-us/geforce/graphics-cards/compare/",
+      "found_text": "Cột 'GeForce GTX 1660 Super', dòng 'Memory Interface Width': 192-bit",
+      "method": "vendor_spec"
+    },
+    "tdp_w": {
+      "file_value": 125,
+      "file_unit": "W",
+      "extracted": 125,
+      "match": true,
+      "source_url": "https://www.nvidia.com/en-us/geforce/graphics-cards/compare/",
+      "found_text": "Cột 'GeForce GTX 1660 Super', dòng 'Graphics Card Power (W)': 125",
+      "method": "vendor_spec"
+    }
+  },
+  "issues": [
+    "Trường candidate (value null) không kiểm: memory_bandwidth_gbs.",
+    "Không nguồn nào thuộc blocked_sources (techpowerup.com, corsproxy.io); nguồn là tài liệu NVIDIA, tải bằng curl rồi tự trích.",
+    "Trang so sánh GeForce nhiều cột: đã tách bảng HTML theo ô và lấy đúng cột theo header."
+  ]
+}

@@ -1,0 +1,47 @@
+{
+  "id": "nvidia-a30",
+  "vendor": "nvidia",
+  "name": "NVIDIA A30",
+  "kind": "datacenter_gpu",
+  "status": "provisional",
+  "fields": {
+    "memory_gb": {
+      "value": 24,
+      "unit": "GB",
+      "method": "vendor_spec",
+      "status": "provisional",
+      "sources": [
+        {
+          "url": "https://www.nvidia.com/content/dam/en-zz/Solutions/data-center/products/a30-gpu/pdf/a30-datasheet.pdf",
+          "retrieved_at": "2026-12-11",
+          "excerpt": "GPU Memory 24GB HBM2"
+        }
+      ]
+    },
+    "memory_type": {
+      "value": "HBM2",
+      "method": "vendor_spec",
+      "status": "provisional",
+      "sources": [
+        {
+          "url": "https://www.nvidia.com/content/dam/en-zz/Solutions/data-center/products/a30-gpu/pdf/a30-datasheet.pdf",
+          "retrieved_at": "2026-12-11",
+          "excerpt": "GPU Memory 24GB HBM2"
+        }
+      ]
+    },
+    "memory_bandwidth_gbs": {
+      "value": 933,
+      "unit": "GB/s",
+      "method": "vendor_spec",
+      "status": "provisional",
+      "sources": [
+        {
+          "url": "https://www.nvidia.com/content/dam/en-zz/Solutions/data-center/products/a30-gpu/pdf/a30-datasheet.pdf",
+          "retrieved_at": "2026-12-11",
+          "excerpt": "GPU Memory Bandwidth 933GB/s"
+        }
+      ]
+    }
+  }
+}

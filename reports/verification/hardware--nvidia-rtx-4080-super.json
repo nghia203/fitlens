@@ -1,0 +1,49 @@
+{
+  "record": "data/hardware/nvidia-rtx-4080-super.json",
+  "verifier": "data-verifier",
+  "date": "2026-12-11",
+  "verdict": "agree",
+  "fields": {
+    "memory_gb": {
+      "file_value": 16,
+      "file_unit": "GB",
+      "extracted": 16,
+      "match": true,
+      "source_url": "https://www.nvidia.com/en-us/geforce/graphics-cards/compare/",
+      "found_text": "Cột 'GeForce RTX 4080 SUPER', dòng 'Standard Memory Config': 16 GB GDDR6X",
+      "method": "vendor_spec"
+    },
+    "memory_type": {
+      "file_value": "GDDR6X",
+      "file_unit": null,
+      "extracted": "GDDR6X",
+      "match": true,
+      "source_url": "https://www.nvidia.com/en-us/geforce/graphics-cards/compare/",
+      "found_text": "Cột 'GeForce RTX 4080 SUPER', dòng 'Standard Memory Config': 16 GB GDDR6X",
+      "method": "vendor_spec"
+    },
+    "memory_bus_bits": {
+      "file_value": 256,
+      "file_unit": "bit",
+      "extracted": 256,
+      "match": true,
+      "source_url": "https://www.nvidia.com/en-us/geforce/graphics-cards/compare/",
+      "found_text": "Cột 'GeForce RTX 4080 SUPER', dòng 'Memory Interface Width': 256-bit",
+      "method": "vendor_spec"
+    },
+    "tdp_w": {
+      "file_value": 320,
+      "file_unit": "W",
+      "extracted": 320,
+      "match": true,
+      "source_url": "https://www.nvidia.com/en-us/geforce/graphics-cards/compare/",
+      "found_text": "Cột 'GeForce RTX 4080 SUPER', dòng 'Total Graphics Power (W)': 320",
+      "method": "vendor_spec"
+    }
+  },
+  "issues": [
+    "Trường candidate (value null) không kiểm: memory_bandwidth_gbs.",
+    "Không nguồn nào thuộc blocked_sources (techpowerup.com, corsproxy.io); nguồn là tài liệu NVIDIA, tải bằng curl rồi tự trích.",
+    "Trang so sánh GeForce nhiều cột: đã tách bảng HTML theo ô và lấy đúng cột theo header."
+  ]
+}

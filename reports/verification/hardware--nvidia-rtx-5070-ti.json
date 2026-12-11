@@ -1,0 +1,58 @@
+{
+  "record": "data/hardware/nvidia-rtx-5070-ti.json",
+  "verifier": "data-verifier",
+  "date": "2026-12-11",
+  "verdict": "agree",
+  "fields": {
+    "memory_gb": {
+      "file_value": 16,
+      "file_unit": "GB",
+      "extracted": 16,
+      "match": true,
+      "source_url": "https://www.nvidia.com/en-us/geforce/graphics-cards/50-series/rtx-5070-family/",
+      "found_text": "Header cột: GeForce RTX 5070 Ti | GeForce RTX 5070. Standard Memory Config | 16 GB GDDR7 | 12 GB GDDR7",
+      "method": "vendor_spec"
+    },
+    "memory_type": {
+      "file_value": "GDDR7",
+      "file_unit": null,
+      "extracted": "GDDR7",
+      "match": true,
+      "source_url": "https://www.nvidia.com/en-us/geforce/graphics-cards/50-series/rtx-5070-family/",
+      "found_text": "Standard Memory Config | 16 GB GDDR7 (cột 5070 Ti)",
+      "method": "vendor_spec"
+    },
+    "memory_bus_bits": {
+      "file_value": 256,
+      "file_unit": "bit",
+      "extracted": 256,
+      "match": true,
+      "source_url": "https://www.nvidia.com/en-us/geforce/graphics-cards/50-series/rtx-5070-family/",
+      "found_text": "Memory Interface Width | 256-bit | 192-bit (cột 1 = 5070 Ti)",
+      "method": "vendor_spec"
+    },
+    "memory_bandwidth_gbs": {
+      "file_value": 896,
+      "file_unit": "GB/s",
+      "extracted": 896,
+      "match": true,
+      "source_url": "https://images.nvidia.com/aem-dam/Solutions/geforce/blackwell/nvidia-rtx-blackwell-gpu-architecture.pdf",
+      "found_text": "Table 5 (cột RTX 3070 Ti | RTX 4070 Ti | RTX 5070 Ti): Memory Bandwidth 608 GB/sec 504 GB/sec 896 GB/sec; Memory Clock 28 Gbps",
+      "method": "vendor_spec"
+    },
+    "tdp_w": {
+      "file_value": 300,
+      "file_unit": "W",
+      "extracted": 300,
+      "match": true,
+      "source_url": "https://www.nvidia.com/en-us/geforce/graphics-cards/50-series/rtx-5070-family/",
+      "found_text": "Total Graphics Power (W) | 300 | 250 (cột 1 = 5070 Ti); whitepaper Table 5 TGP 300 W",
+      "method": "vendor_spec"
+    }
+  },
+  "issues": [
+    "Không nguồn nào thuộc blocked_sources (techpowerup.com, corsproxy.io); nguồn là trang/whitepaper của hãng, tải bằng curl rồi tự trích.",
+    "Trang chung 5070 Ti/5070: cột 1 là 5070 Ti theo header, đã kiểm đúng cột.",
+    "Whitepaper Table 5 cột thứ ba là RTX 5070 Ti; 256-bit x 28 Gbps / 8 = 896 GB/s, nhất quán."
+  ]
+}

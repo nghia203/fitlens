@@ -1,0 +1,49 @@
+{
+  "id": "nvidia-gb10",
+  "vendor": "nvidia",
+  "name": "NVIDIA GB10 (DGX Spark)",
+  "kind": "apu",
+  "status": "provisional",
+  "fields": {
+    "memory_gb": {
+      "value": 128,
+      "unit": "GB",
+      "method": "vendor_spec",
+      "status": "provisional",
+      "sources": [
+        {
+          "url": "https://dam-cdn.nvd.orangelogic.com/AssetLink/es6d60li4v5hybk461p65is6os33c48h.pdf",
+          "retrieved_at": "2026-12-11",
+          "excerpt": "128 GB"
+        }
+      ]
+    },
+    "memory_bus_bits": {
+      "value": 256,
+      "unit": "bit",
+      "method": "vendor_spec",
+      "status": "provisional",
+      "sources": [
+        {
+          "url": "https://dam-cdn.nvd.orangelogic.com/AssetLink/es6d60li4v5hybk461p65is6os33c48h.pdf",
+          "retrieved_at": "2026-12-11",
+          "excerpt": "Memory Interface 256-bit"
+        }
+      ]
+    },
+    "memory_bandwidth_gbs": {
+      "value": 273,
+      "unit": "GB/s",
+      "method": "vendor_spec",
+      "status": "provisional",
+      "sources": [
+        {
+          "url": "https://dam-cdn.nvd.orangelogic.com/AssetLink/es6d60li4v5hybk461p65is6os33c48h.pdf",
+          "retrieved_at": "2026-12-11",
+          "excerpt": "Memory Bandwidth Up to 273 GB/s"
+        }
+      ],
+      "note": "Hãng ghi 'Up to'."
+    }
+  }
+}

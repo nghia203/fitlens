@@ -1,0 +1,49 @@
+{
+  "record": "data/hardware/nvidia-rtx-4060.json",
+  "verifier": "data-verifier",
+  "date": "2026-12-11",
+  "verdict": "agree",
+  "fields": {
+    "memory_gb": {
+      "file_value": 8,
+      "file_unit": "GB",
+      "extracted": 8,
+      "match": true,
+      "source_url": "https://www.nvidia.com/en-us/geforce/graphics-cards/compare/",
+      "found_text": "Cột 'GeForce RTX 4060', dòng 'Standard Memory Config': 8 GB GDDR6",
+      "method": "vendor_spec"
+    },
+    "memory_type": {
+      "file_value": "GDDR6",
+      "file_unit": null,
+      "extracted": "GDDR6",
+      "match": true,
+      "source_url": "https://www.nvidia.com/en-us/geforce/graphics-cards/compare/",
+      "found_text": "Cột 'GeForce RTX 4060', dòng 'Standard Memory Config': 8 GB GDDR6",
+      "method": "vendor_spec"
+    },
+    "memory_bus_bits": {
+      "file_value": 128,
+      "file_unit": "bit",
+      "extracted": 128,
+      "match": true,
+      "source_url": "https://www.nvidia.com/en-us/geforce/graphics-cards/compare/",
+      "found_text": "Cột 'GeForce RTX 4060', dòng 'Memory Interface Width': 128-bit",
+      "method": "vendor_spec"
+    },
+    "tdp_w": {
+      "file_value": 115,
+      "file_unit": "W",
+      "extracted": 115,
+      "match": true,
+      "source_url": "https://www.nvidia.com/en-us/geforce/graphics-cards/compare/",
+      "found_text": "Cột 'GeForce RTX 4060', dòng 'Total Graphics Power (W)': 115",
+      "method": "vendor_spec"
+    }
+  },
+  "issues": [
+    "Trường candidate (value null) không kiểm: memory_bandwidth_gbs.",
+    "Không nguồn nào thuộc blocked_sources (techpowerup.com, corsproxy.io); nguồn là tài liệu NVIDIA, tải bằng curl rồi tự trích.",
+    "Trang so sánh GeForce nhiều cột: đã tách bảng HTML theo ô và lấy đúng cột theo header."
+  ]
+}

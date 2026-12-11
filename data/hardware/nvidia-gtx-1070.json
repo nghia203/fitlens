@@ -1,0 +1,50 @@
+{
+  "id": "nvidia-gtx-1070",
+  "vendor": "nvidia",
+  "name": "NVIDIA GeForce GTX 1070",
+  "kind": "discrete_gpu",
+  "status": "provisional",
+  "fields": {
+    "memory_gb": {
+      "value": 8,
+      "unit": "GB",
+      "method": "vendor_spec",
+      "status": "provisional",
+      "sources": [
+        {
+          "url": "https://images.nvidia.com/aem-dam/Solutions/design-visualization/technologies/turing-architecture/NVIDIA-Turing-Architecture-Whitepaper.pdf",
+          "retrieved_at": "2026-12-11",
+          "excerpt": "Frame Buffer Memory Size and Type 8192 MB GDDR5 8192 MB GDDR6"
+        }
+      ],
+      "note": "Cột GTX 1070 trong whitepaper Turing."
+    },
+    "memory_type": {
+      "value": "GDDR5",
+      "method": "vendor_spec",
+      "status": "provisional",
+      "sources": [
+        {
+          "url": "https://images.nvidia.com/aem-dam/Solutions/design-visualization/technologies/turing-architecture/NVIDIA-Turing-Architecture-Whitepaper.pdf",
+          "retrieved_at": "2026-12-11",
+          "excerpt": "Frame Buffer Memory Size and Type 8192 MB GDDR5 8192 MB GDDR6"
+        }
+      ],
+      "note": "Cột GTX 1070 trong whitepaper Turing."
+    },
+    "memory_bandwidth_gbs": {
+      "value": 256,
+      "unit": "GB/s",
+      "method": "vendor_spec",
+      "status": "provisional",
+      "sources": [
+        {
+          "url": "https://images.nvidia.com/aem-dam/Solutions/design-visualization/technologies/turing-architecture/NVIDIA-Turing-Architecture-Whitepaper.pdf",
+          "retrieved_at": "2026-12-11",
+          "excerpt": "Memory Bandwidth (GB/sec) 256 448"
+        }
+      ],
+      "note": "Cột GTX 1070 trong whitepaper Turing."
+    }
+  }
+}

@@ -1,0 +1,38 @@
+{
+  "record": "data/hardware/nvidia-a30.json",
+  "verifier": "data-verifier",
+  "date": "2026-12-11",
+  "verdict": "agree",
+  "fields": {
+    "memory_gb": {
+      "file_value": 24,
+      "file_unit": "GB",
+      "extracted": 24,
+      "match": true,
+      "source_url": "https://www.nvidia.com/content/dam/en-zz/Solutions/data-center/products/a30-gpu/pdf/a30-datasheet.pdf",
+      "found_text": "GPU Memory 24GB HBM2",
+      "method": "vendor_spec"
+    },
+    "memory_type": {
+      "file_value": "HBM2",
+      "file_unit": null,
+      "extracted": "HBM2",
+      "match": true,
+      "source_url": "https://www.nvidia.com/content/dam/en-zz/Solutions/data-center/products/a30-gpu/pdf/a30-datasheet.pdf",
+      "found_text": "GPU Memory 24GB HBM2",
+      "method": "vendor_spec"
+    },
+    "memory_bandwidth_gbs": {
+      "file_value": 933,
+      "file_unit": "GB/s",
+      "extracted": 933,
+      "match": true,
+      "source_url": "https://www.nvidia.com/content/dam/en-zz/Solutions/data-center/products/a30-gpu/pdf/a30-datasheet.pdf",
+      "found_text": "GPU Memory Bandwidth 933GB/s",
+      "method": "vendor_spec"
+    }
+  },
+  "issues": [
+    "Không nguồn nào thuộc blocked_sources (techpowerup.com, corsproxy.io); nguồn là tài liệu NVIDIA, tải bằng curl rồi tự trích."
+  ]
+}

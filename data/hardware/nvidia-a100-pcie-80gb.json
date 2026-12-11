@@ -1,0 +1,36 @@
+{
+  "id": "nvidia-a100-pcie-80gb",
+  "vendor": "nvidia",
+  "name": "NVIDIA A100 PCIe 80GB",
+  "kind": "datacenter_gpu",
+  "status": "provisional",
+  "fields": {
+    "memory_gb": {
+      "value": 80,
+      "unit": "GB",
+      "method": "vendor_spec",
+      "status": "provisional",
+      "sources": [
+        {
+          "url": "https://www.nvidia.com/content/dam/en-zz/Solutions/Data-Center/a100/pdf/nvidia-a100-datasheet-us-nvidia-1758950-r4-web.pdf",
+          "retrieved_at": "2026-12-11",
+          "excerpt": "GPU Memory 40GB 80GB 40GB 80GB"
+        }
+      ],
+      "note": "Datasheet A100, cột PCIe 80GB (thứ tự: PCIe 40, PCIe 80, SXM 40, SXM 80)."
+    },
+    "memory_bandwidth_gbs": {
+      "value": 1935,
+      "unit": "GB/s",
+      "method": "vendor_spec",
+      "status": "provisional",
+      "sources": [
+        {
+          "url": "https://www.nvidia.com/content/dam/en-zz/Solutions/Data-Center/a100/pdf/nvidia-a100-datasheet-us-nvidia-1758950-r4-web.pdf",
+          "retrieved_at": "2026-12-11",
+          "excerpt": "GPU Memory 1,555GB/s 1,935GB/s 1,555GB/s 2,039GB/s"
+        }
+      ]
+    }
+  }
+}

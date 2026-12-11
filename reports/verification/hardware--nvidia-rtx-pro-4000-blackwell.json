@@ -1,0 +1,38 @@
+{
+  "record": "data/hardware/nvidia-rtx-pro-4000-blackwell.json",
+  "verifier": "data-verifier",
+  "date": "2026-12-11",
+  "verdict": "agree",
+  "fields": {
+    "memory_gb": {
+      "file_value": 24,
+      "file_unit": "GB",
+      "extracted": 24,
+      "match": true,
+      "source_url": "https://www.nvidia.com/content/dam/en-zz/Solutions/products/workstations/professional-desktop-gpus/rtx-pro-4000/workstation-datasheet-rtx-pro-4000-nvidia-us-web.pdf",
+      "found_text": "GPU Memory 24 GB GDDR7 with ECC",
+      "method": "vendor_spec"
+    },
+    "memory_type": {
+      "file_value": "GDDR7",
+      "file_unit": null,
+      "extracted": "GDDR7",
+      "match": true,
+      "source_url": "https://www.nvidia.com/content/dam/en-zz/Solutions/products/workstations/professional-desktop-gpus/rtx-pro-4000/workstation-datasheet-rtx-pro-4000-nvidia-us-web.pdf",
+      "found_text": "GPU Memory 24 GB GDDR7 with ECC",
+      "method": "vendor_spec"
+    },
+    "memory_bandwidth_gbs": {
+      "file_value": 672,
+      "file_unit": "GB/s",
+      "extracted": 672,
+      "match": true,
+      "source_url": "https://www.nvidia.com/content/dam/en-zz/Solutions/products/workstations/professional-desktop-gpus/rtx-pro-4000/workstation-datasheet-rtx-pro-4000-nvidia-us-web.pdf",
+      "found_text": "Memory andwidth 672 GB/s (lỗi chính tả trong PDF); '> 672 GB/s of memory bandwidth'",
+      "method": "vendor_spec"
+    }
+  },
+  "issues": [
+    "Không nguồn nào thuộc blocked_sources (techpowerup.com, corsproxy.io); nguồn là tài liệu NVIDIA, tải bằng curl rồi tự trích."
+  ]
+}

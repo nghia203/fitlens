@@ -1,0 +1,60 @@
+{
+  "id": "nvidia-rtx-5880-ada",
+  "vendor": "nvidia",
+  "name": "NVIDIA RTX 5880 Ada Generation",
+  "kind": "discrete_gpu",
+  "status": "provisional",
+  "fields": {
+    "memory_gb": {
+      "value": 48,
+      "unit": "GB",
+      "method": "vendor_spec",
+      "status": "provisional",
+      "sources": [
+        {
+          "url": "https://www.nvidia.com/en-us/design-visualization/rtx-5880/",
+          "retrieved_at": "2026-12-11",
+          "excerpt": "GPU Memory 48GB GDDR6 with error-correcting code (ECC)"
+        }
+      ]
+    },
+    "memory_type": {
+      "value": "GDDR6",
+      "method": "vendor_spec",
+      "status": "provisional",
+      "sources": [
+        {
+          "url": "https://www.nvidia.com/en-us/design-visualization/rtx-5880/",
+          "retrieved_at": "2026-12-11",
+          "excerpt": "GPU Memory 48GB GDDR6 with error-correcting code (ECC)"
+        }
+      ]
+    },
+    "tdp_w": {
+      "value": 285,
+      "unit": "W",
+      "method": "vendor_spec",
+      "status": "provisional",
+      "sources": [
+        {
+          "url": "https://www.nvidia.com/en-us/design-visualization/rtx-5880/",
+          "retrieved_at": "2026-12-11",
+          "excerpt": "Max Power Consumption 285 W"
+        }
+      ]
+    },
+    "memory_bandwidth_gbs": {
+      "value": null,
+      "unit": "GB/s",
+      "method": "vendor_spec",
+      "status": "candidate",
+      "sources": [
+        {
+          "url": "https://www.nvidia.com/en-us/design-visualization/rtx-5880/",
+          "retrieved_at": "2026-12-11"
+        }
+      ],
+      "note": "Chưa lấy được số băng thông từ tài liệu NVIDIA (nguồn ghi kèm là trang đã xem, không có số này); cần datasheet hoặc nguồn bên thứ ba."
+    }
+  }
+}

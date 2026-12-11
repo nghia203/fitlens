@@ -1,0 +1,65 @@
+{
+  "record": "data/hardware/nvidia-a10.json",
+  "verifier": "data-verifier",
+  "date": "2026-12-11",
+  "verdict": "agree",
+  "fields": {
+    "memory_gb": {
+      "file_value": 24,
+      "file_unit": "GB",
+      "extracted": 24,
+      "match": true,
+      "source_url": "https://www.nvidia.com/en-us/data-center/products/a10-gpu/",
+      "found_text": "GPU memory | 24GB GDDR6",
+      "method": "vendor_spec"
+    },
+    "memory_type": {
+      "file_value": "GDDR6",
+      "file_unit": null,
+      "extracted": "GDDR6",
+      "match": true,
+      "source_url": "https://www.nvidia.com/en-us/data-center/products/a10-gpu/",
+      "found_text": "GPU memory | 24GB GDDR6",
+      "method": "vendor_spec"
+    },
+    "memory_bandwidth_gbs": {
+      "file_value": 600,
+      "file_unit": "GB/s",
+      "extracted": 600,
+      "match": true,
+      "source_url": "https://www.nvidia.com/en-us/data-center/products/a10-gpu/",
+      "found_text": "GPU memory bandwidth | 600GB/s",
+      "method": "vendor_spec"
+    },
+    "fp16_tflops_dense": {
+      "file_value": 125,
+      "file_unit": "TFLOPS",
+      "extracted": 125,
+      "match": true,
+      "source_url": "https://www.nvidia.com/en-us/data-center/products/a10-gpu/",
+      "found_text": "FP16 Tensor Core | 125 teraFLOPS | 250 teraFLOPS* ... *With Sparsity",
+      "method": "vendor_spec"
+    },
+    "fp16_tflops_sparse": {
+      "file_value": 250,
+      "file_unit": "TFLOPS",
+      "extracted": 250,
+      "match": true,
+      "source_url": "https://www.nvidia.com/en-us/data-center/products/a10-gpu/",
+      "found_text": "FP16 Tensor Core | 125 teraFLOPS | 250 teraFLOPS*",
+      "method": "vendor_spec"
+    },
+    "tdp_w": {
+      "file_value": 150,
+      "file_unit": "W",
+      "extracted": 150,
+      "match": true,
+      "source_url": "https://www.nvidia.com/en-us/data-center/products/a10-gpu/",
+      "found_text": "Max thermal design power (TDP) | 150W",
+      "method": "vendor_spec"
+    }
+  },
+  "issues": [
+    "Không nguồn nào thuộc blocked_sources (techpowerup.com, corsproxy.io); nguồn là trang/whitepaper của hãng, tải bằng curl rồi tự trích."
+  ]
+}

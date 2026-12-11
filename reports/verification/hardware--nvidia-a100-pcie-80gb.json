@@ -1,0 +1,30 @@
+{
+  "record": "data/hardware/nvidia-a100-pcie-80gb.json",
+  "verifier": "data-verifier",
+  "date": "2026-12-11",
+  "verdict": "agree",
+  "fields": {
+    "memory_gb": {
+      "file_value": 80,
+      "file_unit": "GB",
+      "extracted": 80,
+      "match": true,
+      "source_url": "https://www.nvidia.com/content/dam/en-zz/Solutions/Data-Center/a100/pdf/nvidia-a100-datasheet-us-nvidia-1758950-r4-web.pdf",
+      "found_text": "Datasheet A100, bảng 4 cột 'A100 40GB PCIe | A100 80GB PCIe | A100 40GB SXM | A100 80GB SXM': GPU Memory 40GB 80GB 40GB 80GB; GPU Memory Bandwidth 1,555GB/s 1,935GB/s 1,555GB/s 2,039GB/s",
+      "method": "vendor_spec"
+    },
+    "memory_bandwidth_gbs": {
+      "file_value": 1935,
+      "file_unit": "GB/s",
+      "extracted": 1935,
+      "match": true,
+      "source_url": "https://www.nvidia.com/content/dam/en-zz/Solutions/Data-Center/a100/pdf/nvidia-a100-datasheet-us-nvidia-1758950-r4-web.pdf",
+      "found_text": "Datasheet A100, bảng 4 cột 'A100 40GB PCIe | A100 80GB PCIe | A100 40GB SXM | A100 80GB SXM': GPU Memory 40GB 80GB 40GB 80GB; GPU Memory Bandwidth 1,555GB/s 1,935GB/s 1,555GB/s 2,039GB/s",
+      "method": "vendor_spec"
+    }
+  },
+  "issues": [
+    "Không nguồn nào thuộc blocked_sources (techpowerup.com, corsproxy.io); nguồn là tài liệu NVIDIA, tải bằng curl rồi tự trích.",
+    "Datasheet A100 4 cột (40GB PCIe | 80GB PCIe | 40GB SXM | 80GB SXM): đã lấy đúng cột."
+  ]
+}

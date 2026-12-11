@@ -1,0 +1,78 @@
+{
+  "id": "nvidia-rtx-3080-ti",
+  "vendor": "nvidia",
+  "name": "NVIDIA GeForce RTX 3080 Ti",
+  "kind": "discrete_gpu",
+  "status": "provisional",
+  "fields": {
+    "memory_gb": {
+      "value": 12,
+      "unit": "GB",
+      "method": "vendor_spec",
+      "status": "provisional",
+      "sources": [
+        {
+          "url": "https://www.nvidia.com/en-us/geforce/graphics-cards/compare/",
+          "retrieved_at": "2026-12-11",
+          "excerpt": "Standard Memory Config 24 GB GDDR6X 24 GB GDDR6X 12 GB GDDR6X 12 GB GDDR6X / 10 GB GDDR6X 8 GB GDDR6X 8 GB GDDR6 8 GB GDDR6 / 8 GB GDDR6X 12 GB GDDR6 / 8 GB GDDR6 8 GB GDDR6 6 GB GDDR6"
+        }
+      ],
+      "note": "Bảng so sánh GeForce của NVIDIA, cột RTX 3080 Ti."
+    },
+    "memory_type": {
+      "value": "GDDR6X",
+      "method": "vendor_spec",
+      "status": "provisional",
+      "sources": [
+        {
+          "url": "https://www.nvidia.com/en-us/geforce/graphics-cards/compare/",
+          "retrieved_at": "2026-12-11",
+          "excerpt": "Standard Memory Config 24 GB GDDR6X 24 GB GDDR6X 12 GB GDDR6X 12 GB GDDR6X / 10 GB GDDR6X 8 GB GDDR6X 8 GB GDDR6 8 GB GDDR6 / 8 GB GDDR6X 12 GB GDDR6 / 8 GB GDDR6 8 GB GDDR6 6 GB GDDR6"
+        }
+      ],
+      "note": "Bảng so sánh GeForce của NVIDIA, cột RTX 3080 Ti."
+    },
+    "memory_bus_bits": {
+      "value": 384,
+      "unit": "bit",
+      "method": "vendor_spec",
+      "status": "provisional",
+      "sources": [
+        {
+          "url": "https://www.nvidia.com/en-us/geforce/graphics-cards/compare/",
+          "retrieved_at": "2026-12-11",
+          "excerpt": "Memory Interface Width 384-bit 384-bit 384-bit 384-bit / 320-bit 256-bit 256-bit 256-bit 192-bit / 128-bit 128-bit 96-bit"
+        }
+      ],
+      "note": "Bảng so sánh GeForce của NVIDIA, cột RTX 3080 Ti."
+    },
+    "memory_bandwidth_gbs": {
+      "value": 912,
+      "unit": "GB/s",
+      "method": "vendor_spec",
+      "status": "provisional",
+      "sources": [
+        {
+          "url": "https://images.nvidia.com/aem-dam/Solutions/geforce/ada/nvidia-ada-gpu-architecture.pdf",
+          "retrieved_at": "2026-12-11",
+          "excerpt": "Memory Bandwidth 496 GB/sec 912 GB/sec 716.8 GB/sec"
+        }
+      ],
+      "note": "Từ whitepaper kiến trúc của NVIDIA, cột RTX 3080 Ti."
+    },
+    "tdp_w": {
+      "value": 350,
+      "unit": "W",
+      "method": "vendor_spec",
+      "status": "provisional",
+      "sources": [
+        {
+          "url": "https://www.nvidia.com/en-us/geforce/graphics-cards/compare/",
+          "retrieved_at": "2026-12-11",
+          "excerpt": "Graphics Card Power (W) 450 350 350 350 / 320 290 220 200 170 130 70"
+        }
+      ],
+      "note": "Bảng so sánh GeForce của NVIDIA, cột RTX 3080 Ti. Công suất card (TGP) do NVIDIA công bố."
+    }
+  }
+}

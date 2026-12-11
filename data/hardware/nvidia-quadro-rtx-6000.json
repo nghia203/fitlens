@@ -1,0 +1,36 @@
+{
+  "id": "nvidia-quadro-rtx-6000",
+  "vendor": "nvidia",
+  "name": "NVIDIA Quadro RTX 6000",
+  "kind": "discrete_gpu",
+  "status": "provisional",
+  "fields": {
+    "memory_gb": {
+      "value": 24,
+      "unit": "GB",
+      "method": "vendor_spec",
+      "status": "provisional",
+      "sources": [
+        {
+          "url": "https://images.nvidia.com/aem-dam/Solutions/design-visualization/technologies/turing-architecture/NVIDIA-Turing-Architecture-Whitepaper.pdf",
+          "retrieved_at": "2026-12-11",
+          "excerpt": "ers Edition) Frame Buffer Memory Size and 11264 MB 11264 MB 24576 MB 24576 MB Type GDDR5X GDDR6 GDDR5X GDDR6 Memory Interface 35"
+        }
+      ],
+      "note": "24576 MB; cột Quadro RTX 6000 (thứ tự: GTX 1080 Ti, RTX 2080 Ti, P6000, RTX 6000)."
+    },
+    "memory_bandwidth_gbs": {
+      "value": 672,
+      "unit": "GB/s",
+      "method": "vendor_spec",
+      "status": "provisional",
+      "sources": [
+        {
+          "url": "https://images.nvidia.com/aem-dam/Solutions/design-visualization/technologies/turing-architecture/NVIDIA-Turing-Architecture-Whitepaper.pdf",
+          "retrieved_at": "2026-12-11",
+          "excerpt": "Memory Bandwidth (GB/sec) 484 616 432 672"
+        }
+      ]
+    }
+  }
+}

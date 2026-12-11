@@ -1,0 +1,39 @@
+{
+  "record": "data/hardware/nvidia-gtx-1080.json",
+  "verifier": "data-verifier",
+  "date": "2026-12-11",
+  "verdict": "agree",
+  "fields": {
+    "memory_gb": {
+      "file_value": 8,
+      "file_unit": "GB",
+      "extracted": 8,
+      "match": true,
+      "source_url": "https://images.nvidia.com/aem-dam/Solutions/design-visualization/technologies/turing-architecture/NVIDIA-Turing-Architecture-Whitepaper.pdf",
+      "found_text": "Turing whitepaper Table 4 (GTX 1080 | RTX 2080 | Quadro P5000 | Quadro RTX 5000): Frame Buffer 8192 MB GDDR5X | 8192 MB GDDR6 | 16384 GDDR5X | 16384 GDDR6; Memory Bandwidth (GB/sec) 320 448 288 448",
+      "method": "vendor_spec"
+    },
+    "memory_type": {
+      "file_value": "GDDR5X",
+      "file_unit": null,
+      "extracted": "GDDR5X",
+      "match": true,
+      "source_url": "https://images.nvidia.com/aem-dam/Solutions/design-visualization/technologies/turing-architecture/NVIDIA-Turing-Architecture-Whitepaper.pdf",
+      "found_text": "Turing whitepaper Table 4 (GTX 1080 | RTX 2080 | Quadro P5000 | Quadro RTX 5000): Frame Buffer 8192 MB GDDR5X | 8192 MB GDDR6 | 16384 GDDR5X | 16384 GDDR6; Memory Bandwidth (GB/sec) 320 448 288 448",
+      "method": "vendor_spec"
+    },
+    "memory_bandwidth_gbs": {
+      "file_value": 320,
+      "file_unit": "GB/s",
+      "extracted": 320,
+      "match": true,
+      "source_url": "https://images.nvidia.com/aem-dam/Solutions/design-visualization/technologies/turing-architecture/NVIDIA-Turing-Architecture-Whitepaper.pdf",
+      "found_text": "Turing whitepaper Table 4 (GTX 1080 | RTX 2080 | Quadro P5000 | Quadro RTX 5000): Frame Buffer 8192 MB GDDR5X | 8192 MB GDDR6 | 16384 GDDR5X | 16384 GDDR6; Memory Bandwidth (GB/sec) 320 448 288 448",
+      "method": "vendor_spec"
+    }
+  },
+  "issues": [
+    "Không nguồn nào thuộc blocked_sources (techpowerup.com, corsproxy.io); nguồn là tài liệu NVIDIA, tải bằng curl rồi tự trích.",
+    "Whitepaper Turing: bảng nhiều cột, đã đối chiếu thứ tự cột theo header bảng."
+  ]
+}

@@ -1,0 +1,78 @@
+{
+  "id": "nvidia-rtx-4070",
+  "vendor": "nvidia",
+  "name": "NVIDIA GeForce RTX 4070",
+  "kind": "discrete_gpu",
+  "status": "provisional",
+  "fields": {
+    "memory_gb": {
+      "value": 12,
+      "unit": "GB",
+      "method": "vendor_spec",
+      "status": "provisional",
+      "sources": [
+        {
+          "url": "https://www.nvidia.com/en-us/geforce/graphics-cards/40-series/rtx-4070-family/",
+          "retrieved_at": "2026-12-11",
+          "excerpt": "Standard Memory Config 16 GB GDDR6X 12 GB GDDR6X 12 GB GDDR6X 12 GB GDDR6 / 12 GB GDDR6X"
+        }
+      ],
+      "note": "Trang chung cho 4070 Ti SUPER, 4070 Ti, 4070 SUPER, 4070; cột cuối là 4070 (bản GDDR6 hoặc GDDR6X)."
+    },
+    "memory_type": {
+      "value": "GDDR6 / GDDR6X",
+      "method": "vendor_spec",
+      "status": "provisional",
+      "sources": [
+        {
+          "url": "https://www.nvidia.com/en-us/geforce/graphics-cards/40-series/rtx-4070-family/",
+          "retrieved_at": "2026-12-11",
+          "excerpt": "Standard Memory Config 16 GB GDDR6X 12 GB GDDR6X 12 GB GDDR6X 12 GB GDDR6 / 12 GB GDDR6X"
+        }
+      ],
+      "note": "Trang chung cho 4070 Ti SUPER, 4070 Ti, 4070 SUPER, 4070; cột cuối là 4070 (bản GDDR6 hoặc GDDR6X)."
+    },
+    "memory_bus_bits": {
+      "value": 192,
+      "unit": "bit",
+      "method": "vendor_spec",
+      "status": "provisional",
+      "sources": [
+        {
+          "url": "https://www.nvidia.com/en-us/geforce/graphics-cards/40-series/rtx-4070-family/",
+          "retrieved_at": "2026-12-11",
+          "excerpt": "Memory Interface Width 256-bit 192-bit 192-bit 192-bit"
+        }
+      ],
+      "note": "Trang chung cho 4070 Ti SUPER, 4070 Ti, 4070 SUPER, 4070; cột cuối là 4070 (bản GDDR6 hoặc GDDR6X)."
+    },
+    "memory_bandwidth_gbs": {
+      "value": 504,
+      "unit": "GB/s",
+      "method": "vendor_spec",
+      "status": "provisional",
+      "sources": [
+        {
+          "url": "https://images.nvidia.com/aem-dam/Solutions/geforce/blackwell/nvidia-rtx-blackwell-gpu-architecture.pdf",
+          "retrieved_at": "2026-12-11",
+          "excerpt": "Memory Bandwidth 448 GB/sec 504 GB/sec 672 GB/sec"
+        }
+      ],
+      "note": "Trang sản phẩm không ghi băng thông; lấy từ bảng so sánh trong whitepaper RTX Blackwell, cột RTX 4070. Con số này là của bản GDDR6X (21 Gbps); bản GDDR6 chưa có nguồn băng thông, có thể thấp hơn."
+    },
+    "tdp_w": {
+      "value": 200,
+      "unit": "W",
+      "method": "vendor_spec",
+      "status": "provisional",
+      "sources": [
+        {
+          "url": "https://www.nvidia.com/en-us/geforce/graphics-cards/40-series/rtx-4070-family/",
+          "retrieved_at": "2026-12-11",
+          "excerpt": "Total Graphics Power (W) 285 285 220 200"
+        }
+      ],
+      "note": "Total Graphics Power (TGP) do NVIDIA công bố. Trang chung cho 4070 Ti SUPER, 4070 Ti, 4070 SUPER, 4070; cột cuối là 4070 (bản GDDR6 hoặc GDDR6X)."
+    }
+  }
+}

@@ -1,0 +1,38 @@
+{
+  "record": "data/hardware/nvidia-rtx-a2000-6gb.json",
+  "verifier": "data-verifier",
+  "date": "2026-12-11",
+  "verdict": "agree",
+  "fields": {
+    "memory_gb": {
+      "file_value": 6,
+      "file_unit": "GB",
+      "extracted": 6,
+      "match": true,
+      "source_url": "https://www.nvidia.com/content/dam/en-zz/Solutions/design-visualization/rtx-a2000/nvidia-rtx-a2000-datasheet.pdf",
+      "found_text": "GPU memory 6 GB GDDR6",
+      "method": "vendor_spec"
+    },
+    "memory_type": {
+      "file_value": "GDDR6",
+      "file_unit": null,
+      "extracted": "GDDR6",
+      "match": true,
+      "source_url": "https://www.nvidia.com/content/dam/en-zz/Solutions/design-visualization/rtx-a2000/nvidia-rtx-a2000-datasheet.pdf",
+      "found_text": "GPU memory 6 GB GDDR6",
+      "method": "vendor_spec"
+    },
+    "memory_bandwidth_gbs": {
+      "file_value": 288,
+      "file_unit": "GB/s",
+      "extracted": 288,
+      "match": true,
+      "source_url": "https://www.nvidia.com/content/dam/en-zz/Solutions/design-visualization/rtx-a2000/nvidia-rtx-a2000-datasheet.pdf",
+      "found_text": "Memory bandwidth 288 GB/s",
+      "method": "vendor_spec"
+    }
+  },
+  "issues": [
+    "Không nguồn nào thuộc blocked_sources (techpowerup.com, corsproxy.io); nguồn là tài liệu NVIDIA, tải bằng curl rồi tự trích."
+  ]
+}

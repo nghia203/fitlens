@@ -1,0 +1,87 @@
+{
+  "id": "nvidia-l40s",
+  "vendor": "nvidia",
+  "name": "NVIDIA L40S",
+  "kind": "datacenter_gpu",
+  "status": "provisional",
+  "fields": {
+    "memory_gb": {
+      "value": 48,
+      "unit": "GB",
+      "method": "vendor_spec",
+      "status": "provisional",
+      "sources": [
+        {
+          "url": "https://www.nvidia.com/en-us/data-center/l40s/",
+          "retrieved_at": "2026-12-11",
+          "excerpt": "GPU Memory 48GB GDDR6 with ECC"
+        }
+      ]
+    },
+    "memory_type": {
+      "value": "GDDR6",
+      "method": "vendor_spec",
+      "status": "provisional",
+      "sources": [
+        {
+          "url": "https://www.nvidia.com/en-us/data-center/l40s/",
+          "retrieved_at": "2026-12-11",
+          "excerpt": "GPU Memory 48GB GDDR6 with ECC"
+        }
+      ]
+    },
+    "memory_bandwidth_gbs": {
+      "value": 864,
+      "unit": "GB/s",
+      "method": "vendor_spec",
+      "status": "provisional",
+      "sources": [
+        {
+          "url": "https://www.nvidia.com/en-us/data-center/l40s/",
+          "retrieved_at": "2026-12-11",
+          "excerpt": "Memory Bandwidth 864GB/s"
+        }
+      ]
+    },
+    "fp16_tflops_dense": {
+      "value": 362.05,
+      "unit": "TFLOPS",
+      "method": "vendor_spec",
+      "status": "provisional",
+      "sources": [
+        {
+          "url": "https://www.nvidia.com/en-us/data-center/l40s/",
+          "retrieved_at": "2026-12-11",
+          "excerpt": "FP16 Tensor Core 362.05 I 733*"
+        }
+      ]
+    },
+    "fp16_tflops_sparse": {
+      "value": 733,
+      "unit": "TFLOPS",
+      "method": "vendor_spec",
+      "status": "provisional",
+      "sources": [
+        {
+          "url": "https://www.nvidia.com/en-us/data-center/l40s/",
+          "retrieved_at": "2026-12-11",
+          "excerpt": "FP16 Tensor Core 362.05 I 733*"
+        }
+      ],
+      "note": "Số CÓ sparsity theo hãng."
+    },
+    "tdp_w": {
+      "value": 350,
+      "unit": "W",
+      "method": "vendor_spec",
+      "status": "provisional",
+      "sources": [
+        {
+          "url": "https://www.nvidia.com/en-us/data-center/l40s/",
+          "retrieved_at": "2026-12-11",
+          "excerpt": "Max Power Consumption 350W"
+        }
+      ]
+    }
+  }
+}

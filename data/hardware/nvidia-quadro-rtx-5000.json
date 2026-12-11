@@ -1,0 +1,36 @@
+{
+  "id": "nvidia-quadro-rtx-5000",
+  "vendor": "nvidia",
+  "name": "NVIDIA Quadro RTX 5000",
+  "kind": "discrete_gpu",
+  "status": "provisional",
+  "fields": {
+    "memory_gb": {
+      "value": 16,
+      "unit": "GB",
+      "method": "vendor_spec",
+      "status": "provisional",
+      "sources": [
+        {
+          "url": "https://images.nvidia.com/aem-dam/Solutions/design-visualization/technologies/turing-architecture/NVIDIA-Turing-Architecture-Whitepaper.pdf",
+          "retrieved_at": "2026-12-11",
+          "excerpt": "8192 MB 8192 MB 16384 16384 GDDR6 Type GDDR5X"
+        }
+      ],
+      "note": "16384 MB; cột RTX 5000 (thứ tự: GTX 1080, RTX 2080, P5000, RTX 5000)."
+    },
+    "memory_bandwidth_gbs": {
+      "value": 448,
+      "unit": "GB/s",
+      "method": "vendor_spec",
+      "status": "provisional",
+      "sources": [
+        {
+          "url": "https://images.nvidia.com/aem-dam/Solutions/design-visualization/technologies/turing-architecture/NVIDIA-Turing-Architecture-Whitepaper.pdf",
+          "retrieved_at": "2026-12-11",
+          "excerpt": "Memory Bandwidth (GB/sec) 320 448 288 448"
+        }
+      ]
+    }
+  }
+}

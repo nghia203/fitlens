@@ -1,0 +1,49 @@
+{
+  "record": "data/hardware/nvidia-l4.json",
+  "verifier": "data-verifier",
+  "date": "2026-12-11",
+  "verdict": "agree",
+  "fields": {
+    "memory_gb": {
+      "file_value": 24,
+      "file_unit": "GB",
+      "extracted": 24,
+      "match": true,
+      "source_url": "https://www.nvidia.com/en-us/data-center/l4/",
+      "found_text": "GPU memory | 24GB",
+      "method": "vendor_spec"
+    },
+    "memory_bandwidth_gbs": {
+      "file_value": 300,
+      "file_unit": "GB/s",
+      "extracted": 300,
+      "match": true,
+      "source_url": "https://www.nvidia.com/en-us/data-center/l4/",
+      "found_text": "GPU memory bandwidth | 300GB/s",
+      "method": "vendor_spec"
+    },
+    "fp16_tflops_sparse": {
+      "file_value": 242,
+      "file_unit": "TFLOPS",
+      "extracted": 242,
+      "match": true,
+      "source_url": "https://www.nvidia.com/en-us/data-center/l4/",
+      "found_text": "FP16 Tensor Core | 242 teraFLOPS* ... * Shown with sparsity. Specifications are one-half lower without sparsity.",
+      "method": "vendor_spec"
+    },
+    "tdp_w": {
+      "file_value": 72,
+      "file_unit": "W",
+      "extracted": 72,
+      "match": true,
+      "source_url": "https://www.nvidia.com/en-us/data-center/l4/",
+      "found_text": "Max thermal design power (TDP) | 72W",
+      "method": "vendor_spec"
+    }
+  },
+  "issues": [
+    "Không nguồn nào thuộc blocked_sources (techpowerup.com, corsproxy.io); nguồn là trang/whitepaper của hãng, tải bằng curl rồi tự trích.",
+    "242 là số CÓ sparsity, ghi đúng trường fp16_tflops_sparse; hồ sơ không suy ra dense (đúng, vì sẽ là giá trị suy diễn).",
+    "Trang không ghi loại bộ nhớ; hồ sơ không có memory_type (hợp lý)."
+  ]
+}

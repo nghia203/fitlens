@@ -1,0 +1,29 @@
+{
+  "record": "data/hardware/nvidia-h100-nvl.json",
+  "verifier": "data-verifier",
+  "date": "2026-12-11",
+  "verdict": "agree",
+  "fields": {
+    "memory_gb": {
+      "file_value": 94,
+      "file_unit": "GB",
+      "extracted": 94,
+      "match": true,
+      "source_url": "https://www.nvidia.com/content/dam/en-zz/Solutions/Data-Center/h100/PB-11773-001_v01.pdf",
+      "found_text": "Table: Memory size 94 GB",
+      "method": "vendor_spec"
+    },
+    "memory_bandwidth_gbs": {
+      "file_value": 3938,
+      "file_unit": "GB/s",
+      "extracted": 3938,
+      "match": true,
+      "source_url": "https://www.nvidia.com/content/dam/en-zz/Solutions/Data-Center/h100/PB-11773-001_v01.pdf",
+      "found_text": "Peak memory bandwidth 3,938 GB/s",
+      "method": "vendor_spec"
+    }
+  },
+  "issues": [
+    "Không nguồn nào thuộc blocked_sources (techpowerup.com, corsproxy.io); nguồn là tài liệu NVIDIA, tải bằng curl rồi tự trích."
+  ]
+}

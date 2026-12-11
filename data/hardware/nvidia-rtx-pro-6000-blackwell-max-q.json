@@ -1,0 +1,60 @@
+{
+  "id": "nvidia-rtx-pro-6000-blackwell-max-q",
+  "vendor": "nvidia",
+  "name": "NVIDIA RTX PRO 6000 Blackwell Max-Q Workstation Edition",
+  "kind": "discrete_gpu",
+  "status": "provisional",
+  "fields": {
+    "memory_gb": {
+      "value": 96,
+      "unit": "GB",
+      "method": "vendor_spec",
+      "status": "provisional",
+      "sources": [
+        {
+          "url": "https://www.nvidia.com/en-us/products/workstations/professional-desktop-gpus/rtx-pro-6000-family/",
+          "retrieved_at": "2026-12-11",
+          "excerpt": "GPU Memory 96 GB GDDR7 with error-correcting code (ECC) 96 GB GDDR7 with error-correcting code (ECC) 96 GB GDDR7 with error-correcting code (ECC)"
+        }
+      ]
+    },
+    "memory_type": {
+      "value": "GDDR7",
+      "method": "vendor_spec",
+      "status": "provisional",
+      "sources": [
+        {
+          "url": "https://www.nvidia.com/en-us/products/workstations/professional-desktop-gpus/rtx-pro-6000-family/",
+          "retrieved_at": "2026-12-11",
+          "excerpt": "GPU Memory 96 GB GDDR7 with error-correcting code (ECC) 96 GB GDDR7 with error-correcting code (ECC) 96 GB GDDR7 with error-correcting code (ECC)"
+        }
+      ]
+    },
+    "tdp_w": {
+      "value": 300,
+      "unit": "W",
+      "method": "vendor_spec",
+      "status": "provisional",
+      "sources": [
+        {
+          "url": "https://www.nvidia.com/en-us/products/workstations/professional-desktop-gpus/rtx-pro-6000-family/",
+          "retrieved_at": "2026-12-11",
+          "excerpt": "Power Consumption 400-600 W 600 W 300 W"
+        }
+      ]
+    },
+    "memory_bandwidth_gbs": {
+      "value": null,
+      "unit": "GB/s",
+      "method": "vendor_spec",
+      "status": "candidate",
+      "sources": [
+        {
+          "url": "https://www.nvidia.com/en-us/products/workstations/professional-desktop-gpus/rtx-pro-6000-family/",
+          "retrieved_at": "2026-12-11"
+        }
+      ],
+      "note": "Chưa lấy được số băng thông từ tài liệu NVIDIA (nguồn ghi kèm là trang đã xem, không có số này); cần datasheet hoặc nguồn bên thứ ba."
+    }
+  }
+}

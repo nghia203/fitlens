@@ -1,0 +1,31 @@
+{
+  "record": "data/hardware/nvidia-quadro-rtx-6000.json",
+  "verifier": "data-verifier",
+  "date": "2026-12-11",
+  "verdict": "agree",
+  "fields": {
+    "memory_gb": {
+      "file_value": 24,
+      "file_unit": "GB",
+      "extracted": 24,
+      "match": true,
+      "source_url": "https://images.nvidia.com/aem-dam/Solutions/design-visualization/technologies/turing-architecture/NVIDIA-Turing-Architecture-Whitepaper.pdf",
+      "found_text": "Turing whitepaper Table 1 (GTX 1080Ti | RTX 2080 Ti | Quadro P6000 | Quadro RTX 6000): Frame Buffer 11264 MB GDDR5X | 11264 MB GDDR6 | 24576 MB GDDR5X | 24576 MB GDDR6; Memory Bandwidth (GB/sec) 484 616 432 672",
+      "method": "vendor_spec"
+    },
+    "memory_bandwidth_gbs": {
+      "file_value": 672,
+      "file_unit": "GB/s",
+      "extracted": 672,
+      "match": true,
+      "source_url": "https://images.nvidia.com/aem-dam/Solutions/design-visualization/technologies/turing-architecture/NVIDIA-Turing-Architecture-Whitepaper.pdf",
+      "found_text": "Turing whitepaper Table 1 (GTX 1080Ti | RTX 2080 Ti | Quadro P6000 | Quadro RTX 6000): Frame Buffer 11264 MB GDDR5X | 11264 MB GDDR6 | 24576 MB GDDR5X | 24576 MB GDDR6; Memory Bandwidth (GB/sec) 484 616 432 672",
+      "method": "vendor_spec"
+    }
+  },
+  "issues": [
+    "Không nguồn nào thuộc blocked_sources (techpowerup.com, corsproxy.io); nguồn là tài liệu NVIDIA, tải bằng curl rồi tự trích.",
+    "Whitepaper Turing: bảng nhiều cột, đã đối chiếu thứ tự cột theo header bảng.",
+    "24576 MB = 24 GB (chia 1024)."
+  ]
+}

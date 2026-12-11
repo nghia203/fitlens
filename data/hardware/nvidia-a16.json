@@ -1,0 +1,48 @@
+{
+  "id": "nvidia-a16",
+  "vendor": "nvidia",
+  "name": "NVIDIA A16 (một GPU)",
+  "kind": "datacenter_gpu",
+  "status": "provisional",
+  "fields": {
+    "memory_gb": {
+      "value": 16,
+      "unit": "GB",
+      "method": "vendor_spec",
+      "status": "provisional",
+      "sources": [
+        {
+          "url": "https://www.nvidia.com/en-us/data-center/products/a16-gpu/",
+          "retrieved_at": "2026-12-11",
+          "excerpt": "GPU Memory 4x 16GB GDDR6"
+        }
+      ],
+      "note": "Card A16 có 4 GPU, mỗi GPU 16GB; hồ sơ này là một GPU."
+    },
+    "memory_type": {
+      "value": "GDDR6",
+      "method": "vendor_spec",
+      "status": "provisional",
+      "sources": [
+        {
+          "url": "https://www.nvidia.com/en-us/data-center/products/a16-gpu/",
+          "retrieved_at": "2026-12-11",
+          "excerpt": "GPU Memory 4x 16GB GDDR6"
+        }
+      ]
+    },
+    "memory_bandwidth_gbs": {
+      "value": 200,
+      "unit": "GB/s",
+      "method": "vendor_spec",
+      "status": "provisional",
+      "sources": [
+        {
+          "url": "https://www.nvidia.com/en-us/data-center/products/a16-gpu/",
+          "retrieved_at": "2026-12-11",
+          "excerpt": "GPU Memory Bandwidth 4x 200 GB/s"
+        }
+      ]
+    }
+  }
+}

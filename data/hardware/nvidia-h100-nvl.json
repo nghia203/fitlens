@@ -1,0 +1,35 @@
+{
+  "id": "nvidia-h100-nvl",
+  "vendor": "nvidia",
+  "name": "NVIDIA H100 NVL",
+  "kind": "datacenter_gpu",
+  "status": "provisional",
+  "fields": {
+    "memory_gb": {
+      "value": 94,
+      "unit": "GB",
+      "method": "vendor_spec",
+      "status": "provisional",
+      "sources": [
+        {
+          "url": "https://www.nvidia.com/content/dam/en-zz/Solutions/Data-Center/h100/PB-11773-001_v01.pdf",
+          "retrieved_at": "2026-12-11",
+          "excerpt": "Memory size 94 GB"
+        }
+      ]
+    },
+    "memory_bandwidth_gbs": {
+      "value": 3938,
+      "unit": "GB/s",
+      "method": "vendor_spec",
+      "status": "provisional",
+      "sources": [
+        {
+          "url": "https://www.nvidia.com/content/dam/en-zz/Solutions/Data-Center/h100/PB-11773-001_v01.pdf",
+          "retrieved_at": "2026-12-11",
+          "excerpt": "Peak memory bandwidth 3,938 GB/s"
+        }
+      ]
+    }
+  }
+}

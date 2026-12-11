@@ -1,0 +1,30 @@
+{
+  "record": "data/hardware/nvidia-rtx-a2000-12gb.json",
+  "verifier": "data-verifier",
+  "date": "2026-12-11",
+  "verdict": "agree",
+  "fields": {
+    "memory_gb": {
+      "file_value": 12,
+      "file_unit": "GB",
+      "extracted": 12,
+      "match": true,
+      "source_url": "https://www.nvidia.com/en-us/design-visualization/rtx-a2000/",
+      "found_text": "GPU Memory | 6 GB | 12 GB GDDR6 with error-correction code (ECC)",
+      "method": "vendor_spec"
+    },
+    "memory_type": {
+      "file_value": "GDDR6",
+      "file_unit": null,
+      "extracted": "GDDR6",
+      "match": true,
+      "source_url": "https://www.nvidia.com/en-us/design-visualization/rtx-a2000/",
+      "found_text": "GPU Memory | 6 GB | 12 GB GDDR6 with error-correction code (ECC)",
+      "method": "vendor_spec"
+    }
+  },
+  "issues": [
+    "Trường candidate (value null) không kiểm: memory_bandwidth_gbs.",
+    "Không nguồn nào thuộc blocked_sources (techpowerup.com, corsproxy.io); nguồn là tài liệu NVIDIA, tải bằng curl rồi tự trích."
+  ]
+}

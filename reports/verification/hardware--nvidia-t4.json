@@ -1,0 +1,48 @@
+{
+  "record": "data/hardware/nvidia-t4.json",
+  "verifier": "data-verifier",
+  "date": "2026-12-11",
+  "verdict": "agree",
+  "fields": {
+    "memory_gb": {
+      "file_value": 16,
+      "file_unit": "GB",
+      "extracted": 16,
+      "match": true,
+      "source_url": "https://www.nvidia.com/en-us/data-center/tesla-t4/",
+      "found_text": "Memory Capacity 16 GB GDDR6 / Bandwidth 320+ GB/s",
+      "method": "vendor_spec"
+    },
+    "memory_type": {
+      "file_value": "GDDR6",
+      "file_unit": null,
+      "extracted": "GDDR6",
+      "match": true,
+      "source_url": "https://www.nvidia.com/en-us/data-center/tesla-t4/",
+      "found_text": "Memory Capacity 16 GB GDDR6",
+      "method": "vendor_spec"
+    },
+    "memory_bandwidth_gbs": {
+      "file_value": 320,
+      "file_unit": "GB/s",
+      "extracted": 320,
+      "match": true,
+      "source_url": "https://www.nvidia.com/en-us/data-center/tesla-t4/",
+      "found_text": "Bandwidth 320+ GB/s",
+      "method": "vendor_spec"
+    },
+    "tdp_w": {
+      "file_value": 70,
+      "file_unit": "W",
+      "extracted": 70,
+      "match": true,
+      "source_url": "https://www.nvidia.com/en-us/data-center/tesla-t4/",
+      "found_text": "Power 70 watts",
+      "method": "vendor_spec"
+    }
+  },
+  "issues": [
+    "Không nguồn nào thuộc blocked_sources (techpowerup.com, corsproxy.io); nguồn là tài liệu NVIDIA, tải bằng curl rồi tự trích.",
+    "Nguồn ghi 'Bandwidth 320+ GB/s' (cận dưới, có dấu '+'); hồ sơ ghi 320 như số thường và KHÔNG có note nêu điều kiện này. Giá trị khớp con số nhưng cần người quyết có thêm note hay không. Whitepaper Turing/Ada ghi T4 = 320 GB/s (không '+')."
+  ]
+}

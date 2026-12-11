@@ -1,0 +1,37 @@
+{
+  "id": "nvidia-gtx-1080-ti",
+  "vendor": "nvidia",
+  "name": "NVIDIA GeForce GTX 1080 Ti",
+  "kind": "discrete_gpu",
+  "status": "provisional",
+  "fields": {
+    "memory_gb": {
+      "value": 11,
+      "unit": "GB",
+      "method": "vendor_spec",
+      "status": "provisional",
+      "sources": [
+        {
+          "url": "https://images.nvidia.com/aem-dam/Solutions/design-visualization/technologies/turing-architecture/NVIDIA-Turing-Architecture-Whitepaper.pdf",
+          "retrieved_at": "2026-12-11",
+          "excerpt": "11264 MB 11264 MB 24576 MB 24576 MB Type GDDR5X GDDR6 GDDR5X GDDR6 Memory Interface 352-"
+        }
+      ],
+      "note": "Cột GTX 1080 Ti trong whitepaper Turing."
+    },
+    "memory_bandwidth_gbs": {
+      "value": 484,
+      "unit": "GB/s",
+      "method": "vendor_spec",
+      "status": "provisional",
+      "sources": [
+        {
+          "url": "https://images.nvidia.com/aem-dam/Solutions/design-visualization/technologies/turing-architecture/NVIDIA-Turing-Architecture-Whitepaper.pdf",
+          "retrieved_at": "2026-12-11",
+          "excerpt": "Memory Bandwidth (GB/sec) 484 616 432 672"
+        }
+      ],
+      "note": "Cột GTX 1080 Ti trong whitepaper Turing."
+    }
+  }
+}

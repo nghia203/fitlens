@@ -1,0 +1,36 @@
+{
+  "id": "nvidia-h200-nvl",
+  "vendor": "nvidia",
+  "name": "NVIDIA H200 NVL",
+  "kind": "datacenter_gpu",
+  "status": "provisional",
+  "fields": {
+    "memory_gb": {
+      "value": 141,
+      "unit": "GB",
+      "method": "vendor_spec",
+      "status": "provisional",
+      "sources": [
+        {
+          "url": "https://www.nvidia.com/en-us/data-center/h200/",
+          "retrieved_at": "2026-12-11",
+          "excerpt": "GPU Memory 141GB 141GB"
+        }
+      ],
+      "note": "Bảng H200: cột SXM và NVL (PCIe) cùng 141GB và 4.8TB/s."
+    },
+    "memory_bandwidth_gbs": {
+      "value": 4800,
+      "unit": "GB/s",
+      "method": "vendor_spec",
+      "status": "provisional",
+      "sources": [
+        {
+          "url": "https://www.nvidia.com/en-us/data-center/h200/",
+          "retrieved_at": "2026-12-11",
+          "excerpt": "GPU Memory Bandwidth 4.8TB/s 4.8TB/s"
+        }
+      ]
+    }
+  }
+}

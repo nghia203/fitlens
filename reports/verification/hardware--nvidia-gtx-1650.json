@@ -1,0 +1,49 @@
+{
+  "record": "data/hardware/nvidia-gtx-1650.json",
+  "verifier": "data-verifier",
+  "date": "2026-12-11",
+  "verdict": "agree",
+  "fields": {
+    "memory_gb": {
+      "file_value": 4,
+      "file_unit": "GB",
+      "extracted": 4,
+      "match": true,
+      "source_url": "https://www.nvidia.com/en-us/geforce/graphics-cards/compare/",
+      "found_text": "Cột 'GeForce GTX 1650 (G5)', dòng 'Standard Memory Config': 4GB GDDR5",
+      "method": "vendor_spec"
+    },
+    "memory_type": {
+      "file_value": "GDDR5",
+      "file_unit": null,
+      "extracted": "GDDR5",
+      "match": true,
+      "source_url": "https://www.nvidia.com/en-us/geforce/graphics-cards/compare/",
+      "found_text": "Cột 'GeForce GTX 1650 (G5)', dòng 'Standard Memory Config': 4GB GDDR5",
+      "method": "vendor_spec"
+    },
+    "memory_bus_bits": {
+      "file_value": 128,
+      "file_unit": "bit",
+      "extracted": 128,
+      "match": true,
+      "source_url": "https://www.nvidia.com/en-us/geforce/graphics-cards/compare/",
+      "found_text": "Cột 'GeForce GTX 1650 (G5)', dòng 'Memory Interface Width': 128-bit",
+      "method": "vendor_spec"
+    },
+    "tdp_w": {
+      "file_value": 75,
+      "file_unit": "W",
+      "extracted": 75,
+      "match": true,
+      "source_url": "https://www.nvidia.com/en-us/geforce/graphics-cards/compare/",
+      "found_text": "Cột 'GeForce GTX 1650 (G5)', dòng 'Graphics Card Power (W)': 75",
+      "method": "vendor_spec"
+    }
+  },
+  "issues": [
+    "Trường candidate (value null) không kiểm: memory_bandwidth_gbs.",
+    "Không nguồn nào thuộc blocked_sources (techpowerup.com, corsproxy.io); nguồn là tài liệu NVIDIA, tải bằng curl rồi tự trích.",
+    "Trang so sánh GeForce nhiều cột: đã tách bảng HTML theo ô và lấy đúng cột theo header."
+  ]
+}

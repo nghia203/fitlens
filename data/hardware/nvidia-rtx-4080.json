@@ -1,0 +1,78 @@
+{
+  "id": "nvidia-rtx-4080",
+  "vendor": "nvidia",
+  "name": "NVIDIA GeForce RTX 4080",
+  "kind": "discrete_gpu",
+  "status": "provisional",
+  "fields": {
+    "memory_gb": {
+      "value": 16,
+      "unit": "GB",
+      "method": "vendor_spec",
+      "status": "provisional",
+      "sources": [
+        {
+          "url": "https://www.nvidia.com/en-us/geforce/graphics-cards/40-series/rtx-4080-family/",
+          "retrieved_at": "2026-12-11",
+          "excerpt": "Standard Memory Config 16 GB GDDR6X 16 GB GDDR6X"
+        }
+      ],
+      "note": "Trang chung cho 4080 SUPER và 4080; cột thứ hai là 4080."
+    },
+    "memory_type": {
+      "value": "GDDR6X",
+      "method": "vendor_spec",
+      "status": "provisional",
+      "sources": [
+        {
+          "url": "https://www.nvidia.com/en-us/geforce/graphics-cards/40-series/rtx-4080-family/",
+          "retrieved_at": "2026-12-11",
+          "excerpt": "Standard Memory Config 16 GB GDDR6X 16 GB GDDR6X"
+        }
+      ],
+      "note": "Trang chung cho 4080 SUPER và 4080; cột thứ hai là 4080."
+    },
+    "memory_bus_bits": {
+      "value": 256,
+      "unit": "bit",
+      "method": "vendor_spec",
+      "status": "provisional",
+      "sources": [
+        {
+          "url": "https://www.nvidia.com/en-us/geforce/graphics-cards/40-series/rtx-4080-family/",
+          "retrieved_at": "2026-12-11",
+          "excerpt": "Memory Interface Width 256-bit 256-bit"
+        }
+      ],
+      "note": "Trang chung cho 4080 SUPER và 4080; cột thứ hai là 4080."
+    },
+    "memory_bandwidth_gbs": {
+      "value": 716.8,
+      "unit": "GB/s",
+      "method": "vendor_spec",
+      "status": "provisional",
+      "sources": [
+        {
+          "url": "https://images.nvidia.com/aem-dam/Solutions/geforce/blackwell/nvidia-rtx-blackwell-gpu-architecture.pdf",
+          "retrieved_at": "2026-12-11",
+          "excerpt": "Memory Bandwidth 760 GB/sec 716.8 GB/sec 960 GB/sec"
+        }
+      ],
+      "note": "Trang sản phẩm không ghi băng thông; lấy từ bảng so sánh trong whitepaper RTX Blackwell, cột RTX 4080."
+    },
+    "tdp_w": {
+      "value": 320,
+      "unit": "W",
+      "method": "vendor_spec",
+      "status": "provisional",
+      "sources": [
+        {
+          "url": "https://www.nvidia.com/en-us/geforce/graphics-cards/40-series/rtx-4080-family/",
+          "retrieved_at": "2026-12-11",
+          "excerpt": "Total Graphics Power (W) 320 320"
+        }
+      ],
+      "note": "Total Graphics Power (TGP) do NVIDIA công bố. Trang chung cho 4080 SUPER và 4080; cột thứ hai là 4080."
+    }
+  }
+}

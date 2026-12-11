@@ -1,0 +1,31 @@
+{
+  "record": "data/hardware/nvidia-titan-rtx.json",
+  "verifier": "data-verifier",
+  "date": "2026-12-11",
+  "verdict": "agree",
+  "fields": {
+    "memory_gb": {
+      "file_value": 24,
+      "file_unit": "GB",
+      "extracted": 24,
+      "match": true,
+      "source_url": "https://www.nvidia.com/content/PDF/nvidia-ampere-ga-102-gpu-architecture-whitepaper-v2.pdf",
+      "found_text": "GA102 whitepaper Table 9 (TITAN RTX | RTX 3090 FE): Frame Buffer 24576MB GDDR6 | 24576 MB",
+      "method": "vendor_spec"
+    },
+    "memory_bandwidth_gbs": {
+      "file_value": 672,
+      "file_unit": "GB/s",
+      "extracted": 672,
+      "match": true,
+      "source_url": "https://www.nvidia.com/content/PDF/nvidia-ampere-ga-102-gpu-architecture-whitepaper-v2.pdf",
+      "found_text": "GA102 whitepaper Table 9 (TITAN RTX | RTX 3090 FE): Memory Bandwidth (GB/sec) 672 GB/sec | 936 GB/sec",
+      "method": "vendor_spec"
+    }
+  },
+  "issues": [
+    "Không nguồn nào thuộc blocked_sources (techpowerup.com, corsproxy.io); nguồn là tài liệu NVIDIA, tải bằng curl rồi tự trích.",
+    "Whitepaper GA102: bảng nhiều cột, đã đối chiếu thứ tự cột theo header bảng.",
+    "24576 MB = 24 GB (chia 1024)."
+  ]
+}

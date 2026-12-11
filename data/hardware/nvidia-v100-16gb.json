@@ -1,0 +1,47 @@
+{
+  "id": "nvidia-v100-16gb",
+  "vendor": "nvidia",
+  "name": "NVIDIA Tesla V100 16GB",
+  "kind": "datacenter_gpu",
+  "status": "provisional",
+  "fields": {
+    "memory_gb": {
+      "value": 16,
+      "unit": "GB",
+      "method": "vendor_spec",
+      "status": "provisional",
+      "sources": [
+        {
+          "url": "https://images.nvidia.com/content/technologies/volta/pdf/volta-v100-datasheet-update-us-1165301-r5.pdf",
+          "retrieved_at": "2026-12-11",
+          "excerpt": "GPU Memory 32 GB /16 GB HBM2 32 GB HBM2"
+        }
+      ]
+    },
+    "memory_type": {
+      "value": "HBM2",
+      "method": "vendor_spec",
+      "status": "provisional",
+      "sources": [
+        {
+          "url": "https://images.nvidia.com/content/technologies/volta/pdf/volta-v100-datasheet-update-us-1165301-r5.pdf",
+          "retrieved_at": "2026-12-11",
+          "excerpt": "GPU Memory 32 GB /16 GB HBM2 32 GB HBM2"
+        }
+      ]
+    },
+    "memory_bandwidth_gbs": {
+      "value": 900,
+      "unit": "GB/s",
+      "method": "vendor_spec",
+      "status": "provisional",
+      "sources": [
+        {
+          "url": "https://images.nvidia.com/content/technologies/volta/pdf/volta-v100-datasheet-update-us-1165301-r5.pdf",
+          "retrieved_at": "2026-12-11",
+          "excerpt": "Memory Bandwidth 900 GB/sec 1134 GB/sec"
+        }
+      ]
+    }
+  }
+}

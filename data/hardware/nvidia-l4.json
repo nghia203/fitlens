@@ -1,0 +1,62 @@
+{
+  "id": "nvidia-l4",
+  "vendor": "nvidia",
+  "name": "NVIDIA L4",
+  "kind": "datacenter_gpu",
+  "status": "provisional",
+  "fields": {
+    "memory_gb": {
+      "value": 24,
+      "unit": "GB",
+      "method": "vendor_spec",
+      "status": "provisional",
+      "sources": [
+        {
+          "url": "https://www.nvidia.com/en-us/data-center/l4/",
+          "retrieved_at": "2026-12-11",
+          "excerpt": "GPU memory 24GB"
+        }
+      ]
+    },
+    "memory_bandwidth_gbs": {
+      "value": 300,
+      "unit": "GB/s",
+      "method": "vendor_spec",
+      "status": "provisional",
+      "sources": [
+        {
+          "url": "https://www.nvidia.com/en-us/data-center/l4/",
+          "retrieved_at": "2026-12-11",
+          "excerpt": "GPU memory bandwidth 300GB/s"
+        }
+      ]
+    },
+    "fp16_tflops_sparse": {
+      "value": 242,
+      "unit": "TFLOPS",
+      "method": "vendor_spec",
+      "status": "provisional",
+      "sources": [
+        {
+          "url": "https://www.nvidia.com/en-us/data-center/l4/",
+          "retrieved_at": "2026-12-11",
+          "excerpt": "FP16 Tensor Core 242 teraFLOPS*"
+        }
+      ],
+      "note": "Số CÓ sparsity theo hãng. Trang ghi bản không sparsity bằng một nửa, không ghi số."
+    },
+    "tdp_w": {
+      "value": 72,
+      "unit": "W",
+      "method": "vendor_spec",
+      "status": "provisional",
+      "sources": [
+        {
+          "url": "https://www.nvidia.com/en-us/data-center/l4/",
+          "retrieved_at": "2026-12-11",
+          "excerpt": "Max thermal design power (TDP) 72W"
+        }
+      ]
+    }
+  }
+}

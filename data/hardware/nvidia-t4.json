@@ -1,0 +1,61 @@
+{
+  "id": "nvidia-t4",
+  "vendor": "nvidia",
+  "name": "NVIDIA T4",
+  "kind": "datacenter_gpu",
+  "status": "provisional",
+  "fields": {
+    "memory_gb": {
+      "value": 16,
+      "unit": "GB",
+      "method": "vendor_spec",
+      "status": "provisional",
+      "sources": [
+        {
+          "url": "https://www.nvidia.com/en-us/data-center/tesla-t4/",
+          "retrieved_at": "2026-12-11",
+          "excerpt": "Memory Capacity 16 GB GDDR6 Bandwidth 320+ GB/s"
+        }
+      ]
+    },
+    "memory_type": {
+      "value": "GDDR6",
+      "method": "vendor_spec",
+      "status": "provisional",
+      "sources": [
+        {
+          "url": "https://www.nvidia.com/en-us/data-center/tesla-t4/",
+          "retrieved_at": "2026-12-11",
+          "excerpt": "Memory Capacity 16 GB GDDR6 Bandwidth 320+ GB/s"
+        }
+      ]
+    },
+    "memory_bandwidth_gbs": {
+      "value": 320,
+      "unit": "GB/s",
+      "method": "vendor_spec",
+      "status": "provisional",
+      "sources": [
+        {
+          "url": "https://www.nvidia.com/en-us/data-center/tesla-t4/",
+          "retrieved_at": "2026-12-11",
+          "excerpt": "Memory Capacity 16 GB GDDR6 Bandwidth 320+ GB/s"
+        }
+      ],
+      "note": "Hãng ghi '320+ GB/s' (cận dưới)."
+    },
+    "tdp_w": {
+      "value": 70,
+      "unit": "W",
+      "method": "vendor_spec",
+      "status": "provisional",
+      "sources": [
+        {
+          "url": "https://www.nvidia.com/en-us/data-center/tesla-t4/",
+          "retrieved_at": "2026-12-11",
+          "excerpt": "Power 70 watts"
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,77 @@
+{
+  "id": "nvidia-rtx-4070-ti",
+  "vendor": "nvidia",
+  "name": "NVIDIA GeForce RTX 4070 Ti",
+  "kind": "discrete_gpu",
+  "status": "provisional",
+  "fields": {
+    "memory_gb": {
+      "value": 12,
+      "unit": "GB",
+      "method": "vendor_spec",
+      "status": "provisional",
+      "sources": [
+        {
+          "url": "https://www.nvidia.com/en-us/geforce/graphics-cards/compare/",
+          "retrieved_at": "2026-12-11",
+          "excerpt": "Standard Memory Config 24 GB GDDR6X 16 GB GDDR6X 16 GB GDDR6X 16 GB GDDR6X 12 GB GDDR6X 12 GB GDDR6X 12 GB GDDR6 / 12 GB GDDR6X 16 GB GDDR6 or 8 GB GDDR6 8 GB GDDR6"
+        }
+      ],
+      "note": "Bảng so sánh GeForce của NVIDIA, cột RTX 4070 Ti."
+    },
+    "memory_type": {
+      "value": "GDDR6X",
+      "method": "vendor_spec",
+      "status": "provisional",
+      "sources": [
+        {
+          "url": "https://www.nvidia.com/en-us/geforce/graphics-cards/compare/",
+          "retrieved_at": "2026-12-11",
+          "excerpt": "Standard Memory Config 24 GB GDDR6X 16 GB GDDR6X 16 GB GDDR6X 16 GB GDDR6X 12 GB GDDR6X 12 GB GDDR6X 12 GB GDDR6 / 12 GB GDDR6X 16 GB GDDR6 or 8 GB GDDR6 8 GB GDDR6"
+        }
+      ],
+      "note": "Bảng so sánh GeForce của NVIDIA, cột RTX 4070 Ti."
+    },
+    "memory_bus_bits": {
+      "value": 192,
+      "unit": "bit",
+      "method": "vendor_spec",
+      "status": "provisional",
+      "sources": [
+        {
+          "url": "https://www.nvidia.com/en-us/geforce/graphics-cards/compare/",
+          "retrieved_at": "2026-12-11",
+          "excerpt": "Memory Interface Width 384-bit 256-bit 256-bit 256-bit 192-bit 192-bit 192-bit 128-bit 128-bit"
+        }
+      ],
+      "note": "Bảng so sánh GeForce của NVIDIA, cột RTX 4070 Ti."
+    },
+    "tdp_w": {
+      "value": 285,
+      "unit": "W",
+      "method": "vendor_spec",
+      "status": "provisional",
+      "sources": [
+        {
+          "url": "https://www.nvidia.com/en-us/geforce/graphics-cards/compare/",
+          "retrieved_at": "2026-12-11",
+          "excerpt": "Total Graphics Power (W) 450 320 320 285 285 220 200 165 or 160 115"
+        }
+      ],
+      "note": "Bảng so sánh GeForce của NVIDIA, cột RTX 4070 Ti. Công suất card (TGP) do NVIDIA công bố."
+    },
+    "memory_bandwidth_gbs": {
+      "value": null,
+      "unit": "GB/s",
+      "method": "vendor_spec",
+      "status": "candidate",
+      "sources": [
+        {
+          "url": "https://www.nvidia.com/en-us/geforce/graphics-cards/compare/",
+          "retrieved_at": "2026-12-11"
+        }
+      ],
+      "note": "Chưa lấy được số băng thông từ tài liệu NVIDIA (nguồn ghi kèm là trang đã xem, không có số này); cần datasheet hoặc nguồn bên thứ ba."
+    }
+  }
+}

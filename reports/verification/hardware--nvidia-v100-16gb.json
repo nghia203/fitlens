@@ -1,0 +1,39 @@
+{
+  "record": "data/hardware/nvidia-v100-16gb.json",
+  "verifier": "data-verifier",
+  "date": "2026-12-11",
+  "verdict": "agree",
+  "fields": {
+    "memory_gb": {
+      "file_value": 16,
+      "file_unit": "GB",
+      "extracted": 16,
+      "match": true,
+      "source_url": "https://images.nvidia.com/content/technologies/volta/pdf/volta-v100-datasheet-update-us-1165301-r5.pdf",
+      "found_text": "Datasheet V100 (cột V100 PCIe | V100 SXM2 | V100S PCIe): GPU Memory 32 GB /16 GB HBM2 (PCIe, SXM2) | 32 GB HBM2 (V100S); Memory Bandwidth 900 GB/sec (PCIe, SXM2) | 1134 GB/sec (V100S)",
+      "method": "vendor_spec"
+    },
+    "memory_type": {
+      "file_value": "HBM2",
+      "file_unit": null,
+      "extracted": "HBM2",
+      "match": true,
+      "source_url": "https://images.nvidia.com/content/technologies/volta/pdf/volta-v100-datasheet-update-us-1165301-r5.pdf",
+      "found_text": "Datasheet V100 (cột V100 PCIe | V100 SXM2 | V100S PCIe): GPU Memory 32 GB /16 GB HBM2 (PCIe, SXM2) | 32 GB HBM2 (V100S); Memory Bandwidth 900 GB/sec (PCIe, SXM2) | 1134 GB/sec (V100S)",
+      "method": "vendor_spec"
+    },
+    "memory_bandwidth_gbs": {
+      "file_value": 900,
+      "file_unit": "GB/s",
+      "extracted": 900,
+      "match": true,
+      "source_url": "https://images.nvidia.com/content/technologies/volta/pdf/volta-v100-datasheet-update-us-1165301-r5.pdf",
+      "found_text": "Datasheet V100 (cột V100 PCIe | V100 SXM2 | V100S PCIe): GPU Memory 32 GB /16 GB HBM2 (PCIe, SXM2) | 32 GB HBM2 (V100S); Memory Bandwidth 900 GB/sec (PCIe, SXM2) | 1134 GB/sec (V100S)",
+      "method": "vendor_spec"
+    }
+  },
+  "issues": [
+    "Không nguồn nào thuộc blocked_sources (techpowerup.com, corsproxy.io); nguồn là tài liệu NVIDIA, tải bằng curl rồi tự trích.",
+    "Datasheet gộp V100 PCIe và SXM2 (32/16 GB, 900 GB/s chung); hồ sơ không nêu form factor."
+  ]
+}
