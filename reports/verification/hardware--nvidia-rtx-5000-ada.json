@@ -1,0 +1,39 @@
+{
+  "record": "data/hardware/nvidia-rtx-5000-ada.json",
+  "verifier": "data-verifier",
+  "date": "2026-12-11",
+  "verdict": "agree",
+  "fields": {
+    "memory_gb": {
+      "file_value": 32,
+      "file_unit": "GB",
+      "extracted": 32,
+      "match": true,
+      "source_url": "https://www.nvidia.com/en-us/design-visualization/rtx-5000/",
+      "found_text": "GPU Memory | 32GB GDDR6 with error-correction code (ECC)",
+      "method": "vendor_spec"
+    },
+    "memory_type": {
+      "file_value": "GDDR6",
+      "file_unit": null,
+      "extracted": "GDDR6",
+      "match": true,
+      "source_url": "https://www.nvidia.com/en-us/design-visualization/rtx-5000/",
+      "found_text": "GPU Memory | 32GB GDDR6 with error-correction code (ECC)",
+      "method": "vendor_spec"
+    },
+    "tdp_w": {
+      "file_value": 250,
+      "file_unit": "W",
+      "extracted": 250,
+      "match": true,
+      "source_url": "https://www.nvidia.com/en-us/design-visualization/rtx-5000/",
+      "found_text": "Max Power Consumption | 250W",
+      "method": "vendor_spec"
+    }
+  },
+  "issues": [
+    "Trường candidate (value null) không kiểm: memory_bandwidth_gbs.",
+    "Không nguồn nào thuộc blocked_sources (techpowerup.com, corsproxy.io); nguồn là tài liệu NVIDIA, tải bằng curl rồi tự trích."
+  ]
+}

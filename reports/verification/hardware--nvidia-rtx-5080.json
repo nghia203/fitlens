@@ -1,0 +1,57 @@
+{
+  "record": "data/hardware/nvidia-rtx-5080.json",
+  "verifier": "data-verifier",
+  "date": "2026-12-11",
+  "verdict": "agree",
+  "fields": {
+    "memory_gb": {
+      "file_value": 16,
+      "file_unit": "GB",
+      "extracted": 16,
+      "match": true,
+      "source_url": "https://www.nvidia.com/en-us/geforce/graphics-cards/50-series/rtx-5080/",
+      "found_text": "Memory Specs: Standard Memory Config | 16 GB GDDR7",
+      "method": "vendor_spec"
+    },
+    "memory_type": {
+      "file_value": "GDDR7",
+      "file_unit": null,
+      "extracted": "GDDR7",
+      "match": true,
+      "source_url": "https://www.nvidia.com/en-us/geforce/graphics-cards/50-series/rtx-5080/",
+      "found_text": "Standard Memory Config | 16 GB GDDR7",
+      "method": "vendor_spec"
+    },
+    "memory_bus_bits": {
+      "file_value": 256,
+      "file_unit": "bit",
+      "extracted": 256,
+      "match": true,
+      "source_url": "https://www.nvidia.com/en-us/geforce/graphics-cards/50-series/rtx-5080/",
+      "found_text": "Memory Interface Width | 256-bit",
+      "method": "vendor_spec"
+    },
+    "memory_bandwidth_gbs": {
+      "file_value": 960,
+      "file_unit": "GB/s",
+      "extracted": 960,
+      "match": true,
+      "source_url": "https://images.nvidia.com/aem-dam/Solutions/geforce/blackwell/nvidia-rtx-blackwell-gpu-architecture.pdf",
+      "found_text": "Table 4 (cột RTX 3080 | RTX 4080 | RTX 5080): Memory Bandwidth 760 GB/sec 716.8 GB/sec 960 GB/sec; thân bài: 'RTX 5080 ships with 30 Gbps GDDR7 memory, delivering 960 GB/sec of peak memory bandwidth'",
+      "method": "vendor_spec"
+    },
+    "tdp_w": {
+      "file_value": 360,
+      "file_unit": "W",
+      "extracted": 360,
+      "match": true,
+      "source_url": "https://www.nvidia.com/en-us/geforce/graphics-cards/50-series/rtx-5080/",
+      "found_text": "Total Graphics Power (W) | 360 (whitepaper Table 4 cột RTX 5080 cũng ghi TGP 360 W)",
+      "method": "vendor_spec"
+    }
+  },
+  "issues": [
+    "Không nguồn nào thuộc blocked_sources (techpowerup.com, corsproxy.io); nguồn là trang/whitepaper của hãng, tải bằng curl rồi tự trích.",
+    "Trang sản phẩm không có băng thông; whitepaper Table 4 cột thứ ba là RTX 5080 (thứ tự cột 3080, 4080, 5080), đã kiểm đúng cột."
+  ]
+}

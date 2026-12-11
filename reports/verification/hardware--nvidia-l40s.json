@@ -1,0 +1,66 @@
+{
+  "record": "data/hardware/nvidia-l40s.json",
+  "verifier": "data-verifier",
+  "date": "2026-12-11",
+  "verdict": "agree",
+  "fields": {
+    "memory_gb": {
+      "file_value": 48,
+      "file_unit": "GB",
+      "extracted": 48,
+      "match": true,
+      "source_url": "https://www.nvidia.com/en-us/data-center/l40s/",
+      "found_text": "GPU Memory | 48GB GDDR6 with ECC",
+      "method": "vendor_spec"
+    },
+    "memory_type": {
+      "file_value": "GDDR6",
+      "file_unit": null,
+      "extracted": "GDDR6",
+      "match": true,
+      "source_url": "https://www.nvidia.com/en-us/data-center/l40s/",
+      "found_text": "GPU Memory | 48GB GDDR6 with ECC",
+      "method": "vendor_spec"
+    },
+    "memory_bandwidth_gbs": {
+      "file_value": 864,
+      "file_unit": "GB/s",
+      "extracted": 864,
+      "match": true,
+      "source_url": "https://www.nvidia.com/en-us/data-center/l40s/",
+      "found_text": "Memory Bandwidth | 864GB/s",
+      "method": "vendor_spec"
+    },
+    "fp16_tflops_dense": {
+      "file_value": 362.05,
+      "file_unit": "TFLOPS",
+      "extracted": 362.05,
+      "match": true,
+      "source_url": "https://www.nvidia.com/en-us/data-center/l40s/",
+      "found_text": "FP16 Tensor Core | 362.05 I 733* ... *With Sparsity",
+      "method": "vendor_spec"
+    },
+    "fp16_tflops_sparse": {
+      "file_value": 733,
+      "file_unit": "TFLOPS",
+      "extracted": 733,
+      "match": true,
+      "source_url": "https://www.nvidia.com/en-us/data-center/l40s/",
+      "found_text": "FP16 Tensor Core | 362.05 I 733*; bảng tóm tắt: FP16 | 733 teraFLOPS* ... *With Sparsity",
+      "method": "vendor_spec"
+    },
+    "tdp_w": {
+      "file_value": 350,
+      "file_unit": "W",
+      "extracted": 350,
+      "match": true,
+      "source_url": "https://www.nvidia.com/en-us/data-center/l40s/",
+      "found_text": "Max Power Consumption | 350W",
+      "method": "vendor_spec"
+    }
+  },
+  "issues": [
+    "Không nguồn nào thuộc blocked_sources (techpowerup.com, corsproxy.io); nguồn là trang/whitepaper của hãng, tải bằng curl rồi tự trích.",
+    "Bảng tóm tắt đầu trang chỉ ghi số có sparsity (733*); hồ sơ ghi đúng 733 vào trường sparse, 362.05 (không dấu *) vào dense."
+  ]
+}

@@ -1,0 +1,47 @@
+{
+  "id": "nvidia-rtx-pro-4000-blackwell",
+  "vendor": "nvidia",
+  "name": "NVIDIA RTX PRO 4000 Blackwell",
+  "kind": "discrete_gpu",
+  "status": "provisional",
+  "fields": {
+    "memory_gb": {
+      "value": 24,
+      "unit": "GB",
+      "method": "vendor_spec",
+      "status": "provisional",
+      "sources": [
+        {
+          "url": "https://www.nvidia.com/content/dam/en-zz/Solutions/products/workstations/professional-desktop-gpus/rtx-pro-4000/workstation-datasheet-rtx-pro-4000-nvidia-us-web.pdf",
+          "retrieved_at": "2026-12-11",
+          "excerpt": "GPU Memory 24 GB GDDR7 with ECC"
+        }
+      ]
+    },
+    "memory_type": {
+      "value": "GDDR7",
+      "method": "vendor_spec",
+      "status": "provisional",
+      "sources": [
+        {
+          "url": "https://www.nvidia.com/content/dam/en-zz/Solutions/products/workstations/professional-desktop-gpus/rtx-pro-4000/workstation-datasheet-rtx-pro-4000-nvidia-us-web.pdf",
+          "retrieved_at": "2026-12-11",
+          "excerpt": "GPU Memory 24 GB GDDR7 with ECC"
+        }
+      ]
+    },
+    "memory_bandwidth_gbs": {
+      "value": 672,
+      "unit": "GB/s",
+      "method": "vendor_spec",
+      "status": "provisional",
+      "sources": [
+        {
+          "url": "https://www.nvidia.com/content/dam/en-zz/Solutions/products/workstations/professional-desktop-gpus/rtx-pro-4000/workstation-datasheet-rtx-pro-4000-nvidia-us-web.pdf",
+          "retrieved_at": "2026-12-11",
+          "excerpt": "Memory andwidth 672 GB/s"
+        }
+      ]
+    }
+  }
+}

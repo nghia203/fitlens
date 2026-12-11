@@ -1,0 +1,35 @@
+{
+  "id": "nvidia-rtx-pro-5000-blackwell-72gb",
+  "vendor": "nvidia",
+  "name": "NVIDIA RTX PRO 5000 Blackwell 72GB",
+  "kind": "discrete_gpu",
+  "status": "provisional",
+  "fields": {
+    "memory_gb": {
+      "value": 72,
+      "unit": "GB",
+      "method": "vendor_spec",
+      "status": "provisional",
+      "sources": [
+        {
+          "url": "https://www.nvidia.com/content/dam/en-zz/Solutions/products/workstations/professional-desktop-gpus/rtx-pro-5000-blackwell/workstation-datasheet-blackwell-rtx-pro-5000-5488550-nvidia.pdf",
+          "retrieved_at": "2026-12-11",
+          "excerpt": "With 48 or 72 GB of GPU memory and 1.3 TB/s of bandwidth"
+        }
+      ]
+    },
+    "memory_bandwidth_gbs": {
+      "value": 1344,
+      "unit": "GB/s",
+      "method": "vendor_spec",
+      "status": "provisional",
+      "sources": [
+        {
+          "url": "https://www.nvidia.com/content/dam/en-zz/Solutions/products/workstations/professional-desktop-gpus/rtx-pro-5000-blackwell/workstation-datasheet-blackwell-rtx-pro-5000-5488550-nvidia.pdf",
+          "retrieved_at": "2026-12-11",
+          "excerpt": "Memory Bandwidth 1,344 GB/s"
+        }
+      ]
+    }
+  }
+}

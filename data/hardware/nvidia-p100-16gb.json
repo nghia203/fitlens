@@ -1,0 +1,47 @@
+{
+  "id": "nvidia-p100-16gb",
+  "vendor": "nvidia",
+  "name": "NVIDIA Tesla P100 PCIe 16GB",
+  "kind": "datacenter_gpu",
+  "status": "provisional",
+  "fields": {
+    "memory_gb": {
+      "value": 16,
+      "unit": "GB",
+      "method": "vendor_spec",
+      "status": "provisional",
+      "sources": [
+        {
+          "url": "https://images.nvidia.com/content/tesla/pdf/nvidia-tesla-p100-PCIe-datasheet.pdf",
+          "retrieved_at": "2026-12-11",
+          "excerpt": "GPU Memory 16GB CoWoS HBM2"
+        }
+      ]
+    },
+    "memory_type": {
+      "value": "HBM2",
+      "method": "vendor_spec",
+      "status": "provisional",
+      "sources": [
+        {
+          "url": "https://images.nvidia.com/content/tesla/pdf/nvidia-tesla-p100-PCIe-datasheet.pdf",
+          "retrieved_at": "2026-12-11",
+          "excerpt": "GPU Memory 16GB CoWoS HBM2"
+        }
+      ]
+    },
+    "memory_bandwidth_gbs": {
+      "value": 732,
+      "unit": "GB/s",
+      "method": "vendor_spec",
+      "status": "provisional",
+      "sources": [
+        {
+          "url": "https://images.nvidia.com/content/tesla/pdf/nvidia-tesla-p100-PCIe-datasheet.pdf",
+          "retrieved_at": "2026-12-11",
+          "excerpt": "732 GB/s"
+        }
+      ]
+    }
+  }
+}

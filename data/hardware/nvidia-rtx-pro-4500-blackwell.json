@@ -1,0 +1,47 @@
+{
+  "id": "nvidia-rtx-pro-4500-blackwell",
+  "vendor": "nvidia",
+  "name": "NVIDIA RTX PRO 4500 Blackwell",
+  "kind": "discrete_gpu",
+  "status": "provisional",
+  "fields": {
+    "memory_gb": {
+      "value": 32,
+      "unit": "GB",
+      "method": "vendor_spec",
+      "status": "provisional",
+      "sources": [
+        {
+          "url": "https://www.nvidia.com/content/dam/en-zz/Solutions/data-center/rtx-pro-4500-blackwell/workstation-datasheet-blackwell-rtx-pro-4500-we-nvidia-us-5108623-web.pdf",
+          "retrieved_at": "2026-12-11",
+          "excerpt": "GPU memory 32 GB GDDR7 with ECC"
+        }
+      ]
+    },
+    "memory_type": {
+      "value": "GDDR7",
+      "method": "vendor_spec",
+      "status": "provisional",
+      "sources": [
+        {
+          "url": "https://www.nvidia.com/content/dam/en-zz/Solutions/data-center/rtx-pro-4500-blackwell/workstation-datasheet-blackwell-rtx-pro-4500-we-nvidia-us-5108623-web.pdf",
+          "retrieved_at": "2026-12-11",
+          "excerpt": "GPU memory 32 GB GDDR7 with ECC"
+        }
+      ]
+    },
+    "memory_bandwidth_gbs": {
+      "value": 896,
+      "unit": "GB/s",
+      "method": "vendor_spec",
+      "status": "provisional",
+      "sources": [
+        {
+          "url": "https://www.nvidia.com/content/dam/en-zz/Solutions/data-center/rtx-pro-4500-blackwell/workstation-datasheet-blackwell-rtx-pro-4500-we-nvidia-us-5108623-web.pdf",
+          "retrieved_at": "2026-12-11",
+          "excerpt": "Memory bandwidth 896 GB/s"
+        }
+      ]
+    }
+  }
+}

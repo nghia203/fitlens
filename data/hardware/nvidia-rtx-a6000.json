@@ -1,0 +1,47 @@
+{
+  "id": "nvidia-rtx-a6000",
+  "vendor": "nvidia",
+  "name": "NVIDIA RTX A6000",
+  "kind": "discrete_gpu",
+  "status": "provisional",
+  "fields": {
+    "memory_gb": {
+      "value": 48,
+      "unit": "GB",
+      "method": "vendor_spec",
+      "status": "provisional",
+      "sources": [
+        {
+          "url": "https://www.nvidia.com/content/dam/en-zz/Solutions/products/workstations/nvidia-rtx-a6000-datasheet.pdf",
+          "retrieved_at": "2026-12-11",
+          "excerpt": "GPU memory 48GB GDDR6"
+        }
+      ]
+    },
+    "memory_type": {
+      "value": "GDDR6",
+      "method": "vendor_spec",
+      "status": "provisional",
+      "sources": [
+        {
+          "url": "https://www.nvidia.com/content/dam/en-zz/Solutions/products/workstations/nvidia-rtx-a6000-datasheet.pdf",
+          "retrieved_at": "2026-12-11",
+          "excerpt": "GPU memory 48GB GDDR6"
+        }
+      ]
+    },
+    "memory_bandwidth_gbs": {
+      "value": 768,
+      "unit": "GB/s",
+      "method": "vendor_spec",
+      "status": "provisional",
+      "sources": [
+        {
+          "url": "https://www.nvidia.com/content/dam/en-zz/Solutions/products/workstations/nvidia-rtx-a6000-datasheet.pdf",
+          "retrieved_at": "2026-12-11",
+          "excerpt": "Memory bandwidth 768 GB/s"
+        }
+      ]
+    }
+  }
+}

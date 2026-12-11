@@ -1,0 +1,77 @@
+{
+  "record": "data/hardware/amd-rx-9070-xt.json",
+  "verifier": "data-verifier",
+  "date": "2026-12-11",
+  "verdict": "agree",
+  "fields": {
+    "memory_gb": {
+      "file_value": 16,
+      "file_unit": "GB",
+      "extracted": 16,
+      "match": true,
+      "source_url": "https://www.amd.com/en/products/graphics/desktops/radeon/9000-series/amd-radeon-rx-9070xt.html",
+      "found_text": "Max Memory Size | 16 GB",
+      "method": "vendor_spec"
+    },
+    "memory_type": {
+      "file_value": "GDDR6",
+      "file_unit": null,
+      "extracted": "GDDR6",
+      "match": true,
+      "source_url": "https://www.amd.com/en/products/graphics/desktops/radeon/9000-series/amd-radeon-rx-9070xt.html",
+      "found_text": "Memory Type | GDDR6",
+      "method": "vendor_spec"
+    },
+    "memory_bus_bits": {
+      "file_value": 256,
+      "file_unit": "bit",
+      "extracted": 256,
+      "match": true,
+      "source_url": "https://www.amd.com/en/products/graphics/desktops/radeon/9000-series/amd-radeon-rx-9070xt.html",
+      "found_text": "Memory Interface | 256-bit",
+      "method": "vendor_spec"
+    },
+    "memory_bandwidth_gbs": {
+      "file_value": 640,
+      "file_unit": "GB/s",
+      "extracted": 640,
+      "match": true,
+      "source_url": "https://www.amd.com/en/products/graphics/desktops/radeon/9000-series/amd-radeon-rx-9070xt.html",
+      "found_text": "Memory Speed | Up to 20 Gbps; Memory Bandwidth | Up to 640 GB/s",
+      "method": "vendor_spec"
+    },
+    "fp16_tflops_dense": {
+      "file_value": 195,
+      "file_unit": "TFLOPS",
+      "extracted": 195,
+      "match": true,
+      "source_url": "https://www.amd.com/en/products/graphics/desktops/radeon/9000-series/amd-radeon-rx-9070xt.html",
+      "found_text": "Peak Half Precision (FP16 Vector) Performance | 48.7 TFLOPs; Peak Half Precision (FP16 Matrix) Performance | 195 TFLOPs",
+      "method": "vendor_spec"
+    },
+    "fp16_tflops_sparse": {
+      "file_value": 389,
+      "file_unit": "TFLOPS",
+      "extracted": 389,
+      "match": true,
+      "source_url": "https://www.amd.com/en/products/graphics/desktops/radeon/9000-series/amd-radeon-rx-9070xt.html",
+      "found_text": "Peak Half Precision (FP16 Matrix) Performance with Structured Sparsity | 389 TFLOPs",
+      "method": "vendor_spec"
+    },
+    "tdp_w": {
+      "file_value": 304,
+      "file_unit": "W",
+      "extracted": 304,
+      "match": true,
+      "source_url": "https://www.amd.com/en/products/graphics/desktops/radeon/9000-series/amd-radeon-rx-9070xt.html",
+      "found_text": "Typical Board Power (Desktop) | 304W",
+      "method": "vendor_spec"
+    }
+  },
+  "issues": [
+    "Không nguồn nào thuộc blocked_sources (techpowerup.com, corsproxy.io); nguồn là trang/whitepaper của hãng, tải bằng curl rồi tự trích.",
+    "Băng thông là 'Up to 640 GB/s' (số đỉnh, 256-bit x 20 Gbps / 8); note hồ sơ có ghi 'Up to'.",
+    "fp16 dense 195 là FP16 Matrix (không phải FP16 Vector 48.7); sparse 389 có điều kiện Structured Sparsity, ghi đúng trường.",
+    "Trang có INT8 Matrix 389 TOPs / 779 TOPs (sparsity) nhưng hồ sơ không ghi int8_tops (bỏ sót, không phải lỗi)."
+  ]
+}

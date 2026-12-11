@@ -1,0 +1,39 @@
+{
+  "record": "data/hardware/nvidia-l40.json",
+  "verifier": "data-verifier",
+  "date": "2026-12-11",
+  "verdict": "agree",
+  "fields": {
+    "memory_gb": {
+      "file_value": 48,
+      "file_unit": "GB",
+      "extracted": 48,
+      "match": true,
+      "source_url": "https://images.nvidia.com/aem-dam/Solutions/geforce/ada/nvidia-ada-gpu-architecture.pdf",
+      "found_text": "With 48 GB of GDDR6 memory; Table 4 (A40 | L40): GPU Memory 48GB GDDR6 w/ECC | 48GB GDDR6 w/ ECC",
+      "method": "vendor_spec"
+    },
+    "memory_type": {
+      "file_value": "GDDR6",
+      "file_unit": null,
+      "extracted": "GDDR6",
+      "match": true,
+      "source_url": "https://images.nvidia.com/aem-dam/Solutions/geforce/ada/nvidia-ada-gpu-architecture.pdf",
+      "found_text": "With 48 GB of GDDR6 memory",
+      "method": "vendor_spec"
+    },
+    "memory_bandwidth_gbs": {
+      "file_value": 864,
+      "file_unit": "GB/s",
+      "extracted": 864,
+      "match": true,
+      "source_url": "https://images.nvidia.com/aem-dam/Solutions/geforce/ada/nvidia-ada-gpu-architecture.pdf",
+      "found_text": "Table 4 (A40 | L40): GPU Memory Bandwidth 696 GB/s | 864 GB/s",
+      "method": "vendor_spec"
+    }
+  },
+  "issues": [
+    "Không nguồn nào thuộc blocked_sources (techpowerup.com, corsproxy.io); nguồn là tài liệu NVIDIA, tải bằng curl rồi tự trích.",
+    "Whitepaper Ada: bảng nhiều cột, đã đối chiếu thứ tự cột theo header bảng."
+  ]
+}

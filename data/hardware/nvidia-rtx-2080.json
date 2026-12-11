@@ -1,0 +1,78 @@
+{
+  "id": "nvidia-rtx-2080",
+  "vendor": "nvidia",
+  "name": "NVIDIA GeForce RTX 2080",
+  "kind": "discrete_gpu",
+  "status": "provisional",
+  "fields": {
+    "memory_gb": {
+      "value": 8,
+      "unit": "GB",
+      "method": "vendor_spec",
+      "status": "provisional",
+      "sources": [
+        {
+          "url": "https://www.nvidia.com/en-us/geforce/graphics-cards/compare/",
+          "retrieved_at": "2026-12-11",
+          "excerpt": "Standard Memory Config 11 GB GDDR6 8 GB GDDR6 8 GB GDDR6 8 GB GDDR6 8 GB GDDR6 8 GB GDDR6 12 GB GDDR6 / 6 GB GDDR6"
+        }
+      ],
+      "note": "Bảng so sánh GeForce của NVIDIA, cột RTX 2080."
+    },
+    "memory_type": {
+      "value": "GDDR6",
+      "method": "vendor_spec",
+      "status": "provisional",
+      "sources": [
+        {
+          "url": "https://www.nvidia.com/en-us/geforce/graphics-cards/compare/",
+          "retrieved_at": "2026-12-11",
+          "excerpt": "Standard Memory Config 11 GB GDDR6 8 GB GDDR6 8 GB GDDR6 8 GB GDDR6 8 GB GDDR6 8 GB GDDR6 12 GB GDDR6 / 6 GB GDDR6"
+        }
+      ],
+      "note": "Bảng so sánh GeForce của NVIDIA, cột RTX 2080."
+    },
+    "memory_bus_bits": {
+      "value": 256,
+      "unit": "bit",
+      "method": "vendor_spec",
+      "status": "provisional",
+      "sources": [
+        {
+          "url": "https://www.nvidia.com/en-us/geforce/graphics-cards/compare/",
+          "retrieved_at": "2026-12-11",
+          "excerpt": "Memory Interface Width 352-bit 256-bit 256-bit 256-bit 256-bit 256-bit 192-bit"
+        }
+      ],
+      "note": "Bảng so sánh GeForce của NVIDIA, cột RTX 2080."
+    },
+    "memory_bandwidth_gbs": {
+      "value": 448,
+      "unit": "GB/s",
+      "method": "vendor_spec",
+      "status": "provisional",
+      "sources": [
+        {
+          "url": "https://www.nvidia.com/content/PDF/nvidia-ampere-ga-102-gpu-architecture-whitepaper-v2.pdf",
+          "retrieved_at": "2026-12-11",
+          "excerpt": "Memory Bandwidth 448 GB/sec 496 GB/sec 760 GB/sec"
+        }
+      ],
+      "note": "Từ whitepaper kiến trúc của NVIDIA, cột RTX 2080."
+    },
+    "tdp_w": {
+      "value": 225,
+      "unit": "W",
+      "method": "vendor_spec",
+      "status": "provisional",
+      "sources": [
+        {
+          "url": "https://www.nvidia.com/en-us/geforce/graphics-cards/compare/",
+          "retrieved_at": "2026-12-11",
+          "excerpt": "Graphics Card Power (W) 260 250 225 215 185 175 185 / 160"
+        }
+      ],
+      "note": "Bảng so sánh GeForce của NVIDIA, cột RTX 2080. Công suất card (TGP) do NVIDIA công bố."
+    }
+  }
+}

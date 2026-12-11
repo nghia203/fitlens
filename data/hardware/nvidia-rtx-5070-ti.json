@@ -1,0 +1,78 @@
+{
+  "id": "nvidia-rtx-5070-ti",
+  "vendor": "nvidia",
+  "name": "NVIDIA GeForce RTX 5070 Ti",
+  "kind": "discrete_gpu",
+  "status": "provisional",
+  "fields": {
+    "memory_gb": {
+      "value": 16,
+      "unit": "GB",
+      "method": "vendor_spec",
+      "status": "provisional",
+      "sources": [
+        {
+          "url": "https://www.nvidia.com/en-us/geforce/graphics-cards/50-series/rtx-5070-family/",
+          "retrieved_at": "2026-12-11",
+          "excerpt": "Standard Memory Config 16 GB GDDR7 12 GB GDDR7"
+        }
+      ],
+      "note": "Trang chung cho 5070 Ti và 5070; cột đầu là 5070 Ti."
+    },
+    "memory_type": {
+      "value": "GDDR7",
+      "method": "vendor_spec",
+      "status": "provisional",
+      "sources": [
+        {
+          "url": "https://www.nvidia.com/en-us/geforce/graphics-cards/50-series/rtx-5070-family/",
+          "retrieved_at": "2026-12-11",
+          "excerpt": "Standard Memory Config 16 GB GDDR7 12 GB GDDR7"
+        }
+      ],
+      "note": "Trang chung cho 5070 Ti và 5070; cột đầu là 5070 Ti."
+    },
+    "memory_bus_bits": {
+      "value": 256,
+      "unit": "bit",
+      "method": "vendor_spec",
+      "status": "provisional",
+      "sources": [
+        {
+          "url": "https://www.nvidia.com/en-us/geforce/graphics-cards/50-series/rtx-5070-family/",
+          "retrieved_at": "2026-12-11",
+          "excerpt": "Memory Interface Width 256-bit 192-bit"
+        }
+      ],
+      "note": "Trang chung cho 5070 Ti và 5070; cột đầu là 5070 Ti."
+    },
+    "memory_bandwidth_gbs": {
+      "value": 896,
+      "unit": "GB/s",
+      "method": "vendor_spec",
+      "status": "provisional",
+      "sources": [
+        {
+          "url": "https://images.nvidia.com/aem-dam/Solutions/geforce/blackwell/nvidia-rtx-blackwell-gpu-architecture.pdf",
+          "retrieved_at": "2026-12-11",
+          "excerpt": "Memory Bandwidth 608 GB/sec 504 GB/sec 896 GB/sec"
+        }
+      ],
+      "note": "Trang sản phẩm không ghi băng thông; lấy từ bảng so sánh trong whitepaper RTX Blackwell, cột RTX 5070 Ti."
+    },
+    "tdp_w": {
+      "value": 300,
+      "unit": "W",
+      "method": "vendor_spec",
+      "status": "provisional",
+      "sources": [
+        {
+          "url": "https://www.nvidia.com/en-us/geforce/graphics-cards/50-series/rtx-5070-family/",
+          "retrieved_at": "2026-12-11",
+          "excerpt": "Total Graphics Power (W) 300 250"
+        }
+      ],
+      "note": "Total Graphics Power (TGP) do NVIDIA công bố. Trang chung cho 5070 Ti và 5070; cột đầu là 5070 Ti."
+    }
+  }
+}

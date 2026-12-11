@@ -1,0 +1,58 @@
+{
+  "record": "data/hardware/nvidia-rtx-5060-ti-16gb.json",
+  "verifier": "data-verifier",
+  "date": "2026-12-11",
+  "verdict": "agree",
+  "fields": {
+    "memory_gb": {
+      "file_value": 16,
+      "file_unit": "GB",
+      "extracted": 16,
+      "match": true,
+      "source_url": "https://www.nvidia.com/en-us/geforce/graphics-cards/compare/",
+      "found_text": "Cột 'GeForce RTX 5060 Ti', dòng 'Standard Memory Config': 16 GB / 8 GB GDDR7",
+      "method": "vendor_spec"
+    },
+    "memory_type": {
+      "file_value": "GDDR7",
+      "file_unit": null,
+      "extracted": "GDDR7",
+      "match": true,
+      "source_url": "https://www.nvidia.com/en-us/geforce/graphics-cards/compare/",
+      "found_text": "Cột 'GeForce RTX 5060 Ti', dòng 'Standard Memory Config': 16 GB / 8 GB GDDR7",
+      "method": "vendor_spec"
+    },
+    "memory_bus_bits": {
+      "file_value": 128,
+      "file_unit": "bit",
+      "extracted": 128,
+      "match": true,
+      "source_url": "https://www.nvidia.com/en-us/geforce/graphics-cards/compare/",
+      "found_text": "Cột 'GeForce RTX 5060 Ti', dòng 'Memory Interface Width': 128-bit",
+      "method": "vendor_spec"
+    },
+    "memory_bandwidth_gbs": {
+      "file_value": 448,
+      "file_unit": "GB/s",
+      "extracted": 448,
+      "match": true,
+      "source_url": "https://www.nvidia.com/en-us/geforce/graphics-cards/compare/",
+      "found_text": "Cột 'GeForce RTX 5060 Ti', dòng 'Memory Bandwidth': 448 GB/sec",
+      "method": "vendor_spec"
+    },
+    "tdp_w": {
+      "file_value": 180,
+      "file_unit": "W",
+      "extracted": 180,
+      "match": true,
+      "source_url": "https://www.nvidia.com/en-us/geforce/graphics-cards/compare/",
+      "found_text": "Cột 'GeForce RTX 5060 Ti', dòng 'Total Graphics Power (W)': 180",
+      "method": "vendor_spec"
+    }
+  },
+  "issues": [
+    "Không nguồn nào thuộc blocked_sources (techpowerup.com, corsproxy.io); nguồn là tài liệu NVIDIA, tải bằng curl rồi tự trích.",
+    "Trang so sánh GeForce nhiều cột: đã tách bảng HTML theo ô và lấy đúng cột theo header.",
+    "Cột RTX 5060 Ti gộp '16 GB / 8 GB GDDR7'; bus/băng thông/TGP là một giá trị chung cho cả hai biến thể."
+  ]
+}

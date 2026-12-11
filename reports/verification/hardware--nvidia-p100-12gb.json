@@ -1,0 +1,38 @@
+{
+  "record": "data/hardware/nvidia-p100-12gb.json",
+  "verifier": "data-verifier",
+  "date": "2026-12-11",
+  "verdict": "agree",
+  "fields": {
+    "memory_gb": {
+      "file_value": 12,
+      "file_unit": "GB",
+      "extracted": 12,
+      "match": true,
+      "source_url": "https://images.nvidia.com/content/tesla/pdf/nvidia-tesla-p100-PCIe-datasheet.pdf",
+      "found_text": "Datasheet P100 PCIe: GPU Memory 16GB CoWoS HBM2 at 732 GB/s or 12GB CoWoS HBM2 at 549 GB/s",
+      "method": "vendor_spec"
+    },
+    "memory_type": {
+      "file_value": "HBM2",
+      "file_unit": null,
+      "extracted": "HBM2",
+      "match": true,
+      "source_url": "https://images.nvidia.com/content/tesla/pdf/nvidia-tesla-p100-PCIe-datasheet.pdf",
+      "found_text": "Datasheet P100 PCIe: GPU Memory 16GB CoWoS HBM2 at 732 GB/s or 12GB CoWoS HBM2 at 549 GB/s",
+      "method": "vendor_spec"
+    },
+    "memory_bandwidth_gbs": {
+      "file_value": 549,
+      "file_unit": "GB/s",
+      "extracted": 549,
+      "match": true,
+      "source_url": "https://images.nvidia.com/content/tesla/pdf/nvidia-tesla-p100-PCIe-datasheet.pdf",
+      "found_text": "Datasheet P100 PCIe: GPU Memory 16GB CoWoS HBM2 at 732 GB/s or 12GB CoWoS HBM2 at 549 GB/s",
+      "method": "vendor_spec"
+    }
+  },
+  "issues": [
+    "Không nguồn nào thuộc blocked_sources (techpowerup.com, corsproxy.io); nguồn là tài liệu NVIDIA, tải bằng curl rồi tự trích."
+  ]
+}

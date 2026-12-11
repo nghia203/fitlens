@@ -1,0 +1,39 @@
+{
+  "record": "data/hardware/nvidia-a16.json",
+  "verifier": "data-verifier",
+  "date": "2026-12-11",
+  "verdict": "agree",
+  "fields": {
+    "memory_gb": {
+      "file_value": 16,
+      "file_unit": "GB",
+      "extracted": 16,
+      "match": true,
+      "source_url": "https://www.nvidia.com/en-us/data-center/products/a16-gpu/",
+      "found_text": "GPU Memory | 4x 16GB GDDR6 with error-correcting code (ECC)",
+      "method": "vendor_spec"
+    },
+    "memory_type": {
+      "file_value": "GDDR6",
+      "file_unit": null,
+      "extracted": "GDDR6",
+      "match": true,
+      "source_url": "https://www.nvidia.com/en-us/data-center/products/a16-gpu/",
+      "found_text": "GPU Memory | 4x 16GB GDDR6 with error-correcting code (ECC)",
+      "method": "vendor_spec"
+    },
+    "memory_bandwidth_gbs": {
+      "file_value": 200,
+      "file_unit": "GB/s",
+      "extracted": 200,
+      "match": true,
+      "source_url": "https://www.nvidia.com/en-us/data-center/products/a16-gpu/",
+      "found_text": "GPU Memory Bandwidth | 4x 200 GB/s",
+      "method": "vendor_spec"
+    }
+  },
+  "issues": [
+    "Không nguồn nào thuộc blocked_sources (techpowerup.com, corsproxy.io); nguồn là tài liệu NVIDIA, tải bằng curl rồi tự trích.",
+    "Card A16 có 4 GPU (4x 16GB, 4x 200 GB/s); hồ sơ mô tả một GPU, giá trị là phần của mỗi GPU (đúng theo note)."
+  ]
+}

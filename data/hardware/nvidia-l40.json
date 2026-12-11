@@ -1,0 +1,47 @@
+{
+  "id": "nvidia-l40",
+  "vendor": "nvidia",
+  "name": "NVIDIA L40",
+  "kind": "datacenter_gpu",
+  "status": "provisional",
+  "fields": {
+    "memory_gb": {
+      "value": 48,
+      "unit": "GB",
+      "method": "vendor_spec",
+      "status": "provisional",
+      "sources": [
+        {
+          "url": "https://images.nvidia.com/aem-dam/Solutions/geforce/ada/nvidia-ada-gpu-architecture.pdf",
+          "retrieved_at": "2026-12-11",
+          "excerpt": "With 48 GB of GDDR6 memory"
+        }
+      ]
+    },
+    "memory_type": {
+      "value": "GDDR6",
+      "method": "vendor_spec",
+      "status": "provisional",
+      "sources": [
+        {
+          "url": "https://images.nvidia.com/aem-dam/Solutions/geforce/ada/nvidia-ada-gpu-architecture.pdf",
+          "retrieved_at": "2026-12-11",
+          "excerpt": "With 48 GB of GDDR6 memory"
+        }
+      ]
+    },
+    "memory_bandwidth_gbs": {
+      "value": 864,
+      "unit": "GB/s",
+      "method": "vendor_spec",
+      "status": "provisional",
+      "sources": [
+        {
+          "url": "https://images.nvidia.com/aem-dam/Solutions/geforce/ada/nvidia-ada-gpu-architecture.pdf",
+          "retrieved_at": "2026-12-11",
+          "excerpt": "GPU Memory Bandwidth 696 GB/s 864 GB/s"
+        }
+      ]
+    }
+  }
+}

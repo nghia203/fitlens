@@ -1,0 +1,78 @@
+{
+  "record": "data/hardware/amd-instinct-mi300x.json",
+  "verifier": "data-verifier",
+  "date": "2026-12-11",
+  "verdict": "agree",
+  "fields": {
+    "memory_gb": {
+      "file_value": 192,
+      "file_unit": "GB",
+      "extracted": 192,
+      "match": true,
+      "source_url": "https://www.amd.com/en/products/accelerators/instinct/mi300/mi300x.html",
+      "found_text": "Dedicated Memory Size | 192 GB",
+      "method": "vendor_spec"
+    },
+    "memory_type": {
+      "file_value": "HBM3",
+      "file_unit": null,
+      "extracted": "HBM3",
+      "match": true,
+      "source_url": "https://www.amd.com/en/products/accelerators/instinct/mi300/mi300x.html",
+      "found_text": "Dedicated Memory Type | HBM3",
+      "method": "vendor_spec"
+    },
+    "memory_bus_bits": {
+      "file_value": 8192,
+      "file_unit": "bit",
+      "extracted": 8192,
+      "match": true,
+      "source_url": "https://www.amd.com/en/products/accelerators/instinct/mi300/mi300x.html",
+      "found_text": "Memory Interface | 8192-bit",
+      "method": "vendor_spec"
+    },
+    "memory_bandwidth_gbs": {
+      "file_value": 5300,
+      "file_unit": "GB/s",
+      "extracted": 5300,
+      "match": true,
+      "source_url": "https://www.amd.com/en/products/accelerators/instinct/mi300/mi300x.html",
+      "found_text": "Peak Memory Bandwidth | 5.3 TB/s (= 5300 GB/s). Chú thích MI300-05A: '8,192 bits memory bus interface * 5.2 Gbps memory data rate/8' = 5.325 TB/s",
+      "method": "vendor_spec"
+    },
+    "fp16_tflops_dense": {
+      "file_value": 1307.4,
+      "file_unit": "TFLOPS",
+      "extracted": 1307.4,
+      "match": true,
+      "source_url": "https://www.amd.com/en/products/accelerators/instinct/mi300/mi300x.html",
+      "found_text": "Bảng: Peak Half Precision (FP16) Performance | 1.3 PFLOPs; chú thích MI300-17/18: '1307.4 TFLOPS peak theoretical half precision (FP16)'",
+      "method": "vendor_spec"
+    },
+    "fp16_tflops_sparse": {
+      "file_value": 2614.9,
+      "file_unit": "TFLOPS",
+      "extracted": 2614.9,
+      "match": true,
+      "source_url": "https://www.amd.com/en/products/accelerators/instinct/mi300/mi300x.html",
+      "found_text": "Bảng: Peak Half Precision (FP16) Performance with Structured Sparsity | 2.61 PFLOPs; chú thích MI300-17: '2,614.9 TFLOPS peak theoretical half precision (FP16) ... with sparsity'",
+      "method": "vendor_spec"
+    },
+    "tdp_w": {
+      "file_value": 750,
+      "file_unit": "W",
+      "extracted": 750,
+      "match": true,
+      "source_url": "https://www.amd.com/en/products/accelerators/instinct/mi300/mi300x.html",
+      "found_text": "Typical Board Power (TBP) | 750W Peak",
+      "method": "vendor_spec"
+    }
+  },
+  "issues": [
+    "Không nguồn nào thuộc blocked_sources (techpowerup.com, corsproxy.io); nguồn là trang/whitepaper của hãng, tải bằng curl rồi tự trích.",
+    "Băng thông 5300 khớp bảng (5.3 TB/s, đã làm tròn); chú thích MI300-05A của chính trang cho số chính xác hơn 5.325 TB/s (5325 GB/s). Không lệch với nguồn trích, nhưng có thể cân nhắc dùng 5325.",
+    "fp16 dense/sparse lấy từ chú thích MI300-17 (1307.4 / 2,614.9), khớp bảng (1.3 / 2.61 PFLOPs) sau làm tròn; sparse có điều kiện structured sparsity, ghi đúng trường.",
+    "Excerpt tdp_w trong hồ sơ là 'Typical Board Power (TBP) 750W' nhưng trang ghi '750W Peak'; giá trị khớp, excerpt bỏ chữ 'Peak' nên không nguyên văn.",
+    "Chú thích trang còn nhắc đối thủ H100/H200 (cột so sánh); đã lấy đúng cột MI300X OAM."
+  ]
+}

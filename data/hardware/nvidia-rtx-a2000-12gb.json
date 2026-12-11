@@ -1,0 +1,47 @@
+{
+  "id": "nvidia-rtx-a2000-12gb",
+  "vendor": "nvidia",
+  "name": "NVIDIA RTX A2000 12GB",
+  "kind": "discrete_gpu",
+  "status": "provisional",
+  "fields": {
+    "memory_gb": {
+      "value": 12,
+      "unit": "GB",
+      "method": "vendor_spec",
+      "status": "provisional",
+      "sources": [
+        {
+          "url": "https://www.nvidia.com/en-us/design-visualization/rtx-a2000/",
+          "retrieved_at": "2026-12-11",
+          "excerpt": "GPU Memory 6 GB | 12 GB GDDR6 with error-correction code (ECC)"
+        }
+      ]
+    },
+    "memory_type": {
+      "value": "GDDR6",
+      "method": "vendor_spec",
+      "status": "provisional",
+      "sources": [
+        {
+          "url": "https://www.nvidia.com/en-us/design-visualization/rtx-a2000/",
+          "retrieved_at": "2026-12-11",
+          "excerpt": "GPU Memory 6 GB | 12 GB GDDR6 with error-correction code (ECC)"
+        }
+      ]
+    },
+    "memory_bandwidth_gbs": {
+      "value": null,
+      "unit": "GB/s",
+      "method": "vendor_spec",
+      "status": "candidate",
+      "sources": [
+        {
+          "url": "https://www.nvidia.com/en-us/design-visualization/rtx-a2000/",
+          "retrieved_at": "2026-12-11"
+        }
+      ],
+      "note": "Chưa lấy được số băng thông từ tài liệu NVIDIA (nguồn ghi kèm là trang đã xem, không có số này); cần datasheet hoặc nguồn bên thứ ba."
+    }
+  }
+}

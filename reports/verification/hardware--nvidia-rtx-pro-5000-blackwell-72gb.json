@@ -1,0 +1,30 @@
+{
+  "record": "data/hardware/nvidia-rtx-pro-5000-blackwell-72gb.json",
+  "verifier": "data-verifier",
+  "date": "2026-12-11",
+  "verdict": "agree",
+  "fields": {
+    "memory_gb": {
+      "file_value": 72,
+      "file_unit": "GB",
+      "extracted": 72,
+      "match": true,
+      "source_url": "https://www.nvidia.com/content/dam/en-zz/Solutions/products/workstations/professional-desktop-gpus/rtx-pro-5000-blackwell/workstation-datasheet-blackwell-rtx-pro-5000-5488550-nvidia.pdf",
+      "found_text": "Datasheet RTX PRO 5000 Blackwell, bảng 2 cột (48GB | 72GB): GPU Memory 48 GB GDDR7 with ECC | 72 GB GDDR7 with ECC; Memory Bandwidth 1,344 GB/s (một giá trị chung)",
+      "method": "vendor_spec"
+    },
+    "memory_bandwidth_gbs": {
+      "file_value": 1344,
+      "file_unit": "GB/s",
+      "extracted": 1344,
+      "match": true,
+      "source_url": "https://www.nvidia.com/content/dam/en-zz/Solutions/products/workstations/professional-desktop-gpus/rtx-pro-5000-blackwell/workstation-datasheet-blackwell-rtx-pro-5000-5488550-nvidia.pdf",
+      "found_text": "Datasheet RTX PRO 5000 Blackwell, bảng 2 cột (48GB | 72GB): GPU Memory 48 GB GDDR7 with ECC | 72 GB GDDR7 with ECC; Memory Bandwidth 1,344 GB/s (một giá trị chung)",
+      "method": "vendor_spec"
+    }
+  },
+  "issues": [
+    "Không nguồn nào thuộc blocked_sources (techpowerup.com, corsproxy.io); nguồn là tài liệu NVIDIA, tải bằng curl rồi tự trích.",
+    "Datasheet chỉ có một số băng thông 1,344 GB/s chung cho bản 48GB và 72GB."
+  ]
+}

@@ -1,0 +1,38 @@
+{
+  "record": "data/hardware/nvidia-a40.json",
+  "verifier": "data-verifier",
+  "date": "2026-12-11",
+  "verdict": "agree",
+  "fields": {
+    "memory_gb": {
+      "file_value": 48,
+      "file_unit": "GB",
+      "extracted": 48,
+      "match": true,
+      "source_url": "https://www.nvidia.com/en-us/data-center/a40/",
+      "found_text": "GPU Memory | 48 GB GDDR6 with error-correcting code (ECC)",
+      "method": "vendor_spec"
+    },
+    "memory_type": {
+      "file_value": "GDDR6",
+      "file_unit": null,
+      "extracted": "GDDR6",
+      "match": true,
+      "source_url": "https://www.nvidia.com/en-us/data-center/a40/",
+      "found_text": "GPU Memory | 48 GB GDDR6 with error-correcting code (ECC)",
+      "method": "vendor_spec"
+    },
+    "memory_bandwidth_gbs": {
+      "file_value": 696,
+      "file_unit": "GB/s",
+      "extracted": 696,
+      "match": true,
+      "source_url": "https://www.nvidia.com/en-us/data-center/a40/",
+      "found_text": "GPU Memory Bandwidth | 696 GB/s",
+      "method": "vendor_spec"
+    }
+  },
+  "issues": [
+    "Không nguồn nào thuộc blocked_sources (techpowerup.com, corsproxy.io); nguồn là tài liệu NVIDIA, tải bằng curl rồi tự trích."
+  ]
+}

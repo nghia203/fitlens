@@ -1,0 +1,101 @@
+{
+  "id": "amd-instinct-mi300x",
+  "vendor": "amd",
+  "name": "AMD Instinct MI300X",
+  "kind": "datacenter_gpu",
+  "status": "provisional",
+  "fields": {
+    "memory_gb": {
+      "value": 192,
+      "unit": "GB",
+      "method": "vendor_spec",
+      "status": "provisional",
+      "sources": [
+        {
+          "url": "https://www.amd.com/en/products/accelerators/instinct/mi300/mi300x.html",
+          "retrieved_at": "2026-12-11",
+          "excerpt": "Dedicated Memory Size 192 GB"
+        }
+      ]
+    },
+    "memory_type": {
+      "value": "HBM3",
+      "method": "vendor_spec",
+      "status": "provisional",
+      "sources": [
+        {
+          "url": "https://www.amd.com/en/products/accelerators/instinct/mi300/mi300x.html",
+          "retrieved_at": "2026-12-11",
+          "excerpt": "Dedicated Memory Type HBM3"
+        }
+      ]
+    },
+    "memory_bus_bits": {
+      "value": 8192,
+      "unit": "bit",
+      "method": "vendor_spec",
+      "status": "provisional",
+      "sources": [
+        {
+          "url": "https://www.amd.com/en/products/accelerators/instinct/mi300/mi300x.html",
+          "retrieved_at": "2026-12-11",
+          "excerpt": "Memory Interface 8192-bit"
+        }
+      ]
+    },
+    "memory_bandwidth_gbs": {
+      "value": 5300,
+      "unit": "GB/s",
+      "method": "vendor_spec",
+      "status": "provisional",
+      "sources": [
+        {
+          "url": "https://www.amd.com/en/products/accelerators/instinct/mi300/mi300x.html",
+          "retrieved_at": "2026-12-11",
+          "excerpt": "Peak Memory Bandwidth 5.3 TB/s"
+        }
+      ],
+      "note": "Đỉnh lý thuyết; 5.3 TB/s đổi sang GB/s."
+    },
+    "fp16_tflops_dense": {
+      "value": 1307.4,
+      "unit": "TFLOPS",
+      "method": "vendor_spec",
+      "status": "provisional",
+      "sources": [
+        {
+          "url": "https://www.amd.com/en/products/accelerators/instinct/mi300/mi300x.html",
+          "retrieved_at": "2026-12-11",
+          "excerpt": "1307.4 TFLOPS peak theoretical half precision (FP16)"
+        }
+      ]
+    },
+    "fp16_tflops_sparse": {
+      "value": 2614.9,
+      "unit": "TFLOPS",
+      "method": "vendor_spec",
+      "status": "provisional",
+      "sources": [
+        {
+          "url": "https://www.amd.com/en/products/accelerators/instinct/mi300/mi300x.html",
+          "retrieved_at": "2026-12-11",
+          "excerpt": "2,614.9 TFLOPS peak theoretical half precision (FP16)"
+        }
+      ],
+      "note": "Số CÓ structured sparsity theo hãng."
+    },
+    "tdp_w": {
+      "value": 750,
+      "unit": "W",
+      "method": "vendor_spec",
+      "status": "provisional",
+      "sources": [
+        {
+          "url": "https://www.amd.com/en/products/accelerators/instinct/mi300/mi300x.html",
+          "retrieved_at": "2026-12-11",
+          "excerpt": "Typical Board Power (TBP) 750W"
+        }
+      ]
+    }
+  }
+}

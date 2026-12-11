@@ -1,0 +1,50 @@
+{
+  "id": "nvidia-gtx-1080",
+  "vendor": "nvidia",
+  "name": "NVIDIA GeForce GTX 1080",
+  "kind": "discrete_gpu",
+  "status": "provisional",
+  "fields": {
+    "memory_gb": {
+      "value": 8,
+      "unit": "GB",
+      "method": "vendor_spec",
+      "status": "provisional",
+      "sources": [
+        {
+          "url": "https://images.nvidia.com/aem-dam/Solutions/design-visualization/technologies/turing-architecture/NVIDIA-Turing-Architecture-Whitepaper.pdf",
+          "retrieved_at": "2026-12-11",
+          "excerpt": "8192 MB 8192 MB 16384 16384 GDDR6 Type GDDR5X"
+        }
+      ],
+      "note": "Cột GTX 1080 trong whitepaper Turing."
+    },
+    "memory_type": {
+      "value": "GDDR5X",
+      "method": "vendor_spec",
+      "status": "provisional",
+      "sources": [
+        {
+          "url": "https://images.nvidia.com/aem-dam/Solutions/design-visualization/technologies/turing-architecture/NVIDIA-Turing-Architecture-Whitepaper.pdf",
+          "retrieved_at": "2026-12-11",
+          "excerpt": "8192 MB 8192 MB 16384 16384 GDDR6 Type GDDR5X"
+        }
+      ],
+      "note": "Cột GTX 1080 trong whitepaper Turing."
+    },
+    "memory_bandwidth_gbs": {
+      "value": 320,
+      "unit": "GB/s",
+      "method": "vendor_spec",
+      "status": "provisional",
+      "sources": [
+        {
+          "url": "https://images.nvidia.com/aem-dam/Solutions/design-visualization/technologies/turing-architecture/NVIDIA-Turing-Architecture-Whitepaper.pdf",
+          "retrieved_at": "2026-12-11",
+          "excerpt": "Memory Bandwidth (GB/sec) 320 448 288 448"
+        }
+      ],
+      "note": "Cột GTX 1080 trong whitepaper Turing."
+    }
+  }
+}

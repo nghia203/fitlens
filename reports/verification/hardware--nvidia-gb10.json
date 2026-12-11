@@ -1,0 +1,40 @@
+{
+  "record": "data/hardware/nvidia-gb10.json",
+  "verifier": "data-verifier",
+  "date": "2026-12-11",
+  "verdict": "agree",
+  "fields": {
+    "memory_gb": {
+      "file_value": 128,
+      "file_unit": "GB",
+      "extracted": 128,
+      "match": true,
+      "source_url": "https://dam-cdn.nvd.orangelogic.com/AssetLink/es6d60li4v5hybk461p65is6os33c48h.pdf",
+      "found_text": "System Memory 128 GB LPDDR5x, coherent unified system memory",
+      "method": "vendor_spec"
+    },
+    "memory_bus_bits": {
+      "file_value": 256,
+      "file_unit": "bit",
+      "extracted": 256,
+      "match": true,
+      "source_url": "https://dam-cdn.nvd.orangelogic.com/AssetLink/es6d60li4v5hybk461p65is6os33c48h.pdf",
+      "found_text": "Memory Interface 256-bit",
+      "method": "vendor_spec"
+    },
+    "memory_bandwidth_gbs": {
+      "file_value": 273,
+      "file_unit": "GB/s",
+      "extracted": 273,
+      "match": true,
+      "source_url": "https://dam-cdn.nvd.orangelogic.com/AssetLink/es6d60li4v5hybk461p65is6os33c48h.pdf",
+      "found_text": "Memory Bandwidth Up to 273 GB/s",
+      "method": "vendor_spec"
+    }
+  },
+  "issues": [
+    "Không nguồn nào thuộc blocked_sources (techpowerup.com, corsproxy.io); nguồn là tài liệu NVIDIA, tải bằng curl rồi tự trích.",
+    "Băng thông là 'Up to 273 GB/s'; hồ sơ đã ghi note 'Up to'.",
+    "128 GB là bộ nhớ hệ thống hợp nhất LPDDR5x (CPU+GPU dùng chung), không phải VRAM riêng; hồ sơ không có memory_type."
+  ]
+}

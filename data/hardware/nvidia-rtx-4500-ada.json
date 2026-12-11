@@ -1,0 +1,47 @@
+{
+  "id": "nvidia-rtx-4500-ada",
+  "vendor": "nvidia",
+  "name": "NVIDIA RTX 4500 Ada Generation",
+  "kind": "discrete_gpu",
+  "status": "provisional",
+  "fields": {
+    "memory_gb": {
+      "value": 24,
+      "unit": "GB",
+      "method": "vendor_spec",
+      "status": "provisional",
+      "sources": [
+        {
+          "url": "https://www.nvidia.com/content/dam/en-zz/Solutions/products/workstations/nvidia-rtx-4500-datasheet.pdf",
+          "retrieved_at": "2026-12-11",
+          "excerpt": "GPU Memory 24GB GDDR6"
+        }
+      ]
+    },
+    "memory_type": {
+      "value": "GDDR6",
+      "method": "vendor_spec",
+      "status": "provisional",
+      "sources": [
+        {
+          "url": "https://www.nvidia.com/content/dam/en-zz/Solutions/products/workstations/nvidia-rtx-4500-datasheet.pdf",
+          "retrieved_at": "2026-12-11",
+          "excerpt": "GPU Memory 24GB GDDR6"
+        }
+      ]
+    },
+    "memory_bandwidth_gbs": {
+      "value": 432,
+      "unit": "GB/s",
+      "method": "vendor_spec",
+      "status": "provisional",
+      "sources": [
+        {
+          "url": "https://www.nvidia.com/content/dam/en-zz/Solutions/products/workstations/nvidia-rtx-4500-datasheet.pdf",
+          "retrieved_at": "2026-12-11",
+          "excerpt": "Memory Bandwidth 432GB/s"
+        }
+      ]
+    }
+  }
+}

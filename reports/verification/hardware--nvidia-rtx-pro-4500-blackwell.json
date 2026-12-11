@@ -1,0 +1,38 @@
+{
+  "record": "data/hardware/nvidia-rtx-pro-4500-blackwell.json",
+  "verifier": "data-verifier",
+  "date": "2026-12-11",
+  "verdict": "agree",
+  "fields": {
+    "memory_gb": {
+      "file_value": 32,
+      "file_unit": "GB",
+      "extracted": 32,
+      "match": true,
+      "source_url": "https://www.nvidia.com/content/dam/en-zz/Solutions/data-center/rtx-pro-4500-blackwell/workstation-datasheet-blackwell-rtx-pro-4500-we-nvidia-us-5108623-web.pdf",
+      "found_text": "GPU memory 32 GB GDDR7 with ECC",
+      "method": "vendor_spec"
+    },
+    "memory_type": {
+      "file_value": "GDDR7",
+      "file_unit": null,
+      "extracted": "GDDR7",
+      "match": true,
+      "source_url": "https://www.nvidia.com/content/dam/en-zz/Solutions/data-center/rtx-pro-4500-blackwell/workstation-datasheet-blackwell-rtx-pro-4500-we-nvidia-us-5108623-web.pdf",
+      "found_text": "GPU memory 32 GB GDDR7 with ECC",
+      "method": "vendor_spec"
+    },
+    "memory_bandwidth_gbs": {
+      "file_value": 896,
+      "file_unit": "GB/s",
+      "extracted": 896,
+      "match": true,
+      "source_url": "https://www.nvidia.com/content/dam/en-zz/Solutions/data-center/rtx-pro-4500-blackwell/workstation-datasheet-blackwell-rtx-pro-4500-we-nvidia-us-5108623-web.pdf",
+      "found_text": "Memory bandwidth 896 GB/s",
+      "method": "vendor_spec"
+    }
+  },
+  "issues": [
+    "Không nguồn nào thuộc blocked_sources (techpowerup.com, corsproxy.io); nguồn là tài liệu NVIDIA, tải bằng curl rồi tự trích."
+  ]
+}

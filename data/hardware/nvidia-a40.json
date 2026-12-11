@@ -1,0 +1,47 @@
+{
+  "id": "nvidia-a40",
+  "vendor": "nvidia",
+  "name": "NVIDIA A40",
+  "kind": "datacenter_gpu",
+  "status": "provisional",
+  "fields": {
+    "memory_gb": {
+      "value": 48,
+      "unit": "GB",
+      "method": "vendor_spec",
+      "status": "provisional",
+      "sources": [
+        {
+          "url": "https://www.nvidia.com/en-us/data-center/a40/",
+          "retrieved_at": "2026-12-11",
+          "excerpt": "GPU Memory 48 GB GDDR6"
+        }
+      ]
+    },
+    "memory_type": {
+      "value": "GDDR6",
+      "method": "vendor_spec",
+      "status": "provisional",
+      "sources": [
+        {
+          "url": "https://www.nvidia.com/en-us/data-center/a40/",
+          "retrieved_at": "2026-12-11",
+          "excerpt": "GPU Memory 48 GB GDDR6"
+        }
+      ]
+    },
+    "memory_bandwidth_gbs": {
+      "value": 696,
+      "unit": "GB/s",
+      "method": "vendor_spec",
+      "status": "provisional",
+      "sources": [
+        {
+          "url": "https://www.nvidia.com/en-us/data-center/a40/",
+          "retrieved_at": "2026-12-11",
+          "excerpt": "GPU Memory Bandwidth 696 GB/s"
+        }
+      ]
+    }
+  }
+}

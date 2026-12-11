@@ -1,0 +1,87 @@
+{
+  "id": "nvidia-a10",
+  "vendor": "nvidia",
+  "name": "NVIDIA A10",
+  "kind": "datacenter_gpu",
+  "status": "provisional",
+  "fields": {
+    "memory_gb": {
+      "value": 24,
+      "unit": "GB",
+      "method": "vendor_spec",
+      "status": "provisional",
+      "sources": [
+        {
+          "url": "https://www.nvidia.com/en-us/data-center/products/a10-gpu/",
+          "retrieved_at": "2026-12-11",
+          "excerpt": "GPU memory 24GB GDDR6"
+        }
+      ]
+    },
+    "memory_type": {
+      "value": "GDDR6",
+      "method": "vendor_spec",
+      "status": "provisional",
+      "sources": [
+        {
+          "url": "https://www.nvidia.com/en-us/data-center/products/a10-gpu/",
+          "retrieved_at": "2026-12-11",
+          "excerpt": "GPU memory 24GB GDDR6"
+        }
+      ]
+    },
+    "memory_bandwidth_gbs": {
+      "value": 600,
+      "unit": "GB/s",
+      "method": "vendor_spec",
+      "status": "provisional",
+      "sources": [
+        {
+          "url": "https://www.nvidia.com/en-us/data-center/products/a10-gpu/",
+          "retrieved_at": "2026-12-11",
+          "excerpt": "GPU memory bandwidth 600GB/s"
+        }
+      ]
+    },
+    "fp16_tflops_dense": {
+      "value": 125,
+      "unit": "TFLOPS",
+      "method": "vendor_spec",
+      "status": "provisional",
+      "sources": [
+        {
+          "url": "https://www.nvidia.com/en-us/data-center/products/a10-gpu/",
+          "retrieved_at": "2026-12-11",
+          "excerpt": "FP16 Tensor Core 125 teraFLOPS | 250 teraFLOPS*"
+        }
+      ]
+    },
+    "fp16_tflops_sparse": {
+      "value": 250,
+      "unit": "TFLOPS",
+      "method": "vendor_spec",
+      "status": "provisional",
+      "sources": [
+        {
+          "url": "https://www.nvidia.com/en-us/data-center/products/a10-gpu/",
+          "retrieved_at": "2026-12-11",
+          "excerpt": "FP16 Tensor Core 125 teraFLOPS | 250 teraFLOPS*"
+        }
+      ],
+      "note": "Số CÓ sparsity theo hãng."
+    },
+    "tdp_w": {
+      "value": 150,
+      "unit": "W",
+      "method": "vendor_spec",
+      "status": "provisional",
+      "sources": [
+        {
+          "url": "https://www.nvidia.com/en-us/data-center/products/a10-gpu/",
+          "retrieved_at": "2026-12-11",
+          "excerpt": "Max thermal design power (TDP) 150W"
+        }
+      ]
+    }
+  }
+}

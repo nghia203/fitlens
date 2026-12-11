@@ -1,0 +1,36 @@
+{
+  "id": "nvidia-titan-rtx",
+  "vendor": "nvidia",
+  "name": "NVIDIA TITAN RTX",
+  "kind": "discrete_gpu",
+  "status": "provisional",
+  "fields": {
+    "memory_gb": {
+      "value": 24,
+      "unit": "GB",
+      "method": "vendor_spec",
+      "status": "provisional",
+      "sources": [
+        {
+          "url": "https://www.nvidia.com/content/PDF/nvidia-ampere-ga-102-gpu-architecture-whitepaper-v2.pdf",
+          "retrieved_at": "2026-12-11",
+          "excerpt": "NVIDIA TITAN RTX RTX 3090 FE Founders Edition GPU Codename TU102 GA102 GPU Architecture NVIDIA Turing NVIDIA Ampere GPCs 6 7 TPCs 36 41 SMs 72 82 CUDA Cores / SM 64 128 CUDA Cores / GPU 4608 10496 Tensor Cores / SM 8 (2nd Gen) 4 (3rd Gen) Tensor Cores / GPU 576 (2nd Gen) 328 (3rd Gen) RT Cores 72 (1"
+        }
+      ],
+      "note": "24576 MB; cột TITAN RTX."
+    },
+    "memory_bandwidth_gbs": {
+      "value": 672,
+      "unit": "GB/s",
+      "method": "vendor_spec",
+      "status": "provisional",
+      "sources": [
+        {
+          "url": "https://www.nvidia.com/content/PDF/nvidia-ampere-ga-102-gpu-architecture-whitepaper-v2.pdf",
+          "retrieved_at": "2026-12-11",
+          "excerpt": "Memory Bandwidth (GB/sec) 672 GB/sec 936 GB/sec"
+        }
+      ]
+    }
+  }
+}

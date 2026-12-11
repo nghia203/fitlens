@@ -1,0 +1,58 @@
+{
+  "record": "data/hardware/nvidia-rtx-3080-ti.json",
+  "verifier": "data-verifier",
+  "date": "2026-12-11",
+  "verdict": "agree",
+  "fields": {
+    "memory_gb": {
+      "file_value": 12,
+      "file_unit": "GB",
+      "extracted": 12,
+      "match": true,
+      "source_url": "https://www.nvidia.com/en-us/geforce/graphics-cards/compare/",
+      "found_text": "Cột 'GeForce RTX 3080 Ti', dòng 'Standard Memory Config': 12 GB GDDR6X",
+      "method": "vendor_spec"
+    },
+    "memory_type": {
+      "file_value": "GDDR6X",
+      "file_unit": null,
+      "extracted": "GDDR6X",
+      "match": true,
+      "source_url": "https://www.nvidia.com/en-us/geforce/graphics-cards/compare/",
+      "found_text": "Cột 'GeForce RTX 3080 Ti', dòng 'Standard Memory Config': 12 GB GDDR6X",
+      "method": "vendor_spec"
+    },
+    "memory_bus_bits": {
+      "file_value": 384,
+      "file_unit": "bit",
+      "extracted": 384,
+      "match": true,
+      "source_url": "https://www.nvidia.com/en-us/geforce/graphics-cards/compare/",
+      "found_text": "Cột 'GeForce RTX 3080 Ti', dòng 'Memory Interface Width': 384-bit",
+      "method": "vendor_spec"
+    },
+    "memory_bandwidth_gbs": {
+      "file_value": 912,
+      "file_unit": "GB/s",
+      "extracted": 912,
+      "match": true,
+      "source_url": "https://images.nvidia.com/aem-dam/Solutions/geforce/ada/nvidia-ada-gpu-architecture.pdf",
+      "found_text": "Ada whitepaper Table 3 (RTX 2080 Super | RTX 3080 Ti | RTX 4080 16 GB): Memory Bandwidth 496 GB/sec | 912 GB/sec | 716.8 GB/sec",
+      "method": "vendor_spec"
+    },
+    "tdp_w": {
+      "file_value": 350,
+      "file_unit": "W",
+      "extracted": 350,
+      "match": true,
+      "source_url": "https://www.nvidia.com/en-us/geforce/graphics-cards/compare/",
+      "found_text": "Cột 'GeForce RTX 3080 Ti', dòng 'Graphics Card Power (W)': 350",
+      "method": "vendor_spec"
+    }
+  },
+  "issues": [
+    "Không nguồn nào thuộc blocked_sources (techpowerup.com, corsproxy.io); nguồn là tài liệu NVIDIA, tải bằng curl rồi tự trích.",
+    "Trang so sánh GeForce nhiều cột: đã tách bảng HTML theo ô và lấy đúng cột theo header.",
+    "Whitepaper Ada: bảng nhiều cột, đã đối chiếu thứ tự cột theo header bảng."
+  ]
+}

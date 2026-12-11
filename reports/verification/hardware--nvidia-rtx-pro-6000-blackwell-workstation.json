@@ -1,0 +1,40 @@
+{
+  "record": "data/hardware/nvidia-rtx-pro-6000-blackwell-workstation.json",
+  "verifier": "data-verifier",
+  "date": "2026-12-11",
+  "verdict": "agree",
+  "fields": {
+    "memory_gb": {
+      "file_value": 96,
+      "file_unit": "GB",
+      "extracted": 96,
+      "match": true,
+      "source_url": "https://www.nvidia.com/en-us/products/workstations/professional-desktop-gpus/rtx-pro-6000-family/",
+      "found_text": "Bảng 3 cột (Server Edition | Workstation Edition | Max-Q Workstation Edition): GPU Memory 96 GB GDDR7 with ECC (cả 3); Power Consumption 400-600 W | 600 W | 300 W",
+      "method": "vendor_spec"
+    },
+    "memory_type": {
+      "file_value": "GDDR7",
+      "file_unit": null,
+      "extracted": "GDDR7",
+      "match": true,
+      "source_url": "https://www.nvidia.com/en-us/products/workstations/professional-desktop-gpus/rtx-pro-6000-family/",
+      "found_text": "Bảng 3 cột (Server Edition | Workstation Edition | Max-Q Workstation Edition): GPU Memory 96 GB GDDR7 with ECC (cả 3); Power Consumption 400-600 W | 600 W | 300 W",
+      "method": "vendor_spec"
+    },
+    "tdp_w": {
+      "file_value": 600,
+      "file_unit": "W",
+      "extracted": 600,
+      "match": true,
+      "source_url": "https://www.nvidia.com/en-us/products/workstations/professional-desktop-gpus/rtx-pro-6000-family/",
+      "found_text": "Bảng 3 cột (Server Edition | Workstation Edition | Max-Q Workstation Edition): GPU Memory 96 GB GDDR7 with ECC (cả 3); Power Consumption 400-600 W | 600 W | 300 W",
+      "method": "vendor_spec"
+    }
+  },
+  "issues": [
+    "Trường candidate (value null) không kiểm: memory_bandwidth_gbs.",
+    "Không nguồn nào thuộc blocked_sources (techpowerup.com, corsproxy.io); nguồn là tài liệu NVIDIA, tải bằng curl rồi tự trích.",
+    "Trang RTX PRO 6000 family 3 cột (Server | Workstation | Max-Q): đã lấy đúng cột."
+  ]
+}

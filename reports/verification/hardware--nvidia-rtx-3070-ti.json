@@ -1,0 +1,49 @@
+{
+  "record": "data/hardware/nvidia-rtx-3070-ti.json",
+  "verifier": "data-verifier",
+  "date": "2026-12-11",
+  "verdict": "agree",
+  "fields": {
+    "memory_gb": {
+      "file_value": 8,
+      "file_unit": "GB",
+      "extracted": 8,
+      "match": true,
+      "source_url": "https://www.nvidia.com/en-us/geforce/graphics-cards/compare/",
+      "found_text": "Cột 'GeForce RTX 3070 Ti', dòng 'Standard Memory Config': 8 GB GDDR6X",
+      "method": "vendor_spec"
+    },
+    "memory_type": {
+      "file_value": "GDDR6X",
+      "file_unit": null,
+      "extracted": "GDDR6X",
+      "match": true,
+      "source_url": "https://www.nvidia.com/en-us/geforce/graphics-cards/compare/",
+      "found_text": "Cột 'GeForce RTX 3070 Ti', dòng 'Standard Memory Config': 8 GB GDDR6X",
+      "method": "vendor_spec"
+    },
+    "memory_bus_bits": {
+      "file_value": 256,
+      "file_unit": "bit",
+      "extracted": 256,
+      "match": true,
+      "source_url": "https://www.nvidia.com/en-us/geforce/graphics-cards/compare/",
+      "found_text": "Cột 'GeForce RTX 3070 Ti', dòng 'Memory Interface Width': 256-bit",
+      "method": "vendor_spec"
+    },
+    "tdp_w": {
+      "file_value": 290,
+      "file_unit": "W",
+      "extracted": 290,
+      "match": true,
+      "source_url": "https://www.nvidia.com/en-us/geforce/graphics-cards/compare/",
+      "found_text": "Cột 'GeForce RTX 3070 Ti', dòng 'Graphics Card Power (W)': 290",
+      "method": "vendor_spec"
+    }
+  },
+  "issues": [
+    "Trường candidate (value null) không kiểm: memory_bandwidth_gbs.",
+    "Không nguồn nào thuộc blocked_sources (techpowerup.com, corsproxy.io); nguồn là tài liệu NVIDIA, tải bằng curl rồi tự trích.",
+    "Trang so sánh GeForce nhiều cột: đã tách bảng HTML theo ô và lấy đúng cột theo header."
+  ]
+}

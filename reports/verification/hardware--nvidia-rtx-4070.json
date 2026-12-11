@@ -1,0 +1,59 @@
+{
+  "record": "data/hardware/nvidia-rtx-4070.json",
+  "verifier": "data-verifier",
+  "date": "2026-12-11",
+  "verdict": "agree",
+  "fields": {
+    "memory_gb": {
+      "file_value": 12,
+      "file_unit": "GB",
+      "extracted": 12,
+      "match": true,
+      "source_url": "https://www.nvidia.com/en-us/geforce/graphics-cards/40-series/rtx-4070-family/",
+      "found_text": "Header cột: 4070 Ti SUPER | 4070 Ti | 4070 SUPER | 4070. Standard Memory Config | 16 GB GDDR6X | 12 GB GDDR6X | 12 GB GDDR6X | 12 GB GDDR6 / 12 GB GDDR6X",
+      "method": "vendor_spec"
+    },
+    "memory_type": {
+      "file_value": "GDDR6 / GDDR6X",
+      "file_unit": null,
+      "extracted": "GDDR6 / GDDR6X",
+      "match": true,
+      "source_url": "https://www.nvidia.com/en-us/geforce/graphics-cards/40-series/rtx-4070-family/",
+      "found_text": "Standard Memory Config (cột 4) | 12 GB GDDR6 / 12 GB GDDR6X",
+      "method": "vendor_spec"
+    },
+    "memory_bus_bits": {
+      "file_value": 192,
+      "file_unit": "bit",
+      "extracted": 192,
+      "match": true,
+      "source_url": "https://www.nvidia.com/en-us/geforce/graphics-cards/40-series/rtx-4070-family/",
+      "found_text": "Memory Interface Width | 256-bit | 192-bit | 192-bit | 192-bit (cột 4 = 4070)",
+      "method": "vendor_spec"
+    },
+    "memory_bandwidth_gbs": {
+      "file_value": 504,
+      "file_unit": "GB/s",
+      "extracted": 504,
+      "match": true,
+      "source_url": "https://images.nvidia.com/aem-dam/Solutions/geforce/blackwell/nvidia-rtx-blackwell-gpu-architecture.pdf",
+      "found_text": "Table 6 (cột RTX 3070 | RTX 4070 | RTX 5070): Memory Bandwidth 448 GB/sec 504 GB/sec 672 GB/sec; cột 4070: Frame Buffer 12 GB GDDR6X, Memory Clock 21 Gbps",
+      "method": "vendor_spec"
+    },
+    "tdp_w": {
+      "file_value": 200,
+      "file_unit": "W",
+      "extracted": 200,
+      "match": true,
+      "source_url": "https://www.nvidia.com/en-us/geforce/graphics-cards/40-series/rtx-4070-family/",
+      "found_text": "Total Graphics Power (W) | 285 | 285 | 220 | 200 (cột 4 = 4070); whitepaper Table 6 cột RTX 4070 TGP 200 W",
+      "method": "vendor_spec"
+    }
+  },
+  "issues": [
+    "Không nguồn nào thuộc blocked_sources (techpowerup.com, corsproxy.io); nguồn là trang/whitepaper của hãng, tải bằng curl rồi tự trích.",
+    "Trang 4 cột: cột cuối là RTX 4070 theo header, đã kiểm đúng cột cho cả 4 trường lấy từ trang.",
+    "memory_type 'GDDR6 / GDDR6X' khớp trang sau khi bỏ dung lượng ('12 GB GDDR6 / 12 GB GDDR6X'), không phải chuỗi con nguyên văn.",
+    "Cần người xem: băng thông 504 GB/s trong whitepaper ứng với bản GDDR6X (21 Gbps). Không nguồn nào trong hồ sơ ghi băng thông bản GDDR6; theo hiểu biết chung bản này chạy 20 Gbps (khoảng 480 GB/s), chưa kiểm bằng nguồn. Hồ sơ gộp hai bản vào một id nên 504 có thể cao hơn thực tế với bản GDDR6."
+  ]
+}

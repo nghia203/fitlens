@@ -1,0 +1,30 @@
+{
+  "record": "data/hardware/nvidia-h200-nvl.json",
+  "verifier": "data-verifier",
+  "date": "2026-12-11",
+  "verdict": "agree",
+  "fields": {
+    "memory_gb": {
+      "file_value": 141,
+      "file_unit": "GB",
+      "extracted": 141,
+      "match": true,
+      "source_url": "https://www.nvidia.com/en-us/data-center/h200/",
+      "found_text": "Bảng 2 cột (H200 SXM | H200 NVL): GPU Memory 141GB | 141GB",
+      "method": "vendor_spec"
+    },
+    "memory_bandwidth_gbs": {
+      "file_value": 4800,
+      "file_unit": "GB/s",
+      "extracted": 4800,
+      "match": true,
+      "source_url": "https://www.nvidia.com/en-us/data-center/h200/",
+      "found_text": "Bảng 2 cột (H200 SXM | H200 NVL): GPU Memory Bandwidth 4.8TB/s | 4.8TB/s",
+      "method": "vendor_spec"
+    }
+  },
+  "issues": [
+    "Không nguồn nào thuộc blocked_sources (techpowerup.com, corsproxy.io); nguồn là tài liệu NVIDIA, tải bằng curl rồi tự trích.",
+    "Bảng 2 cột SXM | NVL có cùng 141GB và 4.8TB/s nên không có rủi ro lệch cột."
+  ]
+}

@@ -1,0 +1,63 @@
+{
+  "id": "nvidia-rtx-2060-12gb",
+  "vendor": "nvidia",
+  "name": "NVIDIA GeForce RTX 2060 12GB",
+  "kind": "discrete_gpu",
+  "status": "provisional",
+  "fields": {
+    "memory_gb": {
+      "value": 12,
+      "unit": "GB",
+      "method": "vendor_spec",
+      "status": "provisional",
+      "sources": [
+        {
+          "url": "https://www.nvidia.com/en-us/geforce/graphics-cards/compare/",
+          "retrieved_at": "2026-12-11",
+          "excerpt": "Standard Memory Config 11 GB GDDR6 8 GB GDDR6 8 GB GDDR6 8 GB GDDR6 8 GB GDDR6 8 GB GDDR6 12 GB GDDR6 / 6 GB GDDR6"
+        }
+      ],
+      "note": "Bảng so sánh GeForce của NVIDIA, cột RTX 2060."
+    },
+    "memory_type": {
+      "value": "GDDR6",
+      "method": "vendor_spec",
+      "status": "provisional",
+      "sources": [
+        {
+          "url": "https://www.nvidia.com/en-us/geforce/graphics-cards/compare/",
+          "retrieved_at": "2026-12-11",
+          "excerpt": "Standard Memory Config 11 GB GDDR6 8 GB GDDR6 8 GB GDDR6 8 GB GDDR6 8 GB GDDR6 8 GB GDDR6 12 GB GDDR6 / 6 GB GDDR6"
+        }
+      ],
+      "note": "Bảng so sánh GeForce của NVIDIA, cột RTX 2060."
+    },
+    "memory_bus_bits": {
+      "value": 192,
+      "unit": "bit",
+      "method": "vendor_spec",
+      "status": "provisional",
+      "sources": [
+        {
+          "url": "https://www.nvidia.com/en-us/geforce/graphics-cards/compare/",
+          "retrieved_at": "2026-12-11",
+          "excerpt": "Memory Interface Width 352-bit 256-bit 256-bit 256-bit 256-bit 256-bit 192-bit"
+        }
+      ],
+      "note": "Bảng so sánh GeForce của NVIDIA, cột RTX 2060."
+    },
+    "memory_bandwidth_gbs": {
+      "value": null,
+      "unit": "GB/s",
+      "method": "vendor_spec",
+      "status": "candidate",
+      "sources": [
+        {
+          "url": "https://www.nvidia.com/en-us/geforce/graphics-cards/compare/",
+          "retrieved_at": "2026-12-11"
+        }
+      ],
+      "note": "Chưa lấy được số băng thông từ tài liệu NVIDIA (nguồn ghi kèm là trang đã xem, không có số này); cần datasheet hoặc nguồn bên thứ ba."
+    }
+  }
+}

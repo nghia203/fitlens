@@ -1,0 +1,58 @@
+{
+  "record": "data/hardware/nvidia-rtx-2070.json",
+  "verifier": "data-verifier",
+  "date": "2026-12-11",
+  "verdict": "agree",
+  "fields": {
+    "memory_gb": {
+      "file_value": 8,
+      "file_unit": "GB",
+      "extracted": 8,
+      "match": true,
+      "source_url": "https://www.nvidia.com/en-us/geforce/graphics-cards/compare/",
+      "found_text": "Cột 'GeForce RTX 2070', dòng 'Standard Memory Config': 8 GB GDDR6",
+      "method": "vendor_spec"
+    },
+    "memory_type": {
+      "file_value": "GDDR6",
+      "file_unit": null,
+      "extracted": "GDDR6",
+      "match": true,
+      "source_url": "https://www.nvidia.com/en-us/geforce/graphics-cards/compare/",
+      "found_text": "Cột 'GeForce RTX 2070', dòng 'Standard Memory Config': 8 GB GDDR6",
+      "method": "vendor_spec"
+    },
+    "memory_bus_bits": {
+      "file_value": 256,
+      "file_unit": "bit",
+      "extracted": 256,
+      "match": true,
+      "source_url": "https://www.nvidia.com/en-us/geforce/graphics-cards/compare/",
+      "found_text": "Cột 'GeForce RTX 2070', dòng 'Memory Interface Width': 256-bit",
+      "method": "vendor_spec"
+    },
+    "memory_bandwidth_gbs": {
+      "file_value": 448,
+      "file_unit": "GB/s",
+      "extracted": 448,
+      "match": true,
+      "source_url": "https://images.nvidia.com/aem-dam/Solutions/design-visualization/technologies/turing-architecture/NVIDIA-Turing-Architecture-Whitepaper.pdf",
+      "found_text": "Turing whitepaper Table 6 (GTX 1070 (GP104) | RTX 2070 (TU106)): Frame Buffer 8192 MB GDDR5 | 8192 MB GDDR6; Memory Bandwidth (GB/sec) 256 448",
+      "method": "vendor_spec"
+    },
+    "tdp_w": {
+      "file_value": 185,
+      "file_unit": "W",
+      "extracted": 185,
+      "match": true,
+      "source_url": "https://www.nvidia.com/en-us/geforce/graphics-cards/compare/",
+      "found_text": "Cột 'GeForce RTX 2070', dòng 'Graphics Card Power (W)': 185",
+      "method": "vendor_spec"
+    }
+  },
+  "issues": [
+    "Không nguồn nào thuộc blocked_sources (techpowerup.com, corsproxy.io); nguồn là tài liệu NVIDIA, tải bằng curl rồi tự trích.",
+    "Trang so sánh GeForce nhiều cột: đã tách bảng HTML theo ô và lấy đúng cột theo header.",
+    "Whitepaper Turing: bảng nhiều cột, đã đối chiếu thứ tự cột theo header bảng."
+  ]
+}

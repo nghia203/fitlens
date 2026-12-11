@@ -1,0 +1,41 @@
+{
+  "record": "data/hardware/nvidia-rtx-3060-8gb.json",
+  "verifier": "data-verifier",
+  "date": "2026-12-11",
+  "verdict": "agree",
+  "fields": {
+    "memory_gb": {
+      "file_value": 8,
+      "file_unit": "GB",
+      "extracted": 8,
+      "match": true,
+      "source_url": "https://www.nvidia.com/en-us/geforce/graphics-cards/compare/",
+      "found_text": "Cột 'GeForce RTX 3060', dòng 'Standard Memory Config': 12 GB GDDR6 / 8 GB GDDR6",
+      "method": "vendor_spec"
+    },
+    "memory_type": {
+      "file_value": "GDDR6",
+      "file_unit": null,
+      "extracted": "GDDR6",
+      "match": true,
+      "source_url": "https://www.nvidia.com/en-us/geforce/graphics-cards/compare/",
+      "found_text": "Cột 'GeForce RTX 3060', dòng 'Standard Memory Config': 12 GB GDDR6 / 8 GB GDDR6",
+      "method": "vendor_spec"
+    },
+    "tdp_w": {
+      "file_value": 170,
+      "file_unit": "W",
+      "extracted": 170,
+      "match": true,
+      "source_url": "https://www.nvidia.com/en-us/geforce/graphics-cards/compare/",
+      "found_text": "Cột 'GeForce RTX 3060', dòng 'Graphics Card Power (W)': 170",
+      "method": "vendor_spec"
+    }
+  },
+  "issues": [
+    "Trường candidate (value null) không kiểm: memory_bandwidth_gbs.",
+    "Không nguồn nào thuộc blocked_sources (techpowerup.com, corsproxy.io); nguồn là tài liệu NVIDIA, tải bằng curl rồi tự trích.",
+    "Trang so sánh GeForce nhiều cột: đã tách bảng HTML theo ô và lấy đúng cột theo header.",
+    "Cột RTX 3060 gộp 2 biến thể: '12 GB GDDR6 / 8 GB GDDR6', bus '192-bit / 128-bit'; hồ sơ lấy đúng 8 GB. Dòng công suất chỉ có một số 170 W cho cả cột, không tách cho bản 8 GB — tdp_w=170 là của cột chung, cần lưu ý có thể không riêng cho bản 8 GB."
+  ]
+}

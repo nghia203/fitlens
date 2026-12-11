@@ -1,0 +1,58 @@
+{
+  "record": "data/hardware/nvidia-rtx-2070-super.json",
+  "verifier": "data-verifier",
+  "date": "2026-12-11",
+  "verdict": "agree",
+  "fields": {
+    "memory_gb": {
+      "file_value": 8,
+      "file_unit": "GB",
+      "extracted": 8,
+      "match": true,
+      "source_url": "https://www.nvidia.com/en-us/geforce/graphics-cards/compare/",
+      "found_text": "Cột 'GeForce RTX 2070 Super', dòng 'Standard Memory Config': 8 GB GDDR6",
+      "method": "vendor_spec"
+    },
+    "memory_type": {
+      "file_value": "GDDR6",
+      "file_unit": null,
+      "extracted": "GDDR6",
+      "match": true,
+      "source_url": "https://www.nvidia.com/en-us/geforce/graphics-cards/compare/",
+      "found_text": "Cột 'GeForce RTX 2070 Super', dòng 'Standard Memory Config': 8 GB GDDR6",
+      "method": "vendor_spec"
+    },
+    "memory_bus_bits": {
+      "file_value": 256,
+      "file_unit": "bit",
+      "extracted": 256,
+      "match": true,
+      "source_url": "https://www.nvidia.com/en-us/geforce/graphics-cards/compare/",
+      "found_text": "Cột 'GeForce RTX 2070 Super', dòng 'Memory Interface Width': 256-bit",
+      "method": "vendor_spec"
+    },
+    "memory_bandwidth_gbs": {
+      "file_value": 448,
+      "file_unit": "GB/s",
+      "extracted": 448,
+      "match": true,
+      "source_url": "https://www.nvidia.com/content/PDF/nvidia-ampere-ga-102-gpu-architecture-whitepaper-v2.pdf",
+      "found_text": "GA102 whitepaper Table 10 (RTX 2070 Super FE | RTX 3070 FE): Frame Buffer 8192MB GDDR6 | 8192 MB GDDR6; Memory Bandwidth 448 GB/sec | 448 GB/sec",
+      "method": "vendor_spec"
+    },
+    "tdp_w": {
+      "file_value": 215,
+      "file_unit": "W",
+      "extracted": 215,
+      "match": true,
+      "source_url": "https://www.nvidia.com/en-us/geforce/graphics-cards/compare/",
+      "found_text": "Cột 'GeForce RTX 2070 Super', dòng 'Graphics Card Power (W)': 215",
+      "method": "vendor_spec"
+    }
+  },
+  "issues": [
+    "Không nguồn nào thuộc blocked_sources (techpowerup.com, corsproxy.io); nguồn là tài liệu NVIDIA, tải bằng curl rồi tự trích.",
+    "Trang so sánh GeForce nhiều cột: đã tách bảng HTML theo ô và lấy đúng cột theo header.",
+    "Whitepaper GA102: bảng nhiều cột, đã đối chiếu thứ tự cột theo header bảng."
+  ]
+}

@@ -1,0 +1,35 @@
+{
+  "id": "nvidia-p40",
+  "vendor": "nvidia",
+  "name": "NVIDIA Tesla P40",
+  "kind": "datacenter_gpu",
+  "status": "provisional",
+  "fields": {
+    "memory_gb": {
+      "value": 24,
+      "unit": "GB",
+      "method": "vendor_spec",
+      "status": "provisional",
+      "sources": [
+        {
+          "url": "https://images.nvidia.com/content/pdf/tesla/184427-Tesla-P40-Datasheet-NV-Final-Letter-Web.pdf",
+          "retrieved_at": "2026-12-11",
+          "excerpt": "GPU Memory 24 GB"
+        }
+      ]
+    },
+    "memory_bandwidth_gbs": {
+      "value": 346,
+      "unit": "GB/s",
+      "method": "vendor_spec",
+      "status": "provisional",
+      "sources": [
+        {
+          "url": "https://images.nvidia.com/content/pdf/tesla/184427-Tesla-P40-Datasheet-NV-Final-Letter-Web.pdf",
+          "retrieved_at": "2026-12-11",
+          "excerpt": "Memory Bandwidth 346 GB/s"
+        }
+      ]
+    }
+  }
+}

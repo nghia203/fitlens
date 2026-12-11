@@ -1,0 +1,78 @@
+{
+  "id": "nvidia-rtx-5060-ti-16gb",
+  "vendor": "nvidia",
+  "name": "NVIDIA GeForce RTX 5060 Ti 16GB",
+  "kind": "discrete_gpu",
+  "status": "provisional",
+  "fields": {
+    "memory_gb": {
+      "value": 16,
+      "unit": "GB",
+      "method": "vendor_spec",
+      "status": "provisional",
+      "sources": [
+        {
+          "url": "https://www.nvidia.com/en-us/geforce/graphics-cards/compare/",
+          "retrieved_at": "2026-12-11",
+          "excerpt": "Standard Memory Config 32 GB GDDR7 16 GB GDDR7 16 GB GDDR7 12 GB GDDR7 16 GB / 8 GB GDDR7 8 GB GDDR7 8 GB GDDR6"
+        }
+      ],
+      "note": "Bảng so sánh GeForce của NVIDIA, cột RTX 5060 Ti."
+    },
+    "memory_type": {
+      "value": "GDDR7",
+      "method": "vendor_spec",
+      "status": "provisional",
+      "sources": [
+        {
+          "url": "https://www.nvidia.com/en-us/geforce/graphics-cards/compare/",
+          "retrieved_at": "2026-12-11",
+          "excerpt": "Standard Memory Config 32 GB GDDR7 16 GB GDDR7 16 GB GDDR7 12 GB GDDR7 16 GB / 8 GB GDDR7 8 GB GDDR7 8 GB GDDR6"
+        }
+      ],
+      "note": "Bảng so sánh GeForce của NVIDIA, cột RTX 5060 Ti."
+    },
+    "memory_bus_bits": {
+      "value": 128,
+      "unit": "bit",
+      "method": "vendor_spec",
+      "status": "provisional",
+      "sources": [
+        {
+          "url": "https://www.nvidia.com/en-us/geforce/graphics-cards/compare/",
+          "retrieved_at": "2026-12-11",
+          "excerpt": "Memory Interface Width 512-bit 256-bit 256-bit 192-bit 128-bit 128-bit 128-bit"
+        }
+      ],
+      "note": "Bảng so sánh GeForce của NVIDIA, cột RTX 5060 Ti."
+    },
+    "memory_bandwidth_gbs": {
+      "value": 448,
+      "unit": "GB/s",
+      "method": "vendor_spec",
+      "status": "provisional",
+      "sources": [
+        {
+          "url": "https://www.nvidia.com/en-us/geforce/graphics-cards/compare/",
+          "retrieved_at": "2026-12-11",
+          "excerpt": "Memory Bandwidth 1792 GB/sec 960 GB/sec 896 GB/sec 672 GB/sec 448 GB/sec 448 GB/sec 320 GB/sec"
+        }
+      ],
+      "note": "Bảng so sánh GeForce của NVIDIA, cột RTX 5060 Ti."
+    },
+    "tdp_w": {
+      "value": 180,
+      "unit": "W",
+      "method": "vendor_spec",
+      "status": "provisional",
+      "sources": [
+        {
+          "url": "https://www.nvidia.com/en-us/geforce/graphics-cards/compare/",
+          "retrieved_at": "2026-12-11",
+          "excerpt": "Total Graphics Power (W) 575 360 300 250 180 145 130"
+        }
+      ],
+      "note": "Bảng so sánh GeForce của NVIDIA, cột RTX 5060 Ti. Công suất card (TGP) do NVIDIA công bố."
+    }
+  }
+}
