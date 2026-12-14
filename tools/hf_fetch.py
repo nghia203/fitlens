@@ -441,7 +441,7 @@ def build_profile(repo: str, sha: str, cfg: dict, headers: list[dict], api_total
                      # Qwen4 QSA indexer (llama.cpp qwen4exp writes indexer_head_dim as its indexer key length).
                      ("indexer_head_dim", "index_head_dim"), ("indexer_compress_ratio", "indexer_compress_ratio"),
                      # GLM5-Next k-pool indexer (llama.cpp glm5-next: key | gate | pooled per token).
-                     ("index_kpool", "index_kpool"),
+                     ("index_kpool", "index_kpool"), ("num_nextn_predict_layers", "num_nextn_predict_layers"),
                      # DeepSeek-V4.1: layers owning compressed KV (the rest read the nearest source before them).
                      ("kv_source_layer_ids", "kv_source_layer_ids"),
                      # Gated DeltaNet (linear_attention layers): sizes of the fixed per-sequence recurrent state.

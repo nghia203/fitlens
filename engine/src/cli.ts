@@ -2,7 +2,7 @@
 // Used by tools/accuracy.py to cross-check the TypeScript engine against tools/refmodel.py.
 import { simulateConcurrency } from "./concurrency.ts";
 import { deviceMemory, deviceWeights, type Device } from "./split.ts";
-import { activeParams, decodeTps, kvCacheBytes, layerMemory, recurrentStateBytes, weightParams, weightsBytes, type DecodeFit, type IndexerDtype, type KvDtype, type ModelShape } from "./memory.ts";
+import { activeParams, decodeTps, kvCacheBytes, layerMemory, mtpKvBytes, recurrentStateBytes, weightParams, weightsBytes, type DecodeFit, type IndexerDtype, type KvDtype, type ModelShape } from "./memory.ts";
 
 interface Job {
   id: string;
@@ -43,6 +43,8 @@ for (const job of jobs) {
     const i = job.input;
     if (job.metric === "kv_cache_bytes") {
       out[job.id] = kvCacheBytes(i.model, i.context_tokens ?? 4096, i.sequences ?? 1, i.kv_dtype ?? "f16", i.indexer_dtype, i.n_ubatch, i.swa_full, i.kv_unified);
+    } else if (job.metric === "mtp_kv_cache_bytes") {
+      out[job.id] = mtpKvBytes(i.model, i.context_tokens ?? 4096, i.sequences ?? 1, i.kv_dtype ?? "f16", i.indexer_dtype);
     } else if (job.metric === "weights_bytes") {
       out[job.id] = weightsBytes(weightParams(i.model, i.include_mtp ?? false), i.weight_bpw ?? NaN);
     } else if (job.metric === "recurrent_state_bytes") {

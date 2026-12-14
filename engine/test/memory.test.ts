@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
-import { activeParams, kvCacheBytes, layerMemory, LLAMA_DEFAULT_N_UBATCH, recurrentStateBytes, weightParams, weightsBytes, decodeTps, decodeUpperBoundTps, EngineError, type ModelShape } from "../src/memory.ts";
+import { activeParams, kvCacheBytes, layerMemory, mtpKvBytes, LLAMA_DEFAULT_N_UBATCH, recurrentStateBytes, weightParams, weightsBytes, decodeTps, decodeUpperBoundTps, EngineError, type ModelShape } from "../src/memory.ts";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const goldenDir = join(here, "..", "..", "data", "golden");
@@ -186,4 +186,12 @@ test("DSA: shared-indexer layers cache no indexer keys; a KV-shared layer still 
   assert.deepEqual(layerMemory(m, 10).map((l) => l.kv_cache_bytes), [(8 + 4) * 20, 8 * 20, 4 * 20]);
   assert.throws(() => kvCacheBytes({ ...m, indexer_types: ["full"] }, 10), EngineError);
   assert.throws(() => kvCacheBytes({ ...m, kv_source_layers: [0] }, 10), EngineError);
+});
+
+test("mtpKvBytes: GLM5-Next draft head = one DSA layer with indexer (golden formula-glm5-next-mtp-kv); 0 without NextN; other archs throw", () => {
+  const g = JSON.parse(readFileSync(join(goldenDir, "formula-glm5-next-mtp-kv-llamacpp-f16-262k.json"), "utf8"));
+  const m = g.input.model as ModelShape;
+  assert.equal(mtpKvBytes(m, g.input.context_tokens, 1, "f16"), g.expected.value);
+  assert.equal(mtpKvBytes({ ...m, num_nextn_predict_layers: 0 }, 4096), 0);
+  assert.throws(() => mtpKvBytes({ ...m, index_kpool: undefined }, 4096), EngineError);
 });

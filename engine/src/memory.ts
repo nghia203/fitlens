@@ -21,6 +21,7 @@ export interface ModelShape {
   indexer_compress_ratio?: number;
   // GLM5-Next k-pool indexer (glm5_next_text): llama.cpp caches key | gate | pooled key per token, 3 x index_head_dim.
   index_kpool?: number;
+  num_nextn_predict_layers?: number; // NextN/MTP blocks stored after the trunk (layers.N, N >= num_hidden_layers)
   // Per layer, "full" = owns an indexer key cache, "shared" = reuses the previous full layer's top-k and caches none
   // (glm_moe_dsa, mistral_large4_text). Absent: every attention layer owns one.
   indexer_types?: string[];
@@ -272,6 +273,18 @@ export function layerMemory(
     const tokens = kind === "sliding" && win ? Math.min(contextTokens, win) : ctxSeq;
     return { index, kind, tokens_cached: tokens, kv_cache_bytes: per(kind, index) * tokens * sequences, recurrent_state_bytes: 0 };
   });
+}
+
+// KV the MTP (NextN draft head) context holds at runtime, on top of kvCacheBytes. llama.cpp runs it as a second context
+// (LLAMA_CONTEXT_TYPE_MTP) whose cache holds only the nextn layers. Modelled for GLM5-Next only: the draft head is one DSA
+// layer, cache = K-only MLA + k-pool indexer, same per-token size as a trunk DSA layer (llama-model.cpp LLM_ARCH_GLM5_NEXT).
+// shortcut: assumes the MTP context uses the main n_ctx and -ctk/-ctv; other architectures throw, add them one by one.
+export function mtpKvBytes(m: ModelShape, contextTokens: number, sequences = 1, kvDtype: KvDtype = "f16", indexerDtype: IndexerDtype = kvDtype): number {
+  const n = m.num_nextn_predict_layers ?? 0;
+  if (!(n > 0)) return 0;
+  if (m.attention !== "mla" || !((m.index_kpool ?? 0) > 1)) throw new EngineError("MTP runtime KV is modelled for GLM5-Next only");
+  const head = { ...m, num_hidden_layers: n, layer_types: undefined, indexer_types: undefined, kv_source_layers: undefined, sliding_window: undefined };
+  return layerMemory(head, contextTokens, sequences, kvDtype, indexerDtype).reduce((s, l) => s + l.kv_cache_bytes, 0);
 }
 
 // DeepSeek-V4 / V4.1 as llama.cpp allocates it (llama_kv_cache_dsv4, src/llama-kv-cache-dsv4.cpp @c09e86b, same lines as @d264076).

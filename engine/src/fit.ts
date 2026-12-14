@@ -1,7 +1,7 @@
 // "Does it fit?" — combines existing formulas into one result for the stacked VRAM bar.
 // No new memory formula here. Runtime compute buffers / activations are not modelled yet and are NOT included.
 import {
-  asRange, checkRelErr, EngineError, errFor, kvCacheBytes, recurrentStateBytes, sumRanges, weightParams, weightsBytes,
+  asRange, checkRelErr, EngineError, errFor, kvCacheBytes, mtpKvBytes, recurrentStateBytes, sumRanges, weightParams, weightsBytes,
   type KvDtype, type ModelShape, type Range, type RelErr,
 } from "./memory.ts";
 import { deviceWeights } from "./split.ts";
@@ -48,7 +48,7 @@ export function fitMemory(i: FitInput): FitResult {
   const placed = deviceWeights(i.model, i.model.num_hidden_layers + 1, [1], i.weightBpw);
   const mtp = i.includeMtp ? weightsBytes(weightParams(i.model, true) - weightParams(i.model), i.weightBpw) : 0; // MTP layers go with the GPU layers
   const w = placed ? placed[1].weights_bytes + mtp : weightsBytes(weightParams(i.model, i.includeMtp ?? false), i.weightBpw);
-  const kv = kvCacheBytes(i.model, i.contextTokens, i.sequences, i.kvDtype, i.kvDtype, i.nUbatch, i.swaFull, i.kvUnified); // validates layer_types first
+  const kv = kvCacheBytes(i.model, i.contextTokens, i.sequences, i.kvDtype, i.kvDtype, i.nUbatch, i.swaFull, i.kvUnified) + (i.includeMtp ? mtpKvBytes(i.model, i.contextTokens, i.sequences, i.kvDtype) : 0); // validates layer_types first
   let rec: number | null = null;
   try {
     rec = recurrentStateBytes(i.model, i.sequences);
