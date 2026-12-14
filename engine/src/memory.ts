@@ -194,8 +194,9 @@ export function kvCacheBytes(
   indexerDtype: IndexerDtype = kvDtype,
   nUbatch?: number,
   swaFull = false,
+  kvUnified = true,
 ): number {
-  return layerMemory(m, contextTokens, sequences, kvDtype, indexerDtype, nUbatch, swaFull).reduce((s, l) => s + l.kv_cache_bytes, 0);
+  return layerMemory(m, contextTokens, sequences, kvDtype, indexerDtype, nUbatch, swaFull, kvUnified).reduce((s, l) => s + l.kv_cache_bytes, 0);
 }
 
 export interface LayerMemory {
@@ -220,8 +221,9 @@ export const LLAMA_DEFAULT_N_UBATCH = 512;
 // swaFull (llama.cpp --swa-full, needs nUbatch): size_swa = size_base (llama-kv-cache-iswa.cpp L76-80), so sliding layers
 // hold the whole context like full layers. Not applied to DeepSeek-V4 (its raw window is a different cache).
 // nUbatch absent: the idealised min(C, window) per sequence (what a runtime needs at least; vLLM-style).
-// shortcut: unified KV only (llama-server's default when n_parallel is auto); with --no-kv-unified llama.cpp keeps one
-// stream per sequence of GGML_PAD(min(C, window + n_ubatch), 256) cells, upgrade when the UI exposes kv_unified.
+// kvUnified = false (--no-kv-unified, needs nUbatch): one stream per sequence, each of n_ctx_seq = pad256(C) cells
+// (llama-context.cpp L443-444); sliding streams hold pad256(min(n_ctx_seq, window + n_ubatch)) cells (llama-kv-cache-iswa.cpp L73).
+// Not applied to DeepSeek-V4 (its own per-sequence cache).
 export function layerMemory(
   m: ModelShape,
   contextTokens: number,
@@ -230,11 +232,12 @@ export function layerMemory(
   indexerDtype: IndexerDtype = kvDtype,
   nUbatch?: number,
   swaFull = false,
+  kvUnified = true,
 ): LayerMemory[] {
   const bytes = KV_BYTES[kvDtype];
   if (bytes == null) throw new EngineError(`unknown kv dtype ${kvDtype}`);
   if (nUbatch != null && !(Number.isInteger(nUbatch) && nUbatch > 0)) throw new EngineError("n_ubatch must be a positive integer");
-  if (swaFull && nUbatch == null) throw new EngineError("swa_full is a llama.cpp option: n_ubatch is required");
+  if ((swaFull || !kvUnified) && nUbatch == null) throw new EngineError("swa_full and kv_unified are llama.cpp options: n_ubatch is required");
   if (m.attention === "compressed") {
     if (nUbatch == null) throw new EngineError("compressed attention (DeepSeek-V4) is llama.cpp-only: n_ubatch is required");
     return dsv4Layers(m, contextTokens, sequences, bytes, indexerDtype, nUbatch);
@@ -249,6 +252,7 @@ export function layerMemory(
     (m.kv_source_layers && m.kv_source_layers[i] !== i ? 0 : kvElemsPerTokenPerLayer(m, kind === "full") * bytes)
     + (m.indexer_types && m.indexer_types[i] !== "full" ? 0 : idx);
   const win = m.sliding_window ?? null;
+  const ctxSeq = kvUnified ? contextTokens : pad256(contextTokens);
   const shared = m.num_kv_shared_layers ?? 0;
   // All layers shared = an assistant/drafter that reads the target model's cache; not a standalone model.
   if (shared >= kinds.length) throw new EngineError("num_kv_shared_layers covers every layer: KV lives in the target model");
@@ -261,10 +265,11 @@ export function layerMemory(
     }
     if (index >= firstShared) return { index, kind, tokens_cached: 0, kv_cache_bytes: 0, recurrent_state_bytes: 0 };
     if (kind === "sliding" && win && nUbatch != null) {
-      const cells = swaFull ? contextTokens * sequences : pad256(Math.min(contextTokens * sequences, win * sequences + nUbatch));
+      const cells = !kvUnified ? sequences * (swaFull ? ctxSeq : pad256(Math.min(ctxSeq, win + nUbatch)))
+        : swaFull ? contextTokens * sequences : pad256(Math.min(contextTokens * sequences, win * sequences + nUbatch));
       return { index, kind, tokens_cached: sequences ? cells / sequences : 0, kv_cache_bytes: per(kind, index) * cells, recurrent_state_bytes: 0 };
     }
-    const tokens = kind === "sliding" && win ? Math.min(contextTokens, win) : contextTokens;
+    const tokens = kind === "sliding" && win ? Math.min(contextTokens, win) : ctxSeq;
     return { index, kind, tokens_cached: tokens, kv_cache_bytes: per(kind, index) * tokens * sequences, recurrent_state_bytes: 0 };
   });
 }

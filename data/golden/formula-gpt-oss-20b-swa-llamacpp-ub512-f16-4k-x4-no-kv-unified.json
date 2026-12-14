@@ -1,0 +1,66 @@
+{
+  "id": "formula-gpt-oss-20b-swa-llamacpp-ub512-f16-4k-x4-no-kv-unified",
+  "kind": "formula",
+  "status": "provisional",
+  "note": "Mô phỏng llama.cpp --no-kv-unified (không phải số đo): llama-context.cpp L443-444 n_ctx_seq = pad256(n_ctx / n_seq_max); llama-kv-cache-iswa.cpp L73 với unified = false: size_swa = GGML_PAD(min(n_ctx_seq, n_swa + n_ubatch), 256) ô MỖI stream, và llama-kv-cache.cpp (tensor [n_embd, kv_size, n_stream]) có n_seq_max stream. gpt-oss-20b, f16, 4 chuỗi x 4096 token (-c 16384 -np 4), n_ubatch 512, 2048 byte/token/layer. Full: 12 layer x 4 x 4096 ô x 2048 = 402653184. Sliding: pad256(min(4096, 128 + 512)) = 768 ô mỗi stream, 12 layer x 4 x 768 x 2048 = 75497472. Tổng 478150656 byte. (Unified: sliding chỉ 1024 ô, xem ca x4-unified.)",
+  "input": {
+    "model": {
+      "attention": "hybrid",
+      "num_hidden_layers": 24,
+      "num_attention_heads": 64,
+      "num_key_value_heads": 8,
+      "head_dim": 64,
+      "sliding_window": 128,
+      "layer_types": [
+        "sliding_attention",
+        "full_attention",
+        "sliding_attention",
+        "full_attention",
+        "sliding_attention",
+        "full_attention",
+        "sliding_attention",
+        "full_attention",
+        "sliding_attention",
+        "full_attention",
+        "sliding_attention",
+        "full_attention",
+        "sliding_attention",
+        "full_attention",
+        "sliding_attention",
+        "full_attention",
+        "sliding_attention",
+        "full_attention",
+        "sliding_attention",
+        "full_attention",
+        "sliding_attention",
+        "full_attention",
+        "sliding_attention",
+        "full_attention"
+      ]
+    },
+    "runtime": "llama-cpp",
+    "kv_dtype": "f16",
+    "context_tokens": 4096,
+    "sequences": 4,
+    "n_ubatch": 512,
+    "kv_unified": false
+  },
+  "expected": {
+    "metric": "kv_cache_bytes",
+    "value": 478150656,
+    "unit": "bytes"
+  },
+  "tolerance_pct": 0.01,
+  "sources": [
+    {
+      "url": "https://github.com/ggml-org/llama.cpp/blob/master/src/llama-context.cpp",
+      "retrieved_at": "2026-12-14",
+      "excerpt": "cparams.n_ctx_seq = cparams.n_ctx / cparams.n_seq_max; cparams.n_ctx_seq = GGML_PAD(cparams.n_ctx_seq, 256);"
+    },
+    {
+      "url": "https://github.com/ggml-org/llama.cpp/blob/master/src/llama-kv-cache-iswa.cpp",
+      "retrieved_at": "2026-12-14",
+      "excerpt": "uint32_t size_swa = GGML_PAD(std::min(size_base, hparams.n_swa*(unified ? n_seq_max : 1) + n_ubatch), 256);"
+    }
+  ]
+}
