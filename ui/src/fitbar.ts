@@ -27,10 +27,12 @@ export interface UiData {
 }
 
 // ub = llama.cpp -ub (n_ubatch): sizes the padded sliding-window cache; absent = llama.cpp's default (512).
-export interface Config { model: string; hw: string; quant: string; kv: KvDtype; ctx: number; seq: number; ub?: number; swa?: boolean }
+export interface Config { model: string; hw: string; quant: string; kv: KvDtype; ctx: number; seq: number; ub?: number; swa?: boolean; nku?: boolean }
 export const parseUb = (q: URLSearchParams): number => (Number(q.get("ub")) >= 1 ? Math.floor(Number(q.get("ub"))) : LLAMA_DEFAULT_N_UBATCH);
 // swa = llama.cpp --swa-full (URL ?swa=1): sliding layers keep the whole context.
 export const parseSwa = (q: URLSearchParams): boolean => q.get("swa") === "1";
+// nku = llama.cpp --no-kv-unified (URL ?nku=1): one KV stream per sequence.
+export const parseNku = (q: URLSearchParams): boolean => q.get("nku") === "1";
 export type Unit = "GB" | "GiB";
 
 export interface Input { name: string; value: string; status?: string; sources?: Source[]; note?: string }
@@ -83,6 +85,7 @@ export function fitInput(d: UiData, c: Config): FitInput {
     sequences: c.seq,
     nUbatch: c.ub ?? LLAMA_DEFAULT_N_UBATCH,
     swaFull: c.swa,
+    kvUnified: c.nku ? false : undefined,
     memoryGb: h.fields.memory_gb.value as number,
     gpuMemoryFraction: h.fields.gpu_memory_fraction_default?.value as number | undefined,
     relErr: d.relErr.value,

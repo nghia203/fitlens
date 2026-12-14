@@ -1,7 +1,7 @@
 // View 5 "Chọn quant" (design: App · Chọn quant). One fitMemory per cell in the matrix worker → buildMatrix. The selected cell is the current config.
 import type { FitResult } from "../../engine/src/fit.ts";
 import type { KvDtype } from "../../engine/src/memory.ts";
-import { parseUb, parseSwa, clampContext, type Config, type UiData } from "./fitbar.ts";
+import { parseUb, parseSwa, parseNku, clampContext, type Config, type UiData } from "./fitbar.ts";
 import { buildMatrix, gridInputs, TITLE, type Matrix } from "./matrix.ts";
 import { mountApp } from "./shell.ts";
 import {
@@ -22,7 +22,7 @@ const cfg: Config = {
   hw: pickId(q, "hw", data.hardware.map((h) => h.id), DEFAULTS.hw),
   quant: pickId(q, "quant", data.quants.map((x) => x.id), DEFAULTS.quant),
   kv: pickId(q, "kv", ["f16", ...kvDtypes], "f16") as KvDtype,
-  ctx: posInt(q, "ctx", DEFAULTS.ctx), seq: posInt(q, "seq", 1), ub: parseUb(q), swa: parseSwa(q),
+  ctx: posInt(q, "ctx", DEFAULTS.ctx), seq: posInt(q, "seq", 1), ub: parseUb(q), swa: parseSwa(q), nku: parseNku(q),
 };
 let last: { m: Matrix; results: FitResult[] } | null = null;
 let ctxNote = "";
@@ -35,12 +35,13 @@ app.config({
     { label: "Số sequence", value: String(cfg.seq), min: 1, onSet: (v) => { if (Number(v) >= 1) cfg.seq = Math.floor(Number(v)); } },
     { label: "-ub (n_ubatch)", value: String(cfg.ub), min: 1, onSet: (v) => { if (Number(v) >= 1) cfg.ub = Math.floor(Number(v)); } },
     { label: "--swa-full (0 tắt, 1 bật)", value: cfg.swa ? "1" : "0", min: 0, max: 1, onSet: (v) => { cfg.swa = v === "1"; } },
+    { label: "--no-kv-unified (0 tắt, 1 bật)", value: cfg.nku ? "1" : "0", min: 0, max: 1, onSet: (v) => { cfg.nku = v === "1"; } },
   ],
 });
 app.onUnit(() => { syncUrl(); update(); });
 
 function syncUrl() {
-  history.replaceState(null, "", `?${new URLSearchParams({ model: cfg.model, hw: cfg.hw, quant: cfg.quant, kv: cfg.kv, ctx: String(cfg.ctx), seq: String(cfg.seq), ub: String(cfg.ub), swa: cfg.swa ? "1" : "0", unit: app.unit })}`);
+  history.replaceState(null, "", `?${new URLSearchParams({ model: cfg.model, hw: cfg.hw, quant: cfg.quant, kv: cfg.kv, ctx: String(cfg.ctx), seq: String(cfg.seq), ub: String(cfg.ub), swa: cfg.swa ? "1" : "0", nku: cfg.nku ? "1" : "0", unit: app.unit })}`);
 }
 
 async function update() {

@@ -34,7 +34,7 @@ export function buildGrid(i: GridInput): GridResult {
   const range = (v: number, part: Part) => asRange(v, errFor(i.fit.relErr, part));
   const capacity = (memoryGb: number, gpuMemoryFraction?: number) => fitMemory({ ...i.fit, memoryGb, gpuMemoryFraction }).capacityBytes;
   const w = deviceWeights(i.fit.model, i.nGpuLayers, i.tensorSplit, i.fit.weightBpw);
-  const cells = deviceMemory(i.fit.model, i.nGpuLayers, i.tensorSplit, i.fit.contextTokens, i.fit.sequences, i.fit.kvDtype, i.fit.kvDtype, i.fit.nUbatch, i.fit.swaFull).map((d, k): Cell => {
+  const cells = deviceMemory(i.fit.model, i.nGpuLayers, i.tensorSplit, i.fit.contextTokens, i.fit.sequences, i.fit.kvDtype, i.fit.kvDtype, i.fit.nUbatch, i.fit.swaFull, i.fit.kvUnified).map((d, k): Cell => {
     const cap = d.device === "cpu" ? (i.ramGb ? capacity(i.ramGb) : null) : capacity(i.gpus[d.device].memoryGb, i.gpus[d.device].gpuMemoryFraction);
     const wb = w ? w[k].weights_bytes : null; // same device order as deviceMemory
     const weights = wb == null ? null : range(wb, "weights");
@@ -59,7 +59,7 @@ export function gridInput(d: UiData, c: GridConfig): GridInput {
   const hw = c.gpus.map((id) => d.hardware.find((h) => h.id === id));
   if (!m || !q || !hw.length || hw.some((h) => !h)) throw new Error("cấu hình không có trong dữ liệu");
   return {
-    fit: { model: shapeOf(m), weightBpw: q.entry.value as number, kvDtype: c.kv, contextTokens: c.ctx, sequences: c.seq, nUbatch: c.ub ?? LLAMA_DEFAULT_N_UBATCH, swaFull: c.swa, relErr: d.relErr.value },
+    fit: { model: shapeOf(m), weightBpw: q.entry.value as number, kvDtype: c.kv, contextTokens: c.ctx, sequences: c.seq, nUbatch: c.ub ?? LLAMA_DEFAULT_N_UBATCH, swaFull: c.swa, kvUnified: c.nku ? false : undefined, relErr: d.relErr.value },
     gpus: hw.map((h) => ({ memoryGb: h!.fields.memory_gb.value as number, gpuMemoryFraction: h!.fields.gpu_memory_fraction_default?.value as number | undefined })),
     ramGb: c.ram, nGpuLayers: c.ngl, tensorSplit: tensorSplit(d, c),
   };
