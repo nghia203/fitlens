@@ -1,6 +1,6 @@
 // View 7 "Tốc độ · roofline" (design: App · Tốc độ). Numbers: buildRoofline (engine decode formulas + measured fit) in the worker;
 // the "past memory" region is buildCurve's typical max context at the same config (KV f16, like the speed fits).
-import { parseUb, clampContext, fitInput, type UiData } from "./fitbar.ts";
+import { parseUb, parseSwa, parseNku, clampContext, fitInput, type UiData } from "./fitbar.ts";
 import type { CurveResult } from "./curve.ts";
 import { caveats, fmtTpsRange, KV_DTYPE, PART_LABEL, rooflineDetails, rooflineInput, TITLE, unverified, type DetailKey, type Roofline, type RooflineConfig, type TimePart } from "./roofline.ts";
 import { mountApp } from "./shell.ts";
@@ -20,7 +20,7 @@ const cfg: RooflineConfig & { kv: string } = {
   model: pickId(q, "model", data.models.map((m) => m.id), DEFAULTS.model),
   hw: pickId(q, "hw", data.hardware.map((h) => h.id), DEFAULTS.hw),
   quant: pickId(q, "quant", data.quants.map((x) => x.id), DEFAULTS.quant),
-  ctx: posInt(q, "ctx", DEFAULTS.ctx), ub: parseUb(q), kv: KV_DTYPE,
+  ctx: posInt(q, "ctx", DEFAULTS.ctx), ub: parseUb(q), swa: parseSwa(q), nku: parseNku(q), kv: KV_DTYPE,
 };
 let last: { r: Roofline; memMax: number | null } | null = null;
 let ctxNote = "";
@@ -29,12 +29,16 @@ $("actions").append(btn("Sao chép liên kết", { ic: "copy", onclick: () => ap
 
 app.config({
   cfg, fields: ["model", "hw", "quant", "ctx", "kv"], kvFixed: "Số đo tốc độ chạy với KV f16 (mặc định llama-bench), nên view này đọc KV là f16", verdicts: true, onChange: update,
-  advanced: () => [{ label: "-ub (n_ubatch)", value: String(cfg.ub), min: 1, onSet: (v) => { if (Number(v) >= 1) cfg.ub = Math.floor(Number(v)); } }],
+  advanced: () => [
+    { label: "-ub (n_ubatch)", value: String(cfg.ub), min: 1, onSet: (v) => { if (Number(v) >= 1) cfg.ub = Math.floor(Number(v)); } },
+    { label: "--swa-full (0 tắt, 1 bật)", value: cfg.swa ? "1" : "0", min: 0, max: 1, onSet: (v) => { cfg.swa = v === "1"; } },
+    { label: "--no-kv-unified (0 tắt, 1 bật)", value: cfg.nku ? "1" : "0", min: 0, max: 1, onSet: (v) => { cfg.nku = v === "1"; } },
+  ],
 });
 app.onUnit(() => { syncUrl(); if (last) render(); });
 
 function syncUrl() {
-  history.replaceState(null, "", `?${new URLSearchParams({ model: cfg.model, hw: cfg.hw, quant: cfg.quant, ctx: String(cfg.ctx), ub: String(cfg.ub), unit: app.unit })}`);
+  history.replaceState(null, "", `?${new URLSearchParams({ model: cfg.model, hw: cfg.hw, quant: cfg.quant, ctx: String(cfg.ctx), ub: String(cfg.ub), swa: cfg.swa ? "1" : "0", nku: cfg.nku ? "1" : "0", unit: app.unit })}`);
 }
 
 async function update() {
