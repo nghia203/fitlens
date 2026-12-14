@@ -22,7 +22,7 @@ export const GROUPS: [string, string[]][] = [
 ];
 
 // `theme` is gone (one dark theme); an old link that still has it is read without error and the key is dropped.
-const SHARED = ["model", "hw", "quant", "kv", "ctx", "seq", "ub", "swa", "unit"];
+const SHARED = ["model", "hw", "quant", "kv", "ctx", "seq", "ub", "swa", "nku", "unit"];
 
 // Query string for `page`, built from the current one. Compare packs model,hw,quant,ctx into `c`; the GPU grid lists `gpus`.
 export function carry(from: URLSearchParams, page: string): URLSearchParams {

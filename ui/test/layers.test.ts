@@ -159,3 +159,14 @@ test("view 4 --swa-full control: sliding layers keep the whole context (golden f
   assert.ok(buildLayers(layersInput(d, { ...c, swa: false })).kv.typical < g.expected.value);
   assert.match(layerDetails(d, c, lr, 0, "GB")[0].formula, /--swa-full/);
 });
+
+test("view 4 --no-kv-unified control: one KV stream per sequence (golden formula-gpt-oss-20b ... x4-no-kv-unified)", () => {
+  const g = read("data/golden/formula-gpt-oss-20b-swa-llamacpp-ub512-f16-4k-x4-no-kv-unified.json");
+  const m = read("data/models/openai--gpt-oss-20b.json");
+  const d: UiData = { ...data, models: [{ id: m.id, status: m.status, attention: m.architecture.attention, fields: m.fields }] };
+  const c: LayerConfig = { model: m.id, quant: "Q8_0", kv: g.input.kv_dtype, ctx: g.input.context_tokens, seq: g.input.sequences, nku: true };
+  const lr = buildLayers(layersInput(d, c));
+  assert.equal(lr.kv.typical, g.expected.value);
+  assert.ok(buildLayers(layersInput(d, { ...c, nku: false })).kv.typical < g.expected.value);
+  assert.match(layerDetails(d, c, lr, 0, "GB")[0].formula, /--no-kv-unified/);
+});

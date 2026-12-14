@@ -1,6 +1,6 @@
 // View 3 "Theo từng layer" (design: App · Theo từng layer). Numbers: buildLayers (engine per-layer memory) in the worker.
 import type { KvDtype, Range } from "../../engine/src/memory.ts";
-import { parseUb, parseSwa, clampContext, type Config, type UiData } from "./fitbar.ts";
+import { parseUb, parseSwa, parseNku, clampContext, type Config, type UiData } from "./fitbar.ts";
 import { TITLE, KIND_LABEL, NO_LAYER_WEIGHTS, experts, isUnverified, layerDetails, layersInput, summary, totalDetails, type Layer, type LayersResult } from "./layers.ts";
 import { mountApp } from "./shell.ts";
 import {
@@ -21,7 +21,7 @@ const cfg: Config = {
   hw: pickId(q, "hw", data.hardware.map((h) => h.id), DEFAULTS.hw),
   quant: pickId(q, "quant", data.quants.map((x) => x.id), DEFAULTS.quant),
   kv: pickId(q, "kv", ["f16", ...kvDtypes], "f16") as KvDtype,
-  ctx: posInt(q, "ctx", DEFAULTS.ctx), seq: posInt(q, "seq", 1), ub: parseUb(q), swa: parseSwa(q),
+  ctx: posInt(q, "ctx", DEFAULTS.ctx), seq: posInt(q, "seq", 1), ub: parseUb(q), swa: parseSwa(q), nku: parseNku(q),
 };
 let sel: number | null = /^\d+$/.test(q.get("sel") ?? "") ? Number(q.get("sel")) : null;
 let result: LayersResult | null = null;
@@ -35,13 +35,14 @@ app.config({
     { label: "Số sequence", value: String(cfg.seq), min: 1, onSet: (v) => { if (Number(v) >= 1) cfg.seq = Math.floor(Number(v)); } },
     { label: "-ub (n_ubatch)", value: String(cfg.ub), min: 1, onSet: (v) => { if (Number(v) >= 1) cfg.ub = Math.floor(Number(v)); } },
     { label: "--swa-full (0 tắt, 1 bật)", value: cfg.swa ? "1" : "0", min: 0, max: 1, onSet: (v) => { cfg.swa = v === "1"; } },
+    { label: "--no-kv-unified (0 tắt, 1 bật)", value: cfg.nku ? "1" : "0", min: 0, max: 1, onSet: (v) => { cfg.nku = v === "1"; } },
   ],
   advancedNote: "-ub quyết định cache của layer sliding.",
 });
 app.onUnit(() => { syncUrl(); if (result) render(); });
 
 function syncUrl() {
-  const p = new URLSearchParams({ model: cfg.model, hw: cfg.hw, quant: cfg.quant, kv: cfg.kv, ctx: String(cfg.ctx), seq: String(cfg.seq), ub: String(cfg.ub), swa: cfg.swa ? "1" : "0", unit: app.unit });
+  const p = new URLSearchParams({ model: cfg.model, hw: cfg.hw, quant: cfg.quant, kv: cfg.kv, ctx: String(cfg.ctx), seq: String(cfg.seq), ub: String(cfg.ub), swa: cfg.swa ? "1" : "0", nku: cfg.nku ? "1" : "0", unit: app.unit });
   if (sel != null) p.set("sel", String(sel));
   history.replaceState(null, "", `?${p}`);
 }
