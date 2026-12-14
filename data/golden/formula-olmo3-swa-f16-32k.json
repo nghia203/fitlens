@@ -2,7 +2,7 @@
   "id": "formula-olmo3-swa-f16-32k",
   "kind": "formula",
   "status": "provisional",
-  "note": "KV cache của allenai/Olmo-3.1-32B-Think (model_type olmo3): GQA thường, 64 layer theo layer_types = 48 sliding_attention + 16 full_attention (mẫu 3 sliding + 1 full), sliding_window 4096, num_key_value_heads 8, head_dim 128 (config không ghi head_dim; đo từ tensor k_proj của layer 0: 1024 hàng / 8 KV head), không chia sẻ KV. llama.cpp chuyển Olmo3ForCausalLM sang arch OLMO2 với sliding_window_pattern lấy từ layer_types và swa_type STANDARD. Mỗi layer: 2 x 8 x 128 x 2 byte = 4096 byte/token. Full: 16 x 4096 x 32768 = 2147483648. Sliding giữ min(32768, 4096) = 4096 token: 48 x 4096 x 4096 = 805306368. Tổng 2952790016 byte (f16, 1 sequence).",
+  "note": "KV cache của allenai/Olmo-3.1-32B-Think (model_type olmo3): GQA thường, 64 layer theo layer_types = 48 sliding_attention + 16 full_attention (mẫu 3 sliding + 1 full), sliding_window 4096, num_key_value_heads 8, head_dim 128 (config không ghi head_dim; đo từ tensor k_proj của layer 0: 1024 hàng / 8 KV head), không chia sẻ KV. llama.cpp chuyển Olmo3ForCausalLM sang arch OLMO2 với sliding_window_pattern lấy từ layer_types và swa_type STANDARD. Mỗi layer: 2 x 8 x 128 x 2 byte = 4096 byte/token. Full: 16 x 4096 x 32768 = 2147483648. Sliding giữ min(32768, 4096) = 4096 token: 48 x 4096 x 4096 = 805306368. Tổng 2952790016 byte (f16, 1 sequence) nếu không đệm. Mô phỏng llama.cpp (n_ubatch 512): ô sliding = GGML_PAD(min(32768, W + 512), 256) = 4608 nên sliding 48 x 4096 x 4608 = 905969664; tổng 3053453312 byte. Công thức lý tưởng không đệm cho 2952790016.",
   "input": {
     "model": {
       "attention": "hybrid",
@@ -80,11 +80,12 @@
     },
     "kv_dtype": "f16",
     "context_tokens": 32768,
-    "sequences": 1
+    "sequences": 1,
+    "n_ubatch": 512
   },
   "expected": {
     "metric": "kv_cache_bytes",
-    "value": 2952790016,
+    "value": 3053453312,
     "unit": "bytes"
   },
   "tolerance_pct": 0.01,

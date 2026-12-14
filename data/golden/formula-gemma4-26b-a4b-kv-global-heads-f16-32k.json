@@ -2,7 +2,7 @@
   "id": "formula-gemma4-26b-a4b-kv-global-heads-f16-32k",
   "kind": "formula",
   "status": "provisional",
-  "note": "Hình nvidia/Gemma-4-26B-A4B-NVFP4 (model_type gemma4_text): 30 layer, mẫu 5 sliding + 1 full (full ở 5, 11, 17, 23, 29) = 25 sliding + 5 full, sliding_window 1024, num_kv_shared_layers 0. Sliding: num_key_value_heads 8, head_dim 256: 2 x 8 x 256 x 2 byte = 8192 byte/token, giữ min(32768, 1024) = 1024 token: 25 x 8192 x 1024 = 209715200. Full: attention_k_eq_v true và num_global_key_value_heads 2 nên dùng 2 KV head, global_head_dim 512. Không có v_proj (V = K đã chuẩn hoá) nhưng HF cache.update và llama.cpp build_attn vẫn lưu K và V riêng: 2 x 2 x 512 x 2 byte = 4096 byte/token, 32768 token: 5 x 4096 x 32768 = 671088640. Tổng 880803840 byte (f16, 1 sequence).",
+  "note": "Hình nvidia/Gemma-4-26B-A4B-NVFP4 (model_type gemma4_text): 30 layer, mẫu 5 sliding + 1 full (full ở 5, 11, 17, 23, 29) = 25 sliding + 5 full, sliding_window 1024, num_kv_shared_layers 0. Sliding: num_key_value_heads 8, head_dim 256: 2 x 8 x 256 x 2 byte = 8192 byte/token, giữ min(32768, 1024) = 1024 token: 25 x 8192 x 1024 = 209715200. Full: attention_k_eq_v true và num_global_key_value_heads 2 nên dùng 2 KV head, global_head_dim 512. Không có v_proj (V = K đã chuẩn hoá) nhưng HF cache.update và llama.cpp build_attn vẫn lưu K và V riêng: 2 x 2 x 512 x 2 byte = 4096 byte/token, 32768 token: 5 x 4096 x 32768 = 671088640. Tổng 880803840 byte (f16, 1 sequence) nếu không đệm. Mô phỏng llama.cpp (n_ubatch 512): ô sliding = GGML_PAD(min(32768, W + 512), 256) = 1536 nên sliding 25 x 8192 x 1536 = 314572800; tổng 985661440 byte. Công thức lý tưởng không đệm cho 880803840.",
   "input": {
     "model": {
       "attention": "hybrid",
@@ -52,11 +52,12 @@
     },
     "kv_dtype": "f16",
     "context_tokens": 32768,
-    "sequences": 1
+    "sequences": 1,
+    "n_ubatch": 512
   },
   "expected": {
     "metric": "kv_cache_bytes",
-    "value": 880803840,
+    "value": 985661440,
     "unit": "bytes"
   },
   "tolerance_pct": 0.01,

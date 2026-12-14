@@ -2,7 +2,7 @@
   "id": "formula-gemma4-e4b-kv-shared-f16-32k",
   "kind": "formula",
   "status": "provisional",
-  "note": "Hình nvidia/NVIDIA-Nemotron-3.5-Bolt-E4B-BF16 (model_type gemma4_text): 42 layer, mẫu 5 sliding + 1 full (full ở 5, 11, 17, 23, 29, 35, 41), sliding_window 512, num_key_value_heads 2, head_dim 256 (sliding), global_head_dim 512 (full), attention_k_eq_v false nên layer full vẫn dùng 2 KV head (num_global_key_value_heads null). num_kv_shared_layers 18: layer 24..41 dùng lại KV của layer cuối cùng loại trước layer 24 nên không cấp cache. Layer có cache: 0..23 = 20 sliding + 4 full (5, 11, 17, 23). Sliding: 2 x 2 x 256 x 2 byte = 2048 byte/token, giữ min(32768, 512) = 512 token: 20 x 2048 x 512 = 20971520. Full: 2 x 2 x 512 x 2 byte = 4096 byte/token, 32768 token: 4 x 4096 x 32768 = 536870912. Tổng 557842432 byte (f16, 1 sequence). Nếu tính sai (một head_dim 256, không chia sẻ KV): 35 x 2048 x 512 + 7 x 2048 x 32768 = 506462208.",
+  "note": "Hình nvidia/NVIDIA-Nemotron-3.5-Bolt-E4B-BF16 (model_type gemma4_text): 42 layer, mẫu 5 sliding + 1 full (full ở 5, 11, 17, 23, 29, 35, 41), sliding_window 512, num_key_value_heads 2, head_dim 256 (sliding), global_head_dim 512 (full), attention_k_eq_v false nên layer full vẫn dùng 2 KV head (num_global_key_value_heads null). num_kv_shared_layers 18: layer 24..41 dùng lại KV của layer cuối cùng loại trước layer 24 nên không cấp cache. Layer có cache: 0..23 = 20 sliding + 4 full (5, 11, 17, 23). Sliding: 2 x 2 x 256 x 2 byte = 2048 byte/token, giữ min(32768, 512) = 512 token: 20 x 2048 x 512 = 20971520. Full: 2 x 2 x 512 x 2 byte = 4096 byte/token, 32768 token: 4 x 4096 x 32768 = 536870912. Tổng 557842432 byte (f16, 1 sequence) nếu không đệm. Mô phỏng llama.cpp (n_ubatch 512): ô sliding = GGML_PAD(min(32768, W + 512), 256) = 1024 nên sliding 20 x 2048 x 1024 = 41943040; tổng 578813952 byte. Công thức lý tưởng không đệm cho 557842432. Nếu tính sai (một head_dim 256, không chia sẻ KV): 35 x 2048 x 512 + 7 x 2048 x 32768 = 506462208.",
   "input": {
     "model": {
       "attention": "hybrid",
@@ -61,11 +61,12 @@
     },
     "kv_dtype": "f16",
     "context_tokens": 32768,
-    "sequences": 1
+    "sequences": 1,
+    "n_ubatch": 512
   },
   "expected": {
     "metric": "kv_cache_bytes",
-    "value": 557842432,
+    "value": 578813952,
     "unit": "bytes"
   },
   "tolerance_pct": 0.01,

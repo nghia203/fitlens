@@ -1,0 +1,33 @@
+{
+  "id": "formula-synthetic-hybrid-swa-llamacpp-ub512",
+  "kind": "formula",
+  "status": "provisional",
+  "note": "Cùng hình với formula-synthetic-hybrid-swa nhưng mô phỏng llama.cpp (n_ubatch 512, 1 chuỗi). Ô sliding = GGML_PAD(min(4096, 1024 + 512), 256) = 1536. Sliding: 2 x 4096 x 1536 = 12582912; full: 2 x 4096 x 4096 = 33554432; tổng 46137344. Ca tổng hợp, không có nguồn đo; công thức theo llama-kv-cache-iswa.cpp (xem reports/proposals/2026-12-09-swa-padding.md).",
+  "input": {
+    "model": {
+      "attention": "hybrid",
+      "num_hidden_layers": 4,
+      "num_attention_heads": 32,
+      "num_key_value_heads": 8,
+      "head_dim": 128,
+      "sliding_window": 1024,
+      "layer_types": [
+        "full_attention",
+        "sliding_attention",
+        "full_attention",
+        "sliding_attention"
+      ]
+    },
+    "kv_dtype": "f16",
+    "context_tokens": 4096,
+    "sequences": 1,
+    "n_ubatch": 512
+  },
+  "expected": {
+    "metric": "kv_cache_bytes",
+    "value": 46137344,
+    "unit": "bytes"
+  },
+  "tolerance_pct": 0.01,
+  "sources": []
+}
