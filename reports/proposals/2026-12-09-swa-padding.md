@@ -62,3 +62,11 @@ Câu hỏi cho người duyệt:
 - KV không unified (`--no-kv-unified`, hay `--parallel` cố định với một số bản): mỗi chuỗi một stream `GGML_PAD(min(C, W + n_ubatch), 256)`, lớn hơn unified khi S > 1 (S x (W + n_ubatch) so với W x S + n_ubatch). Bằng chứng: llama-kv-cache-iswa.cpp L73 (`unified ? n_seq_max : 1`), llama-context.cpp L397-401 (n_ctx_seq = n_ctx / n_seq_max khi không unified). Các log đa chuỗi có trong tay (#18996, #18786) đều unified (mặc định llama-server khi n_parallel auto).
 - `--swa-full` (SWA = toàn bộ context), `-ub` khác 512 trong UI, việc llama.cpp làm tròn n_ctx_seq lên bội 256 khi không unified.
 - Tốc độ (view 7): coi số byte KV đọc mỗi token = số ô đã cấp; chưa có số đo tốc độ nào cho model có SWA để kiểm.
+
+## Đã áp dụng (2026-12-14)
+
+Người duyệt: 1 đồng ý, 2 đổi, 3 có.
+
+1. `formula-gpt-oss-20b-swa-f16-32k` (verified): giữ `expected`, chỉ thêm một câu vào `note` (công thức lý tưởng, llama.cpp xem ca ub512). `formula-synthetic-hybrid-swa` giữ nguyên.
+2. Thêm `n_ubatch: 512` và đổi `expected` cho 3 ca provisional: OLMo 3 (3053453312), Gemma 4 26B A4B (985661440), Gemma 4 E4B (578813952). `note` ghi cả số lý tưởng. **Bỏ qua Aion**: ca đó ghi llama.cpp chưa hỗ trợ `aion_instruct` (công thức theo transformers), nên đệm của llama.cpp không áp dụng.
+3. Thêm `formula-synthetic-hybrid-swa-llamacpp-ub512` (provisional, 46137344).
