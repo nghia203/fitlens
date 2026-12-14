@@ -31,3 +31,7 @@ Fit dùng Theil-Sen nên chống ngoại lai. Bỏ mẫu này (đã thử tạm 
 3. Thêm RTX 2070 SUPER làm điểm đối chứng. Chưa làm được trong cùng nhóm fit: build b6756 cách b6060–b6195 hơn 500, vượt `pool_builds_within` 150, nên sẽ thành nhóm fit riêng chỉ có một mẫu.
 
 Không có hành động nào cần làm gấp.
+
+## Đã áp dụng (2026-12-14)
+
+Người duyệt chọn phương án 1: giữ nguyên. Không đổi dữ liệu nào; `speed-rtx-2060-super-llama2-7b-q4-0-tg` vẫn `verified`.
