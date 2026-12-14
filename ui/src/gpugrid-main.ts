@@ -59,8 +59,8 @@ app.config({
     { label: "RAM máy (GB)", value: cfg.ram == null ? "" : String(cfg.ram), min: 1, placeholder: "chưa nhập", onSet: (v) => { cfg.ram = Number(v) > 0 ? Number(v) : null; } },
     { label: "Số sequence", value: String(cfg.seq), min: 1, onSet: (v) => { if (Number(v) >= 1) cfg.seq = Math.floor(Number(v)); } },
     { label: "-ub (n_ubatch)", value: String(cfg.ub), min: 1, onSet: (v) => { if (Number(v) >= 1) cfg.ub = Math.floor(Number(v)); } },
-    { label: "--swa-full (0 tắt, 1 bật)", value: cfg.swa ? "1" : "0", min: 0, max: 1, onSet: (v) => { cfg.swa = v === "1"; } },
-    { label: "--no-kv-unified (0 tắt, 1 bật)", value: cfg.nku ? "1" : "0", min: 0, max: 1, onSet: (v) => { cfg.nku = v === "1"; } },
+    { label: "--swa-full", checkbox: true, value: cfg.swa ? "1" : "0", min: 0, max: 1, onSet: (v) => { cfg.swa = v === "1"; } },
+    { label: "--no-kv-unified", checkbox: true, value: cfg.nku ? "1" : "0", min: 0, max: 1, onSet: (v) => { cfg.nku = v === "1"; } },
   ],
   advancedNote: "RAM dùng cho layer chạy trên CPU khi -ngl nhỏ hơn số layer.",
 });
