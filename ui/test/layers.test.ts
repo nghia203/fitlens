@@ -148,3 +148,14 @@ test("view 4 -ub control: Gemma-4-31B at -ub 1024 reproduces the real llama.cpp 
   const sliding = layerDetails(d, { ...c, ub: 1024 }, buildLayers(layersInput(d, { ...c, ub: 1024 })), 0, "GB")[0];
   assert.match(sliding.formula, /n_ubatch 1024/);
 });
+
+test("view 4 --swa-full control: sliding layers keep the whole context (golden formula-gpt-oss-20b-swa-full)", () => {
+  const g = read("data/golden/formula-gpt-oss-20b-swa-full-llamacpp-ub512-f16-4k.json");
+  const m = read("data/models/openai--gpt-oss-20b.json");
+  const d: UiData = { ...data, models: [{ id: m.id, status: m.status, attention: m.architecture.attention, fields: m.fields }] };
+  const c: LayerConfig = { model: m.id, quant: "Q8_0", kv: g.input.kv_dtype, ctx: g.input.context_tokens, seq: g.input.sequences, swa: true };
+  const lr = buildLayers(layersInput(d, c));
+  assert.equal(lr.kv.typical, g.expected.value);
+  assert.ok(buildLayers(layersInput(d, { ...c, swa: false })).kv.typical < g.expected.value);
+  assert.match(layerDetails(d, c, lr, 0, "GB")[0].formula, /--swa-full/);
+});

@@ -1,6 +1,6 @@
 // View 4 "Nhiều GPU · offload" (design: App · Nhiều GPU). Numbers: buildGrid (engine layer split, llama.cpp rules) in the worker.
 import type { KvDtype } from "../../engine/src/memory.ts";
-import { parseUb, clampContext, type UiData } from "./fitbar.ts";
+import { parseUb, parseSwa, clampContext, type UiData } from "./fitbar.ts";
 import { cellDetails, cellText, gridInput, isUnverified, spans, summary, tensorSplit, TITLE, type Cell, type GridConfig, type GridResult, type PartKey } from "./gpugrid.ts";
 import { mountApp } from "./shell.ts";
 import {
@@ -28,7 +28,7 @@ const cfg: GridConfig = {
   model: pickId(q, "model", data.models.map((m) => m.id), DEFAULTS.model),
   quant: pickId(q, "quant", data.quants.map((x) => x.id), DEFAULTS.quant),
   kv: pickId(q, "kv", ["f16", ...kvDtypes], "f16") as KvDtype,
-  ctx: posInt(q, "ctx", DEFAULTS.ctx), seq: posInt(q, "seq", 1), ub: parseUb(q),
+  ctx: posInt(q, "ctx", DEFAULTS.ctx), seq: posInt(q, "seq", 1), ub: parseUb(q), swa: parseSwa(q),
   gpus: gpus.length ? gpus : [hw0, hw0],
   ts: parseList(q.get("ts")),
   // llama.cpp convention: any ngl above n_layer offloads every layer and the output.
@@ -59,13 +59,14 @@ app.config({
     { label: "RAM máy (GB)", value: cfg.ram == null ? "" : String(cfg.ram), min: 1, placeholder: "chưa nhập", onSet: (v) => { cfg.ram = Number(v) > 0 ? Number(v) : null; } },
     { label: "Số sequence", value: String(cfg.seq), min: 1, onSet: (v) => { if (Number(v) >= 1) cfg.seq = Math.floor(Number(v)); } },
     { label: "-ub (n_ubatch)", value: String(cfg.ub), min: 1, onSet: (v) => { if (Number(v) >= 1) cfg.ub = Math.floor(Number(v)); } },
+    { label: "--swa-full (0 tắt, 1 bật)", value: cfg.swa ? "1" : "0", min: 0, max: 1, onSet: (v) => { cfg.swa = v === "1"; } },
   ],
   advancedNote: "RAM dùng cho layer chạy trên CPU khi -ngl nhỏ hơn số layer.",
 });
 app.onUnit(() => { syncUrl(); if (result) render(); });
 
 function syncUrl() {
-  const p = new URLSearchParams({ model: cfg.model, hw: cfg.gpus[0], quant: cfg.quant, kv: cfg.kv, ctx: String(cfg.ctx), seq: String(cfg.seq), ub: String(cfg.ub),
+  const p = new URLSearchParams({ model: cfg.model, hw: cfg.gpus[0], quant: cfg.quant, kv: cfg.kv, ctx: String(cfg.ctx), seq: String(cfg.seq), ub: String(cfg.ub), swa: cfg.swa ? "1" : "0",
     gpus: cfg.gpus.join(","), ngl: String(cfg.ngl), unit: app.unit });
   if (cfg.ts) p.set("ts", cfg.ts.join(","));
   if (cfg.ram != null) p.set("ram", String(cfg.ram));
@@ -89,7 +90,7 @@ async function update() {
 
 function command() {
   const kv = cfg.kv === "f16" ? "" : ` -ctk ${cfg.kv} -ctv ${cfg.kv}`;
-  return `llama-server -m ${modelName(cfg.model)}-${cfg.quant}.gguf -ngl ${cfg.ngl} -ts ${tensorSplit(data, cfg).join(",")} -c ${cfg.ctx} -ub ${cfg.ub}${kv}`;
+  return `llama-server -m ${modelName(cfg.model)}-${cfg.quant}.gguf -ngl ${cfg.ngl} -ts ${tensorSplit(data, cfg).join(",")} -c ${cfg.ctx} -ub ${cfg.ub}${cfg.swa ? " --swa-full" : ""}${kv}`;
 }
 function copy(text: string) { navigator.clipboard?.writeText(text).then(() => app.toast("Đã sao chép lệnh"), () => app.toast("Không sao chép được")); }
 
