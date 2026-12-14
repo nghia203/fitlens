@@ -83,3 +83,15 @@ test("view 7: a fit of another vendor with the same kind is not used", () => {
   assert.equal(findFit(d, { model: llama.id, hw: "nv", quant: "Q4_0", ctx: 64 })?.vendor, "nvidia");
   assert.equal(findFit(d, { model: llama.id, hw: "rx", quant: "Q4_0", ctx: 64 }), null);
 });
+
+test("view 7 reads the --swa-full and --no-kv-unified KV (golden formula-gpt-oss-20b-swa-full ...)", () => {
+  const g = read("data/golden/formula-gpt-oss-20b-swa-full-llamacpp-ub512-f16-4k.json");
+  const gm = g.input.model;
+  const d: UiData = { ...data, models: [{ id: "gpt-oss", status: "verified", attention: gm.attention,
+    fields: { ...Object.fromEntries(Object.entries(gm).filter(([k]) => k !== "attention").map(([k, x]) => [k, v(x)])), max_context: v(131072), params_total: v(21e9), params_active: v(3.6e9) } }] };
+  const c: RooflineConfig = { model: "gpt-oss", hw: "bw400", quant: "F16", ctx: g.input.context_tokens };
+  const ideal = buildRoofline(rooflineInput(d, c)).kv.typical;
+  assert.equal(buildRoofline(rooflineInput(d, { ...c, swa: true })).kv.typical, g.expected.value);
+  assert.ok(ideal < g.expected.value); // llama.cpp default -ub 512 still pads the sliding window to 768 cells
+  assert.ok(buildRoofline(rooflineInput(d, { ...c, ctx: 4000, nku: true })).kv.typical > buildRoofline(rooflineInput(d, { ...c, ctx: 4000 })).kv.typical); // pad256(4000) = 4096
+});
