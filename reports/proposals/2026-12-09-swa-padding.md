@@ -70,3 +70,7 @@ Người duyệt: 1 đồng ý, 2 đổi, 3 có.
 1. `formula-gpt-oss-20b-swa-f16-32k` (verified): giữ `expected`, chỉ thêm một câu vào `note` (công thức lý tưởng, llama.cpp xem ca ub512). `formula-synthetic-hybrid-swa` giữ nguyên.
 2. Thêm `n_ubatch: 512` và đổi `expected` cho 3 ca provisional: OLMo 3 (3053453312), Gemma 4 26B A4B (985661440), Gemma 4 E4B (578813952). `note` ghi cả số lý tưởng. **Bỏ qua Aion**: ca đó ghi llama.cpp chưa hỗ trợ `aion_instruct` (công thức theo transformers), nên đệm của llama.cpp không áp dụng.
 3. Thêm `formula-synthetic-hybrid-swa-llamacpp-ub512` (provisional, 46137344).
+
+## `--swa-full` (2026-12-14)
+
+Engine, `refmodel.py` và `cli.ts` nhận `swa_full` tuỳ chọn (cần `n_ubatch`): layer sliding giữ cả context như layer full (`size_swa = size_base`, llama-kv-cache-iswa.cpp L76-80). Ca khoá: `formula-gpt-oss-20b-swa-full-llamacpp-ub512-f16-4k` (provisional, 201326592 byte, theo mã nguồn, không có log đo thật). Chưa có công tắc trong UI; DeepSeek-V4 không áp dụng.

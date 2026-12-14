@@ -1,0 +1,61 @@
+{
+  "id": "formula-gpt-oss-20b-swa-full-llamacpp-ub512-f16-4k",
+  "kind": "formula",
+  "status": "provisional",
+  "note": "Mô phỏng llama.cpp --swa-full (không phải số đo): llama-kv-cache-iswa.cpp L76-80 đặt size_swa = size_base, nên 12 layer sliding giữ cả context như layer full. gpt-oss-20b, f16, 4096 token, 1 chuỗi, n_ubatch 512: 2 x 8 x 64 x 2 = 2048 byte/token/layer, 24 layer x 2048 x 4096 = 201326592 byte (192 MiB). Không có log đo thật; nguồn là mã llama.cpp.",
+  "input": {
+    "model": {
+      "attention": "hybrid",
+      "num_hidden_layers": 24,
+      "num_attention_heads": 64,
+      "num_key_value_heads": 8,
+      "head_dim": 64,
+      "sliding_window": 128,
+      "layer_types": [
+        "sliding_attention",
+        "full_attention",
+        "sliding_attention",
+        "full_attention",
+        "sliding_attention",
+        "full_attention",
+        "sliding_attention",
+        "full_attention",
+        "sliding_attention",
+        "full_attention",
+        "sliding_attention",
+        "full_attention",
+        "sliding_attention",
+        "full_attention",
+        "sliding_attention",
+        "full_attention",
+        "sliding_attention",
+        "full_attention",
+        "sliding_attention",
+        "full_attention",
+        "sliding_attention",
+        "full_attention",
+        "sliding_attention",
+        "full_attention"
+      ]
+    },
+    "runtime": "llama-cpp",
+    "kv_dtype": "f16",
+    "context_tokens": 4096,
+    "sequences": 1,
+    "n_ubatch": 512,
+    "swa_full": true
+  },
+  "expected": {
+    "metric": "kv_cache_bytes",
+    "value": 201326592,
+    "unit": "bytes"
+  },
+  "tolerance_pct": 0.01,
+  "sources": [
+    {
+      "url": "https://github.com/ggml-org/llama.cpp/blob/master/src/llama-kv-cache-iswa.cpp",
+      "retrieved_at": "2026-12-14",
+      "excerpt": "if (swa_full) { ... size_swa = size_base; }"
+    }
+  ]
+}
