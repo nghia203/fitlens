@@ -74,3 +74,7 @@ Người duyệt: 1 đồng ý, 2 đổi, 3 có.
 ## `--swa-full` (2026-12-14)
 
 Engine, `refmodel.py` và `cli.ts` nhận `swa_full` tuỳ chọn (cần `n_ubatch`): layer sliding giữ cả context như layer full (`size_swa = size_base`, llama-kv-cache-iswa.cpp L76-80). Ca khoá: `formula-gpt-oss-20b-swa-full-llamacpp-ub512-f16-4k` (provisional, 201326592 byte, theo mã nguồn, không có log đo thật). Chưa có công tắc trong UI; DeepSeek-V4 không áp dụng.
+
+## `--no-kv-unified` (2026-12-14)
+
+Engine, `refmodel.py` và `cli.ts` nhận `kv_unified` tuỳ chọn (mặc định true; false cần `n_ubatch`). Khi false, mỗi chuỗi một stream `n_ctx_seq = pad256(C)` ô (llama-context.cpp L443-444); layer sliding giữ `pad256(min(n_ctx_seq, W + n_ubatch))` ô mỗi stream (llama-kv-cache-iswa.cpp L73, tensor `[n_embd, kv_size, n_stream]` ở llama-kv-cache.cpp). Layer full cũng làm tròn context mỗi chuỗi lên bội 256. Kết hợp được với `swa_full`. Ca khoá: `formula-gpt-oss-20b-swa-llamacpp-ub512-f16-4k-x4-no-kv-unified` (provisional, 478150656 byte so với 427819008 khi unified; theo mã nguồn, không có log đo thật). Chưa có công tắc UI; DeepSeek-V4 không áp dụng.
