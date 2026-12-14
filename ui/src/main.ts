@@ -42,8 +42,8 @@ app.config({
     { label: "Context (token)", value: String(cfg.ctx), min: 1, onSet: (v) => { if (Number(v) >= 1) cfg.ctx = Math.floor(Number(v)); } },
     { label: "Số sequence", value: String(cfg.seq), min: 1, onSet: (v) => { if (Number(v) >= 1) cfg.seq = Math.floor(Number(v)); } },
     { label: "-ub (n_ubatch)", value: String(cfg.ub), min: 1, onSet: (v) => { if (Number(v) >= 1) cfg.ub = Math.floor(Number(v)); } },
-    { label: "--swa-full (0 tắt, 1 bật)", value: cfg.swa ? "1" : "0", min: 0, max: 1, onSet: (v) => { cfg.swa = v === "1"; } },
-    { label: "--no-kv-unified (0 tắt, 1 bật)", value: cfg.nku ? "1" : "0", min: 0, max: 1, onSet: (v) => { cfg.nku = v === "1"; } },
+    { label: "--swa-full", checkbox: true, value: cfg.swa ? "1" : "0", min: 0, max: 1, onSet: (v) => { cfg.swa = v === "1"; } },
+    { label: "--no-kv-unified", checkbox: true, value: cfg.nku ? "1" : "0", min: 0, max: 1, onSet: (v) => { cfg.nku = v === "1"; } },
   ],
   advancedNote: "Số sequence: số chuỗi song song (llama.cpp -np). -ub quyết định cache của layer sliding.",
 });

@@ -31,8 +31,8 @@ app.config({
   cfg, fields: ["model", "hw", "quant", "ctx", "kv"], kvFixed: "Số đo tốc độ chạy với KV f16 (mặc định llama-bench), nên view này đọc KV là f16", verdicts: true, onChange: update,
   advanced: () => [
     { label: "-ub (n_ubatch)", value: String(cfg.ub), min: 1, onSet: (v) => { if (Number(v) >= 1) cfg.ub = Math.floor(Number(v)); } },
-    { label: "--swa-full (0 tắt, 1 bật)", value: cfg.swa ? "1" : "0", min: 0, max: 1, onSet: (v) => { cfg.swa = v === "1"; } },
-    { label: "--no-kv-unified (0 tắt, 1 bật)", value: cfg.nku ? "1" : "0", min: 0, max: 1, onSet: (v) => { cfg.nku = v === "1"; } },
+    { label: "--swa-full", checkbox: true, value: cfg.swa ? "1" : "0", min: 0, max: 1, onSet: (v) => { cfg.swa = v === "1"; } },
+    { label: "--no-kv-unified", checkbox: true, value: cfg.nku ? "1" : "0", min: 0, max: 1, onSet: (v) => { cfg.nku = v === "1"; } },
   ],
 });
 app.onUnit(() => { syncUrl(); if (last) render(); });

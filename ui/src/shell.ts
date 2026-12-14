@@ -40,7 +40,7 @@ export const hrefFor = (page: string, q: URLSearchParams = stored()) => {
 // ───────── config bar spec ─────────
 export type FieldKey = "model" | "hw" | "quant" | "ctx" | "kv";
 export interface ConfigState { model?: string; hw?: string; quant?: string; ctx?: number; kv?: string }
-export interface Adv { label: string; value: string; min?: number; max?: number; step?: string; placeholder?: string; onSet: (v: string) => void; mono?: boolean; text?: boolean }
+export interface Adv { label: string; value: string; min?: number; max?: number; step?: string; placeholder?: string; onSet: (v: string) => void; mono?: boolean; text?: boolean; checkbox?: boolean } // checkbox: value "1" = checked, onSet gets "1" or "0"
 export interface ConfigSpec {
   cfg: ConfigState;
   fields: FieldKey[];
@@ -247,6 +247,11 @@ export function mountApp(page: string): App {
         if (gear.getAttribute("aria-expanded") === "true") return closePop();
         const form = el("form", { className: "pop-form", onsubmit: (e: Event) => e.preventDefault() },
           ...s.advanced!().map((a) => {
+            if (a.checkbox) {
+              const c = el("input", { type: "checkbox", checked: a.value === "1" });
+              c.onchange = () => { a.onSet(c.checked ? "1" : "0"); drawConfig(); s.onChange(); };
+              return el("label", { className: "field", style: "flex-direction:row;align-items:center;gap:8px;cursor:pointer" }, c, el("span", { className: "field-label", textContent: a.label }));
+            }
             const i = el("input", { className: "input", type: a.text ? "text" : "number", value: a.value, placeholder: a.placeholder ?? "", step: a.step ?? "1",
               min: a.min != null ? String(a.min) : "", max: a.max != null ? String(a.max) : "" });
             i.onchange = () => { a.onSet(i.value); drawConfig(); s.onChange(); };
