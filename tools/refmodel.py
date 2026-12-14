@@ -233,8 +233,8 @@ def _dsv41_layers(model: dict, context_tokens: int, sequences: int, kv_dtype: st
 
 
 def kv_cache_bytes(model: dict, context_tokens: int, sequences: int = 1, kv_dtype: str = "f16",
-                   indexer_dtype: str | None = None, n_ubatch: int | None = None) -> float:
-    return sum(l["kv_cache_bytes"] for l in layer_memory(model, context_tokens, sequences, kv_dtype, indexer_dtype, n_ubatch))
+                   indexer_dtype: str | None = None, n_ubatch: int | None = None, swa_full: bool = False) -> float:
+    return sum(l["kv_cache_bytes"] for l in layer_memory(model, context_tokens, sequences, kv_dtype, indexer_dtype, n_ubatch, swa_full))
 
 
 def gguf_params(model: dict, include_mtp: bool = False) -> float:
@@ -285,13 +285,15 @@ def recurrent_state_bytes(model: dict, sequences: int = 1) -> float:
 
 
 def layer_memory(model: dict, context_tokens: int, sequences: int = 1, kv_dtype: str = "f16",
-                 indexer_dtype: str | None = None, n_ubatch: int | None = None) -> list[dict]:
+                 indexer_dtype: str | None = None, n_ubatch: int | None = None, swa_full: bool = False) -> list[dict]:
     """Per-layer split of kv_cache_bytes and recurrent_state_bytes (each total is the sum of this list).
     recurrent_state_bytes is None on linear layers when the Gated DeltaNet sizes are missing."""
     if kv_dtype not in KV_BYTES:
         raise EngineError(f"unknown kv dtype {kv_dtype!r}")
     if n_ubatch is not None and (not isinstance(n_ubatch, int) or n_ubatch < 1):
         raise EngineError("n_ubatch must be a positive integer")
+    if swa_full and n_ubatch is None:
+        raise EngineError("swa_full is a llama.cpp option: n_ubatch is required")
     if model.get("attention") == "compressed":
         if n_ubatch is None:
             raise EngineError("DeepSeek-V4 compressed cache is a llama.cpp layout: give n_ubatch")
@@ -334,7 +336,9 @@ def layer_memory(model: dict, context_tokens: int, sequences: int = 1, kv_dtype:
             per_token += index_bytes
         if kind == "sliding" and window and n_ubatch is not None:
             # llama_kv_cache_iswa, unified: every sequence shares one SWA stream
-            total_cells = _pad256(min(context_tokens * sequences, window * sequences + n_ubatch))
+            # --swa-full: size_swa = size_base (llama-kv-cache-iswa.cpp L76-80), the whole context like a full layer
+            total_cells = (context_tokens * sequences if swa_full
+                           else _pad256(min(context_tokens * sequences, window * sequences + n_ubatch)))
             out.append({"index": i, "kind": kind, "tokens_cached": total_cells / sequences if sequences else 0,
                         "kv_cache_bytes": per_token * total_cells, "recurrent_state_bytes": 0.0})
             continue
@@ -369,12 +373,12 @@ def layer_device(il: int, n_layer: int, n_gpu_layers: int, tensor_split: list[fl
 
 def device_kv_cache_bytes(model: dict, device, n_gpu_layers: int, tensor_split: list[float], context_tokens: int,
                           sequences: int = 1, kv_dtype: str = "f16", indexer_dtype: str | None = None,
-                          n_ubatch: int | None = None) -> float:
+                          n_ubatch: int | None = None, swa_full: bool = False) -> float:
     """KV cache held by one device: each offloaded layer keeps its cache on its own device."""
     if device != "cpu" and not (0 <= device < len(tensor_split)):
         raise EngineError(f"device {device!r} not in tensor_split")
     n = int(model["num_hidden_layers"])
-    return sum(l["kv_cache_bytes"] for l in layer_memory(model, context_tokens, sequences, kv_dtype, indexer_dtype, n_ubatch)
+    return sum(l["kv_cache_bytes"] for l in layer_memory(model, context_tokens, sequences, kv_dtype, indexer_dtype, n_ubatch, swa_full)
                if layer_device(l["index"], n, n_gpu_layers, tensor_split) == device)
 
 
@@ -540,20 +544,20 @@ def evaluate(case_input: dict, metric: str) -> float:
     idx_dtype = case_input.get("indexer_dtype")
     ub = case_input.get("n_ubatch")  # llama.cpp -ub; None = idealised sliding window
     if metric == "kv_cache_bytes":
-        return kv_cache_bytes(model, ctx, seqs, kv_dtype, idx_dtype, ub)
+        return kv_cache_bytes(model, ctx, seqs, kv_dtype, idx_dtype, ub, case_input.get("swa_full", False))
     if metric == "weights_bytes":
         return weights_bytes(gguf_params(model, case_input.get("include_mtp", False)), case_input["weight_bpw"])
     if metric == "recurrent_state_bytes":
         return recurrent_state_bytes(model, seqs)
     if metric in ("layer_kv_cache_bytes", "layer_recurrent_state_bytes"):
-        layer = layer_memory(model, ctx, seqs, kv_dtype, idx_dtype, ub)[case_input["layer_index"]]
+        layer = layer_memory(model, ctx, seqs, kv_dtype, idx_dtype, ub, case_input.get("swa_full", False))[case_input["layer_index"]]
         value = layer[metric.removeprefix("layer_")]
         if value is None:
             raise EngineError("linear_attention layer needs the Gated DeltaNet sizes")
         return value
     if metric == "device_kv_cache_bytes":
         return device_kv_cache_bytes(model, case_input["device"], case_input["n_gpu_layers"], case_input["tensor_split"],
-                                     ctx, seqs, kv_dtype, idx_dtype, ub)
+                                     ctx, seqs, kv_dtype, idx_dtype, ub, case_input.get("swa_full", False))
     if metric == "device_weights_bytes":
         return device_weights_bytes(model, case_input["device"], case_input["n_gpu_layers"], case_input["tensor_split"],
                                     case_input["weight_bpw"])

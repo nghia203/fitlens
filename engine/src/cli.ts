@@ -14,6 +14,7 @@ interface Job {
     context_tokens?: number;
     sequences?: number;
     n_ubatch?: number;
+    swa_full?: boolean;
     weight_bpw?: number;
     include_mtp?: boolean;
     layer_index?: number;
@@ -40,19 +41,19 @@ for (const job of jobs) {
   try {
     const i = job.input;
     if (job.metric === "kv_cache_bytes") {
-      out[job.id] = kvCacheBytes(i.model, i.context_tokens ?? 4096, i.sequences ?? 1, i.kv_dtype ?? "f16", i.indexer_dtype, i.n_ubatch);
+      out[job.id] = kvCacheBytes(i.model, i.context_tokens ?? 4096, i.sequences ?? 1, i.kv_dtype ?? "f16", i.indexer_dtype, i.n_ubatch, i.swa_full);
     } else if (job.metric === "weights_bytes") {
       out[job.id] = weightsBytes(weightParams(i.model, i.include_mtp ?? false), i.weight_bpw ?? NaN);
     } else if (job.metric === "recurrent_state_bytes") {
       out[job.id] = recurrentStateBytes(i.model, i.sequences ?? 1);
     } else if (job.metric === "layer_kv_cache_bytes" || job.metric === "layer_recurrent_state_bytes") {
-      const layer = layerMemory(i.model, i.context_tokens ?? 4096, i.sequences ?? 1, i.kv_dtype ?? "f16", i.indexer_dtype, i.n_ubatch)[i.layer_index ?? -1];
+      const layer = layerMemory(i.model, i.context_tokens ?? 4096, i.sequences ?? 1, i.kv_dtype ?? "f16", i.indexer_dtype, i.n_ubatch, i.swa_full)[i.layer_index ?? -1];
       if (!layer) throw new Error(`layer_index ${i.layer_index} out of range`);
       const v = job.metric === "layer_kv_cache_bytes" ? layer.kv_cache_bytes : layer.recurrent_state_bytes;
       if (v == null) throw new Error("linear_attention layer needs the Gated DeltaNet sizes");
       out[job.id] = v;
     } else if (job.metric === "device_kv_cache_bytes") {
-      const d = deviceMemory(i.model, i.n_gpu_layers ?? NaN, i.tensor_split ?? [], i.context_tokens ?? 4096, i.sequences ?? 1, i.kv_dtype ?? "f16", i.indexer_dtype, i.n_ubatch)
+      const d = deviceMemory(i.model, i.n_gpu_layers ?? NaN, i.tensor_split ?? [], i.context_tokens ?? 4096, i.sequences ?? 1, i.kv_dtype ?? "f16", i.indexer_dtype, i.n_ubatch, i.swa_full)
         .find((x) => x.device === i.device);
       if (!d) throw new Error(`device ${i.device} not in tensor_split`);
       out[job.id] = d.kv_cache_bytes;
@@ -66,7 +67,7 @@ for (const job of jobs) {
       out[job.id] = weightsBytes(activeParams(i.model), i.weight_bpw ?? NaN);
     } else if (job.metric === "decode_tokens_per_s") {
       if (!i.decode_fit) throw new Error("no decode fit available for this runtime/hardware/quant");
-      const kv = kvCacheBytes(i.model, i.context_tokens ?? 4096, i.sequences ?? 1, i.kv_dtype ?? "f16", i.indexer_dtype, i.n_ubatch);
+      const kv = kvCacheBytes(i.model, i.context_tokens ?? 4096, i.sequences ?? 1, i.kv_dtype ?? "f16", i.indexer_dtype, i.n_ubatch, i.swa_full);
       out[job.id] = decodeTps(weightsBytes(activeParams(i.model), i.weight_bpw ?? NaN), kv, i.bandwidth_gbs ?? NaN, i.decode_fit);
     } else if (job.metric.startsWith("vllm_")) {
       const r = simulateConcurrency({

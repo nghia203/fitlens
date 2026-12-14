@@ -193,8 +193,9 @@ export function kvCacheBytes(
   kvDtype: KvDtype = "f16",
   indexerDtype: IndexerDtype = kvDtype,
   nUbatch?: number,
+  swaFull = false,
 ): number {
-  return layerMemory(m, contextTokens, sequences, kvDtype, indexerDtype, nUbatch).reduce((s, l) => s + l.kv_cache_bytes, 0);
+  return layerMemory(m, contextTokens, sequences, kvDtype, indexerDtype, nUbatch, swaFull).reduce((s, l) => s + l.kv_cache_bytes, 0);
 }
 
 export interface LayerMemory {
@@ -216,6 +217,8 @@ export const LLAMA_DEFAULT_N_UBATCH = 512;
 // Per-layer view of kvCacheBytes and recurrentStateBytes (their totals are sums of this).
 // nUbatch (llama.cpp -ub) given: sliding layers hold what llama_kv_cache_iswa allocates (llama-kv-cache-iswa.cpp L73
 // @d264076), one unified stream for all sequences: GGML_PAD(min(C * S, window * S + n_ubatch), 256) cells.
+// swaFull (llama.cpp --swa-full, needs nUbatch): size_swa = size_base (llama-kv-cache-iswa.cpp L76-80), so sliding layers
+// hold the whole context like full layers. Not applied to DeepSeek-V4 (its raw window is a different cache).
 // nUbatch absent: the idealised min(C, window) per sequence (what a runtime needs at least; vLLM-style).
 // shortcut: unified KV only (llama-server's default when n_parallel is auto); with --no-kv-unified llama.cpp keeps one
 // stream per sequence of GGML_PAD(min(C, window + n_ubatch), 256) cells, upgrade when the UI exposes kv_unified.
@@ -226,10 +229,12 @@ export function layerMemory(
   kvDtype: KvDtype = "f16",
   indexerDtype: IndexerDtype = kvDtype,
   nUbatch?: number,
+  swaFull = false,
 ): LayerMemory[] {
   const bytes = KV_BYTES[kvDtype];
   if (bytes == null) throw new EngineError(`unknown kv dtype ${kvDtype}`);
   if (nUbatch != null && !(Number.isInteger(nUbatch) && nUbatch > 0)) throw new EngineError("n_ubatch must be a positive integer");
+  if (swaFull && nUbatch == null) throw new EngineError("swa_full is a llama.cpp option: n_ubatch is required");
   if (m.attention === "compressed") {
     if (nUbatch == null) throw new EngineError("compressed attention (DeepSeek-V4) is llama.cpp-only: n_ubatch is required");
     return dsv4Layers(m, contextTokens, sequences, bytes, indexerDtype, nUbatch);
@@ -256,7 +261,7 @@ export function layerMemory(
     }
     if (index >= firstShared) return { index, kind, tokens_cached: 0, kv_cache_bytes: 0, recurrent_state_bytes: 0 };
     if (kind === "sliding" && win && nUbatch != null) {
-      const cells = pad256(Math.min(contextTokens * sequences, win * sequences + nUbatch));
+      const cells = swaFull ? contextTokens * sequences : pad256(Math.min(contextTokens * sequences, win * sequences + nUbatch));
       return { index, kind, tokens_cached: sequences ? cells / sequences : 0, kv_cache_bytes: per(kind, index) * cells, recurrent_state_bytes: 0 };
     }
     const tokens = kind === "sliding" && win ? Math.min(contextTokens, win) : contextTokens;
