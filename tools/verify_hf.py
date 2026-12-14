@@ -255,7 +255,7 @@ def extract(cfg: dict, headers: list[dict]) -> tuple[dict, dict, list[str]]:
                 "index_head_dim", "linear_conv_kernel_dim", "linear_num_key_heads", "linear_key_head_dim",
                 "linear_num_value_heads", "linear_value_head_dim", "global_head_dim", "num_global_key_value_heads",
                 "attention_k_eq_v", "num_kv_shared_layers", "mamba_ssm_dtype", "compress_ratios", "kv_source_layer_ids",
-                "kv_source_layers"):
+                "kv_source_layers", "num_nextn_predict_layers"):
         if tc.get(key) is not None:
             v[key] = tc[key]
     if set(tc.get("indexer_types") or []) - {"full"}:

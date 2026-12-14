@@ -519,6 +519,20 @@
       },
       "verified_by": "data-verifier",
       "verified_at": "2026-12-11"
+    },
+    "num_nextn_predict_layers": {
+      "value": 1,
+      "method": "file_metadata",
+      "status": "verified",
+      "sources": [
+        {
+          "url": "https://huggingface.co/nvidia/GLM-5.3-Flash-NVFP4/blob/1d00738646cbb0c6d0a9eb403dac5f366f1473a7/config.json",
+          "retrieved_at": "2026-12-14",
+          "excerpt": "num_nextn_predict_layers: 1"
+        }
+      ],
+      "verified_by": "data-verifier",
+      "verified_at": "2026-12-14"
     }
   },
   "notes": [

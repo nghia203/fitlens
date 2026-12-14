@@ -377,6 +377,20 @@ def layer_device(il: int, n_layer: int, n_gpu_layers: int, tensor_split: list[fl
     return min(bisect.bisect_right(points, pos), count - 1)
 
 
+def mtp_kv_cache_bytes(model: dict, context_tokens: int, sequences: int = 1, kv_dtype: str = "f16",
+                       indexer_dtype: str | None = None) -> float:
+    """KV of the MTP (NextN) draft-head context, GLM5-Next only: n_nextn DSA layers, K-only MLA + k-pool indexer
+    (llama.cpp LLM_ARCH_GLM5_NEXT, LLAMA_CONTEXT_TYPE_MTP). Same per-token size as a trunk DSA layer with an indexer."""
+    n = model.get("num_nextn_predict_layers") or 0
+    if n <= 0:
+        return 0.0
+    if model.get("attention") != "mla" or not (model.get("index_kpool") or 0) > 1:
+        raise EngineError("MTP runtime KV is modelled for GLM5-Next only")
+    head = {k: v for k, v in model.items() if k not in ("layer_types", "indexer_types", "kv_source_layers", "sliding_window")}
+    head["num_hidden_layers"] = n
+    return sum(l["kv_cache_bytes"] for l in layer_memory(head, context_tokens, sequences, kv_dtype, indexer_dtype))
+
+
 def device_kv_cache_bytes(model: dict, device, n_gpu_layers: int, tensor_split: list[float], context_tokens: int,
                           sequences: int = 1, kv_dtype: str = "f16", indexer_dtype: str | None = None,
                           n_ubatch: int | None = None, swa_full: bool = False,
@@ -552,6 +566,8 @@ def evaluate(case_input: dict, metric: str) -> float:
     ub = case_input.get("n_ubatch")  # llama.cpp -ub; None = idealised sliding window
     if metric == "kv_cache_bytes":
         return kv_cache_bytes(model, ctx, seqs, kv_dtype, idx_dtype, ub, case_input.get("swa_full", False), case_input.get("kv_unified", True))
+    if metric == "mtp_kv_cache_bytes":
+        return mtp_kv_cache_bytes(model, ctx, seqs, kv_dtype, idx_dtype)
     if metric == "weights_bytes":
         return weights_bytes(gguf_params(model, case_input.get("include_mtp", False)), case_input["weight_bpw"])
     if metric == "recurrent_state_bytes":
