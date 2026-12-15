@@ -1,0 +1,139 @@
+{
+  "record": "data/models/allenai--stdmoe_1b14b_130b.json",
+  "verifier": "tools/verify_hf.py",
+  "date": "2026-12-15",
+  "verdict": "agree",
+  "fields": {
+    "num_hidden_layers": {
+      "file_value": 16,
+      "extracted": 16,
+      "match": true,
+      "source_url": "https://huggingface.co/allenai/StdMoE_1b14b_130B/tree/abf5a31d79f4e9f5e03626963f07b230e54b9a8b"
+    },
+    "hidden_size": {
+      "file_value": 2048,
+      "extracted": 2048,
+      "match": true,
+      "source_url": "https://huggingface.co/allenai/StdMoE_1b14b_130B/tree/abf5a31d79f4e9f5e03626963f07b230e54b9a8b"
+    },
+    "num_attention_heads": {
+      "file_value": 16,
+      "extracted": 16,
+      "match": true,
+      "source_url": "https://huggingface.co/allenai/StdMoE_1b14b_130B/tree/abf5a31d79f4e9f5e03626963f07b230e54b9a8b"
+    },
+    "vocab_size": {
+      "file_value": 100352,
+      "extracted": 100352,
+      "match": true,
+      "source_url": "https://huggingface.co/allenai/StdMoE_1b14b_130B/tree/abf5a31d79f4e9f5e03626963f07b230e54b9a8b"
+    },
+    "tie_word_embeddings": {
+      "file_value": false,
+      "extracted": false,
+      "match": true,
+      "source_url": "https://huggingface.co/allenai/StdMoE_1b14b_130B/tree/abf5a31d79f4e9f5e03626963f07b230e54b9a8b"
+    },
+    "torch_dtype": {
+      "file_value": "float32",
+      "extracted": "float32",
+      "match": true,
+      "source_url": "https://huggingface.co/allenai/StdMoE_1b14b_130B/tree/abf5a31d79f4e9f5e03626963f07b230e54b9a8b"
+    },
+    "num_key_value_heads": {
+      "file_value": 16,
+      "extracted": 16,
+      "match": true,
+      "source_url": "https://huggingface.co/allenai/StdMoE_1b14b_130B/tree/abf5a31d79f4e9f5e03626963f07b230e54b9a8b"
+    },
+    "head_dim": {
+      "file_value": 128,
+      "extracted": 128,
+      "match": true,
+      "source_url": "https://huggingface.co/allenai/StdMoE_1b14b_130B/tree/abf5a31d79f4e9f5e03626963f07b230e54b9a8b"
+    },
+    "max_context": {
+      "file_value": 4096,
+      "extracted": 4096,
+      "match": true,
+      "source_url": "https://huggingface.co/allenai/StdMoE_1b14b_130B/tree/abf5a31d79f4e9f5e03626963f07b230e54b9a8b"
+    },
+    "num_experts": {
+      "file_value": 128,
+      "extracted": 128,
+      "match": true,
+      "source_url": "https://huggingface.co/allenai/StdMoE_1b14b_130B/tree/abf5a31d79f4e9f5e03626963f07b230e54b9a8b"
+    },
+    "num_experts_per_tok": {
+      "file_value": 8,
+      "extracted": 8,
+      "match": true,
+      "source_url": "https://huggingface.co/allenai/StdMoE_1b14b_130B/tree/abf5a31d79f4e9f5e03626963f07b230e54b9a8b"
+    },
+    "params_total": {
+      "file_value": 13568641024,
+      "extracted": 13568641024,
+      "match": true,
+      "source_url": "https://huggingface.co/allenai/StdMoE_1b14b_130B/tree/abf5a31d79f4e9f5e03626963f07b230e54b9a8b"
+    },
+    "params_per_layer": {
+      "file_value": [
+        822349824,
+        822349824,
+        822349824,
+        822349824,
+        822349824,
+        822349824,
+        822349824,
+        822349824,
+        822349824,
+        822349824,
+        822349824,
+        822349824,
+        822349824,
+        822349824,
+        822349824,
+        822349824
+      ],
+      "extracted": [
+        822349824,
+        822349824,
+        822349824,
+        822349824,
+        822349824,
+        822349824,
+        822349824,
+        822349824,
+        822349824,
+        822349824,
+        822349824,
+        822349824,
+        822349824,
+        822349824,
+        822349824,
+        822349824
+      ],
+      "match": true,
+      "source_url": "https://huggingface.co/allenai/StdMoE_1b14b_130B/tree/abf5a31d79f4e9f5e03626963f07b230e54b9a8b"
+    },
+    "params_embedding": {
+      "file_value": 205520896,
+      "extracted": 205520896,
+      "match": true,
+      "source_url": "https://huggingface.co/allenai/StdMoE_1b14b_130B/tree/abf5a31d79f4e9f5e03626963f07b230e54b9a8b"
+    },
+    "params_output": {
+      "file_value": 205522944,
+      "extracted": 205522944,
+      "match": true,
+      "source_url": "https://huggingface.co/allenai/StdMoE_1b14b_130B/tree/abf5a31d79f4e9f5e03626963f07b230e54b9a8b"
+    },
+    "params_active": {
+      "file_value": 1489045504,
+      "extracted": 1489045504,
+      "match": true,
+      "source_url": "https://huggingface.co/allenai/StdMoE_1b14b_130B/tree/abf5a31d79f4e9f5e03626963f07b230e54b9a8b"
+    }
+  },
+  "issues": []
+}
