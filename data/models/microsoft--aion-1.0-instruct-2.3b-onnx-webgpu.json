@@ -1,0 +1,179 @@
+{
+  "id": "microsoft/Aion-1.0-Instruct-2.3B-ONNX-WebGPU",
+  "revision": "1677687f0a7ff7d635dbaf2d00e82f5fa5d42c7b",
+  "status": "candidate",
+  "engine_supported": true,
+  "architecture": {
+    "model_type": "qwen3",
+    "architectures": [
+      "Qwen3ForCausalLM"
+    ],
+    "attention": "hybrid"
+  },
+  "fields": {
+    "num_hidden_layers": {
+      "value": 28,
+      "method": "file_metadata",
+      "status": "candidate",
+      "sources": [
+        {
+          "url": "https://huggingface.co/microsoft/Aion-1.0-Instruct-2.3B-ONNX-WebGPU/blob/1677687f0a7ff7d635dbaf2d00e82f5fa5d42c7b/config.json",
+          "retrieved_at": "2026-12-15",
+          "excerpt": "num_hidden_layers: 28"
+        }
+      ]
+    },
+    "hidden_size": {
+      "value": 2048,
+      "method": "file_metadata",
+      "status": "candidate",
+      "sources": [
+        {
+          "url": "https://huggingface.co/microsoft/Aion-1.0-Instruct-2.3B-ONNX-WebGPU/blob/1677687f0a7ff7d635dbaf2d00e82f5fa5d42c7b/config.json",
+          "retrieved_at": "2026-12-15",
+          "excerpt": "hidden_size: 2048"
+        }
+      ]
+    },
+    "num_attention_heads": {
+      "value": 24,
+      "method": "file_metadata",
+      "status": "candidate",
+      "sources": [
+        {
+          "url": "https://huggingface.co/microsoft/Aion-1.0-Instruct-2.3B-ONNX-WebGPU/blob/1677687f0a7ff7d635dbaf2d00e82f5fa5d42c7b/config.json",
+          "retrieved_at": "2026-12-15",
+          "excerpt": "num_attention_heads: 24"
+        }
+      ]
+    },
+    "vocab_size": {
+      "value": 200029,
+      "method": "file_metadata",
+      "status": "candidate",
+      "sources": [
+        {
+          "url": "https://huggingface.co/microsoft/Aion-1.0-Instruct-2.3B-ONNX-WebGPU/blob/1677687f0a7ff7d635dbaf2d00e82f5fa5d42c7b/config.json",
+          "retrieved_at": "2026-12-15",
+          "excerpt": "vocab_size: 200029"
+        }
+      ]
+    },
+    "tie_word_embeddings": {
+      "value": true,
+      "method": "file_metadata",
+      "status": "candidate",
+      "sources": [
+        {
+          "url": "https://huggingface.co/microsoft/Aion-1.0-Instruct-2.3B-ONNX-WebGPU/blob/1677687f0a7ff7d635dbaf2d00e82f5fa5d42c7b/config.json",
+          "retrieved_at": "2026-12-15",
+          "excerpt": "tie_word_embeddings: True"
+        }
+      ]
+    },
+    "torch_dtype": {
+      "value": "float32",
+      "method": "file_metadata",
+      "status": "candidate",
+      "sources": [
+        {
+          "url": "https://huggingface.co/microsoft/Aion-1.0-Instruct-2.3B-ONNX-WebGPU/blob/1677687f0a7ff7d635dbaf2d00e82f5fa5d42c7b/config.json",
+          "retrieved_at": "2026-12-15",
+          "excerpt": "dtype: float32"
+        }
+      ]
+    },
+    "num_key_value_heads": {
+      "value": 8,
+      "method": "file_metadata",
+      "status": "candidate",
+      "sources": [
+        {
+          "url": "https://huggingface.co/microsoft/Aion-1.0-Instruct-2.3B-ONNX-WebGPU/blob/1677687f0a7ff7d635dbaf2d00e82f5fa5d42c7b/config.json",
+          "retrieved_at": "2026-12-15",
+          "excerpt": "num_key_value_heads: 8"
+        }
+      ]
+    },
+    "head_dim": {
+      "value": 128,
+      "method": "file_metadata",
+      "status": "candidate",
+      "sources": [
+        {
+          "url": "https://huggingface.co/microsoft/Aion-1.0-Instruct-2.3B-ONNX-WebGPU/blob/1677687f0a7ff7d635dbaf2d00e82f5fa5d42c7b/config.json",
+          "retrieved_at": "2026-12-15",
+          "excerpt": "head_dim: 128"
+        }
+      ]
+    },
+    "max_context": {
+      "value": 32768,
+      "method": "file_metadata",
+      "status": "candidate",
+      "sources": [
+        {
+          "url": "https://huggingface.co/microsoft/Aion-1.0-Instruct-2.3B-ONNX-WebGPU/blob/1677687f0a7ff7d635dbaf2d00e82f5fa5d42c7b/config.json",
+          "retrieved_at": "2026-12-15",
+          "excerpt": "max_position_embeddings: 32768"
+        }
+      ],
+      "unit": "tokens"
+    },
+    "layer_types": {
+      "value": [
+        "sliding_attention",
+        "sliding_attention",
+        "full_attention",
+        "full_attention",
+        "full_attention",
+        "sliding_attention",
+        "sliding_attention",
+        "sliding_attention",
+        "sliding_attention",
+        "full_attention",
+        "sliding_attention",
+        "sliding_attention",
+        "sliding_attention",
+        "full_attention",
+        "sliding_attention",
+        "full_attention",
+        "full_attention",
+        "sliding_attention",
+        "sliding_attention",
+        "sliding_attention",
+        "sliding_attention",
+        "sliding_attention",
+        "sliding_attention",
+        "sliding_attention",
+        "sliding_attention",
+        "sliding_attention",
+        "sliding_attention",
+        "sliding_attention"
+      ],
+      "method": "file_metadata",
+      "status": "candidate",
+      "sources": [
+        {
+          "url": "https://huggingface.co/microsoft/Aion-1.0-Instruct-2.3B-ONNX-WebGPU/blob/1677687f0a7ff7d635dbaf2d00e82f5fa5d42c7b/config.json",
+          "retrieved_at": "2026-12-15"
+        }
+      ]
+    },
+    "sliding_window": {
+      "value": 2048,
+      "method": "file_metadata",
+      "status": "candidate",
+      "sources": [
+        {
+          "url": "https://huggingface.co/microsoft/Aion-1.0-Instruct-2.3B-ONNX-WebGPU/blob/1677687f0a7ff7d635dbaf2d00e82f5fa5d42c7b/config.json",
+          "retrieved_at": "2026-12-15"
+        }
+      ],
+      "unit": "tokens"
+    }
+  },
+  "notes": [
+    "BLOCKER: no safetensors headers found"
+  ]
+}

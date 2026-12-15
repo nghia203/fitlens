@@ -1,0 +1,63 @@
+{
+  "record": "data/models/allenai--molmomotion-4b-h1-f32.json",
+  "verifier": "tools/verify_hf.py",
+  "date": "2026-12-15",
+  "verdict": "agree",
+  "fields": {
+    "num_hidden_layers": {
+      "file_value": 36,
+      "extracted": 36,
+      "match": true,
+      "source_url": "https://huggingface.co/allenai/MolmoMotion-4B-H1-F32/tree/14e69b0d5dd55b2f09c885030b8756cd053ea6a4"
+    },
+    "hidden_size": {
+      "file_value": 2560,
+      "extracted": 2560,
+      "match": true,
+      "source_url": "https://huggingface.co/allenai/MolmoMotion-4B-H1-F32/tree/14e69b0d5dd55b2f09c885030b8756cd053ea6a4"
+    },
+    "num_attention_heads": {
+      "file_value": 32,
+      "extracted": 32,
+      "match": true,
+      "source_url": "https://huggingface.co/allenai/MolmoMotion-4B-H1-F32/tree/14e69b0d5dd55b2f09c885030b8756cd053ea6a4"
+    },
+    "vocab_size": {
+      "file_value": 151936,
+      "extracted": 151936,
+      "match": true,
+      "source_url": "https://huggingface.co/allenai/MolmoMotion-4B-H1-F32/tree/14e69b0d5dd55b2f09c885030b8756cd053ea6a4"
+    },
+    "tie_word_embeddings": {
+      "file_value": false,
+      "extracted": false,
+      "match": true,
+      "source_url": "https://huggingface.co/allenai/MolmoMotion-4B-H1-F32/tree/14e69b0d5dd55b2f09c885030b8756cd053ea6a4"
+    },
+    "num_key_value_heads": {
+      "file_value": 8,
+      "extracted": 8,
+      "match": true,
+      "source_url": "https://huggingface.co/allenai/MolmoMotion-4B-H1-F32/tree/14e69b0d5dd55b2f09c885030b8756cd053ea6a4"
+    },
+    "head_dim": {
+      "file_value": 128,
+      "extracted": 128,
+      "match": true,
+      "source_url": "https://huggingface.co/allenai/MolmoMotion-4B-H1-F32/tree/14e69b0d5dd55b2f09c885030b8756cd053ea6a4"
+    },
+    "max_context": {
+      "file_value": 6144,
+      "extracted": 6144,
+      "match": true,
+      "source_url": "https://huggingface.co/allenai/MolmoMotion-4B-H1-F32/tree/14e69b0d5dd55b2f09c885030b8756cd053ea6a4"
+    },
+    "params_total": {
+      "file_value": 4850869200,
+      "extracted": 4850869200,
+      "match": true,
+      "source_url": "https://huggingface.co/allenai/MolmoMotion-4B-H1-F32/tree/14e69b0d5dd55b2f09c885030b8756cd053ea6a4"
+    }
+  },
+  "issues": []
+}

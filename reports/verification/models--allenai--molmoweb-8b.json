@@ -1,0 +1,63 @@
+{
+  "record": "data/models/allenai--molmoweb-8b.json",
+  "verifier": "tools/verify_hf.py",
+  "date": "2026-12-15",
+  "verdict": "agree",
+  "fields": {
+    "num_hidden_layers": {
+      "file_value": 36,
+      "extracted": 36,
+      "match": true,
+      "source_url": "https://huggingface.co/allenai/MolmoWeb-8B/tree/cc2e8462f0ebac3ae85cf762ba531d26de07b97e"
+    },
+    "hidden_size": {
+      "file_value": 4096,
+      "extracted": 4096,
+      "match": true,
+      "source_url": "https://huggingface.co/allenai/MolmoWeb-8B/tree/cc2e8462f0ebac3ae85cf762ba531d26de07b97e"
+    },
+    "num_attention_heads": {
+      "file_value": 32,
+      "extracted": 32,
+      "match": true,
+      "source_url": "https://huggingface.co/allenai/MolmoWeb-8B/tree/cc2e8462f0ebac3ae85cf762ba531d26de07b97e"
+    },
+    "vocab_size": {
+      "file_value": 151936,
+      "extracted": 151936,
+      "match": true,
+      "source_url": "https://huggingface.co/allenai/MolmoWeb-8B/tree/cc2e8462f0ebac3ae85cf762ba531d26de07b97e"
+    },
+    "tie_word_embeddings": {
+      "file_value": false,
+      "extracted": false,
+      "match": true,
+      "source_url": "https://huggingface.co/allenai/MolmoWeb-8B/tree/cc2e8462f0ebac3ae85cf762ba531d26de07b97e"
+    },
+    "num_key_value_heads": {
+      "file_value": 8,
+      "extracted": 8,
+      "match": true,
+      "source_url": "https://huggingface.co/allenai/MolmoWeb-8B/tree/cc2e8462f0ebac3ae85cf762ba531d26de07b97e"
+    },
+    "head_dim": {
+      "file_value": 128,
+      "extracted": 128,
+      "match": true,
+      "source_url": "https://huggingface.co/allenai/MolmoWeb-8B/tree/cc2e8462f0ebac3ae85cf762ba531d26de07b97e"
+    },
+    "max_context": {
+      "file_value": 10240,
+      "extracted": 10240,
+      "match": true,
+      "source_url": "https://huggingface.co/allenai/MolmoWeb-8B/tree/cc2e8462f0ebac3ae85cf762ba531d26de07b97e"
+    },
+    "params_total": {
+      "file_value": 8661703120,
+      "extracted": 8661703120,
+      "match": true,
+      "source_url": "https://huggingface.co/allenai/MolmoWeb-8B/tree/cc2e8462f0ebac3ae85cf762ba531d26de07b97e"
+    }
+  },
+  "issues": []
+}
