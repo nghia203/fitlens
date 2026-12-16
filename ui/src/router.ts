@@ -60,8 +60,9 @@ export async function start() {
 
   let disposers: (() => void)[] = [];
   let current = 0; // a newer navigation makes an older one that is still loading drop its result
-  async function show(page: string) {
-    const mine = ++current;
+  // Reset the shell and #view for `page`, then mount it. Resolves when the view is drawn.
+  async function swap(page: string, mine: number) {
+    if (mine !== current) return; // a newer navigation came while this one waited for the browser
     disposers.forEach((f) => f());
     disposers = [];
     beginView(page);
@@ -80,6 +81,24 @@ export async function start() {
     }
   }
 
+  // Switch view with a cross-fade of #view only (site.css names it). The browser keeps the old view on screen as a picture until the
+  // callback ends, then fades to the new one, so there is no blank or skeleton frame in between. A view that is slow to appear (its code
+  // still loading) is not waited for past 250 ms: the transition ends on the skeleton and the view fills in as usual.
+  async function show(page: string, opts: { animate?: boolean; scroll?: boolean } = {}) {
+    const mine = ++current;
+    if (opts.animate === false || !document.startViewTransition || matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      if (opts.scroll) window.scrollTo(0, 0);
+      return swap(page, mine);
+    }
+    const t = document.startViewTransition(async () => {
+      if (opts.scroll) window.scrollTo(0, 0);
+      await Promise.race([swap(page, mine), new Promise((done) => setTimeout(done, 250))]);
+    });
+    // a click that comes while one is running skips the first transition: that is not an error
+    t.ready.catch(() => {});
+    t.finished.catch(() => {});
+  }
+
   // Go to a view in place. Returns false when the URL is not a view of the app.
   function go(href: string): boolean {
     const url = new URL(href, location.href);
@@ -87,8 +106,7 @@ export async function start() {
     if (!page) return false;
     closePop();
     history.pushState(null, "", url.pathname + url.search);
-    window.scrollTo(0, 0);
-    void show(page);
+    void show(page, { scroll: true });
     return true;
   }
   nav.go = (href) => { if (!go(href)) location.href = href; };
@@ -107,5 +125,5 @@ export async function start() {
     if (page) { restoreQuery(page); void show(page); } else location.reload();
   });
 
-  void show(viewOf(new URL(location.href)) ?? "fit.html");
+  void show(viewOf(new URL(location.href)) ?? "fit.html", { animate: false });
 }
