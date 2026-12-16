@@ -547,3 +547,27 @@ body.lp { display: block; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition: none !important; animation: none !important; }
 }
+
+/* Search-engine pages (ui/src/seo.ts): plain HTML, no script. */
+.lp main.seo { width: min(960px, calc(100% - 40px)); margin: 0 auto; padding: 40px 0 72px; align-items: stretch; gap: 20px; text-align: left; }
+.seo h1 { font-size: 32px; line-height: 40px; letter-spacing: -.8px; font-weight: 600; }
+.seo h2 { font-size: 20px; line-height: 28px; font-weight: 600; margin-top: 12px; }
+.seo-answer { font-size: 17px; line-height: 27px; color: var(--text-secondary); display: flex; gap: 12px; align-items: flex-start; }
+.seo-answer .badge { flex: none; margin-top: 3px; }
+.seo-cta { display: flex; gap: 10px; flex-wrap: wrap; }
+.seo-table { overflow-x: auto; border: 1px solid var(--border-default); border-radius: var(--radius-lg); }
+.seo-table table { border-collapse: collapse; width: 100%; font-size: 14px; }
+.seo-table th, .seo-table td { padding: 10px 14px; border-bottom: 1px solid var(--border-subtle); text-align: left; white-space: nowrap; }
+.seo-table tr:last-child > * { border-bottom: none; }
+.seo-table thead th, .seo-table tr:first-child th { background: var(--bg-surface); font-weight: 500; color: var(--text-secondary); }
+.seo-table td.v b { font-weight: 600; margin-right: 8px; }
+.seo-table td.v span, .seo-table td.v a { font-size: 12px; font-weight: 500; }
+.seo-table td.v.fits { background: var(--status-fits-subtle); color: var(--status-fits); }
+.seo-table td.v.tight { background: var(--status-tight-subtle); color: var(--status-tight); }
+.seo-table td.v.nofit { background: var(--status-nofit-subtle); color: var(--status-nofit); }
+.seo-table td.v b { color: var(--text-primary); }
+.seo-table td.v a { color: inherit; text-decoration: none; display: block; }
+.seo-links { display: flex; flex-wrap: wrap; gap: 8px; }
+.seo-links a { padding: 6px 12px; border: 1px solid var(--border-default); border-radius: var(--radius-full); color: var(--text-secondary); text-decoration: none; font-size: 14px; }
+.seo-links a:hover { border-color: var(--border-strong); color: var(--text-primary); }
+@media (max-width: 600px) { .seo h1 { font-size: 24px; line-height: 32px; } .seo-answer { flex-direction: column; gap: 6px; } }

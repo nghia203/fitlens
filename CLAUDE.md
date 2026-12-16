@@ -9,12 +9,13 @@ Website trực quan hoá yêu cầu phần cứng khi self-host LLM: chọn mode
 - `data/` — dữ liệu có nguồn: `hardware/`, `models/`, `runtimes/`, `quant/`, `benchmarks/`, `golden/`. Schema ở `data/schema/`, chính sách ở `data/policy/freshness.yaml`.
 - `tools/` — validator, báo cáo độ tươi, diff guard, lấy dữ liệu Hugging Face, golden test, promote.
 - `reports/` — `verification/` (kết quả data-verifier, commit cùng PR), `runs/`, `needs/`, `proposals/`.
-- `ui/` — giao diện: trang chủ + 8 trang view. Khung chung `ui/src/shell.ts` (nav, thanh cấu hình, Inspector, ⌘K), thành phần `ui/src/kit.ts`, token màu trong `ui/site.css`; `ui/src/nav.ts` mang cấu hình sang view khác. Các view là một app một trang: `ui/src/router.ts` (entry `app.ts`) giữ shell và dữ liệu, đổi view tại chỗ; view nằm trong `VIEWS` của router xuất `mount(env)` thay vì chạy ngay ở cấp module (cả 8 view); trang chủ vẫn là trang riêng. Deploy lên GitHub Pages khi merge vào `main` (`.github/workflows/pages.yml`).
+- `ui/` — giao diện: trang chủ + 8 trang view. Khung chung `ui/src/shell.ts` (nav, thanh cấu hình, Inspector, ⌘K), thành phần `ui/src/kit.ts`, token màu trong `ui/site.css`; `ui/src/nav.ts` mang cấu hình sang view khác. Các view là một app một trang: `ui/src/router.ts` (entry `app.ts`) giữ shell và dữ liệu, đổi view tại chỗ; view nằm trong `VIEWS` của router xuất `mount(env)` thay vì chạy ngay ở cấp module (cả 8 view); trang chủ vẫn là trang riêng. Trang cho công cụ tìm kiếm: `ui/src/seo.ts` (hàm thuần) + `ui/src/seo-build.ts` sinh `ui/seo/` (gitignored): `vram/index.html`, `vram/<model>/<hw>.html` (40 model × 14 card, số lấy từ engine), `sitemap.xml`, `robots.txt`; workflow chạy `npm run ui:seo` sau `ui:build` và chép vào gốc site. Deploy lên GitHub Pages khi merge vào `main` (`.github/workflows/pages.yml`).
 
 ## Lệnh
 
 - `npm test` — test engine (Node ≥ 22.18 chạy thẳng file .ts)
 - `npm run ui:build` — build cả 8 view vào `ui/dist`; `npm run ui:dev` để chạy local
+- `npm run ui:seo` — sinh trang tĩnh cho công cụ tìm kiếm vào `ui/seo/` (cần `ui/dist/data.json`, tức đã chạy `ui:build` hoặc `ui:data`)
 - `uv run python3 tools/validate_data.py [--changed]` — schema + nguồn + khoảng hợp lý
 - `uv run python3 tools/accuracy.py [--baseline reports/accuracy-baseline.json]` — golden test, so TS với Python, áp cổng
 - `uv run python3 tools/freshness_report.py` — độ tươi so với SLO

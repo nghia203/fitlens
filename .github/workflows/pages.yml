@@ -35,8 +35,10 @@ jobs:
       - run: npm run ui:build
         env:
           FITLENS_TRENDING: "1"
+      # One static page per (model, card) pair for search engines, a catalogue page, sitemap.xml and robots.txt (reads ui/dist/data.json).
+      - run: npm run ui:seo
       - name: Collect the site (pages + bundles + data, no sources)
-        run: mkdir _site && cp ui/*.html ui/site.css ui/favicon.svg _site/ && cp -r ui/dist _site/dist
+        run: mkdir _site && cp ui/*.html ui/site.css ui/favicon.svg _site/ && cp -r ui/dist _site/dist && cp -r ui/seo/. _site/
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _site

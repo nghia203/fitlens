@@ -8,3 +8,4 @@ reports/accuracy-latest.json
 .venv/
 ui/dist/
 .playwright-mcp/
+ui/seo/
