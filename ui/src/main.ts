@@ -71,11 +71,11 @@ export async function mount({ app, data, onDispose }: ViewEnv) {
   }
 
   const hw = () => data.hardware.find((h) => h.id === cfg.hw)!;
-  const VERDICT_TITLE: Record<string, string> = { fits: "Vừa", tight: "Sát ngưỡng — tuỳ sai số", nofit: "Không vừa" };
+  const VERDICT_TITLE: Record<string, string> = { fits: "Chạy vừa", tight: "Hơi sát, chưa chắc", nofit: "Không chạy vừa" };
   const VERDICT_TAIL: Record<string, string> = {
-    fits: "Cả cận trên của dải sai số vẫn dưới dung lượng.",
-    tight: "Dung lượng nằm trong dải sai số — kết quả tuỳ máy thật.",
-    nofit: "Cả cận dưới của dải sai số đã vượt dung lượng.",
+    fits: "Dù ước lượng lệch về phía xấu, vẫn còn dư chỗ.",
+    tight: "Con số sát dung lượng, nên có thể vừa, có thể không — tuỳ máy thật.",
+    nofit: "Dù ước lượng lệch về phía tốt, vẫn thiếu chỗ.",
   };
 
   function render() {
@@ -185,8 +185,8 @@ export async function mount({ app, data, onDispose }: ViewEnv) {
     if (!out.length) return null;
     out.sort((a, b) => rank(a.v) - rank(b.v));
     return el("section", { style: "display:flex;flex-direction:column;gap:12px" },
-      el("div", { className: "section-head" }, icon("lightbulb"), el("h2", { className: "t-h3", textContent: "Để chắc chắn vừa" }),
-        el("span", { className: "end", textContent: "Bấm để áp dụng — cấu hình đi theo sang mọi view" })),
+      el("div", { className: "section-head" }, icon("lightbulb"), el("h2", { className: "t-h3", textContent: "Cách để chạy vừa" }),
+        el("span", { className: "end", textContent: "Bấm một cách để thử ngay — cấu hình được giữ khi bạn sang trang khác" })),
       ...out.slice(0, 4).map((s) => el("button", { type: "button", className: "card sugg",
         onclick: () => { s.apply(); selected = null; app.closeInspector(true); update(); } },
         el("span", { className: "picker-logo", style: "width:40px;height:40px;border-radius:10px" }, icon(s.ic, 18)),

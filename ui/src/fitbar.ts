@@ -62,9 +62,9 @@ export function recurrentLayers(m: ModelRec): "linear" | "mamba" | null {
 export const MAMBA_FIELDS = ["mamba_num_heads", "mamba_head_dim", "ssm_state_size", "conv_kernel", "n_groups"];
 
 const VERDICT_TEXT: Record<Verdict, string> = {
-  fits: "Vừa",
-  tight: "Sát ngưỡng: tuỳ sai số",
-  no_fit: "Không vừa",
+  fits: "Chạy vừa",
+  tight: "Hơi sát, chưa chắc",
+  no_fit: "Không chạy vừa",
 };
 
 export function shapeOf(m: ModelRec): ModelShape {

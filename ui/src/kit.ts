@@ -81,7 +81,7 @@ export const posInt = (q: URLSearchParams, key: string, dflt: number, min = 1) =
 
 export type V = "fits" | "tight" | "nofit";
 export const vcls = (v: Verdict | string): V => (v === "no_fit" || v === "nofit" ? "nofit" : v === "fits" ? "fits" : "tight");
-const VERDICT: Record<V, [string, string]> = { fits: ["Vừa", "check"], tight: ["Sát ngưỡng", "equal-approximately"], nofit: ["Không vừa", "x"] };
+const VERDICT: Record<V, [string, string]> = { fits: ["Chạy vừa", "check"], tight: ["Hơi sát", "equal-approximately"], nofit: ["Không chạy vừa", "x"] };
 export const verdictLabel = (v: Verdict | string) => VERDICT[vcls(v)][0];
 
 export const shortHw = (h: HardwareRec) =>

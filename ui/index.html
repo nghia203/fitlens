@@ -28,7 +28,7 @@
     <section class="lp-hero">
       <a class="lp-pill" href="#views"><span class="badge accent">Mới</span><span id="news">Đã có hồ sơ Gemma 4, Qwen 3.8, DeepSeek V4</span><span data-ic="arrow-right"></span></a>
       <h1 class="lp-h1"><span>Model LLM nào chạy vừa</span> <span class="c-secondary">GPU của bạn?</span></h1>
-      <p class="lp-lead">Chọn model và phần cứng, xem VRAM chia thế nào giữa trọng số, KV cache và trạng thái — rồi đổi context, batch hay quant để thấy nó dịch chuyển. Mỗi con số có nguồn và dải sai số.</p>
+      <p class="lp-lead">Chọn model và card đồ hoạ của bạn, xem ngay có chạy vừa không và VRAM đi đâu hết. Đổi context, quant hay số người dùng để xem kết quả thay đổi thế nào. Con số nào cũng có nguồn và mức sai lệch đi kèm.</p>
       <form class="lp-ask" id="ask" role="search">
         <span data-ic="sparkles" class="c-accent"></span>
         <input id="ask-in" type="text" autocomplete="off" placeholder="Gemma 4 31B trên RTX 4090, context 32K" aria-label="Hỏi bằng một câu: model, phần cứng, context">
@@ -54,7 +54,7 @@
     <section class="lp-section lp-in" id="views">
       <p class="t-overline c-accent">Một cấu hình · tám góc nhìn</p>
       <h2 class="lp-h2">Tám câu hỏi về cùng một cấu hình</h2>
-      <p class="lp-sub">Cấu hình bạn chọn đi theo sang mọi view qua đường link — so sánh, chia GPU hay ước tốc độ mà không phải nhập lại.</p>
+      <p class="lp-sub">Bạn chọn cấu hình một lần, rồi sang trang nào cũng được giữ nguyên — so sánh, chia GPU hay ước tốc độ mà không phải nhập lại.</p>
       <div class="lp-bento" id="bento"></div>
     </section>
 
@@ -72,12 +72,12 @@
 
     <section class="lp-section lp-in lp-trust" id="receipts">
       <div>
-        <p class="t-overline c-accent">Có biên lai</p>
-        <h2 class="lp-h2">Bấm vào số nào cũng thấy công thức, đầu vào và nguồn</h2>
+        <p class="t-overline c-accent">Rõ ràng, kiểm chứng được</p>
+        <h2 class="lp-h2">Bấm vào bất kỳ con số nào để xem nó được tính ra sao</h2>
         <ul class="lp-bullets">
-          <li><span class="picker-logo"><span data-ic="file-code"></span></span><div><b>Mỗi trường có nguồn</b><p>Kích thước model đọc từ config.json của từng bản phát hành; phần cứng từ datasheet của hãng.</p></div></li>
-          <li><span class="picker-logo"><span data-ic="ruler"></span></span><div><b>Mỗi con số là một khoảng</b><p>Dải thấp–cao là phân vị 90 của sai số so với ca kiểm thử thật, không phải đoán.</p></div></li>
-          <li><span class="picker-logo"><span data-ic="book-open"></span></span><div><b>Mã nguồn và dữ liệu mở</b><p>Công thức, dữ liệu và ca kiểm thử nằm trên GitHub — ai cũng sửa được.</p></div></li>
+          <li><span class="picker-logo"><span data-ic="file-code"></span></span><div><b>Dữ liệu nào cũng có nguồn</b><p>Kích thước model lấy từ file config.json của từng bản phát hành; thông số card lấy từ trang của hãng.</p></div></li>
+          <li><span class="picker-logo"><span data-ic="ruler"></span></span><div><b>Mỗi con số là một khoảng, không phải một điểm</b><p>Khoảng thấp–cao dựa trên sai lệch thật khi so với máy chạy thật (90% trường hợp nằm trong khoảng này), không phải đoán.</p></div></li>
+          <li><span class="picker-logo"><span data-ic="book-open"></span></span><div><b>Mã nguồn và dữ liệu mở</b><p>Công thức, dữ liệu và các ca kiểm thử đều công khai trên GitHub — thấy sai là góp ý hoặc sửa được ngay.</p></div></li>
         </ul>
       </div>
       <div class="card lp-receipt" id="receipt"><div class="skel" style="height:260px"></div></div>
@@ -86,8 +86,8 @@
     <section class="lp-in">
       <div class="lp-closer">
         <div>
-          <h2 class="lp-h2" style="max-width:620px">Biết trước mình cần bao nhiêu VRAM, trước khi mua hay thuê.</h2>
-          <p class="lp-sub">Miễn phí · không cần đăng nhập · chạy hoàn toàn trên trình duyệt.</p>
+          <h2 class="lp-h2" style="max-width:620px">Biết mình cần bao nhiêu VRAM trước khi mua hay thuê card.</h2>
+          <p class="lp-sub">Miễn phí · không cần đăng nhập · tính ngay trên máy bạn, không gửi gì đi.</p>
         </div>
         <div class="lp-closer-cta">
           <a class="btn primary l" id="cta-open" href="fit.html">Kiểm tra cấu hình <span data-ic="arrow-right"></span></a>

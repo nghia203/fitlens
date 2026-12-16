@@ -16,14 +16,14 @@ export const PAGES = [
 ] as const;
 // The line under each view's h1 (same text as the page's meta description), so the router can draw the head without the page's HTML.
 export const DESC: Record<string, string> = {
-  "fit.html": "VRAM chia thế nào giữa trọng số, KV cache và trạng thái — và có vừa không.",
-  "curve.html": "Context dài nhất chạy được trước khi hết bộ nhớ — đọc theo cả dải sai số.",
-  "layers.html": "Từng layer giữ bao nhiêu trọng số, KV cache hoặc trạng thái.",
-  "gpugrid.html": "Chia model qua nhiều GPU hoặc đẩy một phần layer sang RAM — mỗi thiết bị một thanh.",
-  "matrix.html": "So mọi mức quant với mọi độ dài context trên cùng một phần cứng.",
-  "serve.html": "Số người dùng đồng thời với vLLM: trọng số, overhead, rồi phần còn lại thành pool KV (PagedAttention).",
-  "roofline.html": "Tốc độ decode ước lượng theo context, và thời gian mỗi token tiêu vào đâu.",
-  "compare.html": "Đặt tối đa 3 cấu hình cạnh nhau trên cùng một thang đo. Thông số khác cấu hình ghim có viền đứt.",
+  "fit.html": "Model có chạy vừa GPU của bạn không, và VRAM bị chia ra sao giữa trọng số, KV cache và trạng thái.",
+  "curve.html": "Bạn có thể đọc/viết dài tới đâu trước khi hết bộ nhớ — kèm cả mức dao động của ước lượng.",
+  "layers.html": "Mỗi layer của model chiếm bao nhiêu bộ nhớ, và chiếm vào việc gì.",
+  "gpugrid.html": "Model quá lớn cho một card? Xem cách chia qua nhiều GPU hoặc đẩy bớt layer sang RAM.",
+  "matrix.html": "Một bảng cho thấy mỗi mức quant ở mỗi độ dài context có chạy vừa không.",
+  "serve.html": "Cho nhiều người dùng cùng lúc bằng vLLM: sau khi trừ trọng số và phần hao, còn bao nhiêu chỗ cho KV cache.",
+  "roofline.html": "Ước tính tốc độ sinh chữ (token/giây) theo context, và mỗi token tốn thời gian ở đâu.",
+  "compare.html": "Đặt tối đa 3 cấu hình cạnh nhau để so. Chỗ nào khác cấu hình đã ghim sẽ có viền đứt.",
 };
 // Sidebar groups of the design: memory, choice, performance.
 export const GROUPS: [string, string[]][] = [
