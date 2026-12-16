@@ -6,7 +6,7 @@
 
 Mở trang lần đầu, bạn thấy model đang trending trên Hugging Face, chạy trên phần cứng mạnh nhất có trong dữ liệu. Nút **Chia sẻ** tạo link mang đúng cấu hình đang xem.
 
-## 8 góc nhìn
+## 9 góc nhìn
 
 | Nhóm | View | Trả lời câu hỏi |
 | --- | --- | --- |
@@ -14,12 +14,13 @@ Mở trang lần đầu, bạn thấy model đang trending trên Hugging Face, c
 | | **Context tối đa** | Context dài nhất chạy được trước khi hết bộ nhớ, đọc theo cả dải sai số. |
 | | **Theo từng layer** | Từng layer giữ bao nhiêu trọng số, KV cache hoặc trạng thái? |
 | | **Nhiều GPU · offload** | Chia model qua nhiều GPU hoặc đẩy một phần layer sang RAM: mỗi thiết bị cần bao nhiêu? |
-| Lựa chọn | **Chọn quant** | So mọi mức quant với mọi độ dài context trên cùng một phần cứng. |
+| Lựa chọn | **Máy tôi chạy được gì** | Chọn phần cứng, thấy mọi model chạy vừa: quant tốt nhất, context tối đa và tốc độ ước tính. |
+| | **Chọn quant** | So mọi mức quant với mọi độ dài context trên cùng một phần cứng. |
 | | **So sánh cấu hình** | Đặt tối đa 3 cấu hình cạnh nhau trên cùng một thang đo. |
 | Hiệu năng | **Phục vụ · vLLM** | Bao nhiêu người dùng đồng thời với vLLM: trọng số, overhead, rồi phần còn lại thành pool KV (PagedAttention). |
 | | **Tốc độ · roofline** | Tốc độ decode ước lượng theo context, và thời gian mỗi token tiêu vào đâu. |
 
-Ô tìm kiếm (⌘K) hiểu câu hỏi tự nhiên, ví dụ "Gemma 4 31B trên RTX 4090, context 32K" hay "deepseek v4 flash h100 1m".
+Ô tìm kiếm (⌘K) hiểu câu hỏi tự nhiên, ví dụ "Gemma 4 31B trên RTX 4090, context 32K", "deepseek v4 flash h100 1m" hay "RTX 3090 chạy được gì".
 
 ## Cách tính
 

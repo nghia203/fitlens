@@ -9,7 +9,7 @@ import { homedir } from "node:os";
 const [base, out = "/tmp/flows", motion = "reduce"] = process.argv.slice(2);
 mkdirSync(out, { recursive: true });
 const exe = `${homedir()}/.cache/ms-playwright/chromium-1243/chrome-linux64/chrome`;
-const browser = await chromium.launch({ executablePath: existsSync(exe) ? exe : undefined });
+const browser = await chromium.launch({ executablePath: existsSync(exe) ? exe : process.env.CHROME });
 let fails = 0;
 const check = (name, ok, got = "") => { console.log(`${ok ? "ok  " : "FAIL"} ${name}${ok ? "" : `  (got: ${got})`}`); if (!ok) fails++; };
 
@@ -55,7 +55,7 @@ for (const [size, width, height] of [["desktop", 1440, 900], ["phone", 390, 844]
   await same("home → tool (header button)", () => page.click("header.lp-nav a.btn.primary"));
   await same("tool → home (logo)", () => page.click(".topbar a.logo"));
   await same("home → tool (bento card)", () => page.click(".lp-bento a >> nth=1"));
-  for (const v of ["fit", "layers", "gpugrid", "matrix", "compare", "serve", "roofline", "curve"]) await same(`sidebar → ${v}`, () => open(`.sidebar a[href*="/${v}.html"]`));
+  for (const v of ["fit", "find", "layers", "gpugrid", "matrix", "compare", "serve", "roofline", "curve"]) await same(`sidebar → ${v}`, () => open(`.sidebar a[href*="/${v}.html"]`));
   await same("Back", () => page.goBack());
   await same("Back again", () => page.goBack());
   await same("Forward", () => page.goForward());

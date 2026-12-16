@@ -535,6 +535,47 @@ body.lp { display: block; }
   .lp-head-row { flex-direction: column; align-items: flex-start; }
   .lp-closer { padding: 28px; }
 }
+/* ───────── reverse search (find.html) ───────── */
+.find-tools { gap: 16px; flex-wrap: wrap; align-items: flex-end; }
+.find-search { position: relative; flex: 1 1 260px; min-width: 200px; display: flex; align-items: center; }
+.find-search svg.i { position: absolute; left: 12px; color: var(--text-tertiary); pointer-events: none; }
+.find-search .input { padding-left: 36px; font-family: var(--sans, inherit); }
+.find-list { padding: 4px 0; overflow: hidden; }
+.find-list[aria-busy=true] { opacity: .7; transition: opacity .15s; }
+.find-row { display: grid; grid-template-columns: 44px minmax(0, 2.2fr) minmax(150px, 1.6fr) 72px 120px 84px; gap: 16px; align-items: center; width: 100%;
+  padding: 10px 20px; border: none; border-top: 1px solid var(--border-subtle); background: none; color: inherit; text-align: left; font: inherit; }
+.find-row:first-child, .find-headrow + .find-row { border-top: none; }
+button.find-row:hover { background: var(--bg-hover); }
+.find-row.sel { background: var(--bg-raised); box-shadow: inset 3px 0 0 var(--accent); }
+.find-row .verdict-icon { width: 32px; height: 32px; }
+.find-row .verdict-icon svg.i { width: 16px; height: 16px; }
+.find-headrow { padding-block: 10px 8px; font-size: 12px; line-height: 16px; color: var(--text-tertiary); text-transform: uppercase; letter-spacing: .04em; }
+.find-name { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.find-name b { font: 500 14px/20px var(--mono); color: var(--text-primary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.find-name .t-small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.find-mem { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.find-bar { position: relative; height: 10px; border-radius: 5px; background: var(--data-free); border: 1px solid var(--border-default); overflow: hidden; }
+.find-bar i { position: absolute; top: 0; bottom: 0; left: 0; }
+.find-bar .w { background: var(--data-weights); } .find-bar .k { background: var(--data-kv); }
+.find-bar .cap { width: 2px; margin-left: -1px; background: var(--data-capacity); }
+.find-q, .find-ctx, .find-tps { font-size: 13px; color: var(--text-primary); white-space: nowrap; }
+.find-tps, .find-ctx { text-align: right; }
+.find-headrow > :nth-child(5), .find-headrow > :nth-child(6) { text-align: right; }
+.find-row .m-label { display: none; }
+@media (max-width: 1023px) {
+  .find-row { grid-template-columns: 32px minmax(0, 1fr) 64px 96px 72px; }
+  .find-mem { grid-column: 2 / -1; grid-row: 2; }
+  .find-headrow > :nth-child(3) { display: none; }
+}
+@media (max-width: 600px) {
+  .find-row { grid-template-columns: 32px minmax(0, 1fr) auto; gap: 6px 12px; padding: 12px 14px; }
+  .find-headrow { display: none; }
+  .find-q { grid-column: 3; grid-row: 1; }
+  .find-mem { grid-column: 2 / -1; grid-row: 2; }
+  .find-ctx, .find-tps { grid-row: 3; text-align: left; font-size: 12px; color: var(--text-secondary); }
+  .find-ctx { grid-column: 2; } .find-tps { grid-column: 3; text-align: right; }
+  .find-row .m-label { display: inline; color: var(--text-tertiary); }
+}
 /* View switch (router.ts show): only the view and the config bar cross-fade; the top bar and sidebar stay put. */
 .vt .view { view-transition-name: view; }
 .vt #configbar { view-transition-name: cfgbar; }

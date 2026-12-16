@@ -19,7 +19,7 @@
   const here = $derived(pageOf(page.url.pathname));
   const other = lang() === "en" ? "vi" : "en";
   const row = (p: string) => PAGES().find((x) => x[0] === p);
-  const TABS: [string, string, string][] = [["fit.html", "gauge", t("Kiểm tra", "Check")], ["curve.html", "trending-up", "Context"], ["matrix.html", "grid-3x3", "Quant"], ["compare.html", "columns-2", t("So sánh", "Compare")]];
+  const TABS: [string, string, string][] = [["fit.html", "gauge", t("Kiểm tra", "Check")], ["find.html", "search", t("Tìm model", "Find")], ["curve.html", "trending-up", "Context"], ["matrix.html", "grid-3x3", "Quant"]];
 
   $effect.pre(() => { if (app.data) app.clamp(); });
 

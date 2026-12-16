@@ -6,7 +6,7 @@ import { homedir } from "node:os";
 
 const base = process.argv[2];
 const exe = `${homedir()}/.cache/ms-playwright/chromium-1243/chrome-linux64/chrome`;
-const browser = await chromium.launch({ executablePath: existsSync(exe) ? exe : undefined });
+const browser = await chromium.launch({ executablePath: existsSync(exe) ? exe : process.env.CHROME });
 const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, reducedMotion: "reduce" });
 const page = await ctx.newPage();
 const errors = [];
@@ -50,7 +50,7 @@ await page.fill(".pop input", "gemma 4 31b"); await page.keyboard.press("Enter")
 check("model picker picks by search", (await chips()).startsWith("gemma-4-31B"), await chips());
 
 // Every view through the sidebar keeps the config and shows no error.
-for (const v of ["curve", "layers", "gpugrid", "matrix", "roofline", "compare", "fit"]) {
+for (const v of ["find", "curve", "layers", "gpugrid", "matrix", "roofline", "compare", "fit"]) {
   await page.click(`.sidebar a[href*="${v}.html"]`); await page.waitForTimeout(1200);
   const s = await saved();
   check(`${v}: opens, keeps the model`, page.url().includes(`${v}.html`) && s.includes("gemma-4-31B") && !(await page.isVisible(".alert.error")), `${page.url()} ${s.slice(0, 80)}`);
@@ -82,7 +82,7 @@ check("phone: config sheet", await page.evaluate(() => document.querySelector(".
 // Each view: its first clickable number opens the Inspector.
 await page.keyboard.press("Escape"); await settle();
 await page.setViewportSize({ width: 1440, height: 900 });
-const FIRST = { fit: ".part-card", curve: "button.card.stat", layers: "button.card.stat", gpugrid: "[data-inspect]", matrix: "[role=gridcell]",
+const FIRST = { fit: ".part-card", find: "button.find-row", curve: "button.card.stat", layers: "button.card.stat", gpugrid: "[data-inspect]", matrix: "[role=gridcell]",
   serve: "button.card.stat", roofline: "button.card.stat", compare: ".kv-row" };
 for (const [v, sel] of Object.entries(FIRST)) {
   await page.click(`.sidebar a[href*="${v}.html"]`); await page.waitForTimeout(1500);

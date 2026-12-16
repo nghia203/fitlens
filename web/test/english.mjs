@@ -7,7 +7,7 @@ import { homedir } from "node:os";
 
 const base = process.argv[2];
 const exe = `${homedir()}/.cache/ms-playwright/chromium-1243/chrome-linux64/chrome`;
-const browser = await chromium.launch({ executablePath: existsSync(exe) ? exe : undefined });
+const browser = await chromium.launch({ executablePath: existsSync(exe) ? exe : process.env.CHROME });
 const data = await (await fetch(`${base}/data.json`)).json();
 const V = /[àáảãạăằắẳẵặâầấẩẫậèéẻẽẹêềếểễệìíỉĩịòóỏõọôồốổỗộơờớởỡợùúủũụưừứửữựỳýỷỹỵđ]/i;
 const allowed = [];
@@ -33,7 +33,7 @@ const scan = (page) => page.evaluate((src) => {
 }, V.source);
 const leftover = async (page) => (await scan(page)).filter((s) => !isData(s));
 
-const VIEWS = ["fit", "curve", "layers", "gpugrid", "matrix", "serve", "roofline", "compare"];
+const VIEWS = ["fit", "find", "curve", "layers", "gpugrid", "matrix", "serve", "roofline", "compare"];
 for (const [vw, vh] of [[1440, 900], [390, 844]]) {
   const ctx = await browser.newContext({ viewport: { width: vw, height: vh }, reducedMotion: "reduce" });
   const page = await ctx.newPage();

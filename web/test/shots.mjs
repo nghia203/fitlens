@@ -16,7 +16,7 @@ export const PAGES = [
 ];
 const SIZES = [["d", 1440, 900], ["m", 390, 844]];
 mkdirSync(out, { recursive: true });
-const browser = await chromium.launch({ executablePath: existsSync(exe) ? exe : undefined });
+const browser = await chromium.launch({ executablePath: existsSync(exe) ? exe : process.env.CHROME });
 for (const [sz, width, height] of SIZES) {
   const ctx = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: 1, reducedMotion: "reduce" });
   for (const [name, path] of PAGES.filter(([n]) => !only || only.split(",").includes(n))) {

@@ -6,7 +6,7 @@ import { homedir } from "node:os";
 
 const [a, b] = process.argv.slice(2);
 const exe = `${homedir()}/.cache/ms-playwright/chromium-1243/chrome-linux64/chrome`;
-const browser = await chromium.launch({ executablePath: existsSync(exe) ? exe : undefined });
+const browser = await chromium.launch({ executablePath: existsSync(exe) ? exe : process.env.CHROME });
 const page = await browser.newPage();
 for (const f of readdirSync(a).filter((f) => f.endsWith(".png")).sort()) {
   if (!existsSync(`${b}/${f}`)) { console.log(f.padEnd(22), "missing in", b); continue; }

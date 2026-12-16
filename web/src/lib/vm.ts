@@ -7,6 +7,7 @@ export * as matrix from "../../../ui/src/matrix.ts";
 export * as serve from "../../../ui/src/serve.ts";
 export * as roofline from "../../../ui/src/roofline.ts";
 export * as compare from "../../../ui/src/compare.ts";
+export * as finder from "../../../ui/src/finder.ts";
 export * as engine from "../../../engine/src/fit.ts";
 export { VLLM_DEFAULT_BLOCK_SIZE } from "../../../engine/src/concurrency.ts";
 export * as seo from "../../../ui/src/seo.ts";

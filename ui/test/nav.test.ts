@@ -6,10 +6,10 @@ import { setLang } from "../src/i18n.ts";
 
 const q = (s: string) => new URLSearchParams(s);
 
-test("8 pages, each with a title, in both languages", () => {
+test("9 pages, each with a title, in both languages", () => {
   for (const l of ["vi", "en"] as const) {
     setLang(l);
-    assert.equal(PAGES().length, 9); // home + 8 views
+    assert.equal(PAGES().length, 10); // home + 9 views
     for (const [, t, label] of PAGES()) { assert.ok(t.length > 0); assert.ok(label.length > 0 && label.length <= 20, `nav label too long: ${label}`); } // short names, not the question
   }
   assert.equal(PAGES()[1][1], "Check a setup");
