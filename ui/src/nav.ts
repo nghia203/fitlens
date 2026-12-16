@@ -35,6 +35,16 @@ export const GROUPS: [string, string[]][] = [
 // `theme` is gone (one dark theme); an old link that still has it is read without error and the key is dropped.
 const SHARED = ["model", "hw", "quant", "kv", "ctx", "seq", "ub", "swa", "nku", "unit"];
 
+// The query a view writes about itself replaces the saved one, but a view does not know every option (vLLM's view has no quant, -ub or
+// --swa-full; compare has no kv or sequences). Those keep their last values instead of snapping back to the defaults.
+const KEEP = ["quant", "kv", "seq", "ub", "swa", "nku"];
+export function mergeQuery(next: string, prev: string): string {
+  const q = new URLSearchParams(next), old = new URLSearchParams(prev);
+  for (const k of KEEP) if (!q.has(k) && old.has(k)) q.set(k, old.get(k)!);
+  const s = q.toString();
+  return s ? `?${s}` : "";
+}
+
 // Query string for `page`, built from the current one. Compare packs model,hw,quant,ctx into `c`; the GPU grid lists `gpus`.
 export function carry(from: URLSearchParams, page: string): URLSearchParams {
   const s = new URLSearchParams(from);

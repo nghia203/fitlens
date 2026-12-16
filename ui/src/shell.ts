@@ -3,7 +3,7 @@
 import type { Verdict } from "../../engine/src/fit.ts";
 import type { KvDtype } from "../../engine/src/memory.ts";
 import { type ModelRec, type UiData, type Unit } from "./fitbar.ts";
-import { GROUPS, PAGES, carry } from "./nav.ts";
+import { GROUPS, PAGES, carry, mergeQuery } from "./nav.ts";
 import { parseAsk } from "./ask.ts";
 import {
   $, badge, btn, closePop, ctxLabel, ctxSlider, DEFAULTS, el, FEATURED, field, HW_TABS, hwItems, icon, logo, modelItems, modelName, popover, quickFit, segmented,
@@ -23,7 +23,7 @@ if (replace) {
   history.replaceState = (data, title, url) => {
     const u = url == null ? null : new URL(String(url), location.href);
     if (!u?.search) return replace(data, title, url);
-    sessionStorage.setItem(KEY, u.search);
+    sessionStorage.setItem(KEY, mergeQuery(u.search, sessionStorage.getItem(KEY) ?? ""));
     return replace(data, title, u.pathname + u.hash);
   };
 }
