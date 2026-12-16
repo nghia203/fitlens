@@ -18,6 +18,12 @@ type View = { mount(env: ViewEnv): Promise<void> | void };
 export const VIEWS: Record<string, () => Promise<View>> = {
   "fit.html": () => import("./main.ts"),
   "curve.html": () => import("./curve-main.ts"),
+  "layers.html": () => import("./layers-main.ts"),
+  "gpugrid.html": () => import("./gpugrid-main.ts"),
+  "matrix.html": () => import("./matrix-main.ts"),
+  "serve.html": () => import("./serve-main.ts"),
+  "roofline.html": () => import("./roofline-main.ts"),
+  "compare.html": () => import("./compare-main.ts"),
 };
 
 // The view file a URL points at, or null when it is not one of VIEWS (so the browser handles it).
@@ -59,6 +65,7 @@ export async function start() {
     disposers.forEach((f) => f());
     disposers = [];
     beginView(page);
+    $("configbar").hidden = false; // compare hides it (every column has its own config)
     view.replaceChildren(head(page), el("div", { id: "content", style: "display:contents" },
       el("div", { className: "skel", style: "height:220px" }), el("div", { className: "skel", style: "height:140px" })));
     document.title = `FitLens — ${PAGES.find((p) => p[0] === page)![1]}`;
