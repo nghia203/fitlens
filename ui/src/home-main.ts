@@ -22,7 +22,7 @@ try { data = await loadData(); } catch (e) {
 for (const id of ["nav-open", "cta-open"]) ($(id) as HTMLAnchorElement).href = hrefFor("fit.html");
 
 // ── ask bar: parsed on this device, then opened in the right view ──
-const TRY = ["Qwen3.6 35B A3B · RTX 5090", "DeepSeek V4 Flash · H100", "Gemma 4 12B · M4 Max", "So sánh 3090 với 4090"];
+const TRY = ["Qwen4 35B A3B · RTX 5090", "DeepSeek V4 Flash · H100", "Gemma 4 12B · M4 Max", "So sánh 3090 với 4090"];
 $("try").append(...TRY.map((t) => el("button", { type: "button", className: "chip", textContent: t, onclick: () => { ($("ask-in") as HTMLInputElement).value = t; go(t); } })));
 $("ask").addEventListener("submit", (e) => { e.preventDefault(); go(($("ask-in") as HTMLInputElement).value); });
 
@@ -180,7 +180,7 @@ $("tiles").append(...FEATURED.map((id) => data.hardware.find((x) => x.id === id)
     el("div", { className: "row", style: "justify-content:space-between;gap:8px" }, el("span", { className: "t-overline c-tertiary", textContent: VENDOR[h!.vendor ?? ""] ?? h!.vendor ?? "" }), r ? badge(r.verdict) : null),
     el("span", { className: "t-h4", textContent: shortHw(h!) }),
     el("div", { className: "row", style: "gap:6px;align-items:baseline" }, el("span", { className: "lp-gb", textContent: String(gb) }),
-      el("span", { className: "t-small c-tertiary", textContent: frac ? `GB · dùng ${Math.round(gb * frac)}` : "GB" })),
+      el("span", { className: "t-small c-tertiary", textContent: frac ? `GB · GPU dùng ${Math.round(gb * frac)} GB` : "GB" })),
     el("div", { className: "lp-meter" }, el("i", { style: `width:${Math.min(100, pct ?? 0)}%;background:var(--status-${r ? vcls(r.verdict) : "tight"})` })),
     el("div", { className: "row t-mono-s c-tertiary", style: "justify-content:space-between" }, el("span", { textContent: pct == null ? "—" : `model dùng ${pct}%` }),
       el("span", { textContent: `${h!.fields.memory_bandwidth_gbs?.value ?? "—"} GB/s` })));
@@ -195,7 +195,7 @@ $("tiles").append(...FEATURED.map((id) => data.hardware.find((x) => x.id === id)
       el("div", { className: "row", style: "gap:8px" }, swatch("kv"), el("span", { className: "t-small grow", style: "font-weight:500", textContent: `KV cache · ${name}` }),
         el("span", { className: "t-mono", textContent: fmt(r.kv.typical, "GB") })),
       el("div", { className: "code" }, ...d.formula.split("; ").map((l, i) => el("span", { className: i ? "" : "k", textContent: l })),
-        el("span", {}, "= ", el("b", { className: "k", textContent: fmt(r.kv.typical, "GB") }), ` (${rangeGB(r.kv, "GB")})`)),
+        el("span", {}, "= ", el("b", { className: "k", textContent: fmt(r.kv.typical, "GB") }), rangeGB(r.kv, "GB").includes("–") ? ` (${rangeGB(r.kv, "GB")})` : "")),
       el("div", { className: "kv-table" }, ...d.inputs.slice(0, 5).map((i) => el("div", { className: "kv-row" },
         el("span", { className: "n", textContent: i.name }), el("span", { className: "v", textContent: i.value }), el("span", { className: "s c-accent", textContent: sourceLabel(i) })))));
   }
