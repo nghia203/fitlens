@@ -63,3 +63,22 @@ test("pages carry the share image and og.png ships in the workflow", () => {
   assert.ok(readFileSync(join(root, ".github/workflows/pages.yml"), "utf8").includes("ui/og.png"));
   assert.ok(readFileSync(join(root, "ui/index.html"), "utf8").includes('property="og:image"'));
 });
+
+test("English pages: own path, English text and hardware names, hreflang both ways", async () => {
+  const { hwName, indexPath } = await import("../src/seo.ts");
+  const en = pairPage(data, m, h, data.models, data.hardware, "en");
+  const vi = pairPage(data, m, h, data.models, data.hardware, "vi");
+  assert.equal(en.path, "en/vram/google-gemma-4-31b-it/nvidia-rtx-4090.html");
+  assert.ok(en.html.includes('<html lang="en">') && en.html.includes("Can gemma-4-31B-it run on RTX 4090?"));
+  assert.ok(!/[ạảãàáâấầẩẫậăắằẳẵặêếềểễệôốồổỗộơớờởỡợưứừửữựđ]/.test(en.html.replace(/lang="vi">Tiếng Việt/, "")), "no Vietnamese left on the English page");
+  for (const page of [en, vi]) {
+    assert.ok(page.html.includes(`<link rel="alternate" hreflang="vi" href="${SITE}/${vi.path}">`));
+    assert.ok(page.html.includes(`<link rel="alternate" hreflang="en" href="${SITE}/${en.path}">`));
+  }
+  assert.ok(en.html.includes(`href="/en/vram/google-gemma-4-31b-it/nvidia-rtx-5090.html"`)); // links stay in English
+  assert.equal(indexPage(data, data.models, data.hardware, "en").path, "en/vram/index.html");
+  assert.equal(indexPath("en"), "en/vram/");
+  const apple = { ...h, name: "Apple M3 Ultra (GPU 80 nhân)" }, gb200 = { ...h, name: "NVIDIA GB200 (một GPU)" };
+  assert.equal(hwName(apple, "en"), "Apple M3 Ultra (80-core GPU)");
+  assert.equal(hwName(gb200, "en"), "GB200 (single GPU)");
+});
