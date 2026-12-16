@@ -12,7 +12,7 @@
   import Picker from "#lib/Picker.svelte";
   import Select from "#lib/Select.svelte";
   import FitBar from "#lib/FitBar.svelte";
-  import { clampContext, fitInput, HW_TABS, rangeGB, t, vcls, verdictLabel, type CurveResult } from "#lib/core.ts";
+  import { clampContext, fitInput, HW_TABS, quantsFor, rangeGB, t, vcls, verdictLabel, type CurveResult } from "#lib/core.ts";
   import { compare as C, roofline as RF } from "#lib/vm.ts";
 
   const d = app.data!;
@@ -99,7 +99,7 @@
           <Picker label="Model" items={models} value={c.model} placeholder={t("Tìm model", "Search models")} cls={diff.includes("model") ? "diff" : ""} title={diff.includes("model") ? t("Khác cấu hình đang ghim", "Differs from the pinned setup") : undefined} onpick={(v) => (c.model = v)} />
           <Picker label={t("Phần cứng", "Hardware")} items={hws} value={c.hw} tabs={HW_TABS()} placeholder={t("Tìm phần cứng", "Search hardware")} cls={diff.includes("hw") ? "diff" : ""} title={diff.includes("hw") ? t("Khác cấu hình đang ghim", "Differs from the pinned setup") : undefined} onpick={(v) => (c.hw = v)} />
           <div class="field" class:diff={diff.includes("quant")} title={diff.includes("quant") ? t("Khác cấu hình đang ghim", "Differs from the pinned setup") : undefined}><div class="field-head"><span class="field-label">Quant</span></div>
-            <Select items={d.quants.map((x) => ({ id: x.id, label: `${x.id} · ${x.entry.value} bit` }))} value={c.quant} onpick={(v) => (c.quant = v)} label="Quant" /></div>
+            <Select items={quantsFor(d.quants, c.model).map((x) => ({ id: x.id, label: `${x.id} · ${+(x.entry.value as number).toFixed(2)} bit` }))} value={c.quant} onpick={(v) => (c.quant = v)} label="Quant" /></div>
           <div class="field" class:diff={diff.includes("ctx")} title={diff.includes("ctx") ? t("Khác cấu hình đang ghim", "Differs from the pinned setup") : undefined}><div class="field-head"><span class="field-label">Context</span></div>
             <input class="input mono" type="number" min="1" step="1" value={String(c.ctx)} aria-label={t("Context (token)", "Context (tokens)")} onchange={(e) => { if (Number(e.currentTarget.value) >= 1) c.ctx = Math.floor(Number(e.currentTarget.value)); }} /></div>
         </div>

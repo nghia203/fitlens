@@ -10,7 +10,7 @@
   import CopyLink from "#lib/CopyLink.svelte";
   import Alert from "#lib/Alert.svelte";
   import Segmented from "#lib/Segmented.svelte";
-  import { buildView, ctxLabel, fmt, modelName, num1, rangeGB, shortHw, t, vcls, verdictLabel } from "#lib/core.ts";
+  import { buildView, ctxLabel, fmt, LOCAL_QUANT, modelName, num1, rangeGB, shortHw, t, vcls, verdictLabel } from "#lib/core.ts";
   import { finder as F, roofline as RF } from "#lib/vm.ts";
 
   const d = app.data!;
@@ -22,7 +22,7 @@
   $effect(() => { app.set("q", quant === F.AUTO ? null : quant); app.set("sort", sort === "size" ? null : sort); app.set("s", text || null); app.set("all", all ? "1" : null); });
 
   const QUANTS = $derived([{ id: F.AUTO, label: t("Tự chọn", "Auto"), title: t(`Mức cao nhất chắc chắn vừa, tối đa ${F.AUTO_MAX}`, `The highest quant that surely fits, up to ${F.AUTO_MAX}`) },
-    ...[...d.quants].sort((a, b) => (a.entry.value as number) - (b.entry.value as number)).map((x) => ({ id: x.id, label: x.id, title: `${x.entry.value} ${t("bit/trọng số", "bits/weight")}` }))]);
+    ...d.quants.filter((x) => x.id !== LOCAL_QUANT).sort((a, b) => (a.entry.value as number) - (b.entry.value as number)).map((x) => ({ id: x.id, label: x.id, title: `${x.entry.value} ${t("bit/trọng số", "bits/weight")}` }))]);
   app.bar = {
     fields: ["hw", "ctx", "kv"], kvs: KVS,
     advanced: [

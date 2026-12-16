@@ -20,6 +20,8 @@ Mở trang lần đầu, bạn thấy model đang trending trên Hugging Face, c
 | Hiệu năng | **Phục vụ · vLLM** | Bao nhiêu người dùng đồng thời với vLLM: trọng số, overhead, rồi phần còn lại thành pool KV (PagedAttention). |
 | | **Tốc độ · roofline** | Tốc độ decode ước lượng theo context, và thời gian mỗi token tiêu vào đâu. |
 
+Có sẵn file GGUF? Bấm nút file cạnh ô model (hoặc kéo thả file vào trang): FitLens đọc header ngay trong trình duyệt, không tải file lên, rồi tính trọng số đúng theo kiểu của từng tensor trong file. Model chia nhiều phần thì chọn cả các phần.
+
 Ô tìm kiếm (⌘K) hiểu câu hỏi tự nhiên, ví dụ "Gemma 4 31B trên RTX 4090, context 32K", "deepseek v4 flash h100 1m" hay "RTX 3090 chạy được gì".
 
 ## Cách tính

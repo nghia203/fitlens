@@ -8,6 +8,7 @@ export { maxContextText, type CurveResult } from "../../../ui/src/curve.ts";
 export { KV_BYTES, type KvDtype } from "../../../engine/src/memory.ts";
 export type { Verdict } from "../../../engine/src/fit.ts";
 export { eachHw, parseAsk } from "../../../ui/src/ask.ts";
+export { isLocal, LOCAL_PREFIX, LOCAL_QUANT, localModel, quantsFor, readHeaders, type LocalModel } from "../../../ui/src/gguf.ts";
 export const GITHUB = "https://github.com/nghia203/fitlens";
 export const METHOD = `${GITHUB}/blob/main/docs/data-policy.md`;
 export { lang, localize, pageOf, path, setLang, t, type Lang } from "../../../ui/src/i18n.ts";

@@ -2,10 +2,11 @@
 // Like the old site, the config is kept out of the address bar: it lives in sessionStorage (same key, same parameter names), and
 // "Sao chép liên kết" builds the full URL. A link that arrives with a query is read once, then the query is dropped from the bar.
 import { untrack, type Snippet } from "svelte";
-import { carry, clampContext, DEFAULTS, KV_BYTES, localize, mergeQuery, path, pickId, posInt, t, type Config, type Detail, type HardwareRec, type KvDtype, type UiData, type Unit } from "./core.ts";
+import { carry, clampContext, DEFAULTS, isLocal, KV_BYTES, LOCAL_QUANT, localize, localModel, mergeQuery, path, pickId, posInt, readHeaders, t, type Config, type Detail, type HardwareRec, type KvDtype, type LocalModel, type UiData, type Unit } from "./core.ts";
 
 export const KVS = Object.keys(KV_BYTES);
 const KEY = "fitlens:q";
+const LOCAL_KEY = "fitlens:gguf"; // the model read from a GGUF file on this machine, kept for the tab's session
 // Shared between views (nav.ts carry keeps the same list); every other key belongs to the view that wrote it and is dropped on a view change.
 const SHARED = ["model", "hw", "quant", "kv", "ctx", "seq", "ub", "swa", "nku", "unit"];
 
@@ -43,6 +44,36 @@ class App {
   cfgSheet = $state(false);
   toastMsg = $state<string | null>(null);
   ctxNote = $state(""); // " (context giảm còn …)" after a model change pulled the context down to the model's maximum
+  // A GGUF file from the user's machine: its model and "GGUF" quant join the data (views remount on a data change).
+  local = $state.raw<LocalModel | null>(null);
+  #base: UiData | null = null;
+  #withLocal(lm: LocalModel | null) {
+    const d = this.#base!;
+    this.local = lm;
+    this.data = lm ? { ...d, models: [lm.model, ...d.models], quants: [...d.quants, lm.quant] } : d;
+  }
+  // Reads the header of the picked file(s) (every shard of a split model), builds the model and switches the config to it.
+  // prefer: the profile to borrow the KV shape from, when several have the file's size.
+  async openGguf(files: File[], prefer?: string) {
+    const gg = files.filter((f) => /\.gguf$/i.test(f.name));
+    if (!gg.length) throw new Error(t("Hãy chọn file .gguf", "Pick a .gguf file"));
+    const parts = await readHeaders(gg);
+    const first = [...gg].sort((a, b) => a.name.localeCompare(b.name, "en", { numeric: true }))[0];
+    const lm = localModel(first.name, parts, this.#base!.models, prefer);
+    this.#withLocal(lm);
+    try { sessionStorage.setItem(LOCAL_KEY, JSON.stringify(lm)); } catch { /* full storage: kept for this page only */ }
+    this.cfg.model = lm.model.id;
+    this.cfg.quant = LOCAL_QUANT;
+    this.toast(t("Đã đọc header file GGUF", "GGUF header read"));
+    return lm;
+  }
+  closeGguf() {
+    const was = this.local?.model.id;
+    this.#withLocal(null);
+    sessionStorage.removeItem(LOCAL_KEY);
+    if (this.cfg.model === was) this.cfg.model = DEFAULTS.model;
+    if (this.cfg.quant === LOCAL_QUANT) this.cfg.quant = DEFAULTS.quant;
+  }
 
   query = $derived.by(() => {
     const c = this.cfg;
@@ -86,7 +117,10 @@ class App {
       const bw = (h: HardwareRec) => [Number(h.fields.memory_bandwidth_gbs?.value ?? 0), Number(h.fields.memory_gb?.value ?? 0)];
       const top = d.hardware.reduce<HardwareRec | null>((a, h) => (!a || bw(h)[0] > bw(a)[0] || (bw(h)[0] === bw(a)[0] && bw(h)[1] > bw(a)[1]) ? h : a), null);
       if (top) DEFAULTS.hw = top.id;
-      this.data = d;
+      this.#base = d;
+      let lm: LocalModel | null = null;
+      try { lm = JSON.parse(sessionStorage.getItem(LOCAL_KEY) ?? "null"); } catch { /* a broken entry: ignore it */ }
+      this.#withLocal(lm?.model && lm.quant ? lm : null);
       this.read(location.search || sessionStorage.getItem(KEY) || "");
     } catch (e) {
       this.error = (e as Error).message;
@@ -103,6 +137,7 @@ class App {
   #clamped = false;
   clamp() {
     void this.query;
+    if (this.cfg.quant === LOCAL_QUANT && !isLocal(this.cfg.model)) this.cfg.quant = DEFAULTS.quant;
     const n = clampContext(this.data!, this.cfg);
     if (n) { this.ctxNote = n; this.#clamped = true; } else if (this.#clamped) this.#clamped = false; else this.ctxNote = "";
   }

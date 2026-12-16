@@ -7,9 +7,10 @@
   import Select from "./Select.svelte";
   import Advanced from "./Advanced.svelte";
   import Icon from "./Icon.svelte";
+  import GgufButton from "./GgufButton.svelte";
   import { app, type BarSpec } from "./app.svelte.ts";
   import { modelItems, hwItems } from "./items.ts";
-  import { ctxLabel, FEATURED, HW_TABS, modelName, quickFit, shortHw, t, UNVERIFIED, type Verdict } from "./core.ts";
+  import { ctxLabel, FEATURED, HW_TABS, modelName, quantsFor, quickFit, shortHw, t, UNVERIFIED, type Verdict } from "./core.ts";
 
   let { s }: { s: BarSpec } = $props();
   const d = $derived(app.data!);
@@ -18,8 +19,8 @@
     s.verdicts ? quickFit(d, { model: over.model ?? c.model, hw: over.hw ?? c.hw, quant: c.quant, kv: c.kv, ctx: c.ctx, seq: 1 })?.verdict ?? null : null;
   const models = $derived(modelItems(s.models ?? d.models, s.verdicts ? (id) => fit({ model: id }) : undefined));
   const hws = $derived(hwItems(d, s.verdicts ? (id) => fit({ hw: id }) : undefined));
-  const quants = $derived(s.quants ?? [...d.quants].sort((a, b) => (a.entry.value as number) - (b.entry.value as number))
-    .map((x) => ({ id: x.id, label: x.id, title: `${x.entry.value} ${t("bit/trọng số", "bits/weight")}${x.entry.status === "provisional" ? ` · ${UNVERIFIED()}` : ""}` })));
+  const quants = $derived(s.quants ?? [...quantsFor(d.quants, c.model)].sort((a, b) => (a.entry.value as number) - (b.entry.value as number))
+    .map((x) => ({ id: x.id, label: x.id, title: `${+(x.entry.value as number).toFixed(2)} ${t("bit/trọng số", "bits/weight")}${x.entry.status === "provisional" ? ` · ${UNVERIFIED()}` : ""}` })));
   const maxCtx = $derived((d.models.find((m) => m.id === c.model)?.fields.max_context?.value as number | undefined) ?? 262144);
   const hwName = $derived(shortHw(d.hardware.find((h) => h.id === c.hw) ?? d.hardware[0]));
   const chip = (k: string) => (k === "model" ? modelName(c.model) : k === "hw" ? hwName : k === "quant" ? c.quant : k === "ctx" ? ctxLabel(c.ctx) : `KV ${s.kvFixed ? "f16" : c.kv}`);
@@ -39,6 +40,7 @@
     {#if k === "model"}
       <Picker f="model" label="Model" cls="f-model" mono items={models} value={c.model} placeholder={t("Tìm model…", "Search models…")} sheetTitle={t("Chọn model", "Pick a model")}
         sheetSub="{t("Kết luận trên", "Verdict on")} {hwName} · {c.quant} · {ctxLabel(c.ctx)}" onpick={(id) => (c.model = id)} />
+      <div class="field" data-f="gguf"><div class="field-head"><span class="field-label">&nbsp;</span></div><GgufButton compact /></div>
     {:else if k === "hw"}
       <Picker f="hw" label={t("Phần cứng", "Hardware")} cls="f-hw" items={hws} value={c.hw} placeholder={t("Tìm GPU, chip…", "Search GPUs, chips…")} tabs={HW_TABS()} pinned={{ label: t("Phổ biến", "Popular"), ids: FEATURED }}
         sheetTitle={t("Chọn phần cứng", "Pick hardware")} sheetSub="{t("Kết luận cho", "Verdict for")} {modelName(c.model)} · {c.quant} · {ctxLabel(c.ctx)}" onpick={(id) => (c.hw = id)} />

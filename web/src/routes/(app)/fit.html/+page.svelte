@@ -11,7 +11,7 @@
   import Alert from "#lib/Alert.svelte";
   import ModelWarning from "#lib/ModelWarning.svelte";
   import { tw } from "#lib/tween.ts";
-  import { buildView, ctxLabel, familyOf, fitInput, fmt, hwMeta, modelMeta, modelName, num1, quickFit, rangeGB, shortHw, t, vcls, type Config, type Verdict } from "#lib/core.ts";
+  import { buildView, ctxLabel, familyOf, fitInput, fmt, hwMeta, modelMeta, modelName, num1, quantsFor, quickFit, rangeGB, shortHw, t, vcls, type Config, type Verdict } from "#lib/core.ts";
   import { engine, layers as L } from "#lib/vm.ts";
 
   type Part = "weights" | "kv" | "recurrent" | "overhead" | "free";
@@ -61,7 +61,7 @@
     const r = out.r!, u = app.unit;
     if (p === "weights") {
       const q = d.quants.find((x) => x.id === app.cfg.quant)!;
-      return { value: fmt(r.weights.typical, u), rng: rangeGB(r.weights, u), note: `${Math.round((r.weights.typical / r.used.typical) * 100)}% · ${q.id} = ${q.entry.value} ${t("bit/trọng số", "bits/weight")}` };
+      return { value: fmt(r.weights.typical, u), rng: rangeGB(r.weights, u), note: `${Math.round((r.weights.typical / r.used.typical) * 100)}% · ${q.id} = ${+(q.entry.value as number).toFixed(2)} ${t("bit/trọng số", "bits/weight")}` };
     }
     if (p === "kv") return { value: fmt(r.kv.typical, u), rng: rangeGB(r.kv, u), note: layerMix };
     if (p === "recurrent") {
@@ -96,7 +96,7 @@
       if (f) s.push({ ic: "memory-stick", title: t(`KV cache q8_0 thay vì ${cfg.kv}`, `KV cache q8_0 instead of ${cfg.kv}`), sub: t("Giảm khoảng một nửa KV, chất lượng gần như không đổi", "Cuts the KV about in half, with almost the same quality"),
         delta: `−${num1(r.used.typical - f.used.typical, u)} ${u}`, v: f.verdict, apply: () => { app.cfg.kv = "q8_0"; } });
     }
-    const qs = [...d.quants].sort((a, b) => (b.entry.value as number) - (a.entry.value as number));
+    const qs = [...quantsFor(d.quants, cfg.model)].sort((a, b) => (b.entry.value as number) - (a.entry.value as number));
     const lower = qs.slice(qs.findIndex((x) => x.id === cfg.quant) + 1).map((x) => ({ x, f: run({ quant: x.id }) })).find((o) => o.f && rank(o.f.verdict) < rank(r.verdict));
     if (lower) s.push({ ic: "ruler", title: t(`Quant ${lower.x.id} thay vì ${cfg.quant}`, `Quant ${lower.x.id} instead of ${cfg.quant}`), sub: `${lower.x.entry.value} ${t("bit/trọng số · trọng số còn", "bits/weight · weights down to")} ${num1(lower.f!.weights.typical, u)} ${u}`,
       delta: `−${num1(r.used.typical - lower.f!.used.typical, u)} ${u}`, v: lower.f!.verdict, apply: () => { app.cfg.quant = lower.x.id; } });

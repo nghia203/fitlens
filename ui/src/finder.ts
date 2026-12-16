@@ -6,6 +6,7 @@ import type { Range } from "../../engine/src/memory.ts";
 import { maxContext } from "./curve.ts";
 import { fitInput, UNVERIFIED, type Config, type ModelRec, type UiData } from "./fitbar.ts";
 import { buildRoofline, rooflineInput } from "./roofline.ts";
+import { isLocal, LOCAL_QUANT } from "./gguf.ts";
 import { t } from "./i18n.ts";
 
 export const TITLE = () => t("Máy của tôi chạy được model nào?", "What can my hardware run?");
@@ -32,7 +33,7 @@ export interface FinderRow {
 
 // Quant ids ordered from most to fewest bits per weight.
 export function quantsDesc(d: UiData): string[] {
-  return [...d.quants].sort((a, b) => (b.entry.value as number) - (a.entry.value as number)).map((q) => q.id);
+  return d.quants.filter((q) => q.id !== LOCAL_QUANT).sort((a, b) => (b.entry.value as number) - (a.entry.value as number)).map((q) => q.id);
 }
 
 // The quants auto mode tries, best first: every quant at or below AUTO_MAX's bits.
@@ -85,7 +86,8 @@ export function sharedUnverified(d: UiData, hw: string, quants: string[]): strin
 function row(d: UiData, c: FinderConfig, m: ModelRec, variants: string[]): FinderRow | null {
   const modelMax = (m.fields.max_context?.value as number | undefined) ?? c.ctx;
   const ctx = Math.min(c.ctx, modelMax);
-  const tries = c.quant === AUTO ? autoQuants(d) : [c.quant];
+  // A file from the user's machine is about its own quant; the GGUF quant is about that file only.
+  const tries = isLocal(m.id) ? [LOCAL_QUANT] : c.quant === AUTO ? autoQuants(d) : [c.quant];
   type Try = { quant: string; fit: FitResult };
   let pick: Try | null = null, tight: Try | null = null, last: Try | null = null;
   for (const quant of tries) {
