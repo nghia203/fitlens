@@ -11,8 +11,9 @@
   import Alert from "#lib/Alert.svelte";
   import ModelWarning from "#lib/ModelWarning.svelte";
   import { tw } from "#lib/tween.ts";
-  import { buildView, ctxLabel, familyOf, fitInput, fmt, hwMeta, modelMeta, modelName, num1, quantsFor, quickFit, rangeGB, shortHw, t, vcls, type Config, type Verdict } from "#lib/core.ts";
-  import { engine, layers as L } from "#lib/vm.ts";
+  import { buildView, ctxLabel, familyOf, fitInput, fmt, hwMeta, isLocal, modelMeta, modelName, num1, quantsFor, quickFit, rangeGB, shortHw, t, vcls, type Config, type Verdict } from "#lib/core.ts";
+  import { engine, layers as L, run as R } from "#lib/vm.ts";
+  import RunCommand from "#lib/RunCommand.svelte";
 
   type Part = "weights" | "kv" | "recurrent" | "overhead" | "free";
   const d = app.data!;
@@ -173,6 +174,8 @@
       </button>
     {/each}
   </div>
+  {@const local = isLocal(c.model) && app.local ? app.local : null}
+  {@const rc = { file: local ? local.summary.file : `${modelName(c.model)}-${c.quant}.gguf`, layers: d.models.find((m) => m.id === c.model)!.fields.num_hidden_layers.value as number, kv: c.kv, ctx: c.ctx, seq: c.seq, ub: c.ub, swa: c.swa, nku: c.nku }}
   {#if suggestions.length}
     <section style="display:flex;flex-direction:column;gap:12px">
       <div class="section-head"><Icon name="lightbulb" /><h2 class="t-h3">{t("Cách để chạy vừa", "Ways to make it fit")}</h2><span class="end">{t("Bấm một cách để thử ngay — cấu hình được giữ khi bạn sang trang khác", "Click one to try it now — the setup is kept when you move to another page")}</span></div>
@@ -185,4 +188,5 @@
       {/each}
     </section>
   {/if}
+  <RunCommand tabs={[{ id: "llama", label: "llama.cpp", ...R.llamaServer(rc), sources: R.SOURCES.llama }, { id: "ollama", label: "Ollama", ...R.ollama({ ...rc, local: !!local, quant: c.quant }), sources: R.SOURCES.ollama }]} />
 {/if}

@@ -11,7 +11,8 @@
   import StatCard from "#lib/StatCard.svelte";
   import Segmented from "#lib/Segmented.svelte";
   import { DEFAULTS, num1, shortHw, t, type ModelRec } from "#lib/core.ts";
-  import { serve as S, VLLM_DEFAULT_BLOCK_SIZE } from "#lib/vm.ts";
+  import { run as R, serve as S, VLLM_DEFAULT_BLOCK_SIZE } from "#lib/vm.ts";
+  import RunCommand from "#lib/RunCommand.svelte";
 
   const d = app.data!;
   const int = (key: string, min: number, dflt: number) => { const v = app.get(key); return v !== null && v !== "" && Number(v) >= min ? Math.floor(Number(v)) : dflt; };
@@ -192,6 +193,8 @@
     <p class="t-small c-tertiary">{r.kvPool.typical <= 0 ? t("Không còn bộ nhớ cho pool KV: không ai được phục vụ.", "No memory left for the KV pool: nobody is served.")
       : full ? t(`Hàng chờ: người ${served + 1}–${users} chờ tới khi có người xong và trả block.`, `Queue: users ${served + 1}–${users} wait until someone finishes and returns blocks.`) : t("Không ai phải chờ (điển hình).", "Nobody waits (typical).")}</p>
   </section>
+  {@const vkv = ({ bf16: "bfloat16", f16: "float16", fp8: "fp8" } as Record<string, string>)[app.cfg.kv] ?? "auto"}
+  <RunCommand tabs={[{ id: "vllm", label: "vLLM", ...R.vllmServe({ model: cfg.model, ctx: Math.max(1, prompt + output), users: Math.max(1, users), kv: vkv, util, block, defaultBlock: VLLM_DEFAULT_BLOCK_SIZE }), sources: R.SOURCES.vllm }]} />
   <p class="t-small c-tertiary"><Icon name="info" size={14} /> {S.WEIGHT_NOTE()}</p>
   {#if excluded.length}
     <details class="t-small c-tertiary"><summary>{t(`${excluded.length} model không có trong danh sách: engine chưa mô hình hoá pool KV của vLLM cho chúng`, `${excluded.length} models are not in the list: the engine does not model vLLM's KV pool for them yet`)}</summary>

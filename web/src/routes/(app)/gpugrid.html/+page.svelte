@@ -11,7 +11,7 @@
   import ModelWarning from "#lib/ModelWarning.svelte";
   import Picker from "#lib/Picker.svelte";
   import { HW_TABS, modelName, num1, shortHw, t } from "#lib/core.ts";
-  import { gpugrid as G } from "#lib/vm.ts";
+  import { gpugrid as G, run as R } from "#lib/vm.ts";
 
   const d = app.data!;
   const hwIds = d.hardware.map((h) => h.id);
@@ -59,8 +59,9 @@
   });
   const notes = $derived(app.ctxNote + (ts && ts.length !== gpus.length ? t(` Tỉ lệ chia cần ${gpus.length} số, đang dùng dung lượng từng GPU.`, ` The split needs ${gpus.length} numbers; each GPU's capacity is used instead.`) : ""));
   const command = $derived.by(() => {
-    const c = cfg, kv = c.kv === "f16" ? "" : ` -ctk ${c.kv} -ctv ${c.kv}`;
-    return `llama-server -m ${modelName(c.model)}-${c.quant}.gguf -ngl ${c.ngl} -ts ${G.tensorSplit(d, c).join(",")} -c ${c.ctx} -ub ${c.ub}${c.swa ? " --swa-full" : ""}${c.nku ? " --no-kv-unified" : ""}${kv}`;
+    const c = cfg, m = d.models.find((x) => x.id === c.model)!;
+    const file = app.local && c.model === app.local.model.id ? app.local.summary.file : `${modelName(c.model)}-${c.quant}.gguf`;
+    return R.llamaServer({ file, layers: m.fields.num_hidden_layers.value as number, kv: c.kv, ctx: c.ctx, seq: c.seq, ub: c.ub, swa: c.swa, nku: c.nku, ngl: c.ngl, ts: G.tensorSplit(d, c) }).text;
   });
   const copy = (text: string) => navigator.clipboard?.writeText(text).then(() => app.toast(t("Đã sao chép lệnh", "Command copied")), () => app.toast(t("Không sao chép được", "Could not copy")));
   const hws = hwItems(d);

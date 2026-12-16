@@ -535,6 +535,11 @@ body.lp { display: block; }
   .lp-head-row { flex-direction: column; align-items: flex-start; }
   .lp-closer { padding: 28px; }
 }
+/* ───────── run command card ───────── */
+.run-cmd { flex-direction: row; align-items: flex-start; gap: 12px; }
+.run-cmd pre { flex: 1; margin: 0; white-space: pre-wrap; word-break: break-all; font: inherit; }
+.run-notes { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 4px; }
+
 /* ───────── reverse search (find.html) ───────── */
 .find-tools { gap: 16px; flex-wrap: wrap; align-items: flex-end; }
 .find-search { position: relative; flex: 1 1 260px; min-width: 200px; display: flex; align-items: center; }
