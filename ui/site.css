@@ -535,8 +535,8 @@ body.lp { display: block; }
   .lp-closer { padding: 28px; }
 }
 /* View switch (router.ts show): only the view and the config bar cross-fade; the top bar and sidebar stay put. */
-.view { view-transition-name: view; }
-#configbar { view-transition-name: cfgbar; }
+.vt .view { view-transition-name: view; }
+.vt #configbar { view-transition-name: cfgbar; }
 ::view-transition-old(root) { display: none; }
 ::view-transition-new(root) { animation: none; }
 ::view-transition-old(view) { animation: vt-out 120ms ease-in both; }
