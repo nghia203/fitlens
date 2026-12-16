@@ -94,11 +94,18 @@ for (const [v, sel] of Object.entries(FIRST)) {
 await page.goto(`${base}/`); await page.waitForSelector(".lp-tile"); await settle();
 await page.fill("#ask-in", "gemma 4 31b 3090 8k"); await page.keyboard.press("Enter"); await page.waitForTimeout(1500);
 check("home: ask opens the tool", page.url().includes("fit.html") && /^gemma-4-31B\S* \| RTX 3090 .*8K/.test(await chips()), `${page.url()} ${await chips()}`);
+// Home: "compare" asks give one column per card named, in the order written.
+await page.goto(`${base}/`); await page.waitForSelector(".lp-tile"); await settle();
+await page.fill("#ask-in", "so sánh 3090 với 4090"); await page.keyboard.press("Enter"); await page.waitForTimeout(2500);
+const cols = await page.$$eval('section[aria-label^="Cấu hình"] [data-f=hw] .picker-main, section[aria-label^="Cấu hình"] .picker[aria-label^="Phần cứng"] .picker-main', (e) => e.map((x) => x.textContent).join(" | "));
+check("home: compare ask opens two columns, in order", page.url().includes("compare.html") && cols === "RTX 3090 | RTX 4090", `${page.url()} ${cols}`);
 // Search-engine pages: prerendered, no script, canonical and both languages linked.
-await page.goto(`${base}/vram/qwen-qwen3.5-27b/nvidia-rtx-4090.html`);
+// The models with pages follow the Hugging Face trending order of the build, so take the first pair the sitemap lists.
+const pair = (await (await fetch(`${base}/sitemap.xml`)).text()).match(/<loc>[^<]*?(\/vram\/[^<]+\.html)<\/loc>/)[1];
+await page.goto(`${base}${pair}`);
 const seo = await page.evaluate(() => ({ scripts: document.scripts.length, canon: document.querySelector("link[rel=canonical]")?.getAttribute("href"),
   alt: [...document.querySelectorAll("link[rel=alternate]")].map((l) => l.getAttribute("hreflang")).join(","), rows: document.querySelectorAll("tr").length, lang: document.documentElement.lang }));
-check("seo page: static, canonical, hreflang", seo.scripts === 0 && seo.canon?.endsWith("/vram/qwen-qwen3.5-27b/nvidia-rtx-4090.html") && seo.alt === "vi,en,x-default" && seo.rows > 5 && seo.lang === "vi", JSON.stringify(seo));
+check("seo page: static, canonical, hreflang", seo.scripts === 0 && seo.canon?.endsWith(pair) && seo.alt === "vi,en,x-default" && seo.rows > 5 && seo.lang === "vi", JSON.stringify(seo));
 await page.goto(`${base}/en/vram/`);
 check("seo index (en): lang and cells", (await page.evaluate(() => document.documentElement.lang)) === "en" && (await page.locator("td.v a").count()) > 100);
 check("no console errors", errors.length === 0, errors.join(" | ").slice(0, 300));

@@ -24,14 +24,18 @@
   };
 
   // The grid depends on everything but the picked cell (quant, ctx): picking a cell does not ask the worker again.
-  let results = $state.raw<engine.FitResult[] | null>(null), error = $state<string | null>(null);
+  // The answer keeps the config it was asked for: the grid's size follows the model, so new results must not meet an old config.
+  let last = $state.raw<{ results: engine.FitResult[]; cfg: typeof app.cfg } | null>(null), error = $state<string | null>(null);
   const take = latest();
   const gridKey = $derived(JSON.stringify({ ...app.cfg, quant: "", ctx: 0 }));
   $effect(() => {
     void gridKey;
-    take(askMatrix<{ results: engine.FitResult[] }>({ inputs: M.gridInputs(d, { ...app.cfg }) }), (x) => { results = x.results; error = null; }, (e) => { results = null; error = e.message; });
+    const cfg = { ...app.cfg };
+    take(askMatrix<{ results: engine.FitResult[] }>({ inputs: M.gridInputs(d, cfg) }), (x) => { last = { results: x.results, cfg }; error = null; }, (e) => { last = null; error = e.message; });
   });
-  const m = $derived(results ? M.buildMatrix(d, app.cfg, results, app.unit) : null);
+  const results = $derived(last?.results ?? null);
+  // Picking a cell changes quant and ctx only, which the grid does not depend on.
+  const m = $derived(last ? M.buildMatrix(d, { ...last.cfg, quant: app.cfg.quant, ctx: app.cfg.ctx }, last.results, app.unit) : null);
   const bpw = (id: string) => d.quants.find((x) => x.id === id)!.entry.value as number;
   const h = $derived(d.hardware.find((x) => x.id === app.cfg.hw)!);
 

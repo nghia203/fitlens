@@ -11,7 +11,7 @@
   import Picker from "#lib/Picker.svelte";
   import Segmented from "#lib/Segmented.svelte";
   import Thumb from "#lib/Thumb.svelte";
-  import { buildView, ctxLabel, DEFAULTS, FEATURED, fmt, GITHUB, HW_TABS, METHOD, num1, PAGES, parseAsk, quickFit, rangeGB, shortHw, sourceLabel, vcls, type Config } from "#lib/core.ts";
+  import { buildView, ctxLabel, DEFAULTS, eachHw, FEATURED, fmt, GITHUB, HW_TABS, METHOD, num1, PAGES, parseAsk, quickFit, rangeGB, shortHw, sourceLabel, vcls, type Config } from "#lib/core.ts";
   import { META } from "#lib/meta.ts";
 
   const TITLE_TEXT = "FitLens — Model LLM nào chạy vừa GPU của bạn?";
@@ -40,8 +40,9 @@
     const model = p.models[0] ?? app.cfg.model, hw = p.hw[0] ?? app.cfg.hw, quant = p.quant ?? app.cfg.quant;
     const ctx = Math.min(p.ctx ?? app.cfg.ctx, maxOf(model) ?? Infinity);
     const q = new URLSearchParams({ model, hw, quant, ctx: String(ctx) });
-    if (/so sánh|so sanh|compare|\bvs\b/i.test(text) && p.hw.length > 1) {
-      for (const h of p.hw.slice(0, 3)) q.append("c", [model, h, quant, ctx].join(","));
+    const cards = eachHw(text, d.hardware, FEATURED);
+    if (/so sánh|so sanh|compare|\bvs\b/i.test(text) && cards.length > 1) {
+      for (const h of cards.slice(0, 3)) q.append("c", [model, h, quant, ctx].join(","));
       void goto(`/compare.html?${q}`);
     } else if (p.gpus && p.gpus > 1) { q.set("gpus", Array(p.gpus).fill(hw).join(",")); void goto(`/gpugrid.html?${q}`); }
     else void goto(`/fit.html?${q}`);

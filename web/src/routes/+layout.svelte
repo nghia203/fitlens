@@ -16,5 +16,12 @@
     app.arrive(nav.to?.url.search ?? "");
   });
   afterNavigate(({ type }) => { if (type !== "enter") clean(); });
+  // The server sets body's class for the first page only (hooks.server.ts): "app" for the views, "lp" for the home page. Moving between
+  // them in the browser keeps the body, so the class follows the route here, and the app's body flags go with the app.
+  $effect.pre(() => {
+    const inApp = !!page.route.id?.startsWith("/(app)"), b = document.body.classList;
+    b.toggle("app", inApp); b.toggle("lp", !inApp);
+    if (!inApp) b.remove("insp-open", "nav-sheet");
+  });
 </script>
 {@render children()}

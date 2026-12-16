@@ -62,3 +62,14 @@ export function parseAsk(text: string, models: AskModel[], hardware: AskHw[], qu
   const used = new Set(ms.length ? left.filter((w) => segs(ms[0]).some((x) => hit(w, x))) : []);
   return { models: ms.filter((id) => mScore(models.find((m) => m.id === id)!) >= Math.max(1, best - 1)), hw, quant, ctx, gpus, rest: left.filter((w) => !used.has(w)) };
 }
+
+// "So sánh 3090 với 4090": one card per card word, in the order written. parseAsk's `hw` ranks every card that matches any word,
+// so its top three can hold a near-namesake ("RTX 4090 D") and drop a card that was asked for.
+export function eachHw(text: string, hardware: AskHw[], featured: string[] = []): string[] {
+  const out: string[] = [];
+  for (const w of text.toLowerCase().replace(/[“”"?!,]/g, " ").split(/\s+/).filter(hasDigit)) {
+    const id = parseAsk(w, [], hardware, [], featured).hw[0];
+    if (id && !out.includes(id)) out.push(id);
+  }
+  return out;
+}

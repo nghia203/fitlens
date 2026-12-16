@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { parseAsk } from "../src/ask.ts";
+import { eachHw, parseAsk } from "../src/ask.ts";
 
 const models = ["google/gemma-4-31B-it", "google/gemma-4-12B-it", "Qwen/Qwen3.6-35B-A3B", "Qwen/Qwen3.5-35B-A3B", "nvidia/Qwen3.6-35B-A3B-NVFP4", "Qwen/Qwen3.6-27B",
   "deepseek-ai/DeepSeek-V4-Flash"].map((id) => ({ id }));
@@ -47,4 +47,10 @@ test("no model or hardware: words stay for view search", () => {
 
 test("context in millions of tokens", () => {
   assert.equal(ask("deepseek v4 flash h100 1m").ctx, 2 ** 20);
+});
+
+test("compare: one card per card named, in the order written, no near-namesake", () => {
+  assert.deepEqual(eachHw("So sánh 3090 với 4090", hardware), ["nvidia-rtx-3090", "nvidia-rtx-4090"]);
+  assert.deepEqual(eachHw("4090 vs h100, 32k", hardware), ["nvidia-rtx-4090", "nvidia-h100-sxm"]);
+  assert.deepEqual(eachHw("so sánh 4090 và 4090", hardware), ["nvidia-rtx-4090"]);
 });
