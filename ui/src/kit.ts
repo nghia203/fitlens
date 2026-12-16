@@ -102,7 +102,8 @@ export function hwMeta(h: HardwareRec): string {
 export const ctxLabel = (n: number) => (n >= 2 ** 20 && n % 2 ** 20 === 0 ? `${n / 2 ** 20}M` : n >= 1024 && n % 1024 === 0 ? `${n / 1024}K` : n >= 1024 ? `${+(n / 1024).toFixed(1)}K` : String(n));
 export const gbNum = (bytes: number, unit: Unit) => bytes / (unit === "GB" ? 1e9 : 2 ** 30);
 export const num1 = (bytes: number, unit: Unit) => gbNum(bytes, unit).toFixed(1);
-export const rangeGB = (r: Range, unit: Unit) => `${num1(r.low, unit)} – ${num1(r.high, unit)} ${unit}`;
+// One number when both ends round to the same value (KV cache has no measured error): "0.8 – 0.8 GB" says nothing.
+export const rangeGB = (r: Range, unit: Unit) => (num1(r.low, unit) === num1(r.high, unit) ? `${num1(r.low, unit)} ${unit}` : `${num1(r.low, unit)} – ${num1(r.high, unit)} ${unit}`);
 export const FEATURED = ["nvidia-h100-sxm", "nvidia-rtx-5090", "nvidia-rtx-4090", "nvidia-rtx-3090", "amd-rx-7900-xtx", "apple-m3-ultra-80c", "apple-m4-max", "nvidia-a100-sxm4-40gb"];
 
 // Verdict of one config, computed on the main thread (one fitMemory call; used for badges in lists and suggestions).

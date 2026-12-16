@@ -48,3 +48,9 @@ test("a view that lacks an option keeps its last value (vLLM view has no -ub / -
   assert.equal(q.get("users"), "8");
   assert.equal(mergeQuery("", ""), "");
 });
+
+test("rangeGB: one number when both ends round the same", async () => {
+  const { rangeGB } = await import("../src/kit.ts");
+  assert.equal(rangeGB({ low: 0.8e9, typical: 0.8e9, high: 0.8e9 }, "GB"), "0.8 GB");
+  assert.equal(rangeGB({ low: 16.8e9, typical: 18e9, high: 19.1e9 }, "GB"), "16.8 – 19.1 GB");
+});
