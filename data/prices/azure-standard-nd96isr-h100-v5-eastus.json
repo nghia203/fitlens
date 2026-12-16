@@ -15,7 +15,7 @@
           "url": "https://learn.microsoft.com/en-us/azure/virtual-machines/sizes/gpu-accelerated/ndh100v5-series",
           "title": "ND-H100-v5 sizes series (Microsoft Learn)",
           "excerpt": "Accelerators 8 GPUs Nvidia H100 GPU (80GB) ... Standard_ND96isr_H100_v5 8 640",
-          "retrieved_at": "2026-12-07"
+          "retrieved_at": "2026-12-16"
         }
       ],
       "note": "Microsoft không ghi SXM hay PCIe; 80 GB + NVLink khớp H100 SXM."
@@ -29,7 +29,7 @@
         {
           "url": "https://prices.azure.com/api/retail/prices?%24filter=serviceName+eq+%27Virtual+Machines%27+and+armSkuName+eq+%27Standard_ND96isr_H100_v5%27+and+armRegionName+eq+%27eastus%27+and+priceType+eq+%27Consumption%27",
           "title": "Azure Retail Prices API",
-          "retrieved_at": "2026-12-07",
+          "retrieved_at": "2026-12-16",
           "excerpt": "on-demand, Linux, retailPrice 98.32 USD / 1 Hour"
         }
       ]
@@ -43,7 +43,7 @@
         {
           "url": "https://prices.azure.com/api/retail/prices?%24filter=serviceName+eq+%27Virtual+Machines%27+and+armSkuName+eq+%27Standard_ND96isr_H100_v5%27+and+armRegionName+eq+%27eastus%27+and+priceType+eq+%27Consumption%27",
           "title": "Azure Retail Prices API",
-          "retrieved_at": "2026-12-07",
+          "retrieved_at": "2026-12-16",
           "excerpt": "Spot, Linux, retailPrice 18.169536 USD / 1 Hour"
         }
       ]
