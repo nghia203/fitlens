@@ -1,7 +1,7 @@
 // One state for the whole app: data, the shared config, the unit, the shell's panels. Every view reads and writes it.
 // Like the old site, the config is kept out of the address bar: it lives in sessionStorage (same key, same parameter names), and
 // "Sao chép liên kết" builds the full URL. A link that arrives with a query is read once, then the query is dropped from the bar.
-import type { Snippet } from "svelte";
+import { untrack, type Snippet } from "svelte";
 import { carry, clampContext, DEFAULTS, KV_BYTES, mergeQuery, pickId, posInt, type Config, type Detail, type HardwareRec, type KvDtype, type UiData, type Unit } from "./core.ts";
 
 export const KVS = Object.keys(KV_BYTES);
@@ -17,7 +17,7 @@ export interface BarSpec {
   models?: UiData["models"];
   quants?: { id: string; label: string; title?: string }[];
   kvs?: string[];
-  kvFixed?: string; // KV is fixed by the view: why
+  kvFixed?: string; // the view reads KV as f16 (speed fits): why
   verdicts?: boolean; // verdict badges in the model / hardware lists
   extra?: Snippet; // controls of the view, after the shared ones
   advanced?: Adv[];
@@ -35,6 +35,7 @@ class App {
   cfg = $state<Cfg>({ model: DEFAULTS.model, hw: DEFAULTS.hw, quant: DEFAULTS.quant, kv: "f16", ctx: DEFAULTS.ctx, seq: 1, ub: 512, swa: false, nku: false });
   // Keys of the current view (users, gpus, sel…), as strings; a view reads them when it mounts and writes them back.
   extra = $state<Record<string, string | string[]>>({});
+  given = new Set<string>(); // keys the last read query had: a view with its own default (vLLM's bf16 KV) uses it only when the key was absent
   bar = $state.raw<BarSpec | null>(null); // null: the view has no config bar (compare)
   insp = $state.raw<Inspect | null>(null);
   palette = $state(false);
@@ -62,6 +63,7 @@ class App {
   read(search: string) {
     const d = this.data!;
     const q = new URLSearchParams(search);
+    this.given = new Set(q.keys());
     const kv = pickId(q, "kv", KVS, "f16") as KvDtype;
     this.cfg = {
       model: pickId(q, "model", d.models.map((m) => m.id), DEFAULTS.model), hw: pickId(q, "hw", d.hardware.map((h) => h.id), DEFAULTS.hw),
@@ -92,7 +94,10 @@ class App {
   }
   save() { if (this.data) sessionStorage.setItem(KEY, this.query); }
   // A view with its own list of KV types (vLLM) moves the shared one into it, as the old per-view pickId did.
-  kvIn(list: string[], dflt: string) { if (!list.includes(this.cfg.kv)) this.cfg.kv = dflt as KvDtype; }
+  kvIn(list: string[], dflt: string) {
+    if (!list.includes(this.cfg.kv) || !this.given.has("kv")) this.cfg.kv = dflt as KvDtype;
+    this.given.add("kv"); // from now on the KV is the user's (the old views wrote it into the URL)
+  }
 
   // Run on every config change (the shell's effect): pulls the context down to the model's maximum and says so once, like each old view did.
   #clamped = false;
@@ -105,8 +110,9 @@ class App {
   getAll(key: string): string[] { const v = this.extra[key]; return v == null ? [] : Array.isArray(v) ? v : [v]; }
   set(key: string, v: string | string[] | null) { if (v == null) delete this.extra[key]; else this.extra[key] = v; }
 
+  // Views call this from an effect: reading the current panel must not make that effect depend on it.
   inspect(o: Inspect) {
-    const prev = this.insp;
+    const prev = untrack(() => this.insp);
     this.insp = o;
     if (prev?.onClose && prev.onClose !== o.onClose) prev.onClose();
   }

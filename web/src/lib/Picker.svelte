@@ -5,8 +5,8 @@
   import Pop from "./Pop.svelte";
   import type { PickItem, Verdict } from "./core.ts";
   type Item = Omit<PickItem, "badge"> & { verdict?: () => Verdict | null };
-  let { label, items, value, onpick, placeholder, cls = "", f, mono = false, tabs, pinned, sheetTitle, sheetSub }: {
-    label: string; f?: string; items: Item[]; value: string; onpick: (id: string) => void; placeholder: string; cls?: string; mono?: boolean;
+  let { label, items, value, onpick, placeholder, cls = "", f, title, mono = false, tabs, pinned, sheetTitle, sheetSub }: {
+    label: string; f?: string; title?: string; items: Item[]; value: string; onpick: (id: string) => void; placeholder: string; cls?: string; mono?: boolean;
     tabs?: { id: string; label: string; test: (it: PickItem) => boolean }[]; pinned?: { label: string; ids: string[] }; sheetTitle?: string; sheetSub?: string;
   } = $props();
 
@@ -46,7 +46,7 @@
   const tabCount = (t: { test: (it: PickItem) => boolean }) => items.filter((it) => t.test(it as PickItem)).length;
 </script>
 
-<div class="field {cls}" data-f={f}>
+<div class="field {cls}" data-f={f} {title}>
   <span class="field-label">{label}</span>
   <button type="button" class="picker" bind:this={btn} aria-haspopup="listbox" aria-expanded={open} aria-label="{label}: {cur?.main}" onclick={() => (open ? close() : show())}>
     <span class="picker-logo" aria-hidden="true">{#if cur?.ic}<Icon name={cur.ic} />{:else}{cur?.logo ?? ""}{/if}</span>
