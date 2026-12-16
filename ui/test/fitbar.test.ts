@@ -50,7 +50,7 @@ test("view 1 snapshot on RTX 5090: tight", () => {
   const v = view("nvidia-rtx-5090");
   assert.equal(v.title, TITLE);
   assert.equal(v.verdict, "tight");
-  assert.equal(v.verdictText, "Sát ngưỡng: tuỳ sai số");
+  assert.equal(v.verdictText, "Hơi sát, chưa chắc");
   assert.equal(v.unverified, true); // Q8_0 bpw is still provisional
   assert.deepEqual(v.segments.map((s) => [s.part, s.label, s.text]), [
     ["weights", "Trọng số", "25.4 GiB (19.0 – 31.7)"],

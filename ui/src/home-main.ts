@@ -82,8 +82,8 @@ function drawWindow() {
   const r = quickFit(data, cfg);
   if (!r) { $("w-result").replaceChildren(el("div", { className: "alert error" }, icon("triangle-alert"), "Không tính được cấu hình này.")); return; }
   const v = buildView(data, cfg, r, "GB"), h = data.hardware.find((x) => x.id === cfg.hw)!, k = vcls(r.verdict);
-  const TITLE: Record<string, string> = { fits: "Vừa", tight: "Sát ngưỡng — tuỳ sai số", nofit: "Không vừa" };
-  const TAIL: Record<string, string> = { fits: "Cả cận trên vẫn dưới dung lượng.", tight: "Dung lượng nằm trong dải sai số — kết quả tuỳ máy thật.", nofit: "Cả cận dưới đã vượt dung lượng." };
+  const TITLE: Record<string, string> = { fits: "Chạy vừa", tight: "Hơi sát, chưa chắc", nofit: "Không chạy vừa" };
+  const TAIL: Record<string, string> = { fits: "Dù ước lượng lệch về phía xấu, vẫn còn dư chỗ.", tight: "Con số sát dung lượng, nên có thể vừa, có thể không — tuỳ máy thật.", nofit: "Dù ước lượng lệch về phía tốt, vẫn thiếu chỗ." };
   const free = r.capacityBytes - r.used.typical;
   $("w-result").replaceChildren(
     el("div", { className: "verdict-row" }, verdictIcon(r.verdict, true), el("div", { className: "grow" },
