@@ -28,6 +28,8 @@ Với mọi hồ sơ không phải `candidate`, chạy `uv run python3 tools/ver
 
 ## 4. Cổng
 
+Trước tiên, bản tiếng Anh của ghi chú: chạy `uv run python3 tools/build_ui_data.py`. Nếu nó liệt kê câu tiếng Việt chưa có bản tiếng Anh (ghi chú mới hoặc vừa sửa của bản ghi đang hiện), thêm từng câu vào `ui/src/data-en.json`: khoá là đúng nguyên câu tiếng Việt, giá trị là bản dịch, giữ nguyên mọi con số, đơn vị và câu trích tiếng Anh của hãng. Câu vừa sửa thì xoá dòng của câu cũ. Chạy lại tới khi không còn câu nào.
+
 ```
 uv run python3 tools/validate_data.py --changed
 uv run python3 tools/accuracy.py --baseline reports/accuracy-baseline.json
@@ -44,7 +46,7 @@ Nếu biến môi trường `CI` là `true`:
 
 ```
 git switch -c data/auto-models-$(date +%Y%m%d-%H%M)
-git add data/models reports/verification reports/needs reports/runs
+git add data/models reports/verification reports/needs reports/runs ui/src/data-en.json
 git commit -m "data(models): <n> mới, <m> cập nhật"
 git push -u origin HEAD
 gh pr create --title "data(models): cập nhật $(date +%Y-%m-%d)" --body-file reports/runs/<file>.md --label data-auto
