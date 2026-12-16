@@ -71,9 +71,9 @@ def main() -> int:
             continue
         ds = dataset_of(ROOT / rel)
         if ds is None:
-            # Run logs, open needs and verification reports are bot paperwork. Proposals and
-            # the accuracy baseline are requests to change the truth -> human.
-            if not rel.startswith(("reports/verification/", "reports/runs/", "reports/needs/")):
+            # Run logs, open needs and verification reports are bot paperwork, and the English of the notes weighs what the
+            # notes do. Proposals and the accuracy baseline are requests to change the truth -> human.
+            if not rel.startswith(("reports/verification/", "reports/runs/", "reports/needs/")) and rel != "ui/src/data-en.json":
                 reasons.append(f"{rel}: outside data/ (needs a human)")
             continue
         if op == "D":

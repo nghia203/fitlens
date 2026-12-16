@@ -56,4 +56,4 @@ Website trực quan hoá yêu cầu phần cứng khi self-host LLM: chọn mode
 
 - Engine: hàm thuần, không I/O, không import UI. Mọi kết quả cho người dùng là `Range {low, typical, high}`.
 - Python tools: stdlib + `pyyaml` + `jsonschema`. Ngưỡng đọc từ policy, không hard-code.
-- Văn bản cho người dùng và tài liệu: tiếng Việt. Tên trường, code, commit: tiếng Anh.
+- Văn bản cho người dùng và tài liệu: tiếng Việt. Tên trường, code, commit: tiếng Anh. Ghi chú (`note`) trong dữ liệu viết tiếng Việt, bản tiếng Anh cho `/en/` nằm ở `ui/src/data-en.json`; `tools/build_ui_data.py` liệt kê câu còn thiếu.
