@@ -3,7 +3,7 @@ import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import type { UiData } from "./fitbar.ts";
-import { indexPage, pairPage, robots, seoHardware, seoModels, sitemap } from "./seo.ts";
+import { indexPage, LANGS, pairPage, robots, seoHardware, seoModels, sitemap } from "./seo.ts";
 
 const ui = join(dirname(fileURLToPath(import.meta.url)), "..");
 const out = join(ui, "seo");
@@ -12,11 +12,11 @@ const N_MODELS = Number(process.env.FITLENS_SEO_MODELS ?? 40);
 const models = seoModels(d, N_MODELS), cards = seoHardware(d);
 
 rmSync(out, { recursive: true, force: true });
-const pages = [indexPage(d, models, cards), ...models.flatMap((m) => cards.map((h) => pairPage(d, m, h, models, cards)))];
+const pages = LANGS.flatMap((l) => [indexPage(d, models, cards, l), ...models.flatMap((m) => cards.map((h) => pairPage(d, m, h, models, cards, l)))]);
 for (const p of pages) {
   mkdirSync(dirname(join(out, p.path)), { recursive: true });
   writeFileSync(join(out, p.path), p.html);
 }
-writeFileSync(join(out, "sitemap.xml"), sitemap(pages.map((p) => p.path === "vram/index.html" ? "vram/" : p.path)));
+writeFileSync(join(out, "sitemap.xml"), sitemap(pages.map((p) => p.path.replace(/index\.html$/, ""))));
 writeFileSync(join(out, "robots.txt"), robots());
-console.log(`seo: ${pages.length} pages (${models.length} models × ${cards.length} cards + index) in ui/seo/`);
+console.log(`seo: ${pages.length} pages (${LANGS.length} languages × (${models.length} models × ${cards.length} cards + index)) in ui/seo/`);
