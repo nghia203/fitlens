@@ -2,7 +2,7 @@
 // Like the old site, the config is kept out of the address bar: it lives in sessionStorage (same key, same parameter names), and
 // "Sao chép liên kết" builds the full URL. A link that arrives with a query is read once, then the query is dropped from the bar.
 import { untrack, type Snippet } from "svelte";
-import { carry, clampContext, DEFAULTS, KV_BYTES, mergeQuery, path, pickId, posInt, t, type Config, type Detail, type HardwareRec, type KvDtype, type UiData, type Unit } from "./core.ts";
+import { carry, clampContext, DEFAULTS, KV_BYTES, localize, mergeQuery, path, pickId, posInt, t, type Config, type Detail, type HardwareRec, type KvDtype, type UiData, type Unit } from "./core.ts";
 
 export const KVS = Object.keys(KV_BYTES);
 const KEY = "fitlens:q";
@@ -80,7 +80,7 @@ class App {
     try {
       const r = await fetch("/data.json");
       if (!r.ok) throw new Error(t(`không tải được data.json (${r.status})`, `could not load data.json (${r.status})`));
-      const d: UiData = await r.json();
+      const d: UiData = localize(await r.json()); // English notes on /en/
       // The first visit opens on the top trending model, on the strongest hardware (highest bandwidth, then most memory).
       if (d.trending?.length) DEFAULTS.model = d.trending[0];
       const bw = (h: HardwareRec) => [Number(h.fields.memory_bandwidth_gbs?.value ?? 0), Number(h.fields.memory_gb?.value ?? 0)];

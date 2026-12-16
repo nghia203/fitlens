@@ -118,7 +118,7 @@ export function caveats(d: UiData, c: RooflineConfig): string[] {
     if (!f.models.includes(c.model)) out.push(t(`Model đang chọn không nằm trong số đo của fit: tốc độ dự đoán là ngoại suy.`, `The selected model is not among the fit's measurements: the predicted speed is extrapolated.`));
     if (bw < f.bandwidth_gbs[0] || bw > f.bandwidth_gbs[1]) out.push(t(`Băng thông ${bw} GB/s nằm ngoài khoảng đã đo (${f.bandwidth_gbs[0]}–${f.bandwidth_gbs[1]} GB/s): ngoại suy.`, `Bandwidth ${bw} GB/s is outside the measured range (${f.bandwidth_gbs[0]}–${f.bandwidth_gbs[1]} GB/s): extrapolated.`));
     if (c.ctx > Math.max(...f.gen_tokens)) out.push(t(`Context ${c.ctx} token lớn hơn nhiều so với lúc đo: phần đọc KV dùng cùng hệ số a với trọng số, chưa kiểm chứng ở context dài.`, `Context ${c.ctx} tokens is much longer than measured: KV reads use the same factor a as the weights, not checked at long context.`));
-    if (d.speedRelErr) out.push(`${t("Dải low–high", "low–high range")}: ±${(d.speedRelErr.value * 100).toFixed(1)}% — ${t(d.speedRelErr.label, d.speedRelErr.label_en ?? d.speedRelErr.label)} (${d.speedRelErr.source}).`);
+    if (d.speedRelErr) out.push(`${t("Dải low–high", "low–high range")}: ±${(d.speedRelErr.value * 100).toFixed(1)}% — ${d.speedRelErr.label} (${d.speedRelErr.source}).`);
     else out.push(t("Chưa có sai số đo cho tốc độ: không vẽ đường dự đoán.", "No measured speed error yet: the prediction line is not drawn."));
   }
   if (m.fields.num_experts?.value && (m.fields.num_experts.value as number) > 1) out.push(t("MoE: chỉ tính trọng số của expert hoạt động (params_active) mỗi token.", "MoE: only the active experts' weights (params_active) count per token."));
@@ -160,7 +160,7 @@ export function rooflineDetails(d: UiData, c: RooflineConfig, r: Roofline, unit:
       title: t("Tốc độ dự đoán (fit)", "Predicted speed (fit)"),
       formula: t("giây/token = a × (weightsBytes + kvCacheBytes) / (memory_bandwidth_gbs × 1e9) + b_s; decodeTps = 1 / giây/token", "seconds/token = a × (weightsBytes + kvCacheBytes) / (memory_bandwidth_gbs × 1e9) + b_s; decodeTps = 1 / seconds/token"),
       inputs: [...pIn, ...bytes, ...fitInputs,
-        ...(d.speedRelErr ? [{ name: "speedRelErr", value: `±${(d.speedRelErr.value * 100).toFixed(1)}%`, note: `${t(d.speedRelErr.label, d.speedRelErr.label_en ?? d.speedRelErr.label)} (${d.speedRelErr.source})` }] : []),
+        ...(d.speedRelErr ? [{ name: "speedRelErr", value: `±${(d.speedRelErr.value * 100).toFixed(1)}%`, note: `${d.speedRelErr.label} (${d.speedRelErr.source})` }] : []),
         ...(r.predicted ? [{ name: t("kết quả", "result"), value: fmtTpsRange(r.predicted) }] : [])],
       note: noFit,
     },

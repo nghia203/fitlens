@@ -1,6 +1,6 @@
 // The English app: `node test/english.mjs <base url>`. Opens every page under /en/ (desktop and phone), opens its panels, and fails on
-// Vietnamese text in what is shown (text, aria-label, title, placeholder). Text that comes from data.json (sources' notes) is data and is
-// allowed, except hardware names, which the app translates. Also: links stay under /en/, and the language switch goes both ways.
+// Vietnamese text in what is shown (text, aria-label, title, placeholder). The only Vietnamese allowed is data.json text with no English
+// in its `en` table (a source note added since; npm run data lists them); hardware names are translated by the app. Also: links stay under /en/, and the language switch goes both ways.
 import { chromium } from "playwright-core";
 import { existsSync } from "node:fs";
 import { homedir } from "node:os";
@@ -12,7 +12,7 @@ const data = await (await fetch(`${base}/data.json`)).json();
 const V = /[àáảãạăằắẳẵặâầấẩẫậèéẻẽẹêềếểễệìíỉĩịòóỏõọôồốổỗộơờớởỡợùúủũụưừứửữựỳýỷỹỵđ]/i;
 const allowed = [];
 (function walk(o, key) {
-  if (typeof o === "string") { if (V.test(o) && key !== "name") allowed.push(o); }
+  if (typeof o === "string") { if (V.test(o) && key !== "name" && !Object.hasOwn(data.en ?? {}, o)) allowed.push(o); }
   else if (Array.isArray(o)) o.forEach((x) => walk(x, key));
   else if (o && typeof o === "object") for (const [k, v] of Object.entries(o)) walk(v, k);
 })(data);
