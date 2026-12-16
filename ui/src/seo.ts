@@ -51,6 +51,7 @@ function shell(title: string, desc: string, path: string, body: string): string 
   <meta name="description" content="${esc(desc)}">
   <link rel="canonical" href="${esc(url)}">
   <meta property="og:type" content="website"><meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(desc)}"><meta property="og:url" content="${esc(url)}">
+  <meta property="og:image" content="${SITE}/og.png"><meta name="twitter:card" content="summary_large_image">
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
   <link rel="stylesheet" href="/site.css">
 </head>
