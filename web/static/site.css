@@ -517,6 +517,7 @@ body.lp { display: block; }
   body.nav-sheet .sidebar { align-items: stretch; }
   body.nav-sheet .sidebar .nav-item { width: auto; height: 44px; justify-content: flex-start; padding: 0 10px; }
   body.nav-sheet .sidebar .nav-group, body.nav-sheet .sidebar .nav-item span, body.nav-sheet .sidebar .data-card { display: revert; }
+  body.nav-sheet .sidebar .side-foot { display: flex; } /* the language switch (m-only) is there */
   /* landing */
   .lp-nav { height: 60px; } .lp-nav #nav-gh { display: none; }
   .lp main { gap: 72px; }

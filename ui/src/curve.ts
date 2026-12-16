@@ -3,8 +3,9 @@
 import { fitMemory, type FitInput, type FitResult } from "../../engine/src/fit.ts";
 import type { Range } from "../../engine/src/memory.ts";
 import { rangeText } from "./fitbar.ts";
+import { t } from "./i18n.ts";
 
-export const TITLE = "Context tối đa là bao nhiêu?";
+export const TITLE = () => t("Context tối đa là bao nhiêu?", "How long can the context be?");
 
 export type Bound = keyof Range; // low = optimistic edge of the band, high = pessimistic edge
 export interface MaxContext {
@@ -47,8 +48,8 @@ export const tok = (n: number) => (n >= 1024 ? `${+(n / 1024).toFixed(1)}K` : St
 
 // Headline of view 2 (also one row of view 8): verdict colour + sentence for the max-context result.
 export function maxContextText(max: MaxContext): { verdict: "fits" | "tight" | "no_fit"; text: string } {
-  return max.low == null ? { verdict: "no_fit", text: "Không vừa, kể cả 1 token context" }
-    : max.capped ? { verdict: "fits", text: `Vừa cả ${tok(max.modelMax)} token context của model` }
-    : max.typical == null ? { verdict: "tight", text: `Chỉ vừa nếu lạc quan: tối đa ${tok(max.low)} token` }
-    : { verdict: "tight", text: `Tối đa ≈ ${rangeText(max.high == null ? "0" : tok(max.high), tok(max.typical), tok(max.low))} token` };
+  return max.low == null ? { verdict: "no_fit", text: t("Không vừa, kể cả 1 token context", "Doesn't fit, not even 1 token of context") }
+    : max.capped ? { verdict: "fits", text: t(`Vừa cả ${tok(max.modelMax)} token context của model`, `Fits the model's full ${tok(max.modelMax)}-token context`) }
+    : max.typical == null ? { verdict: "tight", text: t(`Chỉ vừa nếu lạc quan: tối đa ${tok(max.low)} token`, `Fits only if optimistic: at most ${tok(max.low)} tokens`) }
+    : { verdict: "tight", text: t(`Tối đa ≈ ${rangeText(max.high == null ? "0" : tok(max.high), tok(max.typical), tok(max.low))} token`, `At most ≈ ${rangeText(max.high == null ? "0" : tok(max.high), tok(max.typical), tok(max.low))} tokens`) };
 }

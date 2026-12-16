@@ -5,13 +5,14 @@ import {
   type KvDtype, type LayerMemory, type ModelShape, type Part, type Range, type RelErr,
 } from "../../engine/src/memory.ts";
 import { field, MAMBA_FIELDS, memoryDetails, rangeText, relErrInput, shapeOf, UNVERIFIED, type Config, type Detail, type Input, type UiData, type Unit } from "./fitbar.ts";
+import { t } from "./i18n.ts";
 
-export const TITLE = "Bộ nhớ nằm ở đâu trong model?";
-export const NO_LAYER_WEIGHTS = "Chưa có kích thước trọng số của từng layer: hồ sơ model chỉ có tổng, nên không chia đều và không ước đoán.";
-export const NO_RECURRENT = "chưa có (hồ sơ model thiếu kích thước linear_*)";
+export const TITLE = () => t("Bộ nhớ nằm ở đâu trong model?", "Where does the memory sit in the model?");
+export const NO_LAYER_WEIGHTS = () => t("Chưa có kích thước trọng số của từng layer: hồ sơ model chỉ có tổng, nên không chia đều và không ước đoán.", "No per-layer weight sizes yet: the model profile only has the total, so it is not split evenly or guessed.");
+export const NO_RECURRENT = () => t("chưa có (hồ sơ model thiếu kích thước linear_*)", "not yet (the model profile lacks the linear_* sizes)");
 
 export type LayerKind = LayerMemory["kind"];
-export const KIND_LABEL: Record<LayerKind, string> = { full: "full (toàn cục)", sliding: "sliding (cửa sổ trượt)", linear: "linear", ffn: "MoE/MLP (không cache)" };
+export const KIND_LABEL = (): Record<LayerKind, string> => ({ full: t("full (toàn cục)", "full (global)"), sliding: t("sliding (cửa sổ trượt)", "sliding (window)"), linear: "linear", ffn: t("MoE/MLP (không cache)", "MoE/MLP (no cache)") });
 export const KIND_LETTER: Record<LayerKind, string> = { full: "F", sliding: "S", linear: "L", ffn: "N" };
 
 export type LayerConfig = Omit<Config, "hw">;
@@ -46,7 +47,7 @@ export function buildLayers(i: LayersInput): LayersResult {
 export function layersInput(d: UiData, c: LayerConfig): LayersInput {
   const m = d.models.find((x) => x.id === c.model);
   const q = d.quants.find((x) => x.id === c.quant);
-  if (!m || !q) throw new Error("cấu hình không có trong dữ liệu");
+  if (!m || !q) throw new Error(t("cấu hình không có trong dữ liệu", "this setup is not in the data"));
   // shortcut: llama.cpp default -ub, see fitInput.
   return { model: shapeOf(m), weightBpw: q.entry.value as number, kvDtype: c.kv, contextTokens: c.ctx, sequences: c.seq, nUbatch: c.ub ?? LLAMA_DEFAULT_N_UBATCH, swaFull: c.swa, kvUnified: c.nku ? false : undefined, relErr: d.relErr.value };
 }
@@ -64,9 +65,9 @@ export const fmtSpan = (r: Range, unit: Unit): string =>
   r.high === 0 ? `0 ${unit}` : rangeText(fmtBytes(r.low, unit), fmtBytes(r.typical, unit), fmtBytes(r.high, unit));
 
 export function rowText(l: Layer, unit: Unit): string {
-  if (l.kind === "ffn") return "không cache";
+  if (l.kind === "ffn") return t("không cache", "no cache");
   if (l.kind !== "linear") return `KV ${fmtSpan(l.kv, unit)}`;
-  return `hồi quy ${l.recurrent ? fmtSpan(l.recurrent, unit) : "chưa có"}`;
+  return `${t("hồi quy", "recurrent")} ${l.recurrent ? fmtSpan(l.recurrent, unit) : t("chưa có", "none yet")}`;
 }
 
 export function layerDetails(d: UiData, c: LayerConfig, r: LayersResult, index: number, unit: Unit): Detail[] {
@@ -99,75 +100,79 @@ export function layerDetails(d: UiData, c: LayerConfig, r: LayersResult, index: 
   const sources = m.fields.kv_source_layer_ids?.value as number[] | undefined;
   const src = sources && ratio ? Math.max(...sources.filter((s) => s <= index)) : undefined;
   const v41: Detail[] = m.attention !== "compressed" || !sources ? [] : [{
-    title: `KV cache của layer ${index}: ${fmtSpan(l.kv, unit)}`,
+    title: t(`KV cache của layer ${index}: ${fmtSpan(l.kv, unit)}`, `KV cache of layer ${index}: ${fmtSpan(l.kv, unit)}`),
     formula: `kv = (pad256(min(context, sliding_window + ${c.ub ?? LLAMA_DEFAULT_N_UBATCH})) × head_dim`
       + `${src === index ? ` + pad256(ceil(context / r)) × (head_dim + index_head_dim)` : ""}) × bytes(kv_dtype) × sequences; r = compress_ratios[${index}] = ${ratio}`
-      + `${!ratio ? " (0: chỉ có cửa sổ trượt)" : src === index ? " (layer nguồn KV)" : ` (đọc cache nén của layer ${src}, không giữ ô nén riêng)`}; ô cache = ${l.tokens}`,
+      + `${!ratio ? t(" (0: chỉ có cửa sổ trượt)", " (0: sliding window only)") : src === index ? t(" (layer nguồn KV)", " (KV source layer)") : t(` (đọc cache nén của layer ${src}, không giữ ô nén riêng)`, ` (reads the compressed cache of layer ${src}, keeps no compressed cells of its own)`)}${t("; ô cache = ", "; cache cells = ")}${l.tokens}`,
     inputs: [{ name: `compress_ratios[${index}]`, value: String(ratio), status: m.fields.compress_ratios?.status, sources: m.fields.compress_ratios?.sources },
       ...fields("kv_source_layer_ids", "head_dim", "sliding_window", ...(src === index ? ["index_head_dim"] : [])),
-      { name: "kv_dtype", value: c.kv, note: "byte/phần tử theo engine KV_BYTES (định dạng khối llama.cpp)" },
+      { name: "kv_dtype", value: c.kv, note: t("byte/phần tử theo engine KV_BYTES (định dạng khối llama.cpp)", "bytes per element from the engine's KV_BYTES (llama.cpp block formats)") },
       { name: "context_tokens", value: String(c.ctx) }, ...run],
-    note: "DeepSeek-V4.1 trong llama.cpp: mỗi ô giữ một vector latent dùng chung cho K và V; key của indexer nằm cạnh nó trong cùng ô. "
+    note: t("DeepSeek-V4.1 trong llama.cpp: mỗi ô giữ một vector latent dùng chung cho K và V; key của indexer nằm cạnh nó trong cùng ô. "
       + `Bộ nén (chỉ ở layer nguồn KV) giữ thêm trạng thái f32 cố định mỗi chuỗi: ${l.recurrent ? fmtSpan(l.recurrent, unit) : "0"} ở layer này. Chưa tính bảng Engram và đầu DSpark.`,
+      "DeepSeek-V4.1 in llama.cpp: each cell holds one latent vector shared by K and V; the indexer's key sits beside it in the same cell. "
+      + `The compressor (only on KV source layers) also keeps a fixed f32 state per sequence: ${l.recurrent ? fmtSpan(l.recurrent, unit) : "0"} on this layer. The Engram table and the DSpark head are not counted yet.`),
   }];
   const v4: Detail[] = m.attention !== "compressed" || sources ? v41 : [{
-    title: `KV cache của layer ${index}: ${fmtSpan(l.kv, unit)}`,
+    title: t(`KV cache của layer ${index}: ${fmtSpan(l.kv, unit)}`, `KV cache of layer ${index}: ${fmtSpan(l.kv, unit)}`),
     formula: `kv = (pad256(min(context, sliding_window + 512)) + pad256(ceil(context / r))) × head_dim × bytes(kv_dtype) × sequences`
       + `${ratio === 4 ? " + pad256(ceil(context / 4)) × index_head_dim × bytes(kv_dtype) × sequences" : ""}; r = compress_ratios[${index}] = ${ratio}`
-      + `${ratio ? "" : " (0: chỉ có cửa sổ trượt)"}; ô cache = ${l.tokens}`,
+      + `${ratio ? "" : t(" (0: chỉ có cửa sổ trượt)", " (0: sliding window only)")}${t("; ô cache = ", "; cache cells = ")}${l.tokens}`,
     inputs: [{ name: `compress_ratios[${index}]`, value: String(ratio), status: m.fields.compress_ratios?.status, sources: m.fields.compress_ratios?.sources },
       ...fields("head_dim", "sliding_window", ...(ratio === 4 ? ["index_head_dim"] : [])),
-      { name: "kv_dtype", value: c.kv, note: "byte/phần tử theo engine KV_BYTES (định dạng khối llama.cpp)" },
+      { name: "kv_dtype", value: c.kv, note: t("byte/phần tử theo engine KV_BYTES (định dạng khối llama.cpp)", "bytes per element from the engine's KV_BYTES (llama.cpp block formats)") },
       { name: "context_tokens", value: String(c.ctx) }, ...run],
-    note: "Mỗi ô giữ một vector latent dùng chung cho K và V (không nhân 2). llama.cpp làm tròn mỗi cache lên bội của 256 ô; cửa sổ thô = sliding_window + n_ubatch (mặc định 512). "
+    note: t("Mỗi ô giữ một vector latent dùng chung cho K và V (không nhân 2). llama.cpp làm tròn mỗi cache lên bội của 256 ô; cửa sổ thô = sliding_window + n_ubatch (mặc định 512). "
       + `Bộ nén giữ thêm trạng thái f32 cố định mỗi chuỗi: ${l.recurrent ? fmtSpan(l.recurrent, unit) : "0"} ở layer này, tính vào phần trạng thái hồi quy.`,
+      "Each cell holds one latent vector shared by K and V (not times 2). llama.cpp rounds each cache up to a multiple of 256 cells; raw window = sliding_window + n_ubatch (default 512). "
+      + `The compressor also keeps a fixed f32 state per sequence: ${l.recurrent ? fmtSpan(l.recurrent, unit) : "0"} on this layer, counted in the recurrent state.`),
   }];
 
   const kv: Detail = v4.length ? v4[0] : l.kind === "linear" || l.kind === "ffn"
-    ? { title: `KV cache của layer ${index}: ${fmtSpan(l.kv, unit)}`,
-        formula: l.kind === "ffn" ? "layer MoE/MLP chỉ có trọng số, không giữ K/V hay trạng thái: KV = 0" : `layer ${kinds![index]} không giữ K/V theo token: KV = 0`,
+    ? { title: t(`KV cache của layer ${index}: ${fmtSpan(l.kv, unit)}`, `KV cache of layer ${index}: ${fmtSpan(l.kv, unit)}`),
+        formula: l.kind === "ffn" ? t("layer MoE/MLP chỉ có trọng số, không giữ K/V hay trạng thái: KV = 0", "MoE/MLP layers have weights only, no K/V or state: KV = 0") : t(`layer ${kinds![index]} không giữ K/V theo token: KV = 0`, `${kinds![index]} layers keep no per-token K/V: KV = 0`),
         inputs: type }
     : shared
-    ? { title: `KV cache của layer ${index}: ${fmtSpan(l.kv, unit)}`,
-        formula: "layer nằm trong num_kv_shared_layers layer cuối, dùng lại K/V của layer cùng loại phía trước: KV = 0",
+    ? { title: t(`KV cache của layer ${index}: ${fmtSpan(l.kv, unit)}`, `KV cache of layer ${index}: ${fmtSpan(l.kv, unit)}`),
+        formula: t("layer nằm trong num_kv_shared_layers layer cuối, dùng lại K/V của layer cùng loại phía trước: KV = 0", "the layer is among the last num_kv_shared_layers layers and reuses the K/V of an earlier layer of the same kind: KV = 0"),
         inputs: [...type, ...fields("num_kv_shared_layers", "num_hidden_layers")] }
-    : { title: `KV cache của layer ${index}: ${fmtSpan(l.kv, unit)}`,
-        formula: `kv = (${kvSource === index ? perToken : `0 (đọc KV của layer ${kvSource})`}${idxTerm}) × bytes(kv_dtype) × tokens × sequences; tokens = ${l.kind === "sliding" ? (c.swa ? "context (llama.cpp --swa-full)" : c.nku ? `sequences × pad256(min(pad256(context), sliding_window + n_ubatch ${c.ub ?? LLAMA_DEFAULT_N_UBATCH})) / sequences (llama.cpp --no-kv-unified)` : `pad256(min(context × sequences, sliding_window × sequences + n_ubatch ${c.ub ?? LLAMA_DEFAULT_N_UBATCH})) / sequences (llama.cpp)`) : "context"} = ${l.tokens}`,
+    : { title: t(`KV cache của layer ${index}: ${fmtSpan(l.kv, unit)}`, `KV cache of layer ${index}: ${fmtSpan(l.kv, unit)}`),
+        formula: `kv = (${kvSource === index ? perToken : t(`0 (đọc KV của layer ${kvSource})`, `0 (reads the KV of layer ${kvSource})`)}${idxTerm}) × bytes(kv_dtype) × tokens × sequences; tokens = ${l.kind === "sliding" ? (c.swa ? "context (llama.cpp --swa-full)" : c.nku ? `sequences × pad256(min(pad256(context), sliding_window + n_ubatch ${c.ub ?? LLAMA_DEFAULT_N_UBATCH})) / sequences (llama.cpp --no-kv-unified)` : `pad256(min(context × sequences, sliding_window × sequences + n_ubatch ${c.ub ?? LLAMA_DEFAULT_N_UBATCH})) / sequences (llama.cpp)`) : "context"} = ${l.tokens}`,
         inputs: [...type, ...fields(...heads, ...(l.kind === "sliding" ? ["sliding_window"] : []), "index_head_dim", "indexer_compress_ratio", "index_kpool", "indexer_types", "kv_source_layers"),
-          { name: "kv_dtype", value: c.kv, note: "byte/phần tử theo engine KV_BYTES (định dạng khối llama.cpp)" },
+          { name: "kv_dtype", value: c.kv, note: t("byte/phần tử theo engine KV_BYTES (định dạng khối llama.cpp)", "bytes per element from the engine's KV_BYTES (llama.cpp block formats)") },
           { name: "context_tokens", value: String(c.ctx) }, ...run],
         note: !m.fields.index_head_dim ? undefined : !ownsIndexer
-          ? "Layer này dùng lại kết quả indexer của layer full phía trước nên không lưu key indexer."
+          ? t("Layer này dùng lại kết quả indexer của layer full phía trước nên không lưu key indexer.", "This layer reuses the indexer result of the previous full layer, so it stores no indexer keys.")
           : kpool
-          ? "Indexer k-pool (GLM5-Next): llama.cpp lưu khoá, gate và khoá gộp cho mỗi token, cùng kiểu với kv_dtype. Cách vLLM lưu chưa được mô hình hoá."
+          ? t("Indexer k-pool (GLM5-Next): llama.cpp lưu khoá, gate và khoá gộp cho mỗi token, cùng kiểu với kv_dtype. Cách vLLM lưu chưa được mô hình hoá.", "Indexer k-pool (GLM5-Next): llama.cpp stores the key, the gate and the pooled key per token, in kv_dtype. How vLLM stores them is not modelled yet.")
           : qsa
-          ? "Indexer QSA (Qwen4): llama.cpp lưu khoá thô và khoá gộp cho mỗi token, cùng kiểu với kv_dtype. Cách vLLM lưu chưa được mô hình hoá."
-          : "Cache key của DSA indexer dùng cùng kiểu với kv_dtype (mặc định của engine)." };
+          ? t("Indexer QSA (Qwen4): llama.cpp lưu khoá thô và khoá gộp cho mỗi token, cùng kiểu với kv_dtype. Cách vLLM lưu chưa được mô hình hoá.", "Indexer QSA (Qwen4): llama.cpp stores the raw key and the pooled key per token, in kv_dtype. How vLLM stores them is not modelled yet.")
+          : t("Cache key của DSA indexer dùng cùng kiểu với kv_dtype (mặc định của engine).", "The DSA indexer's key cache uses kv_dtype (the engine's default).") };
 
   const mamba = kinds?.[index] === "mamba";
   const rec: Detail[] = l.kind !== "linear" ? [] : [{
-    title: `Trạng thái hồi quy của layer ${index}: ${l.recurrent ? fmtSpan(l.recurrent, unit) : mamba ? "chưa có (hồ sơ model thiếu kích thước Mamba2)" : NO_RECURRENT}`,
+    title: `${t("Trạng thái hồi quy của layer", "Recurrent state of layer")} ${index}: ${l.recurrent ? fmtSpan(l.recurrent, unit) : mamba ? t("chưa có (hồ sơ model thiếu kích thước Mamba2)", "not yet (the model profile lacks the Mamba2 sizes)") : NO_RECURRENT()}`,
     formula: mamba
-      ? "state = 4 × [(conv_kernel − 1) × (d_inner + 2 × n_groups × ssm_state_size) + ssm_state_size × d_inner] × sequences; d_inner = mamba_num_heads × mamba_head_dim (f32, không phụ thuộc context)"
-      : "state = 4 × [(K − 1) × (Hv × Dv + 2 × Hk × Dk) + Dk × Hv × Dv] × sequences (f32, không phụ thuộc context)",
+      ? t("state = 4 × [(conv_kernel − 1) × (d_inner + 2 × n_groups × ssm_state_size) + ssm_state_size × d_inner] × sequences; d_inner = mamba_num_heads × mamba_head_dim (f32, không phụ thuộc context)", "state = 4 × [(conv_kernel − 1) × (d_inner + 2 × n_groups × ssm_state_size) + ssm_state_size × d_inner] × sequences; d_inner = mamba_num_heads × mamba_head_dim (f32, independent of context)")
+      : t("state = 4 × [(K − 1) × (Hv × Dv + 2 × Hk × Dk) + Dk × Hv × Dv] × sequences (f32, không phụ thuộc context)", "state = 4 × [(K − 1) × (Hv × Dv + 2 × Hk × Dk) + Dk × Hv × Dv] × sequences (f32, independent of context)"),
     inputs: [...type, ...fields(...(mamba ? MAMBA_FIELDS : ["linear_conv_kernel_dim", "linear_num_key_heads", "linear_key_head_dim", "linear_num_value_heads", "linear_value_head_dim"])), ...run],
   }];
 
   const weights: Detail = {
     ...total.weights,
-    title: `Trọng số: chưa có số theo layer. Tổng cả model: ${fmtSpan(r.weights, unit)}`,
-    note: [NO_LAYER_WEIGHTS, total.weights.note].filter(Boolean).join(" "),
+    title: t(`Trọng số: chưa có số theo layer. Tổng cả model: ${fmtSpan(r.weights, unit)}`, `Weights: no per-layer numbers yet. Whole model: ${fmtSpan(r.weights, unit)}`),
+    note: [NO_LAYER_WEIGHTS(), total.weights.note].filter(Boolean).join(" "),
   };
   return [kv, ...rec, weights];
 }
 
 export function totalDetails(d: UiData, c: LayerConfig, r: LayersResult, unit: Unit) {
-  const t = memoryDetails(d, c, r.recurrent != null);
-  const name = (title: string, v: Range | null) => `${title}, tổng cả model: ${v ? fmtSpan(v, unit) : NO_RECURRENT}`;
+  const md = memoryDetails(d, c, r.recurrent != null);
+  const name = (title: string, v: Range | null) => `${title}${t(", tổng cả model: ", ", whole model: ")}${v ? fmtSpan(v, unit) : NO_RECURRENT()}`;
   return {
-    weights: { ...t.weights, title: name("Trọng số", r.weights) },
-    kv: { ...t.kv, title: name("KV cache", r.kv) },
-    recurrent: { ...t.recurrent, title: name("Trạng thái hồi quy", r.recurrent) },
+    weights: { ...md.weights, title: name(t("Trọng số", "Weights"), r.weights) },
+    kv: { ...md.kv, title: name("KV cache", r.kv) },
+    recurrent: { ...md.recurrent, title: name(t("Trạng thái hồi quy", "Recurrent state"), r.recurrent) },
   };
 }
 
@@ -181,10 +186,10 @@ export function experts(d: UiData, c: LayerConfig): Experts | null {
   return {
     total, perToken,
     detail: {
-      title: `Expert: ${total} expert${perToken ? `, mỗi token dùng ${perToken}` : ", chưa có số expert mỗi token"}`,
-      formula: "lưới = num_experts ô; số ô tô đặc = num_experts_per_tok",
+      title: `Expert: ${total} expert${perToken ? t(`, mỗi token dùng ${perToken}`, `s, ${perToken} per token`) : t(", chưa có số expert mỗi token", "s, experts per token not known yet")}`,
+      formula: t("lưới = num_experts ô; số ô tô đặc = num_experts_per_tok", "grid = num_experts cells; filled cells = num_experts_per_tok"),
       inputs: ["num_experts", "num_experts_per_tok"].map((n) => field(m, n)).filter((x): x is Input => !!x),
-      note: "Mọi expert đều nằm trong bộ nhớ. Vị trí ô tô đặc chỉ minh hoạ số lượng: expert nào được chọn thay đổi theo từng token. Chưa có kích thước của từng expert.",
+      note: t("Mọi expert đều nằm trong bộ nhớ. Vị trí ô tô đặc chỉ minh hoạ số lượng: expert nào được chọn thay đổi theo từng token. Chưa có kích thước của từng expert.", "Every expert sits in memory. Where the filled cells are only shows how many: which experts are picked changes with every token. Per-expert sizes are not known yet."),
     },
   };
 }
@@ -199,11 +204,11 @@ export function summary(r: LayersResult, unit: Unit, unverified: boolean): strin
   // DeepSeek-V4 layers are not "full attention": name them by compression (V4: CSA = ratio 4 with indexer, HCA = ratio 128).
   // DeepSeek-V4.1 (llama.cpp): ratio 2 fills the CSA slot, ratio 1 the HCA slot, both with the index key beside the latent.
   const kind: Record<number, string> = { 4: " + indexer (CSA)", 128: " (HCA)", 2: " (CSA, V4.1)", 1: " (HCA, V4.1)" };
-  const label = (l: Layer) => l.ratio === undefined ? KIND_LABEL[l.kind] : l.ratio === 0 ? "chỉ cửa sổ trượt (không nén)" : `nén ${l.ratio}${kind[l.ratio] ?? ""}`;
+  const label = (l: Layer) => l.ratio === undefined ? KIND_LABEL()[l.kind] : l.ratio === 0 ? t("chỉ cửa sổ trượt (không nén)", "sliding window only (no compression)") : `${t("nén", "compressed")} ${l.ratio}${kind[l.ratio] ?? ""}`;
   const count = (["full", "sliding", "linear", "ffn"] as const).flatMap((k) => {
     const n = new Map<string, number>();
     for (const l of r.layers) if (l.kind === k) n.set(label(l), (n.get(label(l)) ?? 0) + 1);
     return [...n].map(([name, c]) => `${c} ${name}`);
   }).join(", ");
-  return `${r.layers.length} layer: ${count}${unverified ? ` — dùng dữ liệu ${UNVERIFIED}` : ""}`;
+  return `${r.layers.length} layer: ${count}${unverified ? t(` — dùng dữ liệu ${UNVERIFIED()}`, ` — uses ${UNVERIFIED()} data`) : ""}`;
 }

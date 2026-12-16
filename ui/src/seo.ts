@@ -3,7 +3,7 @@
 // Pure functions: what each page says (text, table cells, links). web/src/lib/seo/*.svelte draws them; SvelteKit prerenders them
 // with no script: the numbers are fixed at build time (llama.cpp, one sequence, KV f16).
 import { fitMemory, type FitResult, type Verdict } from "../../engine/src/fit.ts";
-import { fitInput, fmt, UNVERIFIED, type Config, type HardwareRec, type ModelRec, type UiData } from "./fitbar.ts";
+import { fitInput, fmt, type Config, type HardwareRec, type ModelRec, type UiData } from "./fitbar.ts";
 import { ctxLabel, DEFAULTS, FEATURED, hwMeta, modelMeta, modelName, shortHw } from "./kit.ts";
 
 export const SITE = "https://hostyourllms.tech";
@@ -21,7 +21,7 @@ export const indexPath = (lang: Lang = "vi") => `${prefix(lang)}vram/`;
 
 // Hardware names carry a Vietnamese note in brackets ("GPU 80 nhân", "một GPU"); English pages translate it.
 export const hwName = (h: HardwareRec, lang: Lang) =>
-  lang === "vi" ? shortHw(h) : shortHw(h).replace(/\(GPU (\d+) nhân\)/, "($1-core GPU)").replace("(một GPU)", "(single GPU)");
+  shortHw(h, lang);
 
 export const CLS: Record<Verdict, string> = { fits: "fits", tight: "tight", no_fit: "nofit" };
 export const T = {
@@ -33,10 +33,10 @@ export const T = {
       `${m} ở mức nén ${q} với context ${c} cần khoảng ${gb} GB VRAM (ước lượng ${lo}–${hi} GB). ${h} có ${cap} GB, nên kết luận: ${v}.`,
     best: (q: string, c: string) => ` Cấu hình tốt nhất vẫn vừa card này trong bảng dưới: ${q}, context ${c}.`,
     none: (h: string) => ` Không mức nén nào trong bảng dưới vừa một card ${h}; thử chia nhiều GPU hoặc đẩy bớt layer sang RAM.`,
-    tune: "Chỉnh cấu hình của bạn", split: "Chia nhiều GPU", appNote: "",
+    tune: "Chỉnh cấu hình của bạn", split: "Chia nhiều GPU",
     tableHead: (h: string) => `Mức nén nào, context bao nhiêu thì vừa ${h}?`, quant: "Mức nén", ctx: "Context", range: "Ước lượng",
     note: `Số trong bảng là VRAM cần dùng (trọng số + KV cache), tính cho llama.cpp, 1 người dùng, KV cache f16. Chưa gồm bộ đệm tính toán và activation của runtime, nên chỗ trống thực tế sẽ ít hơn một chút. "Sát" nghĩa là dung lượng nằm trong khoảng sai số của ước lượng: có thể vừa, có thể không.`,
-    unverified: (parts: string[]) => ` Lưu ý: ${parts.join(" và ")} ${UNVERIFIED}.`, modelPart: "hồ sơ model", hwPart: (h: string) => `thông số ${h}`,
+    unverified: (parts: string[]) => ` Lưu ý: ${parts.join(" và ")} chưa xác minh.`, modelPart: "hồ sơ model", hwPart: (h: string) => `thông số ${h}`,
     otherCards: (m: string) => `${m} trên card khác`, otherModels: (h: string) => `Model khác trên ${h}`, back: "← Xem cả danh mục",
     navIndex: "Danh mục VRAM", open: "Mở công cụ", home: "FitLens, về trang chủ", other: "English",
     indexTitle: "Model LLM nào chạy vừa GPU nào? Bảng tra VRAM",
@@ -53,7 +53,7 @@ export const T = {
       `${m} at ${q} with a ${c} context needs about ${gb} GB of VRAM (estimate ${lo}–${hi} GB). The ${h} has ${cap} GB, so ${v}.`,
     best: (q: string, c: string) => ` The best setting in the table below that still fits this card: ${q} with a ${c} context.`,
     none: (h: string) => ` No quantization in the table below fits a single ${h}; try splitting across GPUs or offloading layers to system RAM.`,
-    tune: "Try your own settings", split: "Split across GPUs", appNote: "The interactive tool is in Vietnamese for now; the numbers and model names read the same.",
+    tune: "Try your own settings", split: "Split across GPUs",
     tableHead: (h: string) => `Which quantization and context fit the ${h}?`, quant: "Quantization", ctx: "Context", range: "Estimate",
     note: `Numbers are the VRAM needed (weights + KV cache) for llama.cpp, one user, f16 KV cache. Runtime compute buffers and activations are not included, so real free memory is a little lower. "Tight" means the card's memory falls inside the estimate's error range: it may or may not fit.`,
     unverified: (parts: string[]) => ` Not yet verified: ${parts.join(" and ")}.`, modelPart: "the model profile", hwPart: (h: string) => `the ${h} specs`,
@@ -97,12 +97,12 @@ function head(lang: Lang, title: string, desc: string, paths: Record<Lang, strin
     alternates: [...LANGS.map((l): [string, string] => [l, `${SITE}/${paths[l]}`]), ["x-default", `${SITE}/${paths.en}`]] };
 }
 
-const appLink = (page: string, c: { model: string; hw: string; quant: string; ctx: number }) =>
-  `/${page}?${new URLSearchParams({ model: c.model, hw: c.hw, quant: c.quant, ctx: String(c.ctx) })}`;
+const appLink = (page: string, c: { model: string; hw: string; quant: string; ctx: number }, lang: Lang) =>
+  `/${prefix(lang)}${page}?${new URLSearchParams({ model: c.model, hw: c.hw, quant: c.quant, ctx: String(c.ctx) })}`;
 
 export interface Cell { cls: string; word: string; gb: string; range: string; href?: string }
 export interface PairPage {
-  path: string; head: Head; overline: string; verdict: { cls: string; word: string }; answer: string; tune: string; split: string; appNote: string;
+  path: string; head: Head; overline: string; verdict: { cls: string; word: string }; answer: string; tune: string; split: string;
   tableHead: string; columns: string[]; rows: { quant: string; bits: string; cells: Cell[] }[]; note: string;
   otherCards: string; cardLinks: [string, string][]; otherModels: string; modelLinks: [string, string][];
 }
@@ -133,7 +133,7 @@ export function pairPage(d: UiData, m: ModelRec, h: HardwareRec, models: ModelRe
   return {
     path: paths[lang], head: head(lang, title, `${answer}${advice}`.slice(0, 300), paths),
     overline: `${modelMeta(m)} · ${hn} ${hwMeta(h)}`, verdict: { cls: CLS[def.verdict], word: t.word[def.verdict] }, answer: answer + advice,
-    tune: appLink("fit.html", cfg), split: appLink("gpugrid.html", cfg), appNote: t.appNote, tableHead: t.tableHead(hn),
+    tune: appLink("fit.html", cfg, lang), split: appLink("gpugrid.html", cfg, lang), tableHead: t.tableHead(hn),
     columns: [t.quant, ...ctxs.map((c) => `${t.ctx} ${ctxLabel(c)}`)],
     rows: rows.map(({ q, cells }) => ({ quant: q.id, bits: `${q.entry.value} bit`, cells: cells.map((r) =>
       ({ cls: CLS[r.verdict], word: t.word[r.verdict], gb: fmt(r.used.typical, "GB"), range: `${t.range} ${gb(r.used.low)}–${gb(r.used.high)} GB` })) })),
@@ -161,7 +161,7 @@ export function indexPage(d: UiData, models: ModelRec[], cards: HardwareRec[], l
 
 export const sitemap = (paths: string[]) => `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-${["", "fit.html", ...paths].map((p) => `  <url><loc>${esc(`${SITE}/${p}`)}</loc></url>`).join("\n")}
+${["", "fit.html", "en/", "en/fit.html", ...paths].map((p) => `  <url><loc>${esc(`${SITE}/${p}`)}</loc></url>`).join("\n")}
 </urlset>
 `;
 export const robots = () => `User-agent: *\nAllow: /\nSitemap: ${SITE}/sitemap.xml\n`;

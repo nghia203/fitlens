@@ -10,14 +10,14 @@
   import ModelWarning from "#lib/ModelWarning.svelte";
   import StatCard from "#lib/StatCard.svelte";
   import Segmented from "#lib/Segmented.svelte";
-  import { DEFAULTS, num1, shortHw, type ModelRec } from "#lib/core.ts";
+  import { DEFAULTS, num1, shortHw, t, type ModelRec } from "#lib/core.ts";
   import { serve as S, VLLM_DEFAULT_BLOCK_SIZE } from "#lib/vm.ts";
 
   const d = app.data!;
   const int = (key: string, min: number, dflt: number) => { const v = app.get(key); return v !== null && v !== "" && Number(v) >= min ? Math.floor(Number(v)) : dflt; };
   const urlUtil = Number(app.get("util"));
   const w0 = app.get("wdtype");
-  let wdtype = $state(w0 && S.WEIGHT_DTYPES.some((w) => w.id === w0) ? w0 : S.WEIGHT_DTYPES[0].id);
+  let wdtype = $state(w0 && S.WEIGHT_DTYPES().some((w) => w.id === w0) ? w0 : S.WEIGHT_DTYPES()[0].id);
   let util = $state<number | null>(urlUtil > 0 && urlUtil <= 1 && urlUtil !== S.defaultUtil(d) ? urlUtil : null);
   let block = $state(int("block", 1, VLLM_DEFAULT_BLOCK_SIZE)), users = $state(int("users", 0, 32)), prompt = $state(int("prompt", 0, 4000)), output = $state(int("output", 0, 1000));
   let sel = $state<string | null>(app.get("sel")); // a PartKey or "u<index>"
@@ -116,14 +116,14 @@
     sel = `u${Math.min(n - 1, Math.max(0, next))}`;
   }
   const set1 = (v: string, min: number, apply: (n: number) => void) => { if (v !== "" && Number(v) >= min) apply(Math.floor(Number(v))); };
-  const SEGS: [string, string, S.PartKey, string][] = [["weights", "Trọng số", "weights", ""], ["overhead", "Null block", "null", "background:var(--data-overhead)"],
-    ["kv", "KV người dùng", "pool", ""], ["free", "Block trống", "free", "background:var(--data-free)"],
-    ["band", "Ngoài gpu_memory_utilization", "reserve", "background:repeating-linear-gradient(135deg,transparent 0 5px,var(--border-default) 5px 6px)"]];
+  const SEGS: [string, string, S.PartKey, string][] = [["weights", t("Trọng số", "Weights"), "weights", ""], ["overhead", "Null block", "null", "background:var(--data-overhead)"],
+    ["kv", t("KV người dùng", "Users' KV"), "pool", ""], ["free", t("Block trống", "Free blocks"), "free", "background:var(--data-free)"],
+    ["band", t("Ngoài gpu_memory_utilization", "Outside gpu_memory_utilization"), "reserve", "background:repeating-linear-gradient(135deg,transparent 0 5px,var(--border-default) 5px 6px)"]];
 </script>
 
 {#snippet wd()}
-  <div class="field"><div class="field-head"><span class="field-label">Trọng số</span></div>
-    <Segmented items={S.WEIGHT_DTYPES.map((w) => ({ id: w.id, label: w.id.toUpperCase(), title: w.label }))} value={wdtype} onpick={(id) => (wdtype = id)} label="Kiểu trọng số" /></div>
+  <div class="field"><div class="field-head"><span class="field-label">{t("Trọng số", "Weights")}</span></div>
+    <Segmented items={S.WEIGHT_DTYPES().map((w) => ({ id: w.id, label: w.id.toUpperCase(), title: w.label }))} value={wdtype} onpick={(id) => (wdtype = id)} label={t("Kiểu trọng số", "Weight type")} /></div>
 {/snippet}
 {#snippet num(label: string, value: string, set: (v: string) => void, step = "1", min = "0", max = "", title = "")}
   <div class="field"><div class="field-head"><span class="field-label">{label}</span></div>
@@ -133,11 +133,11 @@
   {@const u = util ?? S.defaultUtil(d)}
   <section class="card pad-m" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px">
     {@render num("gpu_memory_utilization", u == null ? "" : String(u), (v) => { const x = Number(v); util = v === "" ? null : x > 0 && x <= 1 ? x : util; },
-      "0.01", "0.05", "1", util == null ? "mặc định của vLLM (data/runtimes/vllm.json)" : "bạn nhập")}
+      "0.01", "0.05", "1", util == null ? t("mặc định của vLLM (data/runtimes/vllm.json)", "vLLM's default (data/runtimes/vllm.json)") : t("bạn nhập", "entered by you"))}
     {@render num("block_size", String(block), (v) => set1(v, 1, (n) => (block = n)))}
-    {@render num("Số người", String(users), (v) => set1(v, 0, (n) => (users = n)))}
-    {@render num("Prompt TB (token)", String(prompt), (v) => set1(v, 0, (n) => (prompt = n)))}
-    {@render num("Output TB (token)", String(output), (v) => set1(v, 0, (n) => (output = n)))}
+    {@render num(t("Số người", "Users"), String(users), (v) => set1(v, 0, (n) => (users = n)))}
+    {@render num(t("Prompt TB (token)", "Avg prompt (tokens)"), String(prompt), (v) => set1(v, 0, (n) => (prompt = n)))}
+    {@render num(t("Output TB (token)", "Avg output (tokens)"), String(output), (v) => set1(v, 0, (n) => (output = n)))}
   </section>
 {/snippet}
 
@@ -160,17 +160,17 @@
   <ModelWarning model={cfg.model} />
   {@render inputs()}
   <div class="grid-4">
-    <StatCard label="Pool KV" ic="database" value={r.kvPool.typical > 0 ? `${num1(r.kvPool.typical, u)} ${u}` : "0"} sub="{S.fmtCount(r.totalBlocks)} block × {r.blockSize} token" onclick={() => (sel = "pool")} />
-    <StatCard label="Mỗi người" ic="users" value="{r.blocksPerUser} block" sub="{r.tokensPerUser} token · {num1(r.blocksPerUser * r.bytesPerBlock.typical * 1000, u)} M{u === 'GB' ? 'B' : 'iB'}" onclick={() => (sel = "served")} />
-    <StatCard label="Tối đa đồng thời" value={String(cap)} sub="người, giá trị điển hình" dot="fits" color="fits" onclick={() => (sel = "blocks")} />
-    <StatCard label="Đang yêu cầu" value="{served} / {users}" sub={full ? `${S.fmtCount(r.usersQueued)} người phải chờ` : "không ai phải chờ"} dot={full ? "nofit" : "fits"} color={full ? "nofit" : undefined} onclick={() => (sel = full ? "queued" : "served")} />
+    <StatCard label={t("Pool KV", "KV pool")} ic="database" value={r.kvPool.typical > 0 ? `${num1(r.kvPool.typical, u)} ${u}` : "0"} sub="{S.fmtCount(r.totalBlocks)} block{t('', 's')} × {r.blockSize} {t('token', 'tokens')}" onclick={() => (sel = "pool")} />
+    <StatCard label={t("Mỗi người", "Per user")} ic="users" value="{r.blocksPerUser} block{t('', r.blocksPerUser === 1 ? '' : 's')}" sub="{r.tokensPerUser} {t('token', 'tokens')} · {num1(r.blocksPerUser * r.bytesPerBlock.typical * 1000, u)} M{u === 'GB' ? 'B' : 'iB'}" onclick={() => (sel = "served")} />
+    <StatCard label={t("Tối đa đồng thời", "Max concurrent")} value={String(cap)} sub={t("người, giá trị điển hình", "users, typical value")} dot="fits" color="fits" onclick={() => (sel = "blocks")} />
+    <StatCard label={t("Đang yêu cầu", "Requesting")} value="{served} / {users}" sub={full ? t(`${S.fmtCount(r.usersQueued)} người phải chờ`, `${S.fmtCount(r.usersQueued)} users must wait`) : t("không ai phải chờ", "nobody waits")} dot={full ? "nofit" : "fits"} color={full ? "nofit" : undefined} onclick={() => (sel = full ? "queued" : "served")} />
   </div>
   <section class="card pad" style="gap:16px">
-    <div class="row" style="gap:12px;flex-wrap:wrap"><span class="t-h3 grow">{S.summary(d, cfg, s).replace(/ — dùng dữ liệu.*/, "")}</span>
+    <div class="row" style="gap:12px;flex-wrap:wrap"><span class="t-h3 grow">{S.summary(d, cfg, s).replace(/ — (dùng dữ liệu|uses ).*/, "")}</span>
       {#if S.isUnverified(d, cfg)}<Badge v="unverified" />{/if}
-      {#if r.perUserTps && r.kvPool.typical > 0}<button type="button" class="badge" data-inspect="1" onclick={() => (sel = "tps")}><Icon name="zap" size={12} />{S.fmtTps(r.perUserTps)} mỗi người</button>{/if}
+      {#if r.perUserTps && r.kvPool.typical > 0}<button type="button" class="badge" data-inspect="1" onclick={() => (sel = "tps")}><Icon name="zap" size={12} />{S.fmtTps(r.perUserTps)} {t("mỗi người", "per user")}</button>{/if}
     </div>
-    <div style="display:flex;height:40px;border-radius:8px;overflow:hidden;background:var(--bg-hover)" role="img" aria-label="{h.fields.memory_gb.value} GB của {shortHw(h)}">
+    <div style="display:flex;height:40px;border-radius:8px;overflow:hidden;background:var(--bg-hover)" role="img" aria-label="{h.fields.memory_gb.value} GB {t('của', 'on')} {shortHw(h)}">
       {#each SEGS as [cls, label, k, st], i (k)}
         <button type="button" class="fb-seg {cls === 'overhead' || cls === 'free' || cls === 'band' ? '' : cls}" data-inspect="1" style="position:relative;width:{Math.max(0, (sizes[i] / total) * 100)}%;height:100%;{st}"
           title="{label}: {num1(sizes[i], u)} {u}" aria-label={label} onclick={() => (sel = k)}></button>
@@ -179,22 +179,22 @@
     <div class="legend">{#each SEGS as [sw, l, k] (k)}<button type="button" data-inspect="1" onclick={() => (sel = k)}><i class="sw sw-{sw}" aria-hidden="true"></i>{l}</button>{/each}</div>
   </section>
   <section class="card pad" style="gap:14px">
-    <div class="section-head"><Icon name="grid-3x3" /><h2 class="t-h3">Pool KV · {r.totalBlocks.typical} ô</h2>
-      {#if selUser != null && r.allocation[selUser]}<Badge v="accent" text="Người {selUser + 1}" />{/if}
-      <span class="end">Mỗi ô là một block · bấm để xem một người</span></div>
-    <div tabindex="0" role="slider" aria-label="Chọn người trong pool" aria-valuenow={selUser ?? undefined} style="position:relative;outline-offset:4px" onkeydown={poolKey} bind:clientWidth={W}>
+    <div class="section-head"><Icon name="grid-3x3" /><h2 class="t-h3">{t(`Pool KV · ${r.totalBlocks.typical} ô`, `KV pool · ${r.totalBlocks.typical} cells`)}</h2>
+      {#if selUser != null && r.allocation[selUser]}<Badge v="accent" text="{t('Người', 'User')} {selUser + 1}" />{/if}
+      <span class="end">{t("Mỗi ô là một block · bấm để xem một người", "Each cell is a block · click to see one user")}</span></div>
+    <div tabindex="0" role="slider" aria-label={t("Chọn người trong pool", "Pick a user in the pool")} aria-valuenow={selUser ?? undefined} style="position:relative;outline-offset:4px" onkeydown={poolKey} bind:clientWidth={W}>
       {#if layout}
         <canvas bind:this={cv} style="width:{W}px;height:{layout.h}px;display:block;cursor:pointer" onclick={(e) => { const k = hit(e); if (k) sel = k; }}
-          onmousemove={(e) => { const k = hit(e); e.currentTarget.title = !k ? "" : k.startsWith("u") ? S.userDetail(cfg, s, Number(k.slice(1))).title : k === "null" ? "Null block" : k === "free" ? "Block trống" : "Chỉ có ở cận trên dải sai số"; }}></canvas>
-        {#if layout.per > 1}<p class="t-small c-tertiary" style="margin-top:8px">Pool lớn: mỗi ô = {layout.per} block.</p>{/if}
+          onmousemove={(e) => { const k = hit(e); e.currentTarget.title = !k ? "" : k.startsWith("u") ? S.userDetail(cfg, s, Number(k.slice(1))).title : k === "null" ? "Null block" : k === "free" ? t("Block trống", "Free block") : t("Chỉ có ở cận trên dải sai số", "Only at the top of the error range"); }}></canvas>
+        {#if layout.per > 1}<p class="t-small c-tertiary" style="margin-top:8px">{t(`Pool lớn: mỗi ô = ${layout.per} block.`, `Large pool: each cell = ${layout.per} blocks.`)}</p>{/if}
       {/if}
     </div>
-    <p class="t-small c-tertiary">{r.kvPool.typical <= 0 ? "Không còn bộ nhớ cho pool KV: không ai được phục vụ."
-      : full ? `Hàng chờ: người ${served + 1}–${users} chờ tới khi có người xong và trả block.` : "Không ai phải chờ (điển hình)."}</p>
+    <p class="t-small c-tertiary">{r.kvPool.typical <= 0 ? t("Không còn bộ nhớ cho pool KV: không ai được phục vụ.", "No memory left for the KV pool: nobody is served.")
+      : full ? t(`Hàng chờ: người ${served + 1}–${users} chờ tới khi có người xong và trả block.`, `Queue: users ${served + 1}–${users} wait until someone finishes and returns blocks.`) : t("Không ai phải chờ (điển hình).", "Nobody waits (typical).")}</p>
   </section>
-  <p class="t-small c-tertiary"><Icon name="info" size={14} /> {S.WEIGHT_NOTE}</p>
+  <p class="t-small c-tertiary"><Icon name="info" size={14} /> {S.WEIGHT_NOTE()}</p>
   {#if excluded.length}
-    <details class="t-small c-tertiary"><summary>{excluded.length} model không có trong danh sách: engine chưa mô hình hoá pool KV của vLLM cho chúng</summary>
+    <details class="t-small c-tertiary"><summary>{t(`${excluded.length} model không có trong danh sách: engine chưa mô hình hoá pool KV của vLLM cho chúng`, `${excluded.length} models are not in the list: the engine does not model vLLM's KV pool for them yet`)}</summary>
       <ul>{#each excluded as x (x.id)}<li><code>{x.id}</code>: {x.error}</li>{/each}</ul></details>
   {/if}
 {/if}

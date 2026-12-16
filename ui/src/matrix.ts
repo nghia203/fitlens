@@ -1,18 +1,19 @@
 // View 3 "Nên chọn quant nào?": pure view-model. One fitMemory call per cell (run in the worker); nothing is computed here.
 import type { FitInput, FitResult, Verdict } from "../../engine/src/fit.ts";
 import { buildView, fitInput, fmt, type Config, type Detail, type UiData, type Unit } from "./fitbar.ts";
+import { t } from "./i18n.ts";
 
-export const TITLE = "Nên chọn quant nào?";
+export const TITLE = () => t("Nên chọn quant nào?", "Which quant should I pick?");
 // Grid steps (4K ... 256K), cut at the model's max_context. The limits come from the profile, not from here.
 export const CONTEXT_STEPS = [4096, 8192, 16384, 32768, 65536, 131072, 262144, 524288, 1048576];
 
 // Text symbols so the verdict never depends on colour alone; "tight" also gets a dashed border (uncertainty).
 export const SYMBOL: Record<Verdict, string> = { fits: "✓", tight: "≈", no_fit: "✗" };
-export const VERDICT_LABEL: Record<Verdict, string> = {
-  fits: "Vừa (cả cận trên vẫn dưới dung lượng)",
-  tight: "Sát ngưỡng (cận dưới vừa, cận trên không: verdict phụ thuộc sai số)",
-  no_fit: "Không vừa (cả cận dưới đã vượt dung lượng)",
-};
+export const VERDICT_LABEL = (): Record<Verdict, string> => ({
+  fits: t("Vừa (cả cận trên vẫn dưới dung lượng)", "Fits (even the upper bound is below capacity)"),
+  tight: t("Sát ngưỡng (cận dưới vừa, cận trên không: verdict phụ thuộc sai số)", "Borderline (the lower bound fits, the upper does not: the verdict depends on the error)"),
+  no_fit: t("Không vừa (cả cận dưới đã vượt dung lượng)", "Doesn't fit (even the lower bound is over capacity)"),
+});
 
 export interface Cell {
   quant: string; ctx: number; verdict: Verdict; uncertain: boolean; symbol: string;
@@ -51,5 +52,5 @@ export function buildMatrix(d: UiData, c: Config, results: FitResult[], unit: Un
       details: { ...v.details },
     };
   }));
-  return { title: TITLE, quants, contexts, cells };
+  return { title: TITLE(), quants, contexts, cells };
 }

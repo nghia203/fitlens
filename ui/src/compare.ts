@@ -4,14 +4,15 @@
 import { buildView, fmt, fmtRange, rangeText, type Config, type Detail, type UiData, type Unit, type View } from "./fitbar.ts";
 import { maxContextText, tok, type CurveResult } from "./curve.ts";
 import { caveats, fmtTpsRange, KV_DTYPE, rooflineDetails, unverified as speedUnverified, type Roofline } from "./roofline.ts";
+import { t } from "./i18n.ts";
 
-export const TITLE = "Chọn cấu hình nào?";
+export const TITLE = () => t("Chọn cấu hình nào?", "Which setup should I pick?");
 export const MAX_CONFIGS = 3;
 
 export interface CompareConfig { model: string; hw: string; quant: string; ctx: number }
 export type Key = keyof CompareConfig;
 export const KEYS: Key[] = ["model", "hw", "quant", "ctx"];
-export const KEY_LABEL: Record<Key, string> = { model: "Model", hw: "Phần cứng", quant: "Quant trọng số", ctx: "Context (token)" };
+export const KEY_LABEL = (): Record<Key, string> => ({ model: "Model", hw: t("Phần cứng", "Hardware"), quant: t("Quant trọng số", "Weight quant"), ctx: t("Context (token)", "Context (tokens)") });
 
 // Speed fits are measured at batch 1 with f16 KV (view 7), so memory is read the same way here.
 export const asConfig = (c: CompareConfig): Config => ({ ...c, kv: KV_DTYPE, seq: 1 });
@@ -75,11 +76,11 @@ export function buildColumn(d: UiData, c: CompareConfig, curve: CurveResult, roo
     details: {
       "mem.weights": v.weights, "mem.kv": v.kv, "mem.recurrent": v.recurrent, "mem.overhead": v.overhead, "mem.free": v.free,
       maxctx: {
-        title: "Context tối đa",
-        formula: "context lớn nhất trong [1, max_context] sao cho tổng dùng (trọng số + KV + trạng thái hồi quy) ≤ capacity; tìm bằng chia đôi trên engine fitMemory, mỗi cận low / typical / high một lần",
+        title: t("Context tối đa", "Max context"),
+        formula: t("context lớn nhất trong [1, max_context] sao cho tổng dùng (trọng số + KV + trạng thái hồi quy) ≤ capacity; tìm bằng chia đôi trên engine fitMemory, mỗi cận low / typical / high một lần", "the largest context in [1, max_context] such that total use (weights + KV + recurrent state) ≤ capacity; found by bisection on the engine's fitMemory, once per low / typical / high bound"),
         inputs: [...(m.fields.max_context ? [{ name: "max_context", value: String(m.fields.max_context.value), status: m.fields.max_context.status, sources: m.fields.max_context.sources }] : []),
-          ...v.free.inputs, { name: "kết quả", value: mx.low == null ? "không vừa" : `${rangeText(mx.high == null ? "—" : tok(mx.high), mx.typical == null ? "—" : tok(mx.typical), tok(mx.low))} token` }],
-        note: "Cận low của bộ nhớ (lạc quan) cho context lớn nhất; cận high (bi quan) cho context nhỏ nhất.",
+          ...v.free.inputs, { name: t("kết quả", "result"), value: mx.low == null ? t("không vừa", "does not fit") : `${rangeText(mx.high == null ? "—" : tok(mx.high), mx.typical == null ? "—" : tok(mx.typical), tok(mx.low))} token` }],
+        note: t("Cận low của bộ nhớ (lạc quan) cho context lớn nhất; cận high (bi quan) cho context nhỏ nhất.", "The low memory bound (optimistic) gives the largest context; the high bound (pessimistic) the smallest."),
       },
       "speed.upper": sp.upper, "speed.predicted": sp.predicted, "speed.weights": sp.weights, "speed.kv": sp.kv, "speed.overhead": sp.overhead,
     },
@@ -101,13 +102,13 @@ export function rows(col: Column, pinned: Column, unit: Unit, isPinned: boolean)
   const r = col.roof, p = pinned.roof;
   const free = col.view.capacity - col.view.band.typical, pFree = pinned.view.capacity - pinned.view.band.typical;
   return [
-    { key: "mem.weights", label: "Trọng số", value: col.view.segments[0].text, delta: dl(col.view.segments[0].to, pinned.view.segments[0].to, "bytes") },
-    { key: "mem.free", label: "Tổng dùng", value: fmtRange(col.view.band, unit), delta: dl(col.view.band.typical, pinned.view.band.typical, "bytes") },
-    { key: "mem.free", label: free >= 0 ? "Còn trống (điển hình)" : "Thiếu (điển hình)", value: fmt(Math.abs(free), unit), delta: dl(free, pFree, "bytes") },
-    { key: "maxctx", label: "Context tối đa", value: col.maxText.text, delta: dl(col.max.typical, pinned.max.typical, "pct") },
-    { key: "speed.predicted", label: "Tốc độ decode dự đoán",
-      value: r.predicted ? fmtTpsRange(r.predicted) : "Chưa có số đo cho phần cứng/quant này — chỉ có trần lý thuyết",
+    { key: "mem.weights", label: t("Trọng số", "Weights"), value: col.view.segments[0].text, delta: dl(col.view.segments[0].to, pinned.view.segments[0].to, "bytes") },
+    { key: "mem.free", label: t("Tổng dùng", "Total used"), value: fmtRange(col.view.band, unit), delta: dl(col.view.band.typical, pinned.view.band.typical, "bytes") },
+    { key: "mem.free", label: free >= 0 ? t("Còn trống (điển hình)", "Free (typical)") : t("Thiếu (điển hình)", "Short (typical)"), value: fmt(Math.abs(free), unit), delta: dl(free, pFree, "bytes") },
+    { key: "maxctx", label: t("Context tối đa", "Max context"), value: col.maxText.text, delta: dl(col.max.typical, pinned.max.typical, "pct") },
+    { key: "speed.predicted", label: t("Tốc độ decode dự đoán", "Predicted decode speed"),
+      value: r.predicted ? fmtTpsRange(r.predicted) : t("Chưa có số đo cho phần cứng/quant này — chỉ có trần lý thuyết", "No measurements for this hardware/quant yet — only the theoretical ceiling"),
       delta: dl(r.predicted?.typical ?? null, p.predicted?.typical ?? null, "pct") },
-    { key: "speed.upper", label: "Trần băng thông (lý thuyết)", value: fmtTpsRange(r.upper), delta: dl(r.upper.typical, p.upper.typical, "pct") },
+    { key: "speed.upper", label: t("Trần băng thông (lý thuyết)", "Bandwidth ceiling (theoretical)"), value: fmtTpsRange(r.upper), delta: dl(r.upper.typical, p.upper.typical, "pct") },
   ];
 }

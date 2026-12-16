@@ -1,5 +1,6 @@
 <!-- Combobox + listbox: search, optional tabs, a pinned group, groups, a verdict badge per option. Same classes as ui/src/kit.ts picker. -->
 <script lang="ts">
+  import { t } from "./core.ts";
   import Icon from "./Icon.svelte";
   import Badge from "./Badge.svelte";
   import Pop from "./Pop.svelte";
@@ -17,8 +18,8 @@
 
   const groups = $derived.by(() => {
     const words = query.toLowerCase().split(/\s+/).filter(Boolean);
-    const t = tabs?.find((x) => x.id === tab);
-    const shown = items.filter((it) => (!t || t.test(it as PickItem)) && words.every((w) => `${it.main} ${it.meta} ${it.group} ${it.keywords ?? ""}`.toLowerCase().includes(w)));
+    const tb = tabs?.find((x) => x.id === tab);
+    const shown = items.filter((it) => (!tb || tb.test(it as PickItem)) && words.every((w) => `${it.main} ${it.meta} ${it.group} ${it.keywords ?? ""}`.toLowerCase().includes(w)));
     const g = new Map<string, Item[]>();
     if (pinned && !words.length) {
       const p = shown.filter((it) => pinned.ids.includes(it.id)).sort((a, z) => pinned.ids.indexOf(a.id) - pinned.ids.indexOf(z.id));
@@ -57,13 +58,13 @@
     <Pop anchor={btn} onclose={close}>
       <div class="pop-head">
         <div class="sheet-title"><div><div class="t-h3">{sheetTitle ?? label}</div>{#if sheetSub}<div class="t-small c-secondary">{sheetSub}</div>{/if}</div>
-          <button type="button" class="btn icon" title="Đóng" aria-label="Đóng" onclick={() => close(true)}><Icon name="x" /></button></div>
+          <button type="button" class="btn icon" title={t("Đóng", "Close")} aria-label={t("Đóng", "Close")} onclick={() => close(true)}><Icon name="x" /></button></div>
         <div class="pop-search"><Icon name="search" />
           <input type="search" {placeholder} role="combobox" aria-controls={uid} aria-expanded="true" aria-autocomplete="list" autocomplete="off"
             aria-activedescendant={flat.length ? `${uid}-${active}` : ""} bind:this={input} bind:value={query} oninput={() => (active = 0)} onkeydown={keys} /></div>
         {#if tabs}
           <div class="pop-tabs" role="tablist">
-            {#each tabs as t (t.id)}<button type="button" role="tab" aria-selected={t.id === tab} onclick={() => { tab = t.id; active = 0; }}>{t.label} {tabCount(t)}</button>{/each}
+            {#each tabs as tb (tb.id)}<button type="button" role="tab" aria-selected={tb.id === tab} onclick={() => { tab = tb.id; active = 0; }}>{tb.label} {tabCount(tb)}</button>{/each}
           </div>
         {/if}
       </div>
@@ -80,7 +81,7 @@
             </button>
           {/each}
         {:else}
-          <div class="pop-empty">Không tìm thấy “{query}”. Thử tên ngắn hơn, ví dụ “4090” hoặc “qwen 35b”.</div>
+          <div class="pop-empty">{t(`Không tìm thấy “${query}”. Thử tên ngắn hơn, ví dụ “4090” hoặc “qwen 35b”.`, `Nothing found for “${query}”. Try a shorter name, such as “4090” or “qwen 35b”.`)}</div>
         {/each}
       </div>
     </Pop>

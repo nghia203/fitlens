@@ -1,5 +1,5 @@
 // Moves around the site the way a user does (links, sidebar, logo, Back) and checks that every page reached in the browser looks the
-// same as the same page loaded fresh: `node test/flows.mjs <base url>`. smoke.mjs mostly loads pages directly, which hides bugs that
+// same as the same page loaded fresh: `node test/flows.mjs <base url>` (…/en for the English site). smoke.mjs mostly loads pages directly, which hides bugs that
 // only show after a client-side navigation (state left over from the previous page). Exit code 1 on a failure.
 import { chromium } from "playwright-core";
 import { existsSync, mkdirSync, writeFileSync } from "node:fs";
@@ -49,13 +49,13 @@ for (const [size, width, height] of [["desktop", 1440, 900], ["phone", 390, 844]
     if (d > 0.5) { writeFileSync(`${out}/${size}-${++n}-${name}-nav.png`, a); writeFileSync(`${out}/${size}-${n}-${name}-fresh.png`, b); }
     check(`${size}: ${name} looks like a fresh load (${url.replace(base, "")})`, d <= 0.5, `${d.toFixed(2)}% differs`);
   }
-  const open = async (sel) => { if (size === "phone" && sel.startsWith(".sidebar")) { await page.click(".tabbar button:has-text('Thêm')"); await page.waitForTimeout(300); } await page.click(sel); };
+  const open = async (sel) => { if (size === "phone" && sel.startsWith(".sidebar")) { await page.click(".tabbar button"); await page.waitForTimeout(300); } await page.click(sel); };
 
   await page.goto(`${base}/?model=Qwen%2FQwen3.5-27B&hw=nvidia-rtx-4090&quant=Q4_K_M&ctx=32768`); await settle();
   await same("home → tool (header button)", () => page.click("header.lp-nav a.btn.primary"));
   await same("tool → home (logo)", () => page.click(".topbar a.logo"));
   await same("home → tool (bento card)", () => page.click(".lp-bento a >> nth=1"));
-  for (const v of ["fit", "layers", "gpugrid", "matrix", "compare", "serve", "roofline", "curve"]) await same(`sidebar → ${v}`, () => open(`.sidebar a[href^="/${v}.html"]`));
+  for (const v of ["fit", "layers", "gpugrid", "matrix", "compare", "serve", "roofline", "curve"]) await same(`sidebar → ${v}`, () => open(`.sidebar a[href*="/${v}.html"]`));
   await same("Back", () => page.goBack());
   await same("Back again", () => page.goBack());
   await same("Forward", () => page.goForward());

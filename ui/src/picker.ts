@@ -1,4 +1,5 @@
 // Grouping for the model and hardware pickers (kit.ts): hardware by vendor and generation, models by family.
+import { t } from "./i18n.ts";
 
 // Hardware groups, "vendor · generation", in display order. Matched on the record id.
 const GENERATIONS: [RegExp, string][] = [
@@ -14,7 +15,7 @@ const GENERATIONS: [RegExp, string][] = [
   ...["5", "4", "3", "2", "1"].map((n): [RegExp, string] => [new RegExp(`^apple-m${n}-`), `Apple · M${n}`]),
 ];
 const rank = (id: string) => { const i = GENERATIONS.findIndex(([re]) => re.test(id)); return i < 0 ? GENERATIONS.length : i; };
-export const hwGroup = (id: string) => GENERATIONS[rank(id)]?.[1] ?? "Khác";
+export const hwGroup = (id: string) => GENERATIONS[rank(id)]?.[1] ?? t("Khác", "Other");
 // Group order first, then the bigger model number first (5090 before 5080).
 export const byGeneration = (a: { id: string }, b: { id: string }) => rank(a.id) - rank(b.id) || b.id.localeCompare(a.id, "en", { numeric: true });
 
@@ -27,7 +28,7 @@ const FAMILIES: [RegExp, string][] = [
 export function familyOf(id: string): string {
   const name = id.split("/").pop() ?? id;
   for (const [re, label] of FAMILIES) { const m = name.match(re); if (m) return label.replace("$1", m[1] ?? ""); }
-  return /^qwen\//i.test(id) ? "Qwen (khác)" : name.split("-")[0];
+  return /^qwen\//i.test(id) ? t("Qwen (khác)", "Qwen (other)") : name.split("-")[0];
 }
 
 export function groupOpts<T>(items: T[], key: (t: T) => string): Map<string, T[]> {

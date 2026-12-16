@@ -35,7 +35,7 @@ const col = (c: CompareConfig) => {
   return buildColumn(data, c, curve, buildRoofline(rooflineInput(data, c)), "GB");
 };
 
-test("view 8 title is the question", () => assert.equal(TITLE, "Chọn cấu hình nào?"));
+test("view 8 title is the question", () => assert.equal(TITLE(), "Chọn cấu hình nào?"));
 
 test("view 8: add copies the pinned config, at most 3; diff marks only the changed key; URL round-trips", () => {
   let cs = addConfig([pinned], 0);

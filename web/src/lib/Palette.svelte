@@ -5,7 +5,7 @@
   import Icon from "./Icon.svelte";
   import Badge from "./Badge.svelte";
   import { app } from "./app.svelte.ts";
-  import { carry, ctxLabel, DEFAULTS, FEATURED, hwMeta, modelLogo, modelMeta, modelName, PAGES, parseAsk, quickFit, shortHw, type Verdict } from "./core.ts";
+  import { carry, ctxLabel, DEFAULTS, FEATURED, hwMeta, lang, modelLogo, modelMeta, modelName, pageOf, PAGES, parseAsk, path, quickFit, shortHw, t, type Verdict } from "./core.ts";
 
   let text = $state(""), active = $state(0), input: HTMLInputElement, list: HTMLDivElement;
   const prev = document.activeElement as HTMLElement | null;
@@ -19,8 +19,8 @@
     close();
     void goto(app.hrefFor(p, q));
   };
-  const here = $derived(page.url.pathname.replace(/^\//, ""));
-  const target = $derived(PAGES.some((p) => p[0] === here && here !== "index.html") ? here : "fit.html");
+  const here = $derived(pageOf(page.url.pathname));
+  const target = $derived(PAGES().some((p) => p[0] === here && here !== "index.html") ? here : "fit.html");
 
   const groups = $derived.by((): [string, Item[]][] => {
     const d = app.data;
@@ -41,30 +41,30 @@
       const mName = modelName(want.model).replace(/-/g, " ");
       const nG = p.gpus && p.gpus > 1 ? p.gpus : 0;
       const set = { model: want.model, hw: want.hw, quant: want.quant, ctx: String(want.ctx), gpus: nG ? Array(nG).fill(want.hw).join(",") : null };
-      out.push(["", [{ ico: "sparkles", accent: true, cls: "answer", t: `${mName} có chạy trên ${nG ? `${nG}× ` : ""}${hwName(want.hw)} với ${ctxLabel(want.ctx)} không?`,
-        m: "Hiểu thành: ", code: `${modelName(want.model)} · ${hwName(want.hw)}${nG ? ` ×${nG}` : ""} · ${want.quant} · ${ctxLabel(want.ctx)}`,
+      out.push(["", [{ ico: "sparkles", accent: true, cls: "answer", t: t(`${mName} có chạy trên ${nG ? `${nG}× ` : ""}${hwName(want.hw)} với ${ctxLabel(want.ctx)} không?`, `Does ${mName} run on ${nG ? `${nG}× ` : ""}${hwName(want.hw)} with ${ctxLabel(want.ctx)}?`),
+        m: t("Hiểu thành: ", "Read as: "), code: `${modelName(want.model)} · ${hwName(want.hw)}${nG ? ` ×${nG}` : ""} · ${want.quant} · ${ctxLabel(want.ctx)}`,
         v: nG ? null : verdictOf(want.model, want.hw), go: () => go(nG ? "gpugrid.html" : target, set) }]]);
     }
     const words = text.trim();
     const ms = (p.models.length ? p.models : words ? [] : [base.model]).slice(0, 5).map((id) => d.models.find((m) => m.id === id)!).filter(Boolean);
-    if (ms.length) out.push([`Model · verdict trên ${hwName(want.hw)} · ${ctxLabel(want.ctx)}`, ms.map((m) => ({ ico: "", logo: modelLogo(m.id), t: modelName(m.id), m: modelMeta(m),
+    if (ms.length) out.push([`Model · ${t("verdict trên", "verdict on")} ${hwName(want.hw)} · ${ctxLabel(want.ctx)}`, ms.map((m) => ({ ico: "", logo: modelLogo(m.id), t: modelName(m.id), m: modelMeta(m),
       v: verdictOf(m.id, want.hw), go: () => go(target, { model: m.id }), mono: true, fill: `${modelName(m.id)} ${hwName(want.hw)} ${ctxLabel(want.ctx).toLowerCase()}` }))]);
-    if (p.hw.length) out.push([`Phần cứng · verdict cho ${modelName(want.model)}`, p.hw.slice(0, 4).map((id) => {
+    if (p.hw.length) out.push([`${t("Phần cứng · verdict cho", "Hardware · verdict for")} ${modelName(want.model)}`, p.hw.slice(0, 4).map((id) => {
       const h = d.hardware.find((x) => x.id === id)!;
       return { ico: "microchip", t: shortHw(h), m: hwMeta(h), v: verdictOf(want.model, id), go: () => go(target, { hw: id }), fill: `${modelName(want.model)} ${shortHw(h)} ${ctxLabel(want.ctx).toLowerCase()}` };
     })]);
-    const views = PAGES.filter(([pg]) => pg !== "index.html");
-    const vw = p.rest.length ? views.filter(([, t, l]) => p.rest.every((w) => `${t} ${l}`.toLowerCase().includes(w))) : views;
+    const views = PAGES().filter(([pg]) => pg !== "index.html");
+    const vw = p.rest.length ? views.filter(([, q, l]) => p.rest.every((w) => `${q} ${l}`.toLowerCase().includes(w))) : views;
     const goto_: Item[] = p.models.length || p.hw.length
-      ? [{ ico: "trending-up", t: `Context tối đa của ${modelName(want.model)}`, m: "Đi tới view · giữ cấu hình", v: null, go: () => go("curve.html", { model: want.model, hw: want.hw, quant: want.quant }) },
-        { ico: "columns-2", t: "So sánh với cấu hình hiện tại", m: "Đi tới view · giữ cấu hình", v: null, go: () => {
+      ? [{ ico: "trending-up", t: t(`Context tối đa của ${modelName(want.model)}`, `Max context of ${modelName(want.model)}`), m: t("Đi tới view · giữ cấu hình", "Go to the view · keep the setup"), v: null, go: () => go("curve.html", { model: want.model, hw: want.hw, quant: want.quant }) },
+        { ico: "columns-2", t: t("So sánh với cấu hình hiện tại", "Compare with the current setup"), m: t("Đi tới view · giữ cấu hình", "Go to the view · keep the setup"), v: null, go: () => {
           const c = carry(new URLSearchParams(app.query), "compare.html");
           const now = c.get("c") ?? [base.model, base.hw, base.quant, base.ctx].join(",");
           close();
-          void goto(`/compare.html?${new URLSearchParams([["c", now], ["c", [want.model, want.hw, want.quant, want.ctx].join(",")], ["pin", "0"]])}`);
+          void goto(`${path("compare.html")}?${new URLSearchParams([["c", now], ["c", [want.model, want.hw, want.quant, want.ctx].join(",")], ["pin", "0"]])}`);
         } }]
-      : vw.map(([pg, t, l, ic]) => ({ ico: ic, t: l, m: t, v: null, go: () => go(pg, {}) }));
-    if (goto_.length) out.push(["Đi tới", goto_]);
+      : vw.map(([pg, q, l, ic]) => ({ ico: ic, t: l, m: q, v: null, go: () => go(pg, {}) }));
+    if (goto_.length) out.push([t("Đi tới", "Go to"), goto_]);
     return out;
   });
   const items = $derived(groups.flatMap(([, its]) => its));
@@ -82,13 +82,13 @@
 </script>
 
 <div class="palette" role="presentation" onclick={(e) => { if (e.target === e.currentTarget) close(); }}>
-  <div class="palette-box" role="dialog" aria-modal="true" aria-label="Tìm nhanh" tabindex="-1" onkeydown={keys}>
+  <div class="palette-box" role="dialog" aria-modal="true" aria-label={t("Tìm nhanh", "Quick search")} tabindex="-1" onkeydown={keys}>
     <div class="palette-in"><Icon name="search" size={20} />
-      <input type="text" bind:this={input} bind:value={text} oninput={() => (active = 0)} placeholder="Hỏi: “qwen 35b 4090 32k”, “2x3090”, “so sánh”…" aria-label="Tìm hoặc hỏi"
+      <input type="text" bind:this={input} bind:value={text} oninput={() => (active = 0)} placeholder={t("Hỏi: “qwen 35b 4090 32k”, “2x3090”, “so sánh”…", "Ask: “qwen 35b 4090 32k”, “2x3090”, “compare”…")} aria-label={t("Tìm hoặc hỏi", "Search or ask")}
         role="combobox" aria-expanded="true" aria-controls="pal-list" autocomplete="off" spellcheck="false" aria-activedescendant={items.length ? `pal-${active}` : ""} />
-      <button type="button" class="kbd" onclick={close} aria-label="Đóng">esc</button></div>
-    <div class="palette-list" id="pal-list" role="listbox" aria-label="Kết quả" bind:this={list}>
-      {#if !app.data}<div class="pop-empty">Đang tải dữ liệu…</div>
+      <button type="button" class="kbd" onclick={close} aria-label={t("Đóng", "Close")}>esc</button></div>
+    <div class="palette-list" id="pal-list" role="listbox" aria-label={t("Kết quả", "Results")} bind:this={list}>
+      {#if !app.data}<div class="pop-empty">{t("Đang tải dữ liệu…", "Loading data…")}</div>
       {:else}
         {#each groups as [g, its], gi (gi)}
           {#if g}<div class="pop-group field-label">{g}</div>{/if}
@@ -101,11 +101,11 @@
             </button>
           {/each}
         {:else}
-          <div class="pop-empty">Không tìm thấy gì. Thử: tên model (<code>qwen 35b</code>), phần cứng (<code>4090</code>, <code>m4 max</code>), context (<code>32k</code>), quant (<code>q4</code>) hoặc <code>2x3090</code>.</div>
+          <div class="pop-empty">{#if lang() === "en"}Nothing found. Try: a model name (<code>qwen 35b</code>), hardware (<code>4090</code>, <code>m4 max</code>), context (<code>32k</code>), quant (<code>q4</code>) or <code>2x3090</code>.{:else}Không tìm thấy gì. Thử: tên model (<code>qwen 35b</code>), phần cứng (<code>4090</code>, <code>m4 max</code>), context (<code>32k</code>), quant (<code>q4</code>) hoặc <code>2x3090</code>.{/if}</div>
         {/each}
       {/if}
     </div>
-    <div class="palette-foot"><span class="kbd">↑</span><span class="kbd">↓</span>chọn<span class="kbd">↵</span>áp dụng<span class="kbd">tab</span>điền nốt
-      <span class="end">Phân tích câu hỏi ngay trên máy · không gửi đi đâu</span></div>
+    <div class="palette-foot"><span class="kbd">↑</span><span class="kbd">↓</span>{t("chọn", "select")}<span class="kbd">↵</span>{t("áp dụng", "apply")}<span class="kbd">tab</span>{t("điền nốt", "complete")}
+      <span class="end">{t("Phân tích câu hỏi ngay trên máy · không gửi đi đâu", "Read on your device · nothing is sent anywhere")}</span></div>
   </div>
 </div>

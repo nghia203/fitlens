@@ -28,7 +28,7 @@ const cfg: ServeConfig = { model: model.id, hw: hw.id, wdtype: "bf16", kv: g.kv_
   users: g.users, prompt: g.prompt_tokens, output: g.output_tokens };
 const s = buildServe(serveInput(data, cfg));
 
-test("view 6 title is the question", () => assert.equal(TITLE, "Phục vụ được bao nhiêu người?"));
+test("view 6 title is the question", () => assert.equal(TITLE(), "Phục vụ được bao nhiêu người?"));
 
 test("view 6 inputs come from data: util default from vllm.json, memory and bandwidth from the hardware record", () => {
   const i = serveInput(data, cfg).main;

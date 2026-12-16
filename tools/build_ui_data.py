@@ -49,9 +49,11 @@ def rel_err() -> dict:
     gate = gates["memory_case_abs_error_pct_max"]
     value = {k: (percentile(v, p) if v else gate) / 100 for k, v in errs.items()}
     counts = ", ".join(f"{k} {len(v)}" if v else f"{k}: chưa đo, lấy cổng {gate}%" for k, v in errs.items())
+    counts_en = ", ".join(f"{k} {len(v)}" if v else f"{k}: not measured, gate {gate}% used" for k, v in errs.items())
     return {
         "value": value,
         "label": f"phân vị {p} của |sai số| các ca golden memory verified, theo từng phần ({counts})",
+        "label_en": f"percentile {p} of |error| over the verified golden memory cases, per part ({counts_en})",
         "source": "reports/accuracy-latest.json#cases; data/policy/freshness.yaml#accuracy_gates.ui_range_error_percentile",
     }
 
@@ -65,6 +67,7 @@ def speed_rel_err() -> dict | None:
         return None
     return {"value": percentile(errs, p) / 100,
             "label": f"phân vị {p} của |sai số| {len(errs)} ca golden speed verified (leave-one-out)",
+            "label_en": f"percentile {p} of |error| over {len(errs)} verified golden speed cases (leave-one-out)",
             "source": "reports/accuracy-latest.json#cases"}
 
 

@@ -9,7 +9,7 @@
   import Alert from "#lib/Alert.svelte";
   import ModelWarning from "#lib/ModelWarning.svelte";
   import StatCard from "#lib/StatCard.svelte";
-  import { ctxLabel, num1 } from "#lib/core.ts";
+  import { ctxLabel, num1, t } from "#lib/core.ts";
   import { layers as L } from "#lib/vm.ts";
 
   type Layer = L.Layer;
@@ -18,12 +18,12 @@
   app.bar = {
     fields: ["model", "hw", "quant", "ctx", "kv"], kvs: KVS, verdicts: true,
     advanced: [
-      { label: "Số sequence", min: 1, get: () => String(app.cfg.seq), set: (v) => { if (Number(v) >= 1) app.cfg.seq = Math.floor(Number(v)); } },
+      { label: t("Số sequence", "Sequences"), min: 1, get: () => String(app.cfg.seq), set: (v) => { if (Number(v) >= 1) app.cfg.seq = Math.floor(Number(v)); } },
       { label: "-ub (n_ubatch)", min: 1, get: () => String(app.cfg.ub), set: (v) => { if (Number(v) >= 1) app.cfg.ub = Math.floor(Number(v)); } },
       { label: "--swa-full", checkbox: true, get: () => (app.cfg.swa ? "1" : "0"), set: (v) => { app.cfg.swa = v === "1"; } },
       { label: "--no-kv-unified", checkbox: true, get: () => (app.cfg.nku ? "1" : "0"), set: (v) => { app.cfg.nku = v === "1"; } },
     ],
-    advancedNote: "-ub quyết định cache của layer sliding.",
+    advancedNote: t("-ub quyết định cache của layer sliding.", "-ub sets the cache of sliding layers."),
   };
 
   let result = $state.raw<L.LayersResult | null>(null), error = $state<string | null>(null);
@@ -54,10 +54,10 @@
     const r = result, u = app.unit, s = sel;
     if (s == null || !r) return;
     if (s === "experts") { if (ex) app.inspect({ title: ex.detail.title, details: [ex.detail], onClose }); return; }
-    if (typeof s !== "number") { const t = L.totalDetails(d, app.cfg, r, u)[s]; app.inspect({ title: t.title, details: [t], onClose }); return; }
+    if (typeof s !== "number") { const td = L.totalDetails(d, app.cfg, r, u)[s]; app.inspect({ title: td.title, details: [td], onClose }); return; }
     const l = r.layers[s], v = mem(l), mb = `M${u === "GB" ? "B" : "iB"}`;
     app.inspect({ title: `Layer ${s}`, details: L.layerDetails(d, app.cfg, r, s, u), onClose,
-      head: v ? { label: `${L.KIND_LABEL[l.kind]} · ${ctxLabel(l.tokens)} token`, value: Number(num1(v.typical * 1000, u)).toFixed(0), unit: mb, sub: `dải ${num1(v.low * 1000, u)} – ${num1(v.high * 1000, u)} ${mb}` } : undefined });
+      head: v ? { label: `${L.KIND_LABEL()[l.kind]} · ${ctxLabel(l.tokens)} ${t("token", "tokens")}`, value: Number(num1(v.typical * 1000, u)).toFixed(0), unit: mb, sub: `${t("dải", "range")} ${num1(v.low * 1000, u)} – ${num1(v.high * 1000, u)} ${mb}` } : undefined });
   });
 
   // Chart: one vertical bar per layer on a shared scale, lo–hi tick, kind strip below.
@@ -82,7 +82,7 @@
 </script>
 
 <ViewHead page="layers.html"><CopyLink /></ViewHead>
-{#if error}<Alert msg="Không tính được cấu hình này: {error}" />
+{#if error}<Alert msg="{t('Không tính được cấu hình này', 'Cannot compute this setup')}: {error}" />
 {:else if !result}<div class="skel" style="height:220px"></div><div class="skel" style="height:140px"></div>
 {:else}
   {@const r = result}
@@ -93,25 +93,25 @@
   <p class="t-body c-secondary">{L.summary(r, u, false) + app.ctxNote} {#if L.isUnverified(d, app.cfg)}<Badge v="unverified" />{/if}</p>
   <div class="grid-4">
     <StatCard label="Layer" ic="layers" value={String(r.layers.length)} sub={kindCount(r)} onclick={() => (sel = "kv")} />
-    <StatCard label="KV ở layer full" ic="memory-stick" value={r.kv.typical > 0 ? `${Math.round((full / r.kv.typical) * 100)}%` : "—"} sub="{num1(full, u)} / {num1(r.kv.typical, u)} {u}" onclick={() => (sel = "kv")} />
-    <StatCard label="KV mỗi layer sliding" ic="scan-search" value={sliding.length ? `${num1(sliding[0].kv.typical * 1000, u)} ${MB}` : "—"}
-      sub={sliding.length ? `cửa sổ ${ctxLabel(sliding[0].tokens)} token · không tăng theo context` : "model không có layer sliding"} onclick={() => { if (sliding.length) sel = sliding[0].index; }} />
-    <StatCard label="Trọng số" ic="box" value="{num1(r.weights.typical, u)} {u}" sub="tổng model · chưa có số theo từng layer" onclick={() => (sel = "weights")} />
+    <StatCard label={t("KV ở layer full", "KV in full layers")} ic="memory-stick" value={r.kv.typical > 0 ? `${Math.round((full / r.kv.typical) * 100)}%` : "—"} sub="{num1(full, u)} / {num1(r.kv.typical, u)} {u}" onclick={() => (sel = "kv")} />
+    <StatCard label={t("KV mỗi layer sliding", "KV per sliding layer")} ic="scan-search" value={sliding.length ? `${num1(sliding[0].kv.typical * 1000, u)} ${MB}` : "—"}
+      sub={sliding.length ? t(`cửa sổ ${ctxLabel(sliding[0].tokens)} token · không tăng theo context`, `${ctxLabel(sliding[0].tokens)}-token window · does not grow with context`) : t("model không có layer sliding", "the model has no sliding layers")} onclick={() => { if (sliding.length) sel = sliding[0].index; }} />
+    <StatCard label={t("Trọng số", "Weights")} ic="box" value="{num1(r.weights.typical, u)} {u}" sub={t("tổng model · chưa có số theo từng layer", "whole model · no per-layer numbers yet")} onclick={() => (sel = "weights")} />
   </div>
   <section class="card pad" style="gap:16px">
     <div class="chart-head">
-      <span class="legend">{#each [...new Set(r.layers.map((l) => l.kind))] as k (k)}<span class="row" style="gap:6px"><i class="sw sw-{COLOR[k]}" aria-hidden="true"></i>{L.KIND_LABEL[k]}</span>{/each}</span>
-      <span class="end"><span class="kbd">←</span> <span class="kbd">→</span> chọn layer</span>
+      <span class="legend">{#each [...new Set(r.layers.map((l) => l.kind))] as k (k)}<span class="row" style="gap:6px"><i class="sw sw-{COLOR[k]}" aria-hidden="true"></i>{L.KIND_LABEL()[k]}</span>{/each}</span>
+      <span class="end"><span class="kbd">←</span> <span class="kbd">→</span> {t("chọn layer", "pick a layer")}</span>
     </div>
-    <div class="chart" tabindex="0" role="slider" aria-label="Chọn layer" aria-valuemin={0} aria-valuemax={r.layers.length - 1}
-      aria-valuenow={typeof sel === "number" ? sel : undefined} aria-valuetext={typeof sel === "number" ? `Layer ${sel}, ${L.KIND_LABEL[r.layers[sel].kind]}` : undefined}
+    <div class="chart" tabindex="0" role="slider" aria-label={t("Chọn layer", "Pick a layer")} aria-valuemin={0} aria-valuemax={r.layers.length - 1}
+      aria-valuenow={typeof sel === "number" ? sel : undefined} aria-valuetext={typeof sel === "number" ? `Layer ${sel}, ${L.KIND_LABEL()[r.layers[sel].kind]}` : undefined}
       onkeydown={key} bind:clientWidth={W}>
       {#if chart}
         {@const k = chart}
-        <svg viewBox="0 0 {W} {H}" height={H} role="img" aria-label="{k.n} layer">
-          {#each [0, 1, 2, 3, 4] as t (t)}
-            <line x1={Lp} x2={W - R} y1={k.y((k.top * t) / 4)} y2={k.y((k.top * t) / 4)} class="grid" />
-            <text x={Lp - 6} y={k.y((k.top * t) / 4) + 4} text-anchor="end">{Number(num1(((k.top * t) / 4) * 1000, u)).toFixed(0)}</text>
+        <svg viewBox="0 0 {W} {H}" height={H} role="img" aria-label="{k.n} layer{t('', k.n === 1 ? '' : 's')}">
+          {#each [0, 1, 2, 3, 4] as tk (tk)}
+            <line x1={Lp} x2={W - R} y1={k.y((k.top * tk) / 4)} y2={k.y((k.top * tk) / 4)} class="grid" />
+            <text x={Lp - 6} y={k.y((k.top * tk) / 4) + 4} text-anchor="end">{Number(num1(((k.top * tk) / 4) * 1000, u)).toFixed(0)}</text>
           {/each}
           <text x={Lp - 6} y={T - 8} text-anchor="end">{MB}</text>
           {#each r.layers as l (l.index)}
@@ -119,7 +119,7 @@
             {@const v = mem(l)}
             <!-- the chart itself takes ←/→ -->
             <!-- svelte-ignore a11y_click_events_have_key_events, a11y_interactive_supports_focus -->
-            <g role="button" aria-label="Layer {l.index}, {L.KIND_LABEL[l.kind]}" onclick={() => (sel = l.index)}>
+            <g role="button" aria-label="Layer {l.index}, {L.KIND_LABEL()[l.kind]}" onclick={() => (sel = l.index)}>
               <rect x={Lp + l.index * k.slot} y={T} width={k.slot} height={H - T - B + strip + 6} fill="transparent" />
               {#if v && v.typical > 0}
                 <rect {x} y={k.y(v.typical)} width={k.bw} height={k.y(0) - k.y(v.typical)} rx={Math.min(2, k.bw / 3)} fill="var(--data-{COLOR[l.kind]})" />
@@ -133,7 +133,7 @@
         </svg>
       {/if}
     </div>
-    <p class="t-small c-tertiary"><Icon name="info" size={14} /> {L.NO_LAYER_WEIGHTS}</p>
+    <p class="t-small c-tertiary"><Icon name="info" size={14} /> {L.NO_LAYER_WEIGHTS()}</p>
   </section>
   {#if ex}
     <button type="button" class="card pad" style="gap:12px" data-inspect="1" onclick={() => (sel = "experts")}>

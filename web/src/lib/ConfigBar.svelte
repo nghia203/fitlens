@@ -9,7 +9,7 @@
   import Icon from "./Icon.svelte";
   import { app, type BarSpec } from "./app.svelte.ts";
   import { modelItems, hwItems } from "./items.ts";
-  import { ctxLabel, FEATURED, HW_TABS, modelName, quickFit, shortHw, type Verdict } from "./core.ts";
+  import { ctxLabel, FEATURED, HW_TABS, modelName, quickFit, shortHw, t, UNVERIFIED, type Verdict } from "./core.ts";
 
   let { s }: { s: BarSpec } = $props();
   const d = $derived(app.data!);
@@ -19,7 +19,7 @@
   const models = $derived(modelItems(s.models ?? d.models, s.verdicts ? (id) => fit({ model: id }) : undefined));
   const hws = $derived(hwItems(d, s.verdicts ? (id) => fit({ hw: id }) : undefined));
   const quants = $derived(s.quants ?? [...d.quants].sort((a, b) => (a.entry.value as number) - (b.entry.value as number))
-    .map((x) => ({ id: x.id, label: x.id, title: `${x.entry.value} bit/trọng số${x.entry.status === "provisional" ? " · chưa xác minh" : ""}` })));
+    .map((x) => ({ id: x.id, label: x.id, title: `${x.entry.value} ${t("bit/trọng số", "bits/weight")}${x.entry.status === "provisional" ? ` · ${UNVERIFIED()}` : ""}` })));
   const maxCtx = $derived((d.models.find((m) => m.id === c.model)?.fields.max_context?.value as number | undefined) ?? 262144);
   const hwName = $derived(shortHw(d.hardware.find((h) => h.id === c.hw) ?? d.hardware[0]));
   const chip = (k: string) => (k === "model" ? modelName(c.model) : k === "hw" ? hwName : k === "quant" ? c.quant : k === "ctx" ? ctxLabel(c.ctx) : `KV ${s.kvFixed ? "f16" : c.kv}`);
@@ -28,25 +28,25 @@
 </script>
 
 <div class="config-summary">
-  <div class="row"><span class="field-label">Cấu hình</span><button type="button" class="edit" onclick={() => (app.cfgSheet = true)}>Sửa</button></div>
+  <div class="row"><span class="field-label">{t("Cấu hình", "Setup")}</span><button type="button" class="edit" onclick={() => (app.cfgSheet = true)}>{t("Sửa", "Edit")}</button></div>
   <div class="chips">{#each s.fields as k (k)}<span class="chip">{chip(k)}</span>{/each}</div>
 </div>
 {#if app.cfgSheet}<div class="scrim cfg-scrim" style="z-index:49" aria-hidden="true" onclick={() => (app.cfgSheet = false)}></div>{/if}
-<div class="configbar" class:open={app.cfgSheet} id="configbar" role="group" aria-label="Cấu hình" bind:this={bar}>
-  <div class="sheet-head"><span class="grab"></span><div class="row" style="justify-content:space-between"><span class="t-h3">Cấu hình</span>
-    <button type="button" class="btn icon" title="Đóng" aria-label="Đóng" onclick={() => (app.cfgSheet = false)}><Icon name="x" /></button></div></div>
+<div class="configbar" class:open={app.cfgSheet} id="configbar" role="group" aria-label={t("Cấu hình", "Setup")} bind:this={bar}>
+  <div class="sheet-head"><span class="grab"></span><div class="row" style="justify-content:space-between"><span class="t-h3">{t("Cấu hình", "Setup")}</span>
+    <button type="button" class="btn icon" title={t("Đóng", "Close")} aria-label={t("Đóng", "Close")} onclick={() => (app.cfgSheet = false)}><Icon name="x" /></button></div></div>
   {#each s.fields as k (k)}
     {#if k === "model"}
-      <Picker f="model" label="Model" cls="f-model" mono items={models} value={c.model} placeholder="Tìm model…" sheetTitle="Chọn model"
-        sheetSub="Kết luận trên {hwName} · {c.quant} · {ctxLabel(c.ctx)}" onpick={(id) => (c.model = id)} />
+      <Picker f="model" label="Model" cls="f-model" mono items={models} value={c.model} placeholder={t("Tìm model…", "Search models…")} sheetTitle={t("Chọn model", "Pick a model")}
+        sheetSub="{t("Kết luận trên", "Verdict on")} {hwName} · {c.quant} · {ctxLabel(c.ctx)}" onpick={(id) => (c.model = id)} />
     {:else if k === "hw"}
-      <Picker f="hw" label="Phần cứng" cls="f-hw" items={hws} value={c.hw} placeholder="Tìm GPU, chip…" tabs={HW_TABS} pinned={{ label: "Phổ biến", ids: FEATURED }}
-        sheetTitle="Chọn phần cứng" sheetSub="Kết luận cho {modelName(c.model)} · {c.quant} · {ctxLabel(c.ctx)}" onpick={(id) => (c.hw = id)} />
+      <Picker f="hw" label={t("Phần cứng", "Hardware")} cls="f-hw" items={hws} value={c.hw} placeholder={t("Tìm GPU, chip…", "Search GPUs, chips…")} tabs={HW_TABS()} pinned={{ label: t("Phổ biến", "Popular"), ids: FEATURED }}
+        sheetTitle={t("Chọn phần cứng", "Pick hardware")} sheetSub="{t("Kết luận cho", "Verdict for")} {modelName(c.model)} · {c.quant} · {ctxLabel(c.ctx)}" onpick={(id) => (c.hw = id)} />
     {:else if k === "quant"}
-      <div class="field" data-f="quant"><div class="field-head"><span class="field-label">Quant trọng số</span></div>
-        <Segmented items={quants} value={c.quant} label="Quant trọng số" onpick={(id) => (c.quant = id)} /></div>
+      <div class="field" data-f="quant"><div class="field-head"><span class="field-label">{t("Quant trọng số", "Weight quant")}</span></div>
+        <Segmented items={quants} value={c.quant} label={t("Quant trọng số", "Weight quant")} onpick={(id) => (c.quant = id)} /></div>
     {:else if k === "ctx"}
-      <div class="field" data-f="ctx"><div class="field-head"><span class="field-label">Context</span><span class="ctx-val">{ctxLabel(c.ctx)} token</span></div>
+      <div class="field" data-f="ctx"><div class="field-head"><span class="field-label">Context</span><span class="ctx-val">{ctxLabel(c.ctx)} {t("token", "tokens")}</span></div>
         <CtxSlider value={c.ctx} max={maxCtx} onpick={(n) => (c.ctx = n)} /></div>
     {:else}
       <div class="field" data-f="kv"><div class="field-head"><span class="field-label">KV</span></div>
