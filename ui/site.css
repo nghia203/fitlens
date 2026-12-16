@@ -534,6 +534,16 @@ body.lp { display: block; }
   .lp-head-row { flex-direction: column; align-items: flex-start; }
   .lp-closer { padding: 28px; }
 }
+/* View switch (router.ts show): only the view and the config bar cross-fade; the top bar and sidebar stay put. */
+.view { view-transition-name: view; }
+#configbar { view-transition-name: cfgbar; }
+::view-transition-old(root) { display: none; }
+::view-transition-new(root) { animation: none; }
+::view-transition-old(view) { animation: vt-out 120ms ease-in both; }
+::view-transition-new(view) { animation: vt-in 220ms cubic-bezier(.2, .7, .2, 1) both; }
+::view-transition-group(cfgbar) { animation-duration: 160ms; }
+@keyframes vt-out { to { opacity: 0; } }
+@keyframes vt-in { from { opacity: 0; transform: translateY(8px); } }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition: none !important; animation: none !important; }
 }
