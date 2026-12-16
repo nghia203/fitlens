@@ -57,3 +57,9 @@ test("seoModels: trending first, at most n; seoHardware keeps only cards present
   assert.equal(seoModels(data, 5).length, 2);
   assert.deepEqual(seoHardware(data).map((x) => x.id), ["nvidia-rtx-5090", "nvidia-rtx-4090"]);
 });
+
+test("pages carry the share image and og.png ships in the workflow", () => {
+  assert.ok(pairPage(data, m, h, data.models, data.hardware).html.includes(`<meta property="og:image" content="${SITE}/og.png">`));
+  assert.ok(readFileSync(join(root, ".github/workflows/pages.yml"), "utf8").includes("ui/og.png"));
+  assert.ok(readFileSync(join(root, "ui/index.html"), "utf8").includes('property="og:image"'));
+});
