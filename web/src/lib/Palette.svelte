@@ -1,0 +1,111 @@
+<!-- ⌘K: free text ("qwen 35b 4090 32k", "2x3090") parsed on the device (ask.ts) into an answer, models, hardware and views to go to. -->
+<script lang="ts">
+  import { goto } from "$app/navigation";
+  import { page } from "$app/state";
+  import Icon from "./Icon.svelte";
+  import Badge from "./Badge.svelte";
+  import { app } from "./app.svelte.ts";
+  import { carry, ctxLabel, DEFAULTS, FEATURED, hwMeta, modelLogo, modelMeta, modelName, PAGES, parseAsk, quickFit, shortHw, type Verdict } from "./core.ts";
+
+  let text = $state(""), active = $state(0), input: HTMLInputElement, list: HTMLDivElement;
+  const prev = document.activeElement as HTMLElement | null;
+  $effect(() => { input.focus(); });
+  const close = () => { app.palette = false; prev?.focus?.(); };
+
+  type Item = { ico: string; logo?: string; accent?: boolean; t: string; m: string; code?: string; v: Verdict | null; go: () => void; mono?: boolean; cls?: string; fill?: string };
+  const go = (p: string, set: Record<string, string | null>) => {
+    const q = new URLSearchParams(app.query);
+    for (const [k, v] of Object.entries(set)) if (v != null) q.set(k, v);
+    close();
+    void goto(app.hrefFor(p, q));
+  };
+  const here = $derived(page.url.pathname.replace(/^\//, ""));
+  const target = $derived(PAGES.some((p) => p[0] === here && here !== "index.html") ? here : "fit.html");
+
+  const groups = $derived.by((): [string, Item[]][] => {
+    const d = app.data;
+    if (!d) return [];
+    const out: [string, Item[]][] = [];
+    const cur = app.cfg;
+    const p = parseAsk(text, d.models, d.hardware, d.quants.map((x) => x.id), FEATURED);
+    const base = { model: cur.model ?? DEFAULTS.model, hw: cur.hw ?? DEFAULTS.hw, quant: cur.quant ?? DEFAULTS.quant, ctx: cur.ctx || DEFAULTS.ctx };
+    const has = <T extends { id: string }>(xs: T[], id: string, f: string) => (xs.some((x) => x.id === id) ? id : f);
+    const want = { model: p.models[0] ?? has(d.models, base.model, d.models[0].id), hw: p.hw[0] ?? has(d.hardware, base.hw, d.hardware[0].id),
+      quant: p.quant ?? has(d.quants, base.quant, d.quants[0].id), ctx: p.ctx ?? base.ctx };
+    const verdictOf = (m: string, h: string) => {
+      const max = d.models.find((x) => x.id === m)?.fields.max_context?.value as number | undefined;
+      return quickFit(d, { model: m, hw: h, quant: want.quant, kv: "f16", ctx: max ? Math.min(max, want.ctx) : want.ctx, seq: 1 })?.verdict ?? null;
+    };
+    const hwName = (id: string) => shortHw(d.hardware.find((h) => h.id === id)!);
+    if (p.models.length || p.hw.length || p.ctx || p.quant) {
+      const mName = modelName(want.model).replace(/-/g, " ");
+      const nG = p.gpus && p.gpus > 1 ? p.gpus : 0;
+      const set = { model: want.model, hw: want.hw, quant: want.quant, ctx: String(want.ctx), gpus: nG ? Array(nG).fill(want.hw).join(",") : null };
+      out.push(["", [{ ico: "sparkles", accent: true, cls: "answer", t: `${mName} có chạy trên ${nG ? `${nG}× ` : ""}${hwName(want.hw)} với ${ctxLabel(want.ctx)} không?`,
+        m: "Hiểu thành: ", code: `${modelName(want.model)} · ${hwName(want.hw)}${nG ? ` ×${nG}` : ""} · ${want.quant} · ${ctxLabel(want.ctx)}`,
+        v: nG ? null : verdictOf(want.model, want.hw), go: () => go(nG ? "gpugrid.html" : target, set) }]]);
+    }
+    const words = text.trim();
+    const ms = (p.models.length ? p.models : words ? [] : [base.model]).slice(0, 5).map((id) => d.models.find((m) => m.id === id)!).filter(Boolean);
+    if (ms.length) out.push([`Model · verdict trên ${hwName(want.hw)} · ${ctxLabel(want.ctx)}`, ms.map((m) => ({ ico: "", logo: modelLogo(m.id), t: modelName(m.id), m: modelMeta(m),
+      v: verdictOf(m.id, want.hw), go: () => go(target, { model: m.id }), mono: true, fill: `${modelName(m.id)} ${hwName(want.hw)} ${ctxLabel(want.ctx).toLowerCase()}` }))]);
+    if (p.hw.length) out.push([`Phần cứng · verdict cho ${modelName(want.model)}`, p.hw.slice(0, 4).map((id) => {
+      const h = d.hardware.find((x) => x.id === id)!;
+      return { ico: "microchip", t: shortHw(h), m: hwMeta(h), v: verdictOf(want.model, id), go: () => go(target, { hw: id }), fill: `${modelName(want.model)} ${shortHw(h)} ${ctxLabel(want.ctx).toLowerCase()}` };
+    })]);
+    const views = PAGES.filter(([pg]) => pg !== "index.html");
+    const vw = p.rest.length ? views.filter(([, t, l]) => p.rest.every((w) => `${t} ${l}`.toLowerCase().includes(w))) : views;
+    const goto_: Item[] = p.models.length || p.hw.length
+      ? [{ ico: "trending-up", t: `Context tối đa của ${modelName(want.model)}`, m: "Đi tới view · giữ cấu hình", v: null, go: () => go("curve.html", { model: want.model, hw: want.hw, quant: want.quant }) },
+        { ico: "columns-2", t: "So sánh với cấu hình hiện tại", m: "Đi tới view · giữ cấu hình", v: null, go: () => {
+          const c = carry(new URLSearchParams(app.query), "compare.html");
+          const now = c.get("c") ?? [base.model, base.hw, base.quant, base.ctx].join(",");
+          close();
+          void goto(`/compare.html?${new URLSearchParams([["c", now], ["c", [want.model, want.hw, want.quant, want.ctx].join(",")], ["pin", "0"]])}`);
+        } }]
+      : vw.map(([pg, t, l, ic]) => ({ ico: ic, t: l, m: t, v: null, go: () => go(pg, {}) }));
+    if (goto_.length) out.push(["Đi tới", goto_]);
+    return out;
+  });
+  const items = $derived(groups.flatMap(([, its]) => its));
+  $effect.pre(() => { active = Math.min(active, Math.max(0, items.length - 1)); });
+
+  function keys(e: KeyboardEvent) {
+    if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); close(); }
+    else if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+      e.preventDefault();
+      active = (active + (e.key === "ArrowDown" ? 1 : -1) + items.length) % Math.max(1, items.length);
+      queueMicrotask(() => list.querySelector(`#pal-${active}`)?.scrollIntoView({ block: "nearest" }));
+    } else if (e.key === "Enter" && items[active]) { e.preventDefault(); items[active].go(); }
+    else if (e.key === "Tab") { e.preventDefault(); const f = items[active]?.fill; if (f) { text = f; active = 0; } input.focus(); }
+  }
+</script>
+
+<div class="palette" role="presentation" onclick={(e) => { if (e.target === e.currentTarget) close(); }}>
+  <div class="palette-box" role="dialog" aria-modal="true" aria-label="Tìm nhanh" tabindex="-1" onkeydown={keys}>
+    <div class="palette-in"><Icon name="search" size={20} />
+      <input type="text" bind:this={input} bind:value={text} oninput={() => (active = 0)} placeholder="Hỏi: “qwen 35b 4090 32k”, “2x3090”, “so sánh”…" aria-label="Tìm hoặc hỏi"
+        role="combobox" aria-expanded="true" aria-controls="pal-list" autocomplete="off" spellcheck="false" aria-activedescendant={items.length ? `pal-${active}` : ""} />
+      <button type="button" class="kbd" onclick={close} aria-label="Đóng">esc</button></div>
+    <div class="palette-list" id="pal-list" role="listbox" aria-label="Kết quả" bind:this={list}>
+      {#if !app.data}<div class="pop-empty">Đang tải dữ liệu…</div>
+      {:else}
+        {#each groups as [g, its], gi (gi)}
+          {#if g}<div class="pop-group field-label">{g}</div>{/if}
+          {#each its as it (it)}
+            {@const k = items.indexOf(it)}
+            <button type="button" role="option" id="pal-{k}" class="p-item {it.cls ?? ''}" class:active={k === active} aria-selected={k === active} tabindex="-1" onclick={it.go}>
+              <span class="p-ico" class:accent={it.accent}>{#if it.logo}{it.logo}{:else}<Icon name={it.ico} />{/if}</span>
+              <span class="grow"><div class="t" class:mono={it.mono}>{it.t}</div><div class="m">{#if it.code}<span>{it.m}<code>{it.code}</code></span>{:else}{it.m}{/if}</div></span>
+              {#if it.v}<Badge v={it.v} />{/if}
+            </button>
+          {/each}
+        {:else}
+          <div class="pop-empty">Không tìm thấy gì. Thử: tên model (<code>qwen 35b</code>), phần cứng (<code>4090</code>, <code>m4 max</code>), context (<code>32k</code>), quant (<code>q4</code>) hoặc <code>2x3090</code>.</div>
+        {/each}
+      {/if}
+    </div>
+    <div class="palette-foot"><span class="kbd">↑</span><span class="kbd">↓</span>chọn<span class="kbd">↵</span>áp dụng<span class="kbd">tab</span>điền nốt
+      <span class="end">Phân tích câu hỏi ngay trên máy · không gửi đi đâu</span></div>
+  </div>
+</div>

@@ -17,7 +17,7 @@ Repo này là bộ khung để Claude Code phát triển FitLens (website trực
 | Chính sách dữ liệu | `data/policy/freshness.yaml`, `docs/data-policy.md` | Nhịp cập nhật, SLO, điều kiện auto-merge, ngưỡng cổng |
 | Công cụ | `tools/` | `validate_data`, `accuracy`, `freshness_report`, `diff_guard`, `hf_fetch`, `verify_hf`, `promote`, `refmodel`, `build_ui_data`, `import_llama_bench` |
 | Engine | `engine/` | Công thức TypeScript + test; Python `tools/refmodel.py` là bản đối chiếu |
-| Giao diện | `ui/` | 8 trang view dùng chung thanh nav `ui/src/site.ts`; build bằng `npm run ui:build`, deploy GitHub Pages khi merge vào `main` |
+| Giao diện | `web/` (SvelteKit), view-model thuần ở `ui/src/` | Trang chủ, 8 view, trang tìm kiếm; build bằng `npm run build`, deploy GitHub Pages khi merge vào `main` |
 | Workflow | `.github/workflows/` | CI + cập nhật theo lịch bằng `anthropics/claude-code-action@v1` |
 
 ## Luồng cập nhật dữ liệu

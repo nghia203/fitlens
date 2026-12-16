@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build ui/dist/data.json: the only data the UI sees. Drops candidate records and candidate fields.
+"""Build web/static/data.json: the only data the app sees. Drops candidate records and candidate fields.
 
 decodeFits: seconds/token = a * roofline seconds + b_s per (runtime build, hardware vendor and kind, quant), fitted on all
 non-candidate benchmarks by tools/accuracy.py; speedRelErr: the policy percentile of |error| over verified speed cases.
@@ -17,7 +17,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from common import ROOT, iter_data_files, load_json, load_policy  # noqa: E402
 
 SHOWN = {"provisional", "verified"}
-OUT = ROOT / "ui" / "dist" / "data.json"
+OUT = ROOT / "web" / "static" / "data.json"
 
 
 def visible_fields(fields: dict) -> dict:

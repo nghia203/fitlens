@@ -29,19 +29,17 @@ jobs:
         with:
           node-version: "24"
       - run: uv sync --locked
-      - run: npm ci
+      - run: npm ci && npm ci --prefix web
       # build_ui_data.py reads the measured error ranges from this report (gitignored); without it every range falls back to the 25% gate.
       - run: python3 tools/accuracy.py -q
-      - run: npm run ui:build
+      # data.json, then SvelteKit prerenders every page into web/build: home, the eight views, and the search-engine pages
+      # (one per model × card in both languages, the catalogue, sitemap.xml, robots.txt). static/ is copied as is (og.png, site.css…).
+      - run: npm run build
         env:
           FITLENS_TRENDING: "1"
-      # One static page per (model, card) pair for search engines, a catalogue page, sitemap.xml and robots.txt (reads ui/dist/data.json).
-      - run: npm run ui:seo
-      - name: Collect the site (pages + bundles + data, no sources)
-        run: mkdir _site && cp ui/*.html ui/site.css ui/favicon.svg ui/og.png _site/ && cp -r ui/dist _site/dist && cp -r ui/seo/. _site/
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: _site
+          path: web/build
 
   # A separate job: deploy-pages looks the artifact up right after the upload, and in one job that lookup sometimes found nothing
   # ("No artifacts named github-pages"), which then broke every re-run too.

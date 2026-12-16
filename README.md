@@ -69,7 +69,8 @@ Yêu cầu: Node ≥ 22.18 và [uv](https://docs.astral.sh/uv/).
 
 ```bash
 uv sync
-npm run ui:dev      # build dữ liệu + giao diện, mở server phát triển
+npm ci && npm ci --prefix web
+npm run dev         # build dữ liệu + giao diện, mở server phát triển
 npm test            # test engine và giao diện
 uv run python3 tools/accuracy.py   # golden test, so TypeScript với Python
 ```

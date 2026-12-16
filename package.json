@@ -7,16 +7,14 @@
   },
   "scripts": {
     "test": "node --test engine/test/*.test.ts ui/test/*.test.ts",
-    "ui:data": "uv run python3 tools/build_ui_data.py",
-    "ui:build": "npm run ui:data && esbuild ui/src/app.ts ui/src/home-main.ts  ui/src/worker.ts ui/src/matrix-worker.ts --bundle --splitting --format=esm --outdir=ui/dist",
-    "ui:dev": "npm run ui:build && esbuild ui/src/app.ts ui/src/home-main.ts  ui/src/worker.ts ui/src/matrix-worker.ts --bundle --splitting --format=esm --outdir=ui/dist --servedir=ui --watch",
-    "ui:seo": "node ui/src/seo-build.ts",
-    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "data": "uv run python3 tools/build_ui_data.py",
+    "dev": "npm run data && npm --prefix web run dev",
+    "build": "npm run data && npm --prefix web run build",
+    "typecheck": "tsc --noEmit -p tsconfig.json && npm --prefix web run check",
     "engine": "node engine/src/cli.ts"
   },
   "devDependencies": {
     "@types/node": "^26.6.11",
-    "esbuild": "^0.28.2",
     "typescript": "^7.0.2"
   }
 }

@@ -1,4 +1,5 @@
 node_modules/
 build/
 .svelte-kit/
-static/
+# written by tools/build_ui_data.py (npm run data at the repo root)
+static/data.json

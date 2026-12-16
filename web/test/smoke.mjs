@@ -1,0 +1,107 @@
+// Clicks through the app like a user and checks what the old site did: `node test/smoke.mjs <base url>`. Exit code 1 on a failure.
+// Same checks pass on the old site (ui/) and the new one (web/build), so they pin the behaviour across the migration.
+import { chromium } from "playwright-core";
+import { existsSync } from "node:fs";
+import { homedir } from "node:os";
+
+const base = process.argv[2];
+const exe = `${homedir()}/.cache/ms-playwright/chromium-1243/chrome-linux64/chrome`;
+const browser = await chromium.launch({ executablePath: existsSync(exe) ? exe : undefined });
+const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, reducedMotion: "reduce" });
+const page = await ctx.newPage();
+const errors = [];
+page.on("pageerror", (e) => errors.push(e.message));
+page.on("console", (m) => { if (m.type() === "error") errors.push(m.text()); });
+let fails = 0;
+const check = (name, ok, got = "") => { console.log(`${ok ? "ok  " : "FAIL"} ${name}${ok ? "" : `  (got: ${got})`}`); if (!ok) fails++; };
+const settle = () => page.waitForTimeout(700);
+const chips = () => page.$$eval(".config-summary .chip", (c) => c.map((x) => x.textContent).join(" | "));
+const saved = () => page.evaluate(() => sessionStorage.getItem("fitlens:q") ?? "");
+
+await page.goto(`${base}/fit.html?model=Qwen%2FQwen3.5-27B&hw=nvidia-rtx-4090&quant=Q4_K_M&ctx=32768`);
+await page.waitForSelector(".part-card"); await settle();
+check("address bar has no query after load", !(new URL(page.url())).search, page.url());
+check("config read from the link", (await chips()) === "Qwen3.5-27B | RTX 4090 | Q4_K_M | 32K | KV f16", await chips());
+
+// Inspector: a part card opens it, Escape closes it.
+await page.click(".part-card >> nth=1"); await settle();
+check("inspector opens on a part", await page.isVisible(".inspector #insp-title"), "");
+check("inspector title", (await page.textContent("#insp-title"))?.includes("KV"), await page.textContent("#insp-title"));
+await page.keyboard.press("Escape"); await settle();
+check("Escape closes the inspector", !(await page.isVisible(".inspector #insp-title")), "");
+
+// Quant segmented and the unit switch.
+await page.click('[data-f=quant] [role=radio]:has-text("Q8_0")'); await settle();
+check("quant click changes the numbers", (await page.textContent(".part-card .num"))?.startsWith("27.2"), await page.textContent(".part-card .num"));
+await page.click('.topbar [role=radio]:has-text("GiB")'); await settle();
+check("GiB switch", (await page.textContent(".part-card .num"))?.includes("GiB"), await page.textContent(".part-card .num"));
+await page.click('.topbar [role=radio]:has-text("GB")'); await settle();
+
+// Advanced options: sequences = 2.
+await page.click("[data-f=adv] button"); await settle();
+const seq = page.locator('.pop-form label:has-text("Số sequence") input');
+await seq.fill("2"); await seq.press("Tab"); await settle();
+await page.keyboard.press("Escape"); await settle();
+check("advanced option saved", (await saved()).includes("seq=2"), await saved());
+
+// Model picker: search and Enter.
+await page.click("[data-f=model] .picker"); await settle();
+await page.fill(".pop input", "gemma 4 31b"); await page.keyboard.press("Enter"); await settle();
+check("model picker picks by search", (await chips()).startsWith("gemma-4-31B"), await chips());
+
+// Every view through the sidebar keeps the config and shows no error.
+for (const v of ["curve", "layers", "gpugrid", "matrix", "roofline", "compare", "fit"]) {
+  await page.click(`.sidebar a[href*="${v}.html"]`); await page.waitForTimeout(1200);
+  const s = await saved();
+  check(`${v}: opens, keeps the model`, page.url().includes(`${v}.html`) && s.includes("gemma-4-31B") && !(await page.isVisible(".alert.error")), `${page.url()} ${s.slice(0, 80)}`);
+}
+check("seq kept across views", (await saved()).includes("seq=2"), await saved());
+// vLLM's view lists only the models its pool model covers: with one it does not cover, it opens on another (as the old site did).
+await page.click('.sidebar a[href*="serve.html"]'); await page.waitForTimeout(1500);
+check("serve: opens with a vLLM model", page.url().includes("serve.html") && (await page.isVisible(".stat-value")) && !(await page.isVisible(".alert.error")), page.url());
+await page.click('.sidebar a[href*="fit.html"]'); await page.waitForTimeout(1200);
+
+// ⌘K: a question goes to the view with that config.
+await page.keyboard.press("Control+k"); await settle();
+await page.keyboard.type("qwen3.5 27b 5090 64k"); await settle();
+await page.keyboard.press("Enter"); await page.waitForTimeout(1200);
+check("palette answer applies", (await chips()) .startsWith("Qwen3.5-27B | RTX 5090") && (await chips()).includes("64K"), await chips());
+
+// Reload keeps the config (sessionStorage).
+await page.reload(); await page.waitForSelector(".part-card"); await settle();
+check("reload keeps the config", (await chips()).startsWith("Qwen3.5-27B | RTX 5090"), await chips());
+
+// Phone: the "Thêm" tab opens the views sheet; the config chips open the sheet.
+await page.setViewportSize({ width: 390, height: 844 }); await settle();
+await page.click(".tabbar button"); await settle();
+check("phone: views sheet", await page.evaluate(() => document.body.classList.contains("nav-sheet")), "");
+await page.keyboard.press("Escape"); await settle();
+await page.click(".config-summary .edit"); await settle();
+check("phone: config sheet", await page.evaluate(() => document.querySelector(".configbar")?.classList.contains("open")), "");
+
+// Each view: its first clickable number opens the Inspector.
+await page.keyboard.press("Escape"); await settle();
+await page.setViewportSize({ width: 1440, height: 900 });
+const FIRST = { fit: ".part-card", curve: "button.card.stat", layers: "button.card.stat", gpugrid: "[data-inspect]", matrix: "[role=gridcell]",
+  serve: "button.card.stat", roofline: "button.card.stat", compare: ".kv-row" };
+for (const [v, sel] of Object.entries(FIRST)) {
+  await page.click(`.sidebar a[href*="${v}.html"]`); await page.waitForTimeout(1500);
+  await page.click(`${sel} >> nth=0`); await page.waitForTimeout(500);
+  check(`${v}: inspector`, await page.isVisible(".inspector #insp-title"), v);
+  await page.keyboard.press("Escape"); await page.waitForTimeout(200);
+}
+// Home: the ask bar opens the tool on the parsed config; the window changes model without leaving.
+await page.goto(`${base}/`); await page.waitForSelector(".lp-tile"); await settle();
+await page.fill("#ask-in", "gemma 4 31b 3090 8k"); await page.keyboard.press("Enter"); await page.waitForTimeout(1500);
+check("home: ask opens the tool", page.url().includes("fit.html") && /^gemma-4-31B\S* \| RTX 3090 .*8K/.test(await chips()), `${page.url()} ${await chips()}`);
+// Search-engine pages: prerendered, no script, canonical and both languages linked.
+await page.goto(`${base}/vram/qwen-qwen3.5-27b/nvidia-rtx-4090.html`);
+const seo = await page.evaluate(() => ({ scripts: document.scripts.length, canon: document.querySelector("link[rel=canonical]")?.getAttribute("href"),
+  alt: [...document.querySelectorAll("link[rel=alternate]")].map((l) => l.getAttribute("hreflang")).join(","), rows: document.querySelectorAll("tr").length, lang: document.documentElement.lang }));
+check("seo page: static, canonical, hreflang", seo.scripts === 0 && seo.canon?.endsWith("/vram/qwen-qwen3.5-27b/nvidia-rtx-4090.html") && seo.alt === "vi,en,x-default" && seo.rows > 5 && seo.lang === "vi", JSON.stringify(seo));
+await page.goto(`${base}/en/vram/`);
+check("seo index (en): lang and cells", (await page.evaluate(() => document.documentElement.lang)) === "en" && (await page.locator("td.v a").count()) > 100);
+check("no console errors", errors.length === 0, errors.join(" | ").slice(0, 300));
+await browser.close();
+console.log(fails ? `${fails} failed` : "all passed");
+process.exit(fails ? 1 : 0);
