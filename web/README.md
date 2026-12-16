@@ -21,4 +21,6 @@ SvelteKit 3: không có `$lib` và `svelte.config.js`; dùng `#lib/…` (`import
 ## Kiểm tra (Chromium của Playwright, chạy trên một bản build đang được phục vụ, ví dụ `python3 -m http.server 8771` trong `build/`)
 
 - `node test/smoke.mjs <url>` — đi qua các thao tác chính: Inspector ở cả 8 view, ⌘K, đổi quant/GiB, tuỳ chọn nâng cao, sheet điện thoại, ô hỏi ở trang chủ, trang tìm kiếm không có script; không lỗi console.
+- `node test/flows.mjs <url> [thư mục] [no-preference]` — đi lại giữa trang chủ và app bằng link, sidebar, logo, Back/Forward (desktop và điện thoại); mỗi trang tới được phải giống hệt chính nó khi tải mới, mở ở đầu trang, không lỗi console. Bắt các lỗi chỉ xuất hiện khi chuyển trang trong trình duyệt (class của `body`, kết quả worker cũ). Thêm `no-preference` để chạy với hiệu ứng chuyển trang bật.
+- `node test/interact.mjs <url bản cũ> <url bản mới> [thư mục]` — cùng một chuỗi thao tác (dropdown, tab, ⌘K, tuỳ chọn nâng cao, ô trong bảng, sheet điện thoại…) trên hai bản build, so ảnh sau mỗi bước.
 - `node test/shots.mjs <url> <thư mục>` rồi `node test/diff.mjs <thư mục a> <thư mục b>` — chụp mọi trang ở 1440 và 390 px và so điểm ảnh giữa hai bản; `node test/crop.mjs` cắt hai ảnh cạnh nhau để xem chỗ lệch.

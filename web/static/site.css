@@ -396,7 +396,7 @@ body.lp { display: block; }
 .lp-ask-note:empty { display: none; }
 .lp-try { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 8px; max-width: 820px; margin-top: -12px; }
 .lp-window { width: min(1200px, calc(100% - 48px)); margin-top: -64px; border-radius: 20px; background: var(--bg-surface); border: 1px solid var(--border-default);
-  box-shadow: 0 40px 120px rgba(0, 0, 0, .55); overflow: hidden; scroll-margin-top: 96px; }
+  box-shadow: 0 40px 120px rgba(0, 0, 0, .55); scroll-margin-top: 96px; } /* no overflow: hidden, it would clip the pickers' dropdowns */
 .lp-window-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; height: 48px; padding: 0 12px 0 20px; border-bottom: 1px solid var(--border-subtle); }
 .lp-window-head svg.i { width: 15px; height: 15px; }
 .lp-url { min-width: 0; } .lp-url > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -404,7 +404,7 @@ body.lp { display: block; }
 .lp-controls { display: flex; flex-direction: column; gap: 20px; padding: 24px; border-right: 1px solid var(--border-subtle); }
 .lp-controls .field { width: 100%; }
 .lp-controls .chip[aria-checked=true] { background: var(--bg-inverse); border-color: var(--bg-inverse); color: var(--text-inverse); }
-.lp-result { display: flex; flex-direction: column; padding: 28px 32px; min-width: 0; }
+.lp-result { display: flex; flex-direction: column; padding: 28px 32px; min-width: 0; overflow-x: clip; } /* the fit bar's labels stay inside the window */
 .lp-result .legend a.end { color: var(--accent); text-decoration: none; display: inline-flex; align-items: center; gap: 4px; }
 .lp-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-block: 1px solid var(--border-subtle); }
 .lp-stat { display: flex; flex-direction: column; gap: 8px; padding: 28px 28px 28px 0; border-right: 1px solid var(--border-subtle); }
