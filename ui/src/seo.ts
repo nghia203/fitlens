@@ -1,7 +1,7 @@
 // Static pages for search engines: one page per (model, GPU) pair with the same engine numbers the app shows, a catalogue page that
 // links all of them, a sitemap. Each page exists in Vietnamese (vram/…) and English (en/vram/…), linked by hreflang.
-// Pure functions (strings in, strings out); ui/src/seo-build.ts writes the files.
-// Pages are plain HTML + site.css, no script: the numbers are fixed at build time (llama.cpp, one sequence, KV f16).
+// Pure functions: what each page says (text, table cells, links). web/src/lib/seo/*.svelte draws them; SvelteKit prerenders them
+// with no script: the numbers are fixed at build time (llama.cpp, one sequence, KV f16).
 import { fitMemory, type FitResult, type Verdict } from "../../engine/src/fit.ts";
 import { fitInput, fmt, UNVERIFIED, type Config, type HardwareRec, type ModelRec, type UiData } from "./fitbar.ts";
 import { ctxLabel, DEFAULTS, FEATURED, hwMeta, modelMeta, modelName, shortHw } from "./kit.ts";
@@ -13,7 +13,7 @@ const CTXS = [4096, 8192, 32768, 131072];
 export const LANGS = ["vi", "en"] as const;
 export type Lang = (typeof LANGS)[number];
 
-export const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
+export const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!); // sitemap
 export const modelSlug = (id: string) => id.toLowerCase().replace(/[^a-z0-9.]+/g, "-").replace(/^-|-$/g, "");
 const prefix = (lang: Lang) => (lang === "vi" ? "" : `${lang}/`);
 export const pairPath = (m: ModelRec, h: HardwareRec, lang: Lang = "vi") => `${prefix(lang)}vram/${modelSlug(m.id)}/${h.id}.html`;
@@ -23,8 +23,8 @@ export const indexPath = (lang: Lang = "vi") => `${prefix(lang)}vram/`;
 export const hwName = (h: HardwareRec, lang: Lang) =>
   lang === "vi" ? shortHw(h) : shortHw(h).replace(/\(GPU (\d+) nhân\)/, "($1-core GPU)").replace("(một GPU)", "(single GPU)");
 
-const CLS: Record<Verdict, string> = { fits: "fits", tight: "tight", no_fit: "nofit" };
-const T = {
+export const CLS: Record<Verdict, string> = { fits: "fits", tight: "tight", no_fit: "nofit" };
+export const T = {
   vi: {
     word: { fits: "Vừa", tight: "Sát", no_fit: "Không" } as Record<Verdict, string>,
     full: { fits: "chạy vừa", tight: "hơi sát, chưa chắc chạy vừa", no_fit: "không chạy vừa" } as Record<Verdict, string>,
@@ -42,7 +42,7 @@ const T = {
     indexTitle: "Model LLM nào chạy vừa GPU nào? Bảng tra VRAM",
     indexDesc: (n: number, k: number) => `Bảng tra nhanh ${n} model LLM trên ${k} card đồ hoạ và chip phổ biến: model nào chạy vừa VRAM, model nào không. Số liệu có nguồn và khoảng sai số.`,
     indexLead: (q: string, c: string) => `Mỗi ô là kết luận cho model ở mức nén ${q}, context ${c} (hoặc tối đa của model nếu ngắn hơn), chạy bằng llama.cpp với một người dùng. Bấm vào ô để xem bảng đầy đủ theo mức nén và context.`,
-    indexFoot: `Muốn thử cấu hình khác? <a href="/fit.html">Mở công cụ</a> — chọn model, phần cứng, context rồi xem VRAM đi đâu.`,
+    indexFoot: ["Muốn thử cấu hình khác? ", "Mở công cụ", " — chọn model, phần cứng, context rồi xem VRAM đi đâu."],
     model: "Model",
   },
   en: {
@@ -53,7 +53,7 @@ const T = {
       `${m} at ${q} with a ${c} context needs about ${gb} GB of VRAM (estimate ${lo}–${hi} GB). The ${h} has ${cap} GB, so ${v}.`,
     best: (q: string, c: string) => ` The best setting in the table below that still fits this card: ${q} with a ${c} context.`,
     none: (h: string) => ` No quantization in the table below fits a single ${h}; try splitting across GPUs or offloading layers to system RAM.`,
-    tune: "Try your own settings", split: "Split across GPUs", appNote: `<p class="t-small c-tertiary">The interactive tool is in Vietnamese for now; the numbers and model names read the same.</p>`,
+    tune: "Try your own settings", split: "Split across GPUs", appNote: "The interactive tool is in Vietnamese for now; the numbers and model names read the same.",
     tableHead: (h: string) => `Which quantization and context fit the ${h}?`, quant: "Quantization", ctx: "Context", range: "Estimate",
     note: `Numbers are the VRAM needed (weights + KV cache) for llama.cpp, one user, f16 KV cache. Runtime compute buffers and activations are not included, so real free memory is a little lower. "Tight" means the card's memory falls inside the estimate's error range: it may or may not fit.`,
     unverified: (parts: string[]) => ` Not yet verified: ${parts.join(" and ")}.`, modelPart: "the model profile", hwPart: (h: string) => `the ${h} specs`,
@@ -62,7 +62,7 @@ const T = {
     indexTitle: "Which LLM fits which GPU? VRAM lookup table",
     indexDesc: (n: number, k: number) => `Quick lookup of ${n} LLMs on ${k} popular graphics cards and chips: which ones fit in VRAM and which do not. Every number has a source and an error range.`,
     indexLead: (q: string, c: string) => `Each cell is the verdict for the model at ${q} with a ${c} context (or the model's maximum if shorter), running in llama.cpp for one user. Click a cell for the full table by quantization and context.`,
-    indexFoot: `Want other settings? <a href="/fit.html">Open the tool</a> (in Vietnamese): pick a model, hardware and context and see where the VRAM goes.`,
+    indexFoot: ["Want other settings? ", "Open the tool", " (in Vietnamese): pick a model, hardware and context and see where the VRAM goes."],
     model: "Model",
   },
 };
@@ -89,44 +89,25 @@ export function seoModels(d: UiData, n: number): ModelRec[] {
 }
 export const seoHardware = (d: UiData): HardwareRec[] => SEO_HW.map((id) => d.hardware.find((h) => h.id === id)).filter((h): h is HardwareRec => !!h);
 
-// `paths` = this page in every language (same order as LANGS).
-function shell(lang: Lang, title: string, desc: string, paths: Record<Lang, string>, body: string): string {
-  const t = T[lang], url = `${SITE}/${paths[lang]}`, other: Lang = lang === "vi" ? "en" : "vi";
-  const alt = LANGS.map((l) => `<link rel="alternate" hreflang="${l}" href="${esc(`${SITE}/${paths[l]}`)}">`).join("")
-    + `<link rel="alternate" hreflang="x-default" href="${esc(`${SITE}/${paths.en}`)}">`;
-  return `<!doctype html>
-<html lang="${lang}">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>${esc(title)}</title>
-  <meta name="description" content="${esc(desc)}">
-  <link rel="canonical" href="${esc(url)}">
-  ${alt}
-  <meta property="og:type" content="website"><meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(desc)}"><meta property="og:url" content="${esc(url)}">
-  <meta property="og:image" content="${SITE}/og.png"><meta name="twitter:card" content="summary_large_image">
-  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
-  <link rel="stylesheet" href="/site.css">
-</head>
-<body class="lp">
-  <header class="lp-nav"><div class="lp-in row">
-    <a class="logo" href="/" aria-label="${esc(t.home)}"><span class="logo-mark" aria-hidden="true"><i></i><i></i><i></i></span><span>FitLens</span></a>
-    <nav class="lp-links" aria-label="Pages"><a href="/${indexPath(lang)}">${esc(t.navIndex)}</a><a href="/${paths[other]}" hreflang="${other}" lang="${other}">${esc(t.other)}</a></nav>
-    <span class="grow"></span>
-    <a class="btn primary" href="/fit.html">${esc(t.open)}</a>
-  </div></header>
-  <main class="seo">
-${body}
-  </main>
-</body>
-</html>
-`;
+// The head of a page: canonical url, the same page in every language (hreflang; x-default is English), the other language for the switch.
+export interface Head { lang: Lang; title: string; desc: string; url: string; alternates: [string, string][]; other: { lang: Lang; path: string } }
+function head(lang: Lang, title: string, desc: string, paths: Record<Lang, string>): Head {
+  const other: Lang = lang === "vi" ? "en" : "vi";
+  return { lang, title, desc, url: `${SITE}/${paths[lang]}`, other: { lang: other, path: `/${paths[other]}` },
+    alternates: [...LANGS.map((l): [string, string] => [l, `${SITE}/${paths[l]}`]), ["x-default", `${SITE}/${paths.en}`]] };
 }
 
 const appLink = (page: string, c: { model: string; hw: string; quant: string; ctx: number }) =>
   `/${page}?${new URLSearchParams({ model: c.model, hw: c.hw, quant: c.quant, ctx: String(c.ctx) })}`;
 
-export function pairPage(d: UiData, m: ModelRec, h: HardwareRec, models: ModelRec[], cards: HardwareRec[], lang: Lang = "vi"): { path: string; html: string } {
+export interface Cell { cls: string; word: string; gb: string; range: string; href?: string }
+export interface PairPage {
+  path: string; head: Head; overline: string; verdict: { cls: string; word: string }; answer: string; tune: string; split: string; appNote: string;
+  tableHead: string; columns: string[]; rows: { quant: string; bits: string; cells: Cell[] }[]; note: string;
+  otherCards: string; cardLinks: [string, string][]; otherModels: string; modelLinks: [string, string][];
+}
+
+export function pairPage(d: UiData, m: ModelRec, h: HardwareRec, models: ModelRec[], cards: HardwareRec[], lang: Lang = "vi"): PairPage {
   const t = T[lang];
   const mn = modelName(m.id), hn = hwName(h, lang);
   const cap = h.fields.memory_gb.value as number;
@@ -146,52 +127,36 @@ export function pairPage(d: UiData, m: ModelRec, h: HardwareRec, models: ModelRe
   const title = t.title(mn, hn);
   const answer = t.answer(mn, DEFAULTS.quant, ctxLabel(defCtx), gb(def.used.typical), gb(def.used.low), gb(def.used.high), hn, cap, t.full[def.verdict]);
   const advice = def.verdict === "fits" ? "" : best ? t.best(best.q, ctxLabel(best.ctx)) : t.none(hn);
-  const desc = `${answer}${advice}`.slice(0, 300);
-
-  const head = `<tr><th scope="col">${t.quant}</th>${ctxs.map((c) => `<th scope="col">${t.ctx} ${ctxLabel(c)}</th>`).join("")}</tr>`;
-  const body = rows.map(({ q, cells }) => `<tr><th scope="row">${esc(q.id)} <span class="t-caption c-tertiary">${q.entry.value} bit</span></th>${cells.map((r) =>
-    `<td class="v ${CLS[r.verdict]}" title="${t.range} ${gb(r.used.low)}–${gb(r.used.high)} GB"><b>${fmt(r.used.typical, "GB")}</b><span>${t.word[r.verdict]}</span></td>`).join("")}</tr>`).join("\n");
-
-  const hwLinks = cards.filter((x) => x.id !== h.id).map((x) => `<a href="/${pairPath(m, x, lang)}">${esc(hwName(x, lang))}</a>`).join("");
-  const modelLinks = models.filter((x) => x.id !== m.id).slice(0, 12).map((x) => `<a href="/${pairPath(x, h, lang)}">${esc(modelName(x.id))}</a>`).join("");
   const unverified = [m.status !== "verified" && t.modelPart, h.status !== "verified" && t.hwPart(hn)].filter((x): x is string => !!x);
   const cfg = { model: m.id, hw: h.id, quant: DEFAULTS.quant, ctx: defCtx };
   const paths = Object.fromEntries(LANGS.map((l) => [l, pairPath(m, h, l)])) as Record<Lang, string>;
-
-  return { path: paths[lang], html: shell(lang, title, desc, paths, `
-    <p class="t-overline c-accent">${esc(modelMeta(m))} · ${esc(hn)} ${esc(hwMeta(h))}</p>
-    <h1>${esc(title)}</h1>
-    <p class="seo-answer"><span class="badge ${CLS[def.verdict]}">${t.word[def.verdict]}</span> ${esc(answer + advice)}</p>
-    <div class="seo-cta">
-      <a class="btn primary l" href="${esc(appLink("fit.html", cfg))}">${t.tune}</a>
-      <a class="btn l" href="${esc(appLink("gpugrid.html", cfg))}">${t.split}</a>
-    </div>${t.appNote}
-    <h2>${esc(t.tableHead(hn))}</h2>
-    <div class="seo-table"><table>${head}\n${body}</table></div>
-    <p class="t-small c-tertiary">${esc(t.note)}${unverified.length ? esc(t.unverified(unverified)) : ""}</p>
-    <h2>${esc(t.otherCards(mn))}</h2>
-    <p class="seo-links">${hwLinks}</p>
-    <h2>${esc(t.otherModels(hn))}</h2>
-    <p class="seo-links">${modelLinks}</p>
-    <p class="t-small"><a href="/${indexPath(lang)}">${t.back}</a></p>`) };
+  return {
+    path: paths[lang], head: head(lang, title, `${answer}${advice}`.slice(0, 300), paths),
+    overline: `${modelMeta(m)} · ${hn} ${hwMeta(h)}`, verdict: { cls: CLS[def.verdict], word: t.word[def.verdict] }, answer: answer + advice,
+    tune: appLink("fit.html", cfg), split: appLink("gpugrid.html", cfg), appNote: t.appNote, tableHead: t.tableHead(hn),
+    columns: [t.quant, ...ctxs.map((c) => `${t.ctx} ${ctxLabel(c)}`)],
+    rows: rows.map(({ q, cells }) => ({ quant: q.id, bits: `${q.entry.value} bit`, cells: cells.map((r) =>
+      ({ cls: CLS[r.verdict], word: t.word[r.verdict], gb: fmt(r.used.typical, "GB"), range: `${t.range} ${gb(r.used.low)}–${gb(r.used.high)} GB` })) })),
+    note: t.note + (unverified.length ? t.unverified(unverified) : ""),
+    otherCards: t.otherCards(mn), cardLinks: cards.filter((x) => x.id !== h.id).map((x) => [`/${pairPath(m, x, lang)}`, hwName(x, lang)]),
+    otherModels: t.otherModels(hn), modelLinks: models.filter((x) => x.id !== m.id).slice(0, 12).map((x) => [`/${pairPath(x, h, lang)}`, modelName(x.id)]),
+  };
 }
 
-export function indexPage(d: UiData, models: ModelRec[], cards: HardwareRec[], lang: Lang = "vi"): { path: string; html: string } {
+export interface IndexPage { path: string; head: Head; lead: string; columns: { name: string; gb: string }[]; rows: { model: string; cells: Cell[] }[]; foot: string[] }
+export function indexPage(d: UiData, models: ModelRec[], cards: HardwareRec[], lang: Lang = "vi"): IndexPage {
   const t = T[lang];
-  const head = `<tr><th scope="col">${t.model}</th>${cards.map((h) => `<th scope="col">${esc(hwName(h, lang))}<br><span class="t-caption c-tertiary">${h.fields.memory_gb.value} GB</span></th>`).join("")}</tr>`;
-  const body = models.map((m) => {
-    const ctx = Math.min(DEFAULTS.ctx, maxCtx(m));
-    return `<tr><th scope="row">${esc(modelName(m.id))}</th>${cards.map((h) => {
-      const r = run(d, m, h, DEFAULTS.quant, ctx);
-      return `<td class="v ${CLS[r.verdict]}"><a href="/${pairPath(m, h, lang)}">${t.word[r.verdict]}</a></td>`;
-    }).join("")}</tr>`;
-  }).join("\n");
   const paths = Object.fromEntries(LANGS.map((l) => [l, indexPath(l)])) as Record<Lang, string>;
-  return { path: `${indexPath(lang)}index.html`, html: shell(lang, t.indexTitle, t.indexDesc(models.length, cards.length), paths, `
-    <h1>${esc(t.indexTitle)}</h1>
-    <p class="seo-answer">${esc(t.indexLead(DEFAULTS.quant, ctxLabel(DEFAULTS.ctx)))}</p>
-    <div class="seo-table"><table>${head}\n${body}</table></div>
-    <p class="t-small c-tertiary">${t.indexFoot}</p>`) };
+  return {
+    path: `${indexPath(lang)}index.html`, head: head(lang, t.indexTitle, t.indexDesc(models.length, cards.length), paths), lead: t.indexLead(DEFAULTS.quant, ctxLabel(DEFAULTS.ctx)),
+    columns: cards.map((h) => ({ name: hwName(h, lang), gb: `${h.fields.memory_gb.value} GB` })),
+    rows: models.map((m) => {
+      const ctx = Math.min(DEFAULTS.ctx, maxCtx(m));
+      return { model: modelName(m.id), cells: cards.map((h) => { const r = run(d, m, h, DEFAULTS.quant, ctx);
+        return { cls: CLS[r.verdict], word: t.word[r.verdict], gb: "", range: "", href: `/${pairPath(m, h, lang)}` }; }) };
+    }),
+    foot: t.indexFoot,
+  };
 }
 
 export const sitemap = (paths: string[]) => `<?xml version="1.0" encoding="UTF-8"?>

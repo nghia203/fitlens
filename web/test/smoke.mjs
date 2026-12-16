@@ -94,6 +94,13 @@ for (const [v, sel] of Object.entries(FIRST)) {
 await page.goto(`${base}/`); await page.waitForSelector(".lp-tile"); await settle();
 await page.fill("#ask-in", "gemma 4 31b 3090 8k"); await page.keyboard.press("Enter"); await page.waitForTimeout(1500);
 check("home: ask opens the tool", page.url().includes("fit.html") && /^gemma-4-31B\S* \| RTX 3090 .*8K/.test(await chips()), `${page.url()} ${await chips()}`);
+// Search-engine pages: prerendered, no script, canonical and both languages linked.
+await page.goto(`${base}/vram/qwen-qwen3.5-27b/nvidia-rtx-4090.html`);
+const seo = await page.evaluate(() => ({ scripts: document.scripts.length, canon: document.querySelector("link[rel=canonical]")?.getAttribute("href"),
+  alt: [...document.querySelectorAll("link[rel=alternate]")].map((l) => l.getAttribute("hreflang")).join(","), rows: document.querySelectorAll("tr").length, lang: document.documentElement.lang }));
+check("seo page: static, canonical, hreflang", seo.scripts === 0 && seo.canon?.endsWith("/vram/qwen-qwen3.5-27b/nvidia-rtx-4090.html") && seo.alt === "vi,en,x-default" && seo.rows > 5 && seo.lang === "vi", JSON.stringify(seo));
+await page.goto(`${base}/en/vram/`);
+check("seo index (en): lang and cells", (await page.evaluate(() => document.documentElement.lang)) === "en" && (await page.locator("td.v a").count()) > 100);
 check("no console errors", errors.length === 0, errors.join(" | ").slice(0, 300));
 await browser.close();
 console.log(fails ? `${fails} failed` : "all passed");

@@ -5,7 +5,7 @@
   "scripts": {
     "data": "mkdir -p static && cp ../ui/dist/data.json ../ui/site.css ../ui/favicon.svg static/",
     "dev": "npm run data && vite dev",
-    "build": "npm run data && vite build",
+    "build": "npm run data && vite build && find build -name \"*__data.json\" -delete",
     "check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json"
   },
   "devDependencies": {

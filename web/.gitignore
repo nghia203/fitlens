@@ -1,4 +1,7 @@
 node_modules/
 build/
 .svelte-kit/
-static/
+# copied from ui/ and tools/build_ui_data.py by "npm run data"
+static/data.json
+static/site.css
+static/favicon.svg

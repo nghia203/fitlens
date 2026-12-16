@@ -9,3 +9,5 @@ export * as roofline from "../../../ui/src/roofline.ts";
 export * as compare from "../../../ui/src/compare.ts";
 export * as engine from "../../../engine/src/fit.ts";
 export { VLLM_DEFAULT_BLOCK_SIZE } from "../../../engine/src/concurrency.ts";
+export * as seo from "../../../ui/src/seo.ts";
+export type { Head, IndexPage, PairPage } from "../../../ui/src/seo.ts";
