@@ -33,3 +33,18 @@ test("gpu grid: hw becomes gpus and back", () => {
 test("-ub is carried between views", () => {
   assert.equal(carry(new URLSearchParams("model=m&ub=1024&junk=1"), "layers.html").get("ub"), "1024");
 });
+
+test("a view that lacks an option keeps its last value (vLLM view has no -ub / --swa-full / quant)", async () => {
+  const { mergeQuery } = await import("../src/nav.ts");
+  const prev = "?model=a&hw=h&quant=Q4_K_M&kv=f16&ctx=32768&seq=2&ub=1024&swa=1&nku=1&unit=GB";
+  const serve = "?model=a&hw=h&wdtype=bf16&kv=fp8&block=16&users=8&unit=GB";
+  const q = new URLSearchParams(mergeQuery(serve, prev));
+  assert.equal(q.get("kv"), "fp8"); // the view's own value wins
+  assert.equal(q.get("quant"), "Q4_K_M");
+  assert.equal(q.get("seq"), "2");
+  assert.equal(q.get("ub"), "1024");
+  assert.equal(q.get("swa"), "1");
+  assert.equal(q.get("nku"), "1");
+  assert.equal(q.get("users"), "8");
+  assert.equal(mergeQuery("", ""), "");
+});
