@@ -10,6 +10,7 @@
     "ui:data": "uv run python3 tools/build_ui_data.py",
     "ui:build": "npm run ui:data && esbuild ui/src/app.ts ui/src/home-main.ts  ui/src/worker.ts ui/src/matrix-worker.ts --bundle --splitting --format=esm --outdir=ui/dist",
     "ui:dev": "npm run ui:build && esbuild ui/src/app.ts ui/src/home-main.ts  ui/src/worker.ts ui/src/matrix-worker.ts --bundle --splitting --format=esm --outdir=ui/dist --servedir=ui --watch",
+    "ui:seo": "node ui/src/seo-build.ts",
     "typecheck": "tsc --noEmit -p tsconfig.json",
     "engine": "node engine/src/cli.ts"
   },
