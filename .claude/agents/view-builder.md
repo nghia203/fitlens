@@ -17,7 +17,7 @@ Bạn xây giao diện. Mọi con số trên màn hình phải đến từ engin
 - Giá trị `provisional` có nhãn "chưa xác minh"; giá trị `candidate` không hiện.
 - Có nút GB / GiB. Đọc được với người mù màu (kết luận luôn có chữ và biểu tượng, không chỉ màu). Một giao diện tối duy nhất theo bản thiết kế 2026.
 - Cấu hình nằm hết trong URL.
-- Khung chung (thanh trên, sidebar, thanh cấu hình, Inspector, ⌘K, tab bar mobile) ở `ui/src/shell.ts` (`mountApp`); thành phần dùng chung ở `ui/src/kit.ts`. File `*-main.ts` chỉ vẽ DOM; view-model thuần (`fitbar.ts`, `curve.ts`…) giữ có test.
+- Khung chung (thanh trên, sidebar, thanh cấu hình, Inspector, ⌘K, tab bar mobile) ở `ui/src/shell.ts` (`mountApp`); thành phần dùng chung ở `ui/src/kit.ts`. File `*-main.ts` chỉ vẽ DOM (view trong `VIEWS` của `ui/src/router.ts` xuất `mount(env)`, dọn bằng `env.onDispose`); view-model thuần (`fitbar.ts`, `curve.ts`…) giữ có test.
 
 ## Kỹ thuật
 

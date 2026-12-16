@@ -1,0 +1,23 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { viewOf, VIEWS } from "../src/router.ts";
+import { DESC, PAGES } from "../src/nav.ts";
+
+const base = "https://example.org/fitlens/fit.html?model=x";
+const at = (path: string) => viewOf(new URL(path, base), base);
+
+test("router: only listed views of this site are taken over", () => {
+  assert.equal(at("curve.html?ctx=4096"), "curve.html");
+  assert.equal(at("fit.html"), "fit.html");
+  assert.equal(at("layers.html"), null); // not moved into the app yet
+  assert.equal(at("./"), null); // home is its own page
+  assert.equal(at("https://github.com/nghia203/fitlens"), null);
+  assert.equal(at("https://example.org/other/fit.html"), null); // outside this site's folder
+});
+
+test("router: every view in the app has a title and a description for its head", () => {
+  for (const page of Object.keys(VIEWS)) {
+    assert.ok(PAGES.some((p) => p[0] === page), page);
+    assert.ok(DESC[page], page);
+  }
+});

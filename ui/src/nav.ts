@@ -14,6 +14,17 @@ export const PAGES = [
   ["layers.html", layers, "Theo từng layer", "layers"], ["gpugrid.html", gpugrid, "Nhiều GPU · offload", "server"], ["matrix.html", matrix, "Chọn quant", "grid-3x3"],
   ["serve.html", serve, "Phục vụ · vLLM", "users"], ["roofline.html", roofline, "Tốc độ · roofline", "zap"], ["compare.html", compare, "So sánh cấu hình", "columns-2"],
 ] as const;
+// The line under each view's h1 (same text as the page's meta description), so the router can draw the head without the page's HTML.
+export const DESC: Record<string, string> = {
+  "fit.html": "VRAM chia thế nào giữa trọng số, KV cache và trạng thái — và có vừa không.",
+  "curve.html": "Context dài nhất chạy được trước khi hết bộ nhớ — đọc theo cả dải sai số.",
+  "layers.html": "Từng layer giữ bao nhiêu trọng số, KV cache hoặc trạng thái.",
+  "gpugrid.html": "Chia model qua nhiều GPU hoặc đẩy một phần layer sang RAM — mỗi thiết bị một thanh.",
+  "matrix.html": "So mọi mức quant với mọi độ dài context trên cùng một phần cứng.",
+  "serve.html": "Số người dùng đồng thời với vLLM: trọng số, overhead, rồi phần còn lại thành pool KV (PagedAttention).",
+  "roofline.html": "Tốc độ decode ước lượng theo context, và thời gian mỗi token tiêu vào đâu.",
+  "compare.html": "Đặt tối đa 3 cấu hình cạnh nhau trên cùng một thang đo. Thông số khác cấu hình ghim có viền đứt.",
+};
 // Sidebar groups of the design: memory, choice, performance.
 export const GROUPS: [string, string[]][] = [
   ["Bộ nhớ", ["fit.html", "curve.html", "layers.html", "gpugrid.html"]],

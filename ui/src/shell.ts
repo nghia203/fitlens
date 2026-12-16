@@ -18,20 +18,24 @@ export const METHOD = `${GITHUB}/blob/main/docs/data-policy.md`;
 // back. A link that arrives with a query (shared, or a nav click) is read by the view first, which then strips it.
 const KEY = "fitlens:q";
 export const stored = () => new URLSearchParams(typeof location === "undefined" ? "" : location.search || sessionStorage.getItem(KEY) || "");
-if (typeof document !== "undefined") {
-  const here = location.pathname.split("/").pop() || "index.html";
-  const replace = history.replaceState.bind(history);
+const replace = typeof document === "undefined" ? null : history.replaceState.bind(history);
+if (replace) {
   history.replaceState = (data, title, url) => {
     const u = url == null ? null : new URL(String(url), location.href);
     if (!u?.search) return replace(data, title, url);
     sessionStorage.setItem(KEY, u.search);
     return replace(data, title, u.pathname + u.hash);
   };
-  if (!location.search && sessionStorage.getItem(KEY)) {
-    const q = carry(stored(), here).toString();
-    if (q) replace(null, "", `${location.pathname}?${q}`);
-  }
 }
+// A page opened (or revisited with Back) without a query takes the saved config, as a link from another view would carry it.
+export function restoreQuery(here?: string) {
+  if (!replace || location.search || !sessionStorage.getItem(KEY)) return;
+  const q = carry(stored(), here ?? (location.pathname.split("/").pop() || "index.html")).toString();
+  if (q) replace(null, "", `${location.pathname}?${q}`);
+}
+restoreQuery();
+// How the palette leaves for another view: a full page load, unless the router (router.ts) takes over.
+export const nav = { go: (url: string) => { location.href = url; } };
 export const hrefFor = (page: string, q: URLSearchParams = stored()) => {
   const s = carry(q, page).toString();
   return (page === "index.html" ? "./" : page) + (s ? `?${s}` : "");
@@ -69,8 +73,14 @@ export interface App {
   onUnit(fn: () => void): void;
 }
 
-export function mountApp(page: string): App {
-  const title = PAGES.find((p) => p[0] === page)?.[2] ?? "FitLens";
+// One shell for the whole session: the first mountApp builds it, later calls (a view of the one-page app) only switch its page.
+let shell: { app: App; setPage(page: string): void; reset(): void } | null = null;
+export function beginView(page: string) { shell?.reset(); shell?.setPage(page); }
+
+export function mountApp(initial: string): App {
+  if (shell) { shell.setPage(initial); return shell.app; }
+  let page = initial;
+  const titleOf = (p: string) => PAGES.find((x) => x[0] === p)?.[2] ?? "FitLens";
   const q0 = stored();
   const unitFns: (() => void)[] = [];
   let spec: ConfigSpec | null = null;
@@ -127,7 +137,7 @@ export function mountApp(page: string): App {
     icon("search"), el("span", { textContent: "Tìm model, phần cứng — hoặc hỏi “Gemma 4 31B trên 4090?”" }), el("span", { className: "kbd", textContent: "⌘" }), el("span", { className: "kbd", textContent: "K" }));
   const top = el("header", { className: "topbar" },
     el("div", { className: "brand" }, logo(hrefFor("index.html"))),
-    el("div", { className: "m-title", textContent: title }),
+    el("div", { className: "m-title", textContent: titleOf(page) }),
     cmd,
     el("div", { className: "end" }, unitBox, btn("Chia sẻ", { ic: "link", onclick: () => app.copyLink() }), btn("GitHub", { kind: "ghost", icR: "arrow-up-right", href: GITHUB }),
       el("span", { className: "m-only" }, btn(null, { kind: "ghost", ic: "search", title: "Tìm hoặc hỏi", onclick: () => openPalette() })),
@@ -171,10 +181,15 @@ export function mountApp(page: string): App {
   const summary = el("div", { className: "config-summary" });
   bar.before(summary);
   const TABS = [["fit.html", "gauge", "Kiểm tra"], ["curve.html", "trending-up", "Context"], ["matrix.html", "grid-3x3", "Quant"], ["compare.html", "columns-2", "So sánh"]];
-  const tabLinks = TABS.map(([p, ic, l]) => { const a = el("a", { href: p }, icon(ic, 22), l); if (p === page) a.setAttribute("aria-current", "page"); navLinks.push([p, a]); return a; });
+  const tabLinks = TABS.map(([p, ic, l]) => { const a = el("a", { href: p }, icon(ic, 22), l); navLinks.push([p, a]); return a; });
   const more = el("button", { type: "button", "aria-label": "Các view khác", onclick: () => toggleNavSheet() }, icon("menu", 22), "Thêm");
-  if (!TABS.some(([p]) => p === page)) more.setAttribute("aria-current", "page");
   const tabbar = el("nav", { className: "tabbar", "aria-label": "Các view" }, ...tabLinks, more);
+  const setPage = (p: string) => {
+    page = p;
+    (top.querySelector(".m-title") as HTMLElement).textContent = titleOf(p);
+    for (const [href, a] of navLinks) { if (href === p) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); }
+    if (TABS.some(([t]) => t === p)) more.removeAttribute("aria-current"); else more.setAttribute("aria-current", "page");
+  };
   document.body.classList.add("app");
   document.body.prepend(top, side);
   document.body.append(tabbar);
@@ -303,7 +318,8 @@ export function mountApp(page: string): App {
     const go = (p: string, set: Record<string, string | null>) => {
       const q = stored();
       for (const [key, v] of Object.entries(set)) if (v != null) q.set(key, v);
-      location.href = hrefFor(p, q);
+      close();
+      nav.go(hrefFor(p, q));
     };
     const target = PAGES.some((p) => p[0] === page && page !== "index.html") ? page : "fit.html";
     const draw = () => {
@@ -352,7 +368,8 @@ export function mountApp(page: string): App {
           row(el("span", { className: "p-ico" }, icon("columns-2")), "So sánh với cấu hình hiện tại", "Đi tới view · giữ cấu hình", null, () => {
             const q = stored(); const c = carry(q, "compare.html");
             const cur = c.get("c") ?? [base.model, base.hw, base.quant, base.ctx].join(",");
-            location.href = `compare.html?${new URLSearchParams([["c", cur], ["c", [want.model, want.hw, want.quant, want.ctx].join(",")], ["pin", "0"]])}`;
+            close();
+            nav.go(`compare.html?${new URLSearchParams([["c", cur], ["c", [want.model, want.hw, want.quant, want.ctx].join(",")], ["pin", "0"]])}`);
           })]
         : vw.map(([pg, t, l, ic]) => row(el("span", { className: "p-ico" }, icon(ic)), l, t, null, () => go(pg, {})));
       if (goto.length) groups.push(["Đi tới", goto]);
@@ -376,6 +393,20 @@ export function mountApp(page: string): App {
     });
     draw();
   }
+  // Leaving a view: drop what it left on the shell (its config bar, inspector, unit callbacks, open popovers and sheets).
+  const reset = () => {
+    app.closeInspector(true);
+    closePop();
+    document.querySelector(".palette")?.remove();
+    closeSheet();
+    if (document.body.classList.contains("nav-sheet")) toggleNavSheet();
+    spec = null;
+    unitFns.length = 0;
+    bar.replaceChildren();
+    summary.replaceChildren();
+  };
+  setPage(page);
+  shell = { app, setPage, reset };
   return app;
 }
 
