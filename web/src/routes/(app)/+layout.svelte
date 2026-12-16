@@ -11,13 +11,15 @@
   import ViewHead from "#lib/ViewHead.svelte";
   import Alert from "#lib/Alert.svelte";
   import { app } from "#lib/app.svelte.ts";
-  import { GITHUB, GROUPS, METHOD, PAGES } from "#lib/core.ts";
+  import { GITHUB, GROUPS, lang, METHOD, pageOf, PAGES, path, t } from "#lib/core.ts";
+  import LangLinks from "#lib/LangLinks.svelte";
   import { META } from "#lib/meta.ts";
 
   let { children } = $props();
-  const here = $derived(page.url.pathname.replace(/^\//, "") || "index.html");
-  const row = (p: string) => PAGES.find((x) => x[0] === p);
-  const TABS: [string, string, string][] = [["fit.html", "gauge", "Kiểm tra"], ["curve.html", "trending-up", "Context"], ["matrix.html", "grid-3x3", "Quant"], ["compare.html", "columns-2", "So sánh"]];
+  const here = $derived(pageOf(page.url.pathname));
+  const other = lang() === "en" ? "vi" : "en";
+  const row = (p: string) => PAGES().find((x) => x[0] === p);
+  const TABS: [string, string, string][] = [["fit.html", "gauge", t("Kiểm tra", "Check")], ["curve.html", "trending-up", "Context"], ["matrix.html", "grid-3x3", "Quant"], ["compare.html", "columns-2", t("So sánh", "Compare")]];
 
   $effect.pre(() => { if (app.data) app.clamp(); });
 
@@ -29,10 +31,10 @@
     return new Promise<void>((resolve) => {
       document.documentElement.classList.add("vt");
       running++;
-      const t = document.startViewTransition(async () => { resolve(); await nav.complete; });
-      t.ready.catch(() => {});
+      const vt = document.startViewTransition(async () => { resolve(); await nav.complete; });
+      vt.ready.catch(() => {});
       const over = () => { if (--running === 0) document.documentElement.classList.remove("vt"); };
-      t.finished.then(over, over);
+      vt.finished.then(over, over);
     });
   });
 
@@ -42,7 +44,7 @@
     let newest = "";
     for (const r of [...d.models, ...d.hardware]) for (const f of Object.values(r.fields)) for (const s of f.sources ?? []) if (s.retrieved_at > newest) newest = s.retrieved_at;
     const e = d.relErr.value, pct = typeof e === "number" ? e : e.weights;
-    return { date: newest ? newest.slice(0, 10).split("-").reverse().join("/") : "", nums: [[d.models.length, "model"], [d.hardware.length, "phần cứng"], [`±${Math.round(pct * 100)}%`, "sai số"]] };
+    return { date: newest ? t(newest.slice(0, 10).split("-").reverse().join("/"), newest.slice(0, 10)) : "", nums: [[d.models.length, t("model", "models")], [d.hardware.length, t("phần cứng", "hardware")], [`±${Math.round(pct * 100)}%`, t("sai số", "error")]] };
   });
 
   $effect(() => { document.body.classList.toggle("nav-sheet", app.navSheet); if (app.navSheet) (document.querySelector(".sidebar [aria-current]") as HTMLElement | null)?.focus(); });
@@ -65,28 +67,30 @@
 <svelte:window onkeydown={keydown} onpointerdown={pointerdown} />
 <svelte:head>
   <title>FitLens — {row(here)?.[1] ?? "FitLens"}</title>
-  <meta name="description" content={META[here] ?? ""} />
+  <meta name="description" content={META()[here] ?? ""} />
+  <LangLinks page={here} />
 </svelte:head>
 
 <header class="topbar">
-  <div class="brand"><a class="logo" href={app.data ? app.hrefFor("index.html") : "/"} aria-label="FitLens, về trang chủ"><span class="logo-mark" aria-hidden="true"><i></i><i></i><i></i></span><span>FitLens</span></a></div>
+  <div class="brand"><a class="logo" href={app.data ? app.hrefFor("index.html") : path("index.html")} aria-label={t("FitLens, về trang chủ", "FitLens home")}><span class="logo-mark" aria-hidden="true"><i></i><i></i><i></i></span><span>FitLens</span></a></div>
   <div class="m-title">{row(here)?.[2] ?? ""}</div>
-  <button type="button" class="cmd" aria-label="Tìm hoặc hỏi (Ctrl K)" onclick={() => (app.palette = true)}><Icon name="search" /><span>Tìm model, phần cứng — hoặc hỏi “Gemma 4 31B trên 4090?”</span><span class="kbd">⌘</span><span class="kbd">K</span></button>
+  <button type="button" class="cmd" aria-label={t("Tìm hoặc hỏi (Ctrl K)", "Search or ask (Ctrl K)")} onclick={() => (app.palette = true)}><Icon name="search" /><span>{t("Tìm model, phần cứng — hoặc hỏi “Gemma 4 31B trên 4090?”", "Search models, hardware — or ask “Gemma 4 31B on 4090?”")}</span><span class="kbd">⌘</span><span class="kbd">K</span></button>
   <div class="end">
-    <span><Segmented sans small label="Đơn vị bộ nhớ" items={[{ id: "GB", label: "GB", title: "10⁹ byte" }, { id: "GiB", label: "GiB", title: "2³⁰ byte" }]} value={app.unit} onpick={(u) => (app.unit = u as "GB" | "GiB")} /></span>
-    <button type="button" class="btn" onclick={() => app.copyLink()}><Icon name="link" />Chia sẻ</button>
+    <span><Segmented sans small label={t("Đơn vị bộ nhớ", "Memory unit")} items={[{ id: "GB", label: "GB", title: "10⁹ byte" }, { id: "GiB", label: "GiB", title: "2³⁰ byte" }]} value={app.unit} onpick={(u) => (app.unit = u as "GB" | "GiB")} /></span>
+    <button type="button" class="btn" onclick={() => app.copyLink()}><Icon name="link" />{t("Chia sẻ", "Share")}</button>
+    <a class="btn ghost" href={path(here, other)} hreflang={other} lang={other} data-sveltekit-reload>{other === "en" ? "English" : "Tiếng Việt"}</a>
     <a class="btn ghost" href={GITHUB}>GitHub<Icon name="arrow-up-right" /></a>
-    <span class="m-only"><button type="button" class="btn ghost icon" title="Tìm hoặc hỏi" aria-label="Tìm hoặc hỏi" onclick={() => (app.palette = true)}><Icon name="search" /></button></span>
-    <span class="m-only"><button type="button" class="btn ghost icon" title="Sao chép liên kết" aria-label="Sao chép liên kết" onclick={() => app.copyLink()}><Icon name="link" /></button></span>
+    <span class="m-only"><button type="button" class="btn ghost icon" title={t("Tìm hoặc hỏi", "Search or ask")} aria-label={t("Tìm hoặc hỏi", "Search or ask")} onclick={() => (app.palette = true)}><Icon name="search" /></button></span>
+    <span class="m-only"><button type="button" class="btn ghost icon" title={t("Sao chép liên kết", "Copy link")} aria-label={t("Sao chép liên kết", "Copy link")} onclick={() => app.copyLink()}><Icon name="link" /></button></span>
   </div>
 </header>
 
 <aside class="sidebar">
-  <nav class="nav" aria-label="Các view">
-    {#each GROUPS as [g, pages] (g)}
+  <nav class="nav" aria-label={t("Các view", "Views")}>
+    {#each GROUPS() as [g, pages] (g)}
       <div class="nav-sec"><span class="nav-group">{g}</span>
         {#each pages as p (p)}
-          <a class="nav-item" href={app.data ? app.hrefFor(p) : `/${p}`} title={row(p)?.[1]} aria-current={p === here ? "page" : undefined}><Icon name={row(p)?.[3] ?? "gauge"} /><span>{row(p)?.[2]}</span></a>
+          <a class="nav-item" href={app.data ? app.hrefFor(p) : path(p)} title={row(p)?.[1]} aria-current={p === here ? "page" : undefined}><Icon name={row(p)?.[3] ?? "gauge"} /><span>{row(p)?.[2]}</span></a>
         {/each}
       </div>
     {/each}
@@ -94,12 +98,12 @@
   <div style="display:flex;flex-direction:column;gap:12px">
     <div class="card raised data-card">
       {#if dataCard}
-        <div class="row" style="gap:8px"><Icon name="database" size={14} /><span class="t-caption c-secondary">Dữ liệu{dataCard.date ? ` · ${dataCard.date}` : ""}</span></div>
+        <div class="row" style="gap:8px"><Icon name="database" size={14} /><span class="t-caption c-secondary">{t("Dữ liệu", "Data")}{dataCard.date ? ` · ${dataCard.date}` : ""}</span></div>
         <div class="nums">{#each dataCard.nums as [n, l] (l)}<div><b>{n}</b><span>{l}</span></div>{/each}</div>
-        <a class="t-caption" href={METHOD} style="display:inline-flex;gap:4px;align-items:center">Phương pháp & nguồn<Icon name="arrow-right" size={12} /></a>
+        <a class="t-caption" href={METHOD} style="display:inline-flex;gap:4px;align-items:center">{t("Phương pháp & nguồn", "Method & sources")}<Icon name="arrow-right" size={12} /></a>
       {/if}
     </div>
-    <div class="side-foot"><span>Mã nguồn mở</span><a href={GITHUB} style="color:inherit">GitHub</a></div>
+    <div class="side-foot"><a class="m-only" href={path(here, other)} hreflang={other} lang={other} data-sveltekit-reload style="color:inherit">{other === "en" ? "English" : "Tiếng Việt"}</a><span>{t("Mã nguồn mở", "Open source")}</span><a href={GITHUB} style="color:inherit">GitHub</a></div>
   </div>
 </aside>
 
@@ -107,7 +111,7 @@
   {#if app.data && app.bar}<ConfigBar s={app.bar} />{:else if !app.data}<div class="configbar" id="configbar"></div>{/if}
   <div class="body">
     <div class="view" id="view">
-      {#if app.error}<ViewHead page={here} /><Alert msg="Không tải được dữ liệu: {app.error}" retry={() => location.reload()} />
+      {#if app.error}<ViewHead page={here} /><Alert msg="{t('Không tải được dữ liệu', 'Could not load the data')}: {app.error}" retry={() => location.reload()} />
       {:else if app.data}{@render children()}
       {:else}<ViewHead page={here} /><div class="skel" style="height:220px"></div><div class="skel" style="height:140px"></div>{/if}
     </div>
@@ -115,9 +119,9 @@
   </div>
 </main>
 
-<nav class="tabbar" aria-label="Các view">
-  {#each TABS as [p, ic, l] (p)}<a href={app.data ? app.hrefFor(p) : `/${p}`} aria-current={p === here ? "page" : undefined}><Icon name={ic} size={22} />{l}</a>{/each}
-  <button type="button" aria-label="Các view khác" aria-current={TABS.some(([t]) => t === here) ? undefined : "page"} onclick={() => (app.navSheet = !app.navSheet)}><Icon name="menu" size={22} />Thêm</button>
+<nav class="tabbar" aria-label={t("Các view", "Views")}>
+  {#each TABS as [p, ic, l] (p)}<a href={app.data ? app.hrefFor(p) : path(p)} aria-current={p === here ? "page" : undefined}><Icon name={ic} size={22} />{l}</a>{/each}
+  <button type="button" aria-label={t("Các view khác", "More views")} aria-current={TABS.some(([t]) => t === here) ? undefined : "page"} onclick={() => (app.navSheet = !app.navSheet)}><Icon name="menu" size={22} />{t("Thêm", "More")}</button>
 </nav>
 {#if app.navSheet}<div class="scrim nav-scrim" aria-hidden="true" onclick={() => (app.navSheet = false)}></div>{/if}
 {#if app.palette}<Palette />{/if}

@@ -8,7 +8,7 @@
   import CopyLink from "#lib/CopyLink.svelte";
   import Alert from "#lib/Alert.svelte";
   import ModelWarning from "#lib/ModelWarning.svelte";
-  import { ctxLabel, num1, shortHw, vcls } from "#lib/core.ts";
+  import { ctxLabel, num1, shortHw, t, vcls } from "#lib/core.ts";
   import { engine, matrix as M } from "#lib/vm.ts";
 
   const d = app.data!;
@@ -16,7 +16,7 @@
   app.bar = {
     fields: ["model", "hw", "kv"], kvs: KVS,
     advanced: [
-      { label: "Số sequence", min: 1, get: () => String(app.cfg.seq), set: (v) => { if (Number(v) >= 1) app.cfg.seq = Math.floor(Number(v)); } },
+      { label: t("Số sequence", "Sequences"), min: 1, get: () => String(app.cfg.seq), set: (v) => { if (Number(v) >= 1) app.cfg.seq = Math.floor(Number(v)); } },
       { label: "-ub (n_ubatch)", min: 1, get: () => String(app.cfg.ub), set: (v) => { if (Number(v) >= 1) app.cfg.ub = Math.floor(Number(v)); } },
       { label: "--swa-full", checkbox: true, get: () => (app.cfg.swa ? "1" : "0"), set: (v) => { app.cfg.swa = v === "1"; } },
       { label: "--no-kv-unified", checkbox: true, get: () => (app.cfg.nku ? "1" : "0"), set: (v) => { app.cfg.nku = v === "1"; } },
@@ -47,12 +47,12 @@
     const c = m.cells.flat().find((x) => x.quant === app.cfg.quant && x.ctx === app.cfg.ctx);
     if (!c) return;
     const ds = ["weights", "kv", "recurrent"].map((k) => c.details[k]).filter(Boolean);
-    app.inspect({ title: `${c.quant} · ${ctxLabel(c.ctx)}`, details: ds, onClose, head: { label: "Tổng cần", value: c.typical.replace(/ (GB|GiB)$/, ""), unit: app.unit, sub: `dải ${c.range}` } });
+    app.inspect({ title: `${c.quant} · ${ctxLabel(c.ctx)}`, details: ds, onClose, head: { label: t("Tổng cần", "Total needed"), value: c.typical.replace(/ (GB|GiB)$/, ""), unit: app.unit, sub: `${t("dải", "range")} ${c.range}` } });
   });
 </script>
 
 <ViewHead page="matrix.html"><CopyLink /></ViewHead>
-{#if error}<Alert msg="Không tính được cấu hình này: {error}" />
+{#if error}<Alert msg="{t('Không tính được cấu hình này', 'Cannot compute this setup')}: {error}" />
 {:else if !m || !results}<div class="skel" style="height:220px"></div><div class="skel" style="height:140px"></div>
 {:else}
   {@const cols = m.contexts.length}
@@ -62,13 +62,13 @@
   <ModelWarning model={app.cfg.model} />
   {#if best != null}
     <div class="banner" style="display:flex;align-items:center;gap:16px"><Icon name="sparkles" size={20} />
-      <div class="grow"><div class="t-body" style="font-weight:500"><b>{m.quants[best]}</b> là mức cao nhất chắc chắn vừa ở {ctxLabel(m.contexts[col])} trên {shortHw(h)}</div>
-        <div class="t-small c-secondary">Cần {m.cells[best][col].typical} (dải {m.cells[best][col].range}){app.ctxNote}</div></div>
-      {#if app.cfg.quant === m.quants[best] && app.cfg.ctx === m.contexts[col]}<Badge v="accent" text="Đang dùng" />
-      {:else}<button type="button" class="btn primary" onclick={() => pick(m.quants[best], m.contexts[col])}>Dùng {m.quants[best]} · {ctxLabel(m.contexts[col])}</button>{/if}
+      <div class="grow"><div class="t-body" style="font-weight:500"><b>{m.quants[best]}</b> {t(`là mức cao nhất chắc chắn vừa ở ${ctxLabel(m.contexts[col])} trên ${shortHw(h)}`, `is the highest quant that surely fits at ${ctxLabel(m.contexts[col])} on ${shortHw(h)}`)}</div>
+        <div class="t-small c-secondary">{t("Cần", "Needs")} {m.cells[best][col].typical} ({t("dải", "range")} {m.cells[best][col].range}){app.ctxNote}</div></div>
+      {#if app.cfg.quant === m.quants[best] && app.cfg.ctx === m.contexts[col]}<Badge v="accent" text={t("Đang dùng", "In use")} />
+      {:else}<button type="button" class="btn primary" onclick={() => pick(m.quants[best], m.contexts[col])}>{t("Dùng", "Use")} {m.quants[best]} · {ctxLabel(m.contexts[col])}</button>{/if}
     </div>
   {:else}
-    <div class="alert info" role="status"><Icon name="info" />Không quant nào chắc chắn vừa ở {ctxLabel(m.contexts[col])} trên {shortHw(h)}.{app.ctxNote}</div>
+    <div class="alert info" role="status"><Icon name="info" />{t(`Không quant nào chắc chắn vừa ở ${ctxLabel(m.contexts[col])} trên ${shortHw(h)}.`, `No quant surely fits at ${ctxLabel(m.contexts[col])} on ${shortHw(h)}.`)}{app.ctxNote}</div>
   {/if}
   <section class="card pad" style="gap:16px;overflow-x:auto">
     <div role="grid" aria-label="Quant × context" style="display:grid;grid-template-columns:minmax(150px,1.2fr) repeat({cols},minmax(84px,1fr));gap:6px;min-width:{150 + cols * 90}px">
@@ -77,11 +77,11 @@
       {#each rows as i (i)}
         <div role="rowheader" style="display:flex;flex-direction:column;justify-content:center;padding:0 4px">
           <span class="t-mono" style="font-weight:500;color:var(--text-primary)">{m.quants[i]}</span>
-          <span class="t-small c-tertiary">{bpw(m.quants[i]).toFixed(2)} bit · trọng số {num1(results[i * cols].weights.typical, app.unit)} {app.unit}</span></div>
+          <span class="t-small c-tertiary">{bpw(m.quants[i]).toFixed(2)} bit · {t("trọng số", "weights")} {num1(results[i * cols].weights.typical, app.unit)} {app.unit}</span></div>
         {#each m.cells[i] as c (c.ctx)}
           {@const k = vcls(c.verdict)}
           {@const on = c.quant === app.cfg.quant && c.ctx === app.cfg.ctx}
-          <button type="button" role="gridcell" aria-selected={on} onclick={() => pick(c.quant, c.ctx)} title="{c.quant} · {ctxLabel(c.ctx)}: {c.typical} (dải {c.range})"
+          <button type="button" role="gridcell" aria-selected={on} onclick={() => pick(c.quant, c.ctx)} title="{c.quant} · {ctxLabel(c.ctx)}: {c.typical} ({t('dải', 'range')} {c.range})"
             style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:10px 4px;border-radius:8px;background:var(--status-{k}-subtle);border:{on ? '2px solid var(--accent)' : `1px ${k === 'tight' ? 'dashed' : 'solid'} var(--status-${k}-border)`}">
             <span class="t-mono" style="color:var(--status-{k});font-weight:500">{c.typical}</span><span class="t-mono-s c-tertiary">{c.range.replace(/ (GB|GiB)/g, "")}</span></button>
         {/each}
@@ -89,6 +89,6 @@
     </div>
   </section>
   <div class="legend"><Badge v="fits" /><Badge v="tight" /><Badge v="no_fit" />
-    <span class="end"><Icon name="info" size={14} />Ô viền đứt: kết quả phụ thuộc sai số của engine. Bấm ô để chọn quant và context.</span>
+    <span class="end"><Icon name="info" size={14} />{t("Ô viền đứt: kết quả phụ thuộc sai số của engine. Bấm ô để chọn quant và context.", "Dashed cells: the result depends on the engine's error. Click a cell to pick the quant and context.")}</span>
     {#if m.cells.flat().some((c) => c.unverified)}<Badge v="unverified" />{/if}</div>
 {/if}

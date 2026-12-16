@@ -17,5 +17,5 @@
       {/each}
     </tbody>
   </table></div>
-  <p class="t-small c-tertiary">{p.foot[0]}<a href="/fit.html">{p.foot[1]}</a>{p.foot[2]}</p>
+  <p class="t-small c-tertiary">{p.foot[0]}<a href={p.head.lang === "en" ? "/en/fit.html" : "/fit.html"}>{p.foot[1]}</a>{p.foot[2]}</p>
 </Shell>

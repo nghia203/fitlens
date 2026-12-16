@@ -1,4 +1,5 @@
-// One worker per file for the whole session (views come and go); each request gets its own id. Port of the old kit.ts makeAsk.
+// One worker per file for the whole session (views come and go); each request gets its own id and the page's language. Port of the old kit.ts makeAsk.
+import { lang } from "./core.ts";
 function make(spawn: () => Worker) {
   let worker: Worker | null = null, reqId = 0;
   return function ask<T>(msg: object = {}): Promise<T> {
@@ -11,7 +12,7 @@ function make(spawn: () => Worker) {
         e.data.error ? reject(new Error(e.data.error)) : resolve(e.data);
       };
       w.addEventListener("message", on);
-      w.postMessage({ id, ...msg });
+      w.postMessage({ id, lang: lang(), ...msg });
     });
   };
 }

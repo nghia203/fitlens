@@ -3,6 +3,7 @@
 import type { FitInput, FitResult, Verdict } from "../../engine/src/fit.ts";
 import { LLAMA_DEFAULT_N_UBATCH, type KvDtype, type ModelShape, type Range, type RelErr as EngineRelErr } from "../../engine/src/memory.ts";
 import type { Part } from "./theme.ts";
+import { t } from "./i18n.ts";
 
 export interface Source { url: string; title?: string; retrieved_at: string; excerpt?: string }
 export interface Sourced { value: unknown; unit?: string; method: string; status: string; sources?: Source[]; note?: string }
@@ -10,7 +11,7 @@ export interface ModelRec { id: string; status: string; revision?: string; atten
 export interface HardwareRec { id: string; name: string; vendor?: string; kind?: string; status: string; fields: Record<string, Sourced> }
 export interface QuantRec { id: string; format?: string; measured_on?: string; entry: Sourced }
 // value: one error for every part, or one per part (weights / kv / recurrent).
-export interface RelErr { value: EngineRelErr; label: string; source: string }
+export interface RelErr { value: EngineRelErr; label: string; label_en?: string; source: string }
 // vllm: data/runtimes/vllm.json settings + code sources of data/golden/formula-vllm-*.json (view 6).
 export interface VllmRec { version: string; status: string; settings: Record<string, Sourced>; code_sources: Source[] }
 // decodeFits: seconds/token = a × roofline seconds + b_s, fitted by tools/accuracy.py per (runtime builds, hardware vendor + kind, quant) (view 7).
@@ -18,7 +19,7 @@ export interface DecodeFitRec {
   runtime: string; versions: string[]; vendor: string; hardware_kind: string; quant: string; a: number; b_s: number; samples: number;
   bandwidth_gbs: [number, number]; models: string[]; batches: number[]; gen_tokens: number[]; status: string; sources: Source[];
 }
-export interface SpeedRelErr { value: number; label: string; source: string }
+export interface SpeedRelErr { value: number; label: string; label_en?: string; source: string }
 export interface UiData {
   relErr: RelErr; models: ModelRec[]; hardware: HardwareRec[]; quants: QuantRec[]; vllm?: VllmRec | null;
   decodeFits?: DecodeFitRec[]; speedRelErr?: SpeedRelErr | null;
@@ -50,22 +51,23 @@ export interface View {
   unverified: boolean;
 }
 
-export const TITLE = "Kiểm tra cấu hình";
-export const UNVERIFIED = "chưa xác minh";
+// Text constants are functions: the language is read when they are called (i18n.ts).
+export const TITLE = () => t("Kiểm tra cấu hình", "Check a setup");
+export const UNVERIFIED = () => t("chưa xác minh", "unverified");
 
 // Record-level warning: a known data problem still under review, shown on every view until it is fixed.
 // Fixed-state layers of the model: Gated DeltaNet (linear_attention) or Mamba2 (nemotron_h "mamba"); null = none.
 export function recurrentLayers(m: ModelRec): "linear" | "mamba" | null {
-  const t = (m.fields.layer_types?.value as string[] | undefined) ?? [];
-  return t.includes("mamba") ? "mamba" : t.some((x) => x.includes("linear")) ? "linear" : null;
+  const types = (m.fields.layer_types?.value as string[] | undefined) ?? [];
+  return types.includes("mamba") ? "mamba" : types.some((x) => x.includes("linear")) ? "linear" : null;
 }
 export const MAMBA_FIELDS = ["mamba_num_heads", "mamba_head_dim", "ssm_state_size", "conv_kernel", "n_groups"];
 
-const VERDICT_TEXT: Record<Verdict, string> = {
-  fits: "Chạy vừa",
-  tight: "Hơi sát, chưa chắc",
-  no_fit: "Không chạy vừa",
-};
+const VERDICT_TEXT = (): Record<Verdict, string> => ({
+  fits: t("Chạy vừa", "Fits"),
+  tight: t("Hơi sát, chưa chắc", "Tight, not sure"),
+  no_fit: t("Không chạy vừa", "Doesn't fit"),
+});
 
 export function shapeOf(m: ModelRec): ModelShape {
   const v = Object.fromEntries(Object.entries(m.fields).map(([k, f]) => [k, f.value]));
@@ -76,7 +78,7 @@ export function fitInput(d: UiData, c: Config): FitInput {
   const m = d.models.find((x) => x.id === c.model);
   const h = d.hardware.find((x) => x.id === c.hw);
   const q = d.quants.find((x) => x.id === c.quant);
-  if (!m || !h || !q) throw new Error("cấu hình không có trong dữ liệu");
+  if (!m || !h || !q) throw new Error(t("cấu hình không có trong dữ liệu", "this setup is not in the data"));
   return {
     model: shapeOf(m),
     weightBpw: q.entry.value as number,
@@ -96,7 +98,7 @@ export function fitInput(d: UiData, c: Config): FitInput {
 export function clampContext(d: UiData, c: { model: string; ctx: number }): string {
   const max = d.models.find((m) => m.id === c.model)?.fields.max_context?.value as number | undefined;
   if (!max || c.ctx <= max) return "";
-  const note = ` (context giảm còn ${max}, tối đa của model)`;
+  const note = t(` (context giảm còn ${max}, tối đa của model)`, ` (context cut to ${max}, the model's maximum)`);
   c.ctx = max;
   return note;
 }
@@ -122,7 +124,7 @@ export function fmtRange(r: Range, unit: Unit): string {
 export function field(rec: { fields: Record<string, Sourced> }, name: string): Input | null {
   const f = rec.fields[name];
   if (!f) return null;
-  const value = Array.isArray(f.value) ? `[${f.value.length} mục]` : `${f.value}${f.unit ? " " + f.unit : ""}`;
+  const value = Array.isArray(f.value) ? t(`[${f.value.length} mục]`, `[${f.value.length} items]`) : `${f.value}${f.unit ? " " + f.unit : ""}`;
   return { name, value, status: f.status, sources: f.sources, note: f.note };
 }
 
@@ -135,9 +137,9 @@ const KV_FIELDS: Record<string, string[]> = {
 };
 
 export const relErrInput = (d: UiData): Input =>
-  ({ name: "relErr", value: fmtErr(d.relErr.value), note: `${d.relErr.label} (${d.relErr.source})` });
+  ({ name: "relErr", value: fmtErr(d.relErr.value), note: `${t(d.relErr.label, d.relErr.label_en ?? d.relErr.label)} (${d.relErr.source})` });
 const pct = (x: number) => `±${+(x * 100).toFixed(2)}%`;
-const fmtErr = (r: EngineRelErr) => typeof r === "number" ? pct(r) : `trọng số ${pct(r.weights)}, KV ${pct(r.kv)}, hồi quy ${pct(r.recurrent)}`;
+const fmtErr = (r: EngineRelErr) => typeof r === "number" ? pct(r) : t(`trọng số ${pct(r.weights)}, KV ${pct(r.kv)}, hồi quy ${pct(r.recurrent)}`, `weights ${pct(r.weights)}, KV ${pct(r.kv)}, recurrent ${pct(r.recurrent)}`);
 
 // Formula + inputs of the three model-memory parts; shared by every view that has no hardware in it too.
 export function memoryDetails(d: UiData, c: Omit<Config, "hw">, hasRecurrent: boolean): Record<"weights" | "kv" | "recurrent", Detail> {
@@ -149,56 +151,56 @@ export function memoryDetails(d: UiData, c: Omit<Config, "hw">, hasRecurrent: bo
   const mamba = rk === "mamba";
   return {
     weights: {
-      title: "Trọng số",
+      title: t("Trọng số", "Weights"),
       formula: m.fields.params_language
-        ? "weightsBytes = params_language × bpw / 8 (GGUF chỉ chứa phần ngôn ngữ: không vision tower, không đầu MTP)"
+        ? t("weightsBytes = params_language × bpw / 8 (GGUF chỉ chứa phần ngôn ngữ: không vision tower, không đầu MTP)", "weightsBytes = params_language × bpw / 8 (GGUF holds only the language part: no vision tower, no MTP head)")
         : "weightsBytes = params_total × bpw / 8",
-      inputs: [field(m, "params_language") ?? field(m, "params_total"), { name: `bpw (${q.id}, đo trên ${q.measured_on})`, value: `${q.entry.value} ${q.entry.unit ?? ""}`,
+      inputs: [field(m, "params_language") ?? field(m, "params_total"), { name: t(`bpw (${q.id}, đo trên ${q.measured_on})`, `bpw (${q.id}, measured on ${q.measured_on})`), value: `${q.entry.value} ${q.entry.unit ?? ""}`,
         status: q.entry.status, sources: q.entry.sources, note: q.entry.note }, errInput].filter((x): x is Input => !!x),
-      note: m.fields.num_experts ? "MoE: mọi expert đều nằm trong bộ nhớ, nên dùng params_total." : undefined,
+      note: m.fields.num_experts ? t("MoE: mọi expert đều nằm trong bộ nhớ, nên dùng params_total.", "MoE: every expert sits in memory, so params_total is used.") : undefined,
     },
     kv: {
       title: "KV cache",
       formula: m.attention === "mla"
         ? "kvCacheBytes = Σ_layer (kv_lora_rank + qk_rope_head_dim) × bytes(kv_dtype) × tokens × sequences"
-          + (m.fields.kv_source_layers ? "; layer đọc KV của layer khác: 0" : "")
-          + (m.fields.indexer_types ? "; chỉ layer indexer full cộng thêm key của indexer" : "")
-        : "kvCacheBytes = Σ_layer 2 × n_kv_heads × head_dim × bytes(kv_dtype) × tokens_layer × sequences; tokens_layer = min(context, sliding_window) với layer sliding; llama.cpp cấp cho cả nhóm sliding pad256(min(context × sequences, sliding_window × sequences + n_ubatch)) ô (n_ubatch = ô -ub, mặc định 512)"
-          + (m.fields.global_head_dim ? "; layer full dùng head_dim = global_head_dim, n_kv_heads = num_global_key_value_heads khi attention_k_eq_v" : "")
-          + (m.fields.num_kv_shared_layers?.value ? "; num_kv_shared_layers layer cuối dùng lại KV của layer trước: 0" : ""),
+          + (m.fields.kv_source_layers ? t("; layer đọc KV của layer khác: 0", "; layers that read another layer's KV: 0") : "")
+          + (m.fields.indexer_types ? t("; chỉ layer indexer full cộng thêm key của indexer", "; only full indexer layers add the indexer's keys") : "")
+        : t("kvCacheBytes = Σ_layer 2 × n_kv_heads × head_dim × bytes(kv_dtype) × tokens_layer × sequences; tokens_layer = min(context, sliding_window) với layer sliding; llama.cpp cấp cho cả nhóm sliding pad256(min(context × sequences, sliding_window × sequences + n_ubatch)) ô (n_ubatch = ô -ub, mặc định 512)", "kvCacheBytes = Σ_layer 2 × n_kv_heads × head_dim × bytes(kv_dtype) × tokens_layer × sequences; tokens_layer = min(context, sliding_window) for sliding layers; llama.cpp gives the whole sliding group pad256(min(context × sequences, sliding_window × sequences + n_ubatch)) cells (n_ubatch = the -ub field, default 512)")
+          + (m.fields.global_head_dim ? t("; layer full dùng head_dim = global_head_dim, n_kv_heads = num_global_key_value_heads khi attention_k_eq_v", "; full layers use head_dim = global_head_dim, n_kv_heads = num_global_key_value_heads when attention_k_eq_v") : "")
+          + (m.fields.num_kv_shared_layers?.value ? t("; num_kv_shared_layers layer cuối dùng lại KV của layer trước: 0", "; the last num_kv_shared_layers layers reuse an earlier layer's KV: 0") : ""),
       inputs: [
         ...kvFields.map((k) => field(m, k)).filter((x): x is Input => !!x),
-        { name: "kv_dtype", value: c.kv, note: "byte/phần tử theo engine KV_BYTES (định dạng khối llama.cpp)" },
+        { name: "kv_dtype", value: c.kv, note: t("byte/phần tử theo engine KV_BYTES (định dạng khối llama.cpp)", "bytes per element from the engine's KV_BYTES (llama.cpp block formats)") },
         { name: "context_tokens", value: String(c.ctx) },
         { name: "sequences", value: String(c.seq) },
         errInput,
       ],
     },
     recurrent: {
-      title: mamba ? "Trạng thái hồi quy (Mamba2)" : "Trạng thái hồi quy (Gated DeltaNet)",
+      title: mamba ? t("Trạng thái hồi quy (Mamba2)", "Recurrent state (Mamba2)") : t("Trạng thái hồi quy (Gated DeltaNet)", "Recurrent state (Gated DeltaNet)"),
       formula: mamba
-        ? "recurrentStateBytes = n_layer_mamba × 4 × [(conv_kernel − 1) × (d_inner + 2 × n_groups × ssm_state_size) + ssm_state_size × d_inner] × sequences; d_inner = mamba_num_heads × mamba_head_dim (f32, không phụ thuộc context)"
-        : "recurrentStateBytes = n_layer_linear × 4 × [(K − 1) × (Hv × Dv + 2 × Hk × Dk) + Dk × Hv × Dv] × sequences (f32, không phụ thuộc context)",
+        ? t("recurrentStateBytes = n_layer_mamba × 4 × [(conv_kernel − 1) × (d_inner + 2 × n_groups × ssm_state_size) + ssm_state_size × d_inner] × sequences; d_inner = mamba_num_heads × mamba_head_dim (f32, không phụ thuộc context)", "recurrentStateBytes = n_layer_mamba × 4 × [(conv_kernel − 1) × (d_inner + 2 × n_groups × ssm_state_size) + ssm_state_size × d_inner] × sequences; d_inner = mamba_num_heads × mamba_head_dim (f32, independent of context)")
+        : t("recurrentStateBytes = n_layer_linear × 4 × [(K − 1) × (Hv × Dv + 2 × Hk × Dk) + Dk × Hv × Dv] × sequences (f32, không phụ thuộc context)", "recurrentStateBytes = n_layer_linear × 4 × [(K − 1) × (Hv × Dv + 2 × Hk × Dk) + Dk × Hv × Dv] × sequences (f32, independent of context)"),
       inputs: [
         ...["layer_types", ...(mamba ? MAMBA_FIELDS : ["linear_conv_kernel_dim", "linear_num_key_heads", "linear_key_head_dim", "linear_num_value_heads", "linear_value_head_dim"])]
           .map((k) => field(m, k)).filter((x): x is Input => !!x),
         { name: "sequences", value: String(c.seq) },
         errInput,
       ],
-      note: !rk ? "Model không có layer linear_attention hay mamba: không có trạng thái hồi quy."
-        : hasRecurrent ? "Mỗi sequence một bản trạng thái; llama.cpp nhân thêm khi bật speculative decoding có rollback (n_rs_seq > 0), chưa tính ở đây."
-        : mamba ? "Hồ sơ model chưa có kích thước Mamba2 (mamba_*, ssm_state_size, conv_kernel, n_groups): phần này CHƯA có trong thanh."
-        : "Hồ sơ model chưa có kích thước Gated DeltaNet (linear_*): phần này CHƯA có trong thanh.",
+      note: !rk ? t("Model không có layer linear_attention hay mamba: không có trạng thái hồi quy.", "The model has no linear_attention or mamba layers: no recurrent state.")
+        : hasRecurrent ? t("Mỗi sequence một bản trạng thái; llama.cpp nhân thêm khi bật speculative decoding có rollback (n_rs_seq > 0), chưa tính ở đây.", "One copy of the state per sequence; llama.cpp adds more with speculative decoding that rolls back (n_rs_seq > 0), not counted here.")
+        : mamba ? t("Hồ sơ model chưa có kích thước Mamba2 (mamba_*, ssm_state_size, conv_kernel, n_groups): phần này CHƯA có trong thanh.", "The model profile has no Mamba2 sizes yet (mamba_*, ssm_state_size, conv_kernel, n_groups): this part is NOT in the bar.")
+        : t("Hồ sơ model chưa có kích thước Gated DeltaNet (linear_*): phần này CHƯA có trong thanh.", "The model profile has no Gated DeltaNet sizes yet (linear_*): this part is NOT in the bar."),
     },
   };
 }
 
-export const OVERHEAD: Detail = {
+export const OVERHEAD = (): Detail => ({
   title: "Overhead / activation",
-  formula: "chưa mô hình hoá",
+  formula: t("chưa mô hình hoá", "not modelled yet"),
   inputs: [],
-  note: "Engine chưa có công thức cho buffer tính toán (compute buffer) và activation của runtime. Phần này KHÔNG có trong thanh; dung lượng thực còn lại sẽ ít hơn. Log llama.cpp công khai cho Qwen3.5/3.6 ghi compute buffer trên GPU từ khoảng 0,15 đến hơn 4 GiB tuỳ n_ubatch, context, backend và cách chia thiết bị.",
-};
+  note: t("Engine chưa có công thức cho buffer tính toán (compute buffer) và activation của runtime. Phần này KHÔNG có trong thanh; dung lượng thực còn lại sẽ ít hơn. Log llama.cpp công khai cho Qwen3.5/3.6 ghi compute buffer trên GPU từ khoảng 0,15 đến hơn 4 GiB tuỳ n_ubatch, context, backend và cách chia thiết bị.", "The engine has no formula yet for the runtime's compute buffer and activations. This part is NOT in the bar; the real free memory will be lower. Public llama.cpp logs for Qwen3.5/3.6 show a GPU compute buffer from about 0.15 to over 4 GiB depending on n_ubatch, context, backend and how the devices are split."),
+});
 
 export function buildView(d: UiData, c: Config, r: FitResult, unit: Unit): View {
   const m = d.models.find((x) => x.id === c.model)!;
@@ -208,14 +210,14 @@ export function buildView(d: UiData, c: Config, r: FitResult, unit: Unit): View 
 
   const kvEnd = r.weights.typical + r.kv.typical;
   const segments: Segment[] = [
-    { part: "weights", label: "Trọng số", from: 0, to: r.weights.typical, text: fmtRange(r.weights, unit) },
+    { part: "weights", label: t("Trọng số", "Weights"), from: 0, to: r.weights.typical, text: fmtRange(r.weights, unit) },
     { part: "kv", label: "KV cache", from: r.weights.typical, to: kvEnd, text: fmtRange(r.kv, unit) },
   ];
   if (r.recurrent && r.recurrent.typical > 0) {
-    segments.push({ part: "recurrent", label: "Trạng thái hồi quy", from: kvEnd, to: r.used.typical, text: fmtRange(r.recurrent, unit) });
+    segments.push({ part: "recurrent", label: t("Trạng thái hồi quy", "Recurrent state"), from: kvEnd, to: r.used.typical, text: fmtRange(r.recurrent, unit) });
   }
   if (r.free.typical > 0) {
-    segments.push({ part: "free", label: "Còn trống", from: r.used.typical, to: r.capacityBytes, text: fmtRange(r.free, unit) });
+    segments.push({ part: "free", label: t("Còn trống", "Free"), from: r.used.typical, to: r.capacityBytes, text: fmtRange(r.free, unit) });
   }
   const details = memoryDetails(d, c, r.recurrent != null);
   if (r.gpuWeightsExact) {
@@ -223,11 +225,12 @@ export function buildView(d: UiData, c: Config, r: FitResult, unit: Unit): View 
     const w = details.weights;
     details.weights = {
       ...w,
-      title: "Trọng số trên GPU",
-      formula: "weightsBytes (GPU) = (Σ params_per_layer + params_output + params_embedding nếu tied) × bpw / 8; params_embedding và params_embedding_per_layer ở RAM hệ thống",
+      title: t("Trọng số trên GPU", "Weights on the GPU"),
+      formula: t("weightsBytes (GPU) = (Σ params_per_layer + params_output + params_embedding nếu tied) × bpw / 8; params_embedding và params_embedding_per_layer ở RAM hệ thống", "weightsBytes (GPU) = (Σ params_per_layer + params_output + params_embedding if tied) × bpw / 8; params_embedding and params_embedding_per_layer in system RAM"),
       inputs: [...["params_per_layer", "params_embedding", "params_embedding_per_layer", "params_output", "tie_word_embeddings"].map((k) => field(m, k)),
         ...w.inputs.filter((x) => !/^params_(total|language)$/.test(x.name))].filter((x): x is Input => !!x),
-      note: [`llama.cpp luôn giữ lớp input (embedding${m.fields.params_embedding_per_layer ? ", bảng Per-Layer Embeddings" : ""}) ở CPU, kể cả khi mọi layer lên GPU; model tied nạp thêm một bản embedding lên GPU làm output. Phần ở RAM hệ thống: ${fmtRange(r.cpuWeights!, unit)}, không tính vào thanh.`, w.note].filter(Boolean).join(" "),
+      note: [t(`llama.cpp luôn giữ lớp input (embedding${m.fields.params_embedding_per_layer ? ", bảng Per-Layer Embeddings" : ""}) ở CPU, kể cả khi mọi layer lên GPU; model tied nạp thêm một bản embedding lên GPU làm output. Phần ở RAM hệ thống: ${fmtRange(r.cpuWeights!, unit)}, không tính vào thanh.`,
+      `llama.cpp always keeps the input layer (embedding${m.fields.params_embedding_per_layer ? ", the Per-Layer Embeddings table" : ""}) on the CPU, even with every layer on the GPU; a tied model loads one more copy of the embedding onto the GPU as its output. The part in system RAM: ${fmtRange(r.cpuWeights!, unit)}, not counted in the bar.`), w.note].filter(Boolean).join(" "),
     };
   }
   const capInputs = [field(h, "memory_gb"), field(h, "gpu_memory_fraction_default")].filter((x): x is Input => !!x);
@@ -235,9 +238,9 @@ export function buildView(d: UiData, c: Config, r: FitResult, unit: Unit): View 
     ...capInputs.map((i) => i.status)];
 
   return {
-    title: TITLE,
+    title: TITLE(),
     verdict: r.verdict,
-    verdictText: VERDICT_TEXT[r.verdict],
+    verdictText: VERDICT_TEXT()[r.verdict],
     scaleMax: Math.max(r.capacityBytes, r.used.high),
     capacity: r.capacityBytes,
     band: r.used,
@@ -245,10 +248,10 @@ export function buildView(d: UiData, c: Config, r: FitResult, unit: Unit): View 
     unverified: all.includes("provisional"),
     details: {
       ...details,
-      overhead: OVERHEAD,
+      overhead: OVERHEAD(),
       free: {
-        title: "Còn trống",
-        formula: "capacity = memory_gb × 1e9 × gpu_memory_fraction_default (nếu có); trống = capacity − (trọng số + KV + trạng thái hồi quy)",
+        title: t("Còn trống", "Free"),
+        formula: t("capacity = memory_gb × 1e9 × gpu_memory_fraction_default (nếu có); trống = capacity − (trọng số + KV + trạng thái hồi quy)", "capacity = memory_gb × 1e9 × gpu_memory_fraction_default (if any); free = capacity − (weights + KV + recurrent state)"),
         inputs: [...capInputs, errInput],
       },
     },

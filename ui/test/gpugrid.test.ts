@@ -29,7 +29,7 @@ const cfg: GridConfig = { model: "synthetic", quant: "Q8_0", kv: cpu.input.kv_dt
   gpus: [rtx.id, rtx.id], ts: cpu.input.tensor_split, ngl: cpu.input.n_gpu_layers, ram: null };
 const g = buildGrid(gridInput(data, cfg));
 
-test("view 5 title is the question", () => assert.equal(TITLE, "Chia nhiều GPU hoặc offload thế nào?"));
+test("view 5 title is the question", () => assert.equal(TITLE(), "Chia nhiều GPU hoặc offload thế nào?"));
 
 test("view 5 snapshot: split-layer goldens", () => {
   assert.deepEqual(g.cells.map((c) => c.device), ["cpu", 0, 1]);
@@ -49,7 +49,7 @@ test("view 5 details: split formula with llama.cpp source, weights not divided",
   const d = cellDetails(data, cfg, g, 1, "GB");
   assert.ok(d.layers.inputs.some((i) => i.sources?.[0].url.includes("llama-model.cpp")));
   assert.equal(d.layers.inputs.find((i) => i.name === "tensor_split (-ts)")?.value, "1, 3");
-  assert.ok(d.weights.note?.startsWith(NO_DEVICE_WEIGHTS));
+  assert.ok(d.weights.note?.startsWith(NO_DEVICE_WEIGHTS()));
   assert.equal(d.capacity.inputs.find((i) => i.name === "memory_gb")?.value, `${rtx.fields.memory_gb.value} GB`);
   // Without -ts the split follows memory_gb of each GPU.
   assert.equal(cellDetails(data, { ...cfg, ts: null }, g, 1, "GB").layers.inputs.find((i) => i.name === "tensor_split (-ts)")?.value,

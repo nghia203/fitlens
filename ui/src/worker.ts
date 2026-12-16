@@ -7,10 +7,12 @@ import { buildLayers, type LayersInput } from "./layers.ts";
 import { buildRoofline, type RooflineInput } from "./roofline.ts";
 import { buildServe, vllmSupport, type ServeInput } from "./serve.ts";
 import type { UiData } from "./fitbar.ts";
+import { setLang, type Lang } from "./i18n.ts";
 
-type Msg = { id: number; input?: FitInput; curve?: { input: FitInput; modelMax: number }; layers?: LayersInput; grid?: GridInput; serve?: ServeInput; support?: UiData; roofline?: RooflineInput };
+type Msg = { id: number; lang?: Lang; input?: FitInput; curve?: { input: FitInput; modelMax: number }; layers?: LayersInput; grid?: GridInput; serve?: ServeInput; support?: UiData; roofline?: RooflineInput };
 self.onmessage = (e: MessageEvent<Msg>) => {
   const { id, input, curve, layers, grid, serve, support, roofline } = e.data;
+  setLang(e.data.lang ?? "vi"); // the text the view-models build here is in the page's language
   try {
     // No input = handshake: tell the UI which KV dtypes the engine knows.
     self.postMessage(roofline ? { id, roofline: buildRoofline(roofline) } : serve ? { id, serve: buildServe(serve) } : support ? { id, support: vllmSupport(support) } : grid ? { id, grid: buildGrid(grid) } : layers ? { id, layers: buildLayers(layers) } : curve ? { id, curve: buildCurve(curve.input, curve.modelMax) }

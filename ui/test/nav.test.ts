@@ -2,12 +2,18 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { carry, DESC, PAGES } from "../src/nav.ts";
 import { existsSync, readFileSync } from "node:fs";
+import { setLang } from "../src/i18n.ts";
 
 const q = (s: string) => new URLSearchParams(s);
 
-test("8 pages, each with a title", () => {
-  assert.equal(PAGES.length, 9); // home + 8 views
-  for (const [, t, label] of PAGES) { assert.ok(t.length > 0); assert.ok(label.length > 0 && label.length <= 20, `nav label too long: ${label}`); } // short names, not the question
+test("8 pages, each with a title, in both languages", () => {
+  for (const l of ["vi", "en"] as const) {
+    setLang(l);
+    assert.equal(PAGES().length, 9); // home + 8 views
+    for (const [, t, label] of PAGES()) { assert.ok(t.length > 0); assert.ok(label.length > 0 && label.length <= 20, `nav label too long: ${label}`); } // short names, not the question
+  }
+  assert.equal(PAGES()[1][1], "Check a setup");
+  setLang("vi");
 });
 
 test("shared keys carry over, view-only keys drop", () => {
@@ -59,9 +65,9 @@ test("rangeGB: one number when both ends round the same", async () => {
 // The app is web/ (SvelteKit): one route per view under web/src/routes/(app)/, the home page at web/src/routes/+page.svelte.
 const web = new URL("../../web/", import.meta.url);
 test("every view of the nav has a route, a title and a description for its head", () => {
-  for (const [page] of PAGES.filter((p) => p[0] !== "index.html")) {
+  for (const [page] of PAGES().filter((p) => p[0] !== "index.html")) {
     assert.ok(existsSync(new URL(`src/routes/(app)/${page}/+page.svelte`, web)), page);
-    assert.ok(DESC[page], page);
+    assert.ok(DESC()[page], page);
   }
 });
 

@@ -4,6 +4,7 @@ import { fitMemory } from "../../engine/src/fit.ts";
 import type { Verdict } from "../../engine/src/fit.ts";
 import type { Range } from "../../engine/src/memory.ts";
 import { fitInput, UNVERIFIED, type Config, type Detail, type HardwareRec, type ModelRec, type UiData, type Unit } from "./fitbar.ts";
+import { lang, t, type Lang } from "./i18n.ts";
 
 // The configuration the design opens on when the URL has none.
 export const DEFAULTS = { model: "google/gemma-4-31B-it", hw: "nvidia-rtx-4090", quant: "Q4_K_M", ctx: 32768 };
@@ -18,11 +19,14 @@ export const posInt = (q: URLSearchParams, key: string, dflt: number, min = 1) =
 
 export type V = "fits" | "tight" | "nofit";
 export const vcls = (v: Verdict | string): V => (v === "no_fit" || v === "nofit" ? "nofit" : v === "fits" ? "fits" : "tight");
-const VERDICT: Record<V, [string, string]> = { fits: ["Chạy vừa", "check"], tight: ["Hơi sát", "equal-approximately"], nofit: ["Không chạy vừa", "x"] };
-export const verdictLabel = (v: Verdict | string) => VERDICT[vcls(v)][0];
+const VERDICT = (): Record<V, string> => ({ fits: t("Chạy vừa", "Fits"), tight: t("Hơi sát", "Tight"), nofit: t("Không chạy vừa", "Doesn't fit") });
+export const verdictLabel = (v: Verdict | string) => VERDICT()[vcls(v)];
 
-export const shortHw = (h: HardwareRec) =>
-  h.name.replace("NVIDIA GeForce ", "").replace("NVIDIA ", "").replace("AMD Radeon ", "").replace(" (cấu hình cao nhất)", "").replace(" Generation", "");
+// Hardware names carry a Vietnamese note in brackets ("GPU 80 nhân", "một GPU"); English pages translate it.
+export const shortHw = (h: HardwareRec, l: Lang = lang()) => {
+  const s = h.name.replace("NVIDIA GeForce ", "").replace("NVIDIA ", "").replace("AMD Radeon ", "").replace(" (cấu hình cao nhất)", "").replace(" Generation", "");
+  return l === "vi" ? s : s.replace(/\(GPU (\d+) nhân\)/, "($1-core GPU)").replace("(một GPU)", "(single GPU)");
+};
 export const modelName = (id: string) => id.split("/").pop() ?? id;
 export const modelLogo = (id: string) => (id.split("/")[0][0] ?? "?").toUpperCase();
 const B = (n: number) => (n >= 10e9 ? `${Math.round(n / 1e9)}B` : `${+(n / 1e9).toFixed(1)}B`);
@@ -56,8 +60,8 @@ export function niceScale(bytes: number, unit: Unit): number {
 
 // An option of the model and hardware pickers (web/src/lib/items.ts builds them).
 export interface PickItem { id: string; main: string; meta?: string; group: string; logo?: string | null; ic?: string; keywords?: string }
-export const HW_TABS = [
-  { id: "all", label: "Tất cả", test: () => true },
+export const HW_TABS = () => [
+  { id: "all", label: t("Tất cả", "All"), test: () => true },
   { id: "nvidia", label: "NVIDIA", test: (it: PickItem) => it.group.startsWith("NVIDIA") },
   { id: "amd", label: "AMD", test: (it: PickItem) => it.group.startsWith("AMD") },
   { id: "apple", label: "Apple", test: (it: PickItem) => it.group.startsWith("Apple") },
@@ -69,7 +73,7 @@ export const sourceLabel = (i: Detail["inputs"][number]) => {
   if (s) {
     const u = s.url.toLowerCase();
     return u.includes("config.json") ? "config.json" : u.includes("huggingface.co") ? "Hugging Face" : u.includes("github.com/ggml-org/llama.cpp") ? "llama.cpp"
-      : u.includes("github.com/vllm") ? "vLLM" : (() => { try { return new URL(s.url).hostname.replace(/^www\./, ""); } catch { return "nguồn"; } })();
+      : u.includes("github.com/vllm") ? "vLLM" : (() => { try { return new URL(s.url).hostname.replace(/^www\./, ""); } catch { return t("nguồn", "source"); } })();
   }
-  return i.status === "provisional" ? UNVERIFIED : /context|sequences|kv_dtype|bạn/.test(i.name) ? "bạn chọn" : i.name === "relErr" ? "mặc định" : "";
+  return i.status === "provisional" ? UNVERIFIED() : /context|sequences|kv_dtype|bạn/.test(i.name) ? t("bạn chọn", "your choice") : i.name === "relErr" ? t("mặc định", "default") : "";
 };

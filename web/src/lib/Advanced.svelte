@@ -1,5 +1,6 @@
 <!-- The gear at the end of the config bar: a small form of the view's less common options. -->
 <script lang="ts">
+  import { t } from "./core.ts";
   import Icon from "./Icon.svelte";
   import Pop from "./Pop.svelte";
   import type { Adv } from "./app.svelte.ts";
@@ -11,14 +12,14 @@
 
 <div class="field" data-f="adv">
   <span class="field-label" aria-hidden="true">{" "}</span>
-  <button type="button" class="btn icon l" title="Tuỳ chọn nâng cao" aria-label="Tuỳ chọn nâng cao" aria-haspopup="dialog" aria-expanded={open} bind:this={gear}
+  <button type="button" class="btn icon l" title={t("Tuỳ chọn nâng cao", "Advanced options")} aria-label={t("Tuỳ chọn nâng cao", "Advanced options")} aria-haspopup="dialog" aria-expanded={open} bind:this={gear}
     onclick={() => (open = !open)}><Icon name="sliders-horizontal" /></button>
   {#if open}
     <Pop anchor={gear} onclose={close}>
       <div style="display:contents">
-        <div class="pop-head"><div class="sheet-title"><div class="t-h3">Tuỳ chọn nâng cao</div>
-          <button type="button" class="btn icon" title="Đóng" aria-label="Đóng" onclick={() => close(true)}><Icon name="x" /></button></div>
-          <span class="field-label">Tuỳ chọn nâng cao</span></div>
+        <div class="pop-head"><div class="sheet-title"><div class="t-h3">{t("Tuỳ chọn nâng cao", "Advanced options")}</div>
+          <button type="button" class="btn icon" title={t("Đóng", "Close")} aria-label={t("Đóng", "Close")} onclick={() => close(true)}><Icon name="x" /></button></div>
+          <span class="field-label">{t("Tuỳ chọn nâng cao", "Advanced options")}</span></div>
         <form class="pop-form" bind:this={form} onsubmit={(e) => e.preventDefault()}>
           {#each items as a (a.label)}
             {#if a.checkbox}

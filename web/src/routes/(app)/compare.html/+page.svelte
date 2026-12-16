@@ -12,7 +12,7 @@
   import Picker from "#lib/Picker.svelte";
   import Select from "#lib/Select.svelte";
   import FitBar from "#lib/FitBar.svelte";
-  import { clampContext, fitInput, HW_TABS, rangeGB, vcls, verdictLabel, type CurveResult } from "#lib/core.ts";
+  import { clampContext, fitInput, HW_TABS, rangeGB, t, vcls, verdictLabel, type CurveResult } from "#lib/core.ts";
   import { compare as C, roofline as RF } from "#lib/vm.ts";
 
   const d = app.data!;
@@ -41,13 +41,13 @@
     take(Promise.all(cs.map(async (c) => {
       try {
         const modelMax = d.models.find((x) => x.id === c.model)!.fields.max_context?.value as number | undefined;
-        if (!modelMax) throw new Error("hồ sơ model chưa có max_context");
+        if (!modelMax) throw new Error(t("hồ sơ model chưa có max_context", "the model profile has no max_context yet"));
         const [{ curve }, { roofline }] = await Promise.all([
           ask<{ curve: CurveResult }>({ curve: { input: fitInput(d, C.asConfig(c)), modelMax } }),
           ask<{ roofline: RF.Roofline }>({ roofline: RF.rooflineInput(d, c) }),
         ]);
         return C.buildColumn(d, c, curve, roofline, unit);
-      } catch (e) { return `Không tính được: ${(e as Error).message}`; }
+      } catch (e) { return `${t("Không tính được", "Cannot compute")}: ${(e as Error).message}`; }
     })), (x) => { cols = x; }, () => {});
   });
   const notes = $derived(configs.map((c) => clampContext(d, C.asConfig(c))));
@@ -71,15 +71,15 @@
 </script>
 
 <ViewHead page="compare.html">
-  <button type="button" class="btn" disabled={configs.length >= C.MAX_CONFIGS} title={configs.length >= C.MAX_CONFIGS ? `Tối đa ${C.MAX_CONFIGS} cấu hình` : "Thêm bản sao của cấu hình đang ghim"} onclick={add}><Icon name="plus" />Thêm cấu hình</button>
+  <button type="button" class="btn" disabled={configs.length >= C.MAX_CONFIGS} title={configs.length >= C.MAX_CONFIGS ? t(`Tối đa ${C.MAX_CONFIGS} cấu hình`, `At most ${C.MAX_CONFIGS} setups`) : t("Thêm bản sao của cấu hình đang ghim", "Add a copy of the pinned setup")} onclick={add}><Icon name="plus" />{t("Thêm cấu hình", "Add setup")}</button>
   <CopyLink />
 </ViewHead>
 {#if !cols.length}<div class="skel" style="height:220px"></div><div class="skel" style="height:140px"></div>
 {:else}
   <div class="legend">
-    {#each [["weights", "Trọng số"], ["kv", "KV cache"], ["recurrent", "Trạng thái hồi quy"]] as [p, l] (p)}<span class="row" style="gap:6px"><i class="sw sw-{p}"></i>{l}</span>{/each}
-    <span class="row" style="gap:6px"><i class="sw sw-upper"></i>Trần băng thông</span>
-    <span class="end"><Icon name="info" size={14} />Cùng một thang cho mọi cột · KV f16, batch 1 như số đo tốc độ</span>
+    {#each [["weights", t("Trọng số", "Weights")], ["kv", "KV cache"], ["recurrent", t("Trạng thái hồi quy", "Recurrent state")]] as [p, l] (p)}<span class="row" style="gap:6px"><i class="sw sw-{p}"></i>{l}</span>{/each}
+    <span class="row" style="gap:6px"><i class="sw sw-upper"></i>{t("Trần băng thông", "Bandwidth ceiling")}</span>
+    <span class="end"><Icon name="info" size={14} />{t("Cùng một thang cho mọi cột · KV f16, batch 1 như số đo tốc độ", "One scale for every column · KV f16, batch 1 as in the speed measurements")}</span>
   </div>
   <div class="grid-{Math.max(configs.length, 2) === 2 ? '2' : '3'}" style="align-items:start">
     {#each configs as c, i (i)}
@@ -87,21 +87,21 @@
       {@const diff = isPin ? [] : C.diffKeys(c, configs[pin])}
       {@const col = cols[i]}
       {@const u = app.unit}
-      <section class="card pad-m" class:sel={isPin} style="gap:16px" aria-label="Cấu hình {LETTER[i]}">
+      <section class="card pad-m" class:sel={isPin} style="gap:16px" aria-label="{t('Cấu hình', 'Setup')} {LETTER[i]}">
         <div class="row" style="gap:10px">
           <span class="picker-logo" style="width:32px;height:32px;font-weight:600;{isPin ? 'background:var(--accent-subtle);color:var(--accent)' : ''}">{LETTER[i]}</span>
-          <span class="t-h4 grow">Cấu hình {LETTER[i]}</span>
-          {#if isPin}<Badge v="accent" text="Đã ghim" />
-          {:else}<button type="button" class="btn ghost s icon" title="Ghim làm mốc so sánh" aria-label="Ghim làm mốc so sánh" onclick={() => { pin = i; selected = null; }}><Icon name="pin" /></button>{/if}
-          {#if configs.length > 1}<button type="button" class="btn ghost s icon" title="Bỏ cấu hình {LETTER[i]}" aria-label="Bỏ cấu hình {LETTER[i]}" onclick={() => drop(i)}><Icon name="x" /></button>{/if}
+          <span class="t-h4 grow">{t("Cấu hình", "Setup")} {LETTER[i]}</span>
+          {#if isPin}<Badge v="accent" text={t("Đã ghim", "Pinned")} />
+          {:else}<button type="button" class="btn ghost s icon" title={t("Ghim làm mốc so sánh", "Pin as the baseline")} aria-label={t("Ghim làm mốc so sánh", "Pin as the baseline")} onclick={() => { pin = i; selected = null; }}><Icon name="pin" /></button>{/if}
+          {#if configs.length > 1}<button type="button" class="btn ghost s icon" title="{t('Bỏ cấu hình', 'Remove setup')} {LETTER[i]}" aria-label="{t('Bỏ cấu hình', 'Remove setup')} {LETTER[i]}" onclick={() => drop(i)}><Icon name="x" /></button>{/if}
         </div>
         <div style="display:flex;flex-direction:column;gap:10px">
-          <Picker label="Model" items={models} value={c.model} placeholder="Tìm model" cls={diff.includes("model") ? "diff" : ""} title={diff.includes("model") ? "Khác cấu hình đang ghim" : undefined} onpick={(v) => (c.model = v)} />
-          <Picker label="Phần cứng" items={hws} value={c.hw} tabs={HW_TABS} placeholder="Tìm phần cứng" cls={diff.includes("hw") ? "diff" : ""} title={diff.includes("hw") ? "Khác cấu hình đang ghim" : undefined} onpick={(v) => (c.hw = v)} />
-          <div class="field" class:diff={diff.includes("quant")} title={diff.includes("quant") ? "Khác cấu hình đang ghim" : undefined}><div class="field-head"><span class="field-label">Quant</span></div>
+          <Picker label="Model" items={models} value={c.model} placeholder={t("Tìm model", "Search models")} cls={diff.includes("model") ? "diff" : ""} title={diff.includes("model") ? t("Khác cấu hình đang ghim", "Differs from the pinned setup") : undefined} onpick={(v) => (c.model = v)} />
+          <Picker label={t("Phần cứng", "Hardware")} items={hws} value={c.hw} tabs={HW_TABS()} placeholder={t("Tìm phần cứng", "Search hardware")} cls={diff.includes("hw") ? "diff" : ""} title={diff.includes("hw") ? t("Khác cấu hình đang ghim", "Differs from the pinned setup") : undefined} onpick={(v) => (c.hw = v)} />
+          <div class="field" class:diff={diff.includes("quant")} title={diff.includes("quant") ? t("Khác cấu hình đang ghim", "Differs from the pinned setup") : undefined}><div class="field-head"><span class="field-label">Quant</span></div>
             <Select items={d.quants.map((x) => ({ id: x.id, label: `${x.id} · ${x.entry.value} bit` }))} value={c.quant} onpick={(v) => (c.quant = v)} label="Quant" /></div>
-          <div class="field" class:diff={diff.includes("ctx")} title={diff.includes("ctx") ? "Khác cấu hình đang ghim" : undefined}><div class="field-head"><span class="field-label">Context</span></div>
-            <input class="input mono" type="number" min="1" step="1" value={String(c.ctx)} aria-label="Context (token)" onchange={(e) => { if (Number(e.currentTarget.value) >= 1) c.ctx = Math.floor(Number(e.currentTarget.value)); }} /></div>
+          <div class="field" class:diff={diff.includes("ctx")} title={diff.includes("ctx") ? t("Khác cấu hình đang ghim", "Differs from the pinned setup") : undefined}><div class="field-head"><span class="field-label">Context</span></div>
+            <input class="input mono" type="number" min="1" step="1" value={String(c.ctx)} aria-label={t("Context (token)", "Context (tokens)")} onchange={(e) => { if (Number(e.currentTarget.value) >= 1) c.ctx = Math.floor(Number(e.currentTarget.value)); }} /></div>
         </div>
         {#if typeof col === "string"}<Alert msg={col} />
         {:else if col}
@@ -110,7 +110,7 @@
           {@const pc = (x: number) => `${Math.min(100, (x / scale.tps) * 100)}%`}
           <div class="row" style="gap:10px;align-items:flex-start"><VerdictIcon v={v.verdict} />
             <div class="grow"><div class="verdict-title {vcls(v.verdict)}" style="font-size:16px;line-height:22px">{verdictLabel(v.verdict)}</div>
-              <div class="t-mono-s c-tertiary">cần {rangeGB(v.band, u)}{notes[i]}</div></div>
+              <div class="t-mono-s c-tertiary">{t("cần", "needs")} {rangeGB(v.band, u)}{notes[i]}</div></div>
             {#if col.unverified}<Badge v="unverified" />{/if}
           </div>
           <FitBar segments={v.segments.filter((s) => s.part !== "free")} capacity={v.capacity} band={v.band} unit={u} capLabel="{(v.capacity / (u === 'GB' ? 1e9 : 2 ** 30)).toFixed(0)} {u}"
@@ -121,13 +121,13 @@
                 <span class="t-small c-secondary">{row.label}</span><span class="v" style="white-space:normal">{row.value}{#if row.delta}<span class="t-mono-s c-tertiary">{" " + row.delta}</span>{/if}</span></button>
             {/each}
           </div>
-          <button type="button" style="display:flex;flex-direction:column;gap:6px;text-align:left" data-inspect="1" aria-label="Tốc độ decode, trần {r.upper.typical.toFixed(0)} token/s"
+          <button type="button" style="display:flex;flex-direction:column;gap:6px;text-align:left" data-inspect="1" aria-label={t(`Tốc độ decode, trần ${r.upper.typical.toFixed(0)} token/s`, `Decode speed, ceiling ${r.upper.typical.toFixed(0)} tokens/s`)}
             onclick={() => (selected = `${i}:${r.predicted ? "speed.predicted" : "speed.upper"}`)}>
-            <div class="row t-small c-secondary"><span class="grow">Tốc độ decode</span><span class="t-mono-s">{r.predicted ? `${r.predicted.typical.toFixed(0)} tok/s` : "chỉ có trần"}</span></div>
+            <div class="row t-small c-secondary"><span class="grow">{t("Tốc độ decode", "Decode speed")}</span><span class="t-mono-s">{r.predicted ? `${r.predicted.typical.toFixed(0)} tok/s` : t("chỉ có trần", "ceiling only")}</span></div>
             <div style="position:relative;height:10px;border-radius:5px;background:var(--bg-hover)">
               {#if r.predicted}<i style="position:absolute;left:0;top:0;bottom:0;width:{pc(r.predicted.typical)};border-radius:5px;background:var(--data-weights)"></i>
                 <i style="position:absolute;top:2px;bottom:2px;left:{pc(r.predicted.low)};width:calc({pc(r.predicted.high)} - {pc(r.predicted.low)});background:var(--data-band);opacity:.5"></i>{/if}
-              <i style="position:absolute;top:-4px;bottom:-4px;width:3px;border-radius:1px;left:calc({pc(r.upper.typical)} - 1px);background:var(--data-capacity)" title="Trần băng thông"></i>
+              <i style="position:absolute;top:-4px;bottom:-4px;width:3px;border-radius:1px;left:calc({pc(r.upper.typical)} - 1px);background:var(--data-capacity)" title={t("Trần băng thông", "Bandwidth ceiling")}></i>
             </div>
             <div class="row t-mono-s c-tertiary"><span class="grow">0</span><span>{scale.tps.toFixed(0)} tok/s</span></div>
           </button>

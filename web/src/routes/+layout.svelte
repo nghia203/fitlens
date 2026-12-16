@@ -5,8 +5,11 @@
   import { afterNavigate, onNavigate, replaceState } from "$app/navigation";
   import { page } from "$app/state";
   import { app } from "#lib/app.svelte.ts";
+  import { setLang } from "#lib/core.ts";
 
   let { children } = $props();
+  // Before anything draws: every text is built with t() in this language. A page keeps it; the language switch loads the other page.
+  setLang(page.url.pathname.startsWith("/en/") ? "en" : "vi");
   const clean = () => { if (location.search) replaceState(location.pathname + location.hash, page.state); };
   onMount(async () => { await app.load(); clean(); });
   $effect(() => { app.save(); });

@@ -35,7 +35,7 @@ const matrix = (hw: string) => buildMatrix(data, cfg(hw), gridInputs(data, cfg(h
 test("grid has one row per quant with bpw and one column per context step up to max_context", () => {
   const m = matrix(HW[0]);
   const max = model.fields.max_context.value;
-  assert.equal(m.title, TITLE);
+  assert.equal(m.title, TITLE());
   assert.equal(m.quants.length, Object.keys(quant.entries).length);
   assert.deepEqual(m.contexts, axes(data, cfg(HW[0])).contexts);
   assert.ok(m.contexts.every((n) => n <= max) && m.contexts.length > 1);

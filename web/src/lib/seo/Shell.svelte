@@ -20,7 +20,7 @@
   <a class="logo" href="/" aria-label={t.home}><span class="logo-mark" aria-hidden="true"><i></i><i></i><i></i></span><span>FitLens</span></a>
   <nav class="lp-links" aria-label="Pages"><a href="/{seo.indexPath(head.lang)}">{t.navIndex}</a><a href={head.other.path} hreflang={head.other.lang} lang={head.other.lang}>{t.other}</a></nav>
   <span class="grow"></span>
-  <a class="btn primary" href="/fit.html">{t.open}</a>
+  <a class="btn primary" href={head.lang === "en" ? "/en/fit.html" : "/fit.html"}>{t.open}</a>
 </div></header>
 <main class="seo">
   {@render children()}

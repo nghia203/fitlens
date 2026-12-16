@@ -11,7 +11,6 @@
   <h1>{p.head.title}</h1>
   <p class="seo-answer"><span class="badge {p.verdict.cls}">{p.verdict.word}</span> {p.answer}</p>
   <div class="seo-cta"><a class="btn primary l" href={p.tune}>{t.tune}</a><a class="btn l" href={p.split}>{t.split}</a></div>
-  {#if p.appNote}<p class="t-small c-tertiary">{p.appNote}</p>{/if}
   <h2>{p.tableHead}</h2>
   <div class="seo-table"><table>
     <tbody>

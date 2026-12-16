@@ -26,7 +26,7 @@ const data: UiData = {
 const cfg = (hw: string): Config => ({ model: model.id, hw, quant: "Q8_0", kv: golden.input.kv_dtype, ctx: golden.input.context_tokens, seq: golden.input.sequences });
 const modelMax: number = fields.max_context.value;
 
-test("view 2 title is the question", () => assert.equal(TITLE, "Context tối đa là bao nhiêu?"));
+test("view 2 title is the question", () => assert.equal(TITLE(), "Context tối đa là bao nhiêu?"));
 
 for (const hw of ["nvidia-rtx-5090", "nvidia-h100-sxm"]) {
   for (const bound of ["low", "typical", "high"] as const) {

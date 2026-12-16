@@ -2,7 +2,7 @@
 // Like the old site, the config is kept out of the address bar: it lives in sessionStorage (same key, same parameter names), and
 // "Sao chép liên kết" builds the full URL. A link that arrives with a query is read once, then the query is dropped from the bar.
 import { untrack, type Snippet } from "svelte";
-import { carry, clampContext, DEFAULTS, KV_BYTES, mergeQuery, pickId, posInt, type Config, type Detail, type HardwareRec, type KvDtype, type UiData, type Unit } from "./core.ts";
+import { carry, clampContext, DEFAULTS, KV_BYTES, mergeQuery, path, pickId, posInt, t, type Config, type Detail, type HardwareRec, type KvDtype, type UiData, type Unit } from "./core.ts";
 
 export const KVS = Object.keys(KV_BYTES);
 const KEY = "fitlens:q";
@@ -54,7 +54,7 @@ class App {
   // A link to another view carries the config (opened in a new tab it still has it); compare packs it into `c`, the GPU grid into `gpus`.
   hrefFor(page: string, q = new URLSearchParams(this.query)) {
     const s = carry(q, page).toString();
-    return (page === "index.html" ? "/" : `/${page}`) + (s ? `?${s}` : "");
+    return path(page) + (s ? `?${s}` : "");
   }
   // A link that arrives with a query: its keys win, the options it does not name keep their last values (nav.ts mergeQuery).
   arrive(search: string) { if (this.data && search) this.read(mergeQuery(search, this.query)); }
@@ -79,7 +79,7 @@ class App {
   async load() {
     try {
       const r = await fetch("/data.json");
-      if (!r.ok) throw new Error(`không tải được data.json (${r.status})`);
+      if (!r.ok) throw new Error(t(`không tải được data.json (${r.status})`, `could not load data.json (${r.status})`));
       const d: UiData = await r.json();
       // The first visit opens on the top trending model, on the strongest hardware (highest bandwidth, then most memory).
       if (d.trending?.length) DEFAULTS.model = d.trending[0];
@@ -126,7 +126,7 @@ class App {
     setTimeout(() => { if (this.toastMsg === msg) this.toastMsg = null; }, 2000);
   }
   copyLink() {
-    navigator.clipboard.writeText(location.origin + location.pathname + this.query).then(() => this.toast("Đã sao chép liên kết"), () => this.toast("Không sao chép được"));
+    navigator.clipboard.writeText(location.origin + location.pathname + this.query).then(() => this.toast(t("Đã sao chép liên kết", "Link copied")), () => this.toast(t("Không sao chép được", "Could not copy")));
   }
   // Leaving a view: what it left on the shell goes.
   leaveView() {

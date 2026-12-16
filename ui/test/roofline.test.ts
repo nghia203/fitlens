@@ -38,7 +38,7 @@ const data: UiData = {
   decodeFits: [fit],
 };
 
-test("view 7 title is the question", () => assert.equal(TITLE, "Nhanh tới đâu, nghẽn ở đâu?"));
+test("view 7 title is the question", () => assert.equal(TITLE(), "Nhanh tới đâu, nghẽn ở đâu?"));
 
 test("view 7 snapshot: formula-decode-overhead-fit at 64 tokens", () => {
   const c: RooflineConfig = { model: "golden", hw: "bw400", quant: "F16", ctx: gi.context_tokens };
@@ -71,7 +71,7 @@ test("view 7 Llama-2-7B Q4_0 on M4 Max 32c (speed golden case): no fit for Q4_0 
   assert.equal(r.split.overhead.typical, 0);
   assert.ok(r.upper.typical > speed.expected.value); // the measured speed stays under the ceiling
   assert.match(summary(data, c, r), /^Tối đa .* thực tế chậm hơn; nghẽn ở/);
-  assert.ok(caveats(data, c)[0].startsWith(NO_FIT));
+  assert.ok(caveats(data, c)[0].startsWith(NO_FIT()));
   // The same case with the F16 fit present and the model in the fit: not flagged as another model.
   const cv = caveats(data, { ...c, quant: "F16" });
   assert.ok(!cv.some((x) => x.startsWith("Model đang chọn không nằm")));

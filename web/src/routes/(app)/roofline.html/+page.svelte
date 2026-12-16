@@ -10,12 +10,12 @@
   import Alert from "#lib/Alert.svelte";
   import ModelWarning from "#lib/ModelWarning.svelte";
   import StatCard from "#lib/StatCard.svelte";
-  import { ctxLabel, fitInput, shortHw, type CurveResult } from "#lib/core.ts";
+  import { ctxLabel, fitInput, shortHw, t, type CurveResult } from "#lib/core.ts";
   import { roofline as RF } from "#lib/vm.ts";
 
   const d = app.data!;
   app.bar = {
-    fields: ["model", "hw", "quant", "ctx", "kv"], kvFixed: "Số đo tốc độ chạy với KV f16 (mặc định llama-bench), nên view này đọc KV là f16", verdicts: true,
+    fields: ["model", "hw", "quant", "ctx", "kv"], kvFixed: t("Số đo tốc độ chạy với KV f16 (mặc định llama-bench), nên view này đọc KV là f16", "Speed was measured with KV f16 (the llama-bench default), so this view reads KV as f16"), verdicts: true,
     advanced: [
       { label: "-ub (n_ubatch)", min: 1, get: () => String(app.cfg.ub), set: (v) => { if (Number(v) >= 1) app.cfg.ub = Math.floor(Number(v)); } },
       { label: "--swa-full", checkbox: true, get: () => (app.cfg.swa ? "1" : "0"), set: (v) => { app.cfg.swa = v === "1"; } },
@@ -77,7 +77,7 @@
 </script>
 
 <ViewHead page="roofline.html"><CopyLink /></ViewHead>
-{#if error}<Alert msg="Không tính được cấu hình này: {error}" />
+{#if error}<Alert msg="{t('Không tính được cấu hình này', 'Cannot compute this setup')}: {error}" />
 {:else if !last}<div class="skel" style="height:220px"></div><div class="skel" style="height:140px"></div>
 {:else}
   {@const r = last.r}
@@ -85,37 +85,37 @@
   {@const cav = RF.caveats(d, cfg)}
   <ModelWarning model={cfg.model} />
   <div class="grid-3">
-    <StatCard label="Dự đoán @ {ctxLabel(cfg.ctx)}" ic="activity" value={r.predicted ? `${tps(r.predicted.typical)} tok/s` : "Chưa có"}
-      sub={r.predicted ? `dải ${tps(r.predicted.low)} – ${tps(r.predicted.high)} tok/s` : "chưa có số đo cho phần cứng/quant này"} onclick={() => (sel = "predicted")} />
-    <StatCard label="Trần băng thông" ic="gauge" value="{tps(r.upper.typical)} tok/s" sub="{h.fields.memory_bandwidth_gbs?.value} GB/s ÷ byte đọc mỗi token" onclick={() => (sel = "upper")} />
-    <StatCard label="Nút thắt" ic="zap" value={RF.PART_LABEL[r.bottleneck]} sub="{Math.round((r.split[r.bottleneck].typical / total) * 100)}% thời gian mỗi token" onclick={() => (sel = r.bottleneck)} />
+    <StatCard label="{t('Dự đoán', 'Predicted')} @ {ctxLabel(cfg.ctx)}" ic="activity" value={r.predicted ? `${tps(r.predicted.typical)} tok/s` : t("Chưa có", "Not known")}
+      sub={r.predicted ? `${t("dải", "range")} ${tps(r.predicted.low)} – ${tps(r.predicted.high)} tok/s` : t("chưa có số đo cho phần cứng/quant này", "no measurements for this hardware/quant yet")} onclick={() => (sel = "predicted")} />
+    <StatCard label={t("Trần băng thông", "Bandwidth ceiling")} ic="gauge" value="{tps(r.upper.typical)} tok/s" sub="{h.fields.memory_bandwidth_gbs?.value} GB/s ÷ {t('byte đọc mỗi token', 'bytes read per token')}" onclick={() => (sel = "upper")} />
+    <StatCard label={t("Nút thắt", "Bottleneck")} ic="zap" value={RF.PART_LABEL()[r.bottleneck]} sub="{Math.round((r.split[r.bottleneck].typical / total) * 100)}% {t('thời gian mỗi token', 'of the time per token')}" onclick={() => (sel = r.bottleneck)} />
   </div>
   <section class="card pad" style="gap:16px">
     <div class="chart-head">
-      <div class="grow"><div class="t-h3">{r.predicted ? `≈ ${RF.fmtTpsRange(r.predicted)}` : `Tối đa ${RF.fmtTpsRange(r.upper)}`} {#if RF.unverified(d, cfg)}<Badge v="unverified" />{/if}</div>
-        <div class="t-small c-secondary">Decode batch 1 trên {shortHw(h)} · KV {RF.KV_DTYPE}{app.ctxNote}</div></div>
+      <div class="grow"><div class="t-h3">{r.predicted ? `≈ ${RF.fmtTpsRange(r.predicted)}` : `${t("Tối đa", "At most")} ${RF.fmtTpsRange(r.upper)}`} {#if RF.unverified(d, cfg)}<Badge v="unverified" />{/if}</div>
+        <div class="t-small c-secondary">Decode batch 1 {t("trên", "on")} {shortHw(h)} · KV {RF.KV_DTYPE}{app.ctxNote}</div></div>
       <span class="legend">
-        <button type="button" onclick={() => (sel = "predicted")}><i class="sw sw-weights"></i>Dự đoán</button>
-        <button type="button" onclick={() => (sel = "upper")}><i class="sw sw-line"></i>Trần băng thông</button>
-        {#if last.memMax != null}<span class="row" style="gap:6px"><i class="sw" style="background:var(--status-nofit-subtle);border:1px solid var(--status-nofit-border)"></i>Vượt bộ nhớ</span>{/if}
+        <button type="button" onclick={() => (sel = "predicted")}><i class="sw sw-weights"></i>{t("Dự đoán", "Predicted")}</button>
+        <button type="button" onclick={() => (sel = "upper")}><i class="sw sw-line"></i>{t("Trần băng thông", "Bandwidth ceiling")}</button>
+        {#if last.memMax != null}<span class="row" style="gap:6px"><i class="sw" style="background:var(--status-nofit-subtle);border:1px solid var(--status-nofit-border)"></i>{t("Vượt bộ nhớ", "Out of memory")}</span>{/if}
       </span>
     </div>
     <div class="chart" bind:clientWidth={W}>
       {#if chart}
         {@const k = chart}
-        <svg viewBox="0 0 {W} {H}" height={H} role="img" aria-label="Tốc độ decode theo context">
+        <svg viewBox="0 0 {W} {H}" height={H} role="img" aria-label={t("Tốc độ decode theo context", "Decode speed by context")}>
           {#if k.mx != null}
             <rect x={k.mx} y={T} width={W - R - k.mx} height={H - T - B} fill="var(--status-nofit-subtle)" />
             <line x1={k.mx} x2={k.mx} y1={T} y2={H - B} stroke="var(--status-nofit-border)" />
-            <text x={Math.min(k.mx + 8, W - R - 150)} y={T + 14} style="fill:var(--status-nofit)">vượt bộ nhớ sau ~{ctxLabel(k.memMax!)}</text>
+            <text x={Math.min(k.mx + 8, W - R - 150)} y={T + 14} style="fill:var(--status-nofit)">{t("vượt bộ nhớ sau", "out of memory after")} ~{ctxLabel(k.memMax!)}</text>
           {/if}
           {#each k.yTicks as v (v)}<line x1={Lp} x2={W - R} y1={k.y(v)} y2={k.y(v)} class="grid" /><text x={Lp - 8} y={k.y(v) + 4} text-anchor="end">{v}</text>{/each}
           <text x={Lp - 8} y={T - 8} text-anchor="end">tok/s</text>
           {#each k.xTicks as e (e)}<text x={k.x(2 ** e)} y={H - B + 18} text-anchor="middle">{ctxLabel(2 ** e)}</text>{/each}
-          <polyline points={k.ceil} fill="none" stroke="var(--text-primary)" stroke-width="1.5" stroke-dasharray="6 4" role="button" tabindex="0" aria-label="Trần băng thông" onclick={() => (sel = "upper")} onkeydown={keySel("upper")} />
+          <polyline points={k.ceil} fill="none" stroke="var(--text-primary)" stroke-width="1.5" stroke-dasharray="6 4" role="button" tabindex="0" aria-label={t("Trần băng thông", "Bandwidth ceiling")} onclick={() => (sel = "upper")} onkeydown={keySel("upper")} />
           {#if k.band && k.pred}
             <polygon points={k.band} fill="var(--data-weights)" fill-opacity="0.15" pointer-events="none" />
-            <polyline points={k.pred} fill="none" stroke="var(--data-weights)" stroke-width="2.5" role="button" tabindex="0" aria-label="Tốc độ dự đoán" onclick={() => (sel = "predicted")} onkeydown={keySel("predicted")} />
+            <polyline points={k.pred} fill="none" stroke="var(--data-weights)" stroke-width="2.5" role="button" tabindex="0" aria-label={t("Tốc độ dự đoán", "Predicted speed")} onclick={() => (sel = "predicted")} onkeydown={keySel("predicted")} />
           {/if}
           {#if k.dot}
             <circle cx={k.dot.cx} cy={k.dot.cy} r="5" fill="var(--bg-canvas)" stroke="var(--text-primary)" stroke-width="2" />
@@ -126,16 +126,16 @@
     </div>
   </section>
   <section class="card pad" style="gap:14px">
-    <div class="section-head"><Icon name="activity" /><h2 class="t-h3">Thời gian mỗi token @ {ctxLabel(cfg.ctx)}</h2><span class="end t-mono">{ms(total)} ≈ {tps(1 / total)} tok/s</span></div>
+    <div class="section-head"><Icon name="activity" /><h2 class="t-h3">{t("Thời gian mỗi token", "Time per token")} @ {ctxLabel(cfg.ctx)}</h2><span class="end t-mono">{ms(total)} ≈ {tps(1 / total)} tok/s</span></div>
     <div style="display:flex;height:40px;border-radius:8px;overflow:hidden;gap:2px">
       {#each PARTS.filter(([p]) => r.split[p].typical > 0) as [p, sw] (p)}
         {@const w = (r.split[p].typical / total) * 100}
-        <button type="button" class="fb-seg {sw}" style="position:relative;width:{w}%;height:100%" title="{RF.PART_LABEL[p]}: {ms(r.split[p].typical)}" data-inspect="1" onclick={() => (sel = p)}>
+        <button type="button" class="fb-seg {sw}" style="position:relative;width:{w}%;height:100%" title="{RF.PART_LABEL()[p]}: {ms(r.split[p].typical)}" data-inspect="1" onclick={() => (sel = p)}>
           {#if w > 12}<span class="fb-seg-val">{ms(r.split[p].typical)}</span>{/if}</button>
       {/each}
     </div>
-    <div class="legend">{#each PARTS as [p, sw] (p)}<button type="button" data-inspect="1" onclick={() => (sel = p)}><i class="sw sw-{sw}"></i>{RF.PART_LABEL[p]}<b>{ms(r.split[p].typical)}</b></button>{/each}</div>
-    <p class="t-mono-s c-tertiary">{r.predicted ? "giây/token = a × (byte trọng số + byte KV) / băng thông + b_s" : "Chưa có hệ số fit: chỉ là thời gian đọc tối thiểu (a = 1, b_s = 0)"}</p>
+    <div class="legend">{#each PARTS as [p, sw] (p)}<button type="button" data-inspect="1" onclick={() => (sel = p)}><i class="sw sw-{sw}"></i>{RF.PART_LABEL()[p]}<b>{ms(r.split[p].typical)}</b></button>{/each}</div>
+    <p class="t-mono-s c-tertiary">{r.predicted ? t("giây/token = a × (byte trọng số + byte KV) / băng thông + b_s", "seconds/token = a × (weight bytes + KV bytes) / bandwidth + b_s") : t("Chưa có hệ số fit: chỉ là thời gian đọc tối thiểu (a = 1, b_s = 0)", "No fit factors yet: this is only the minimum read time (a = 1, b_s = 0)")}</p>
   </section>
   {#if cav.length}<div class="alert info" role="note"><Icon name="info" /><ul style="margin:0;padding-left:18px">{#each cav as c (c)}<li>{c}</li>{/each}</ul></div>{/if}
 {/if}

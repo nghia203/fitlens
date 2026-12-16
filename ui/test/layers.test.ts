@@ -22,7 +22,7 @@ const data: UiData = {
 const cfg: LayerConfig = { model: golden.input.model.ref, quant: "Q8_0", kv: golden.input.kv_dtype, ctx: golden.input.context_tokens, seq: golden.input.sequences };
 const r = buildLayers(layersInput(data, cfg));
 
-test("view 4 title is the question", () => assert.equal(TITLE, "Bộ nhớ nằm ở đâu trong model?"));
+test("view 4 title is the question", () => assert.equal(TITLE(), "Bộ nhớ nằm ở đâu trong model?"));
 
 test("view 4 snapshot: Qwen3.5-35B-A3B golden", () => {
   assert.equal(r.layers.map((l) => l.kind[0]).join(""), "lllf".repeat(10));
@@ -41,7 +41,7 @@ test("view 4 layer detail: KV with sources; weights not divided per layer, only 
   assert.equal(kv.inputs.find((i) => i.name === "layer_types[3]")?.value, "full_attention");
   assert.ok(kv.inputs.find((i) => i.name === "head_dim")?.sources?.[0].url);
   assert.match(weights.title, /chưa có số theo layer\. Tổng cả model:/);
-  assert.ok(weights.note?.startsWith(NO_LAYER_WEIGHTS));
+  assert.ok(weights.note?.startsWith(NO_LAYER_WEIGHTS()));
   const linear = layerDetails(data, cfg, r, 0, "GB");
   assert.equal(linear.length, 3);
   assert.ok(linear[1].inputs.find((i) => i.name === "linear_key_head_dim")?.sources?.length);

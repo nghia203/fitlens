@@ -76,6 +76,7 @@ test("English pages: own path, English text and hardware names, hreflang both wa
     assert.deepEqual(page.head.alternates.slice(0, 2), [["vi", `${SITE}/${vi.path}`], ["en", `${SITE}/${en.path}`]]);
   }
   assert.ok(en.cardLinks.some(([href]) => href === "/en/vram/google-gemma-4-31b-it/nvidia-rtx-5090.html")); // links stay in English
+  assert.ok(en.tune.startsWith("/en/fit.html?model=") && en.split.startsWith("/en/gpugrid.html?") && vi.tune.startsWith("/fit.html?")); // and so does the app
   assert.equal(indexPage(data, data.models, data.hardware, "en").path, "en/vram/index.html");
   assert.equal(indexPath("en"), "en/vram/");
   const apple = { ...h, name: "Apple M3 Ultra (GPU 80 nhân)" }, gb200 = { ...h, name: "NVIDIA GB200 (một GPU)" };
