@@ -1,6 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { carry, PAGES } from "../src/site.ts";
+import { carry, DESC, PAGES } from "../src/nav.ts";
+import { existsSync, readFileSync } from "node:fs";
 
 const q = (s: string) => new URLSearchParams(s);
 
@@ -53,4 +54,20 @@ test("rangeGB: one number when both ends round the same", async () => {
   const { rangeGB } = await import("../src/kit.ts");
   assert.equal(rangeGB({ low: 0.8e9, typical: 0.8e9, high: 0.8e9 }, "GB"), "0.8 GB");
   assert.equal(rangeGB({ low: 16.8e9, typical: 18e9, high: 19.1e9 }, "GB"), "16.8 – 19.1 GB");
+});
+
+// The app is web/ (SvelteKit): one route per view under web/src/routes/(app)/, the home page at web/src/routes/+page.svelte.
+const web = new URL("../../web/", import.meta.url);
+test("every view of the nav has a route, a title and a description for its head", () => {
+  for (const [page] of PAGES.filter((p) => p[0] !== "index.html")) {
+    assert.ok(existsSync(new URL(`src/routes/(app)/${page}/+page.svelte`, web)), page);
+    assert.ok(DESC[page], page);
+  }
+});
+
+test("view-transition names exist only while a transition runs (a name at rest puts the dropdowns under the view)", () => {
+  const css = readFileSync(new URL("static/site.css", web), "utf8");
+  const rules = css.split("\n").filter((l) => /view-transition-name:\s*(?!none)/.test(l));
+  assert.ok(rules.length > 0);
+  for (const l of rules) assert.match(l, /^\.vt /, l);
 });

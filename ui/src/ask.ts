@@ -1,5 +1,5 @@
 // ⌘K "hỏi bằng câu": parses a sentence such as "qwen 35b 4090 32k" into a configuration, on the device (nothing is sent anywhere).
-// Pure: takes the id/name lists, returns ranked matches. The palette in shell.ts turns them into results and verdicts.
+// Pure: takes the id/name lists, returns ranked matches. The ⌘K palette (web/src/lib/Palette.svelte) turns them into results and verdicts.
 
 export interface AskModel { id: string }
 export interface AskHw { id: string; name: string }

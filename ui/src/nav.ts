@@ -1,4 +1,4 @@
-// Pure part of the site nav (no DOM): the page list and the query string carried between views. Shared by site.ts and the home page.
+// The page list and the query string carried between views (pure, no DOM; tested in ui/test/nav.test.ts). Used by the app in web/.
 import { TITLE as fit } from "./fitbar.ts";
 import { TITLE as curve } from "./curve.ts";
 import { TITLE as layers } from "./layers.ts";

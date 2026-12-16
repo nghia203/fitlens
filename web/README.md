@@ -1,31 +1,24 @@
-# web/ — bản thử SvelteKit (bước 0)
+# web/ — giao diện FitLens (SvelteKit, Svelte 5)
 
-Bản thử để quyết định có chuyển giao diện sang SvelteKit hay không. Site thật vẫn là `ui/`; thư mục này không được deploy.
+Toàn bộ site: trang chủ, 8 view và các trang cho công cụ tìm kiếm. Build ra trang tĩnh (`adapter-static`, mọi trang prerender) và deploy lên GitHub Pages bằng `.github/workflows/pages.yml`.
 
-Chạy: `npm install`, rồi `npm run dev` (cần `ui/dist/data.json`: chạy `npm run ui:data` ở thư mục gốc trước). `npm run check` kiểm kiểu, `npm run build` ra `build/`.
+Chạy từ thư mục gốc repo: `npm run dev` (build `static/data.json` rồi mở server phát triển), `npm run build` (ra `web/build/`), `npm run typecheck` (tsc + svelte-check). Lần đầu: `npm ci --prefix web`.
 
-## Đã chuyển
+## Cấu trúc
 
-- Khung: thanh trên (đổi GB/GiB), sidebar, thanh tab điện thoại, thanh cấu hình (model, phần cứng có tab và nhóm "Phổ biến", quant, context, KV) và bản sheet trên điện thoại.
-- View `fit.html`: kết luận, thanh bộ nhớ, 4 thẻ. View `curve.html`: chỉ phần đầu (3 số context tối đa), chạy qua `ui/src/worker.ts`.
-- Không chuyển: Inspector, ⌘K, "Cách để chạy vừa", tuỳ chọn nâng cao, 6 view còn lại, trang chủ, trang SEO, đa ngôn ngữ.
+- `src/routes/+layout.svelte` — chung cho mọi trang có JS: tải `data.json` một lần, cấu hình lưu trong sessionStorage, thanh địa chỉ luôn gọn (query đi kèm liên kết được đọc rồi bỏ).
+- `src/routes/+page.svelte` — trang chủ.
+- `src/routes/(app)/` — khung app (thanh trên, sidebar, thanh cấu hình, Inspector, ⌘K, tab bar điện thoại) và 8 view; route tên `fit.html`… nên URL giữ nguyên.
+- `src/routes/vram/`, `src/routes/en/vram/` — trang cho công cụ tìm kiếm, không có JS (`csr = false`): `vram/<model>/<card>.html` (40 model × 14 card) và danh mục, tiếng Việt và tiếng Anh (hreflang hai chiều). `sitemap.xml`, `robots.txt` cũng là route.
+- `src/lib/app.svelte.ts` — trạng thái chung: dữ liệu, cấu hình, Inspector, ⌘K, liên kết mang theo cấu hình (`hrefFor`).
+- `src/lib/*.svelte` — thành phần (Picker, FitBar, Segmented, Inspector, ConfigBar…); `src/lib/seo/` — trang tìm kiếm.
+- `static/` — `site.css` (token màu và mọi class), favicon, `og.png`, file xác minh Google; `data.json` do `tools/build_ui_data.py` ghi (gitignored).
 
-Logic không viết lại: `src/lib/core.ts` import thẳng `ui/src/fitbar.ts`, `kit.ts`, `curve.ts`, `engine/`. CSS dùng nguyên `ui/site.css` (cùng tên class).
+Logic không nằm ở đây: công thức ở `engine/`, view-model thuần (có test) ở `ui/src/`, nhập qua `src/lib/core.ts` và `src/lib/vm.ts`. Worker: `ui/src/worker.ts`, `ui/src/matrix-worker.ts` (`src/lib/ask.ts`).
 
-## Kết quả đo (Chrome, localhost, 2026-12-16)
+SvelteKit 3: không có `$lib` và `svelte.config.js`; dùng `#lib/…` (`imports` trong `package.json`), cấu hình nằm trong `sveltekit({...})` ở `vite.config.ts`.
 
-| | Site hiện tại | Bản thử |
-| --- | --- | --- |
-| Số trên `fit.html` (Qwen3.5-27B, RTX 4090, Q4_K_M, 32K) | 15.7 / 2.1 / 0.2 / 6.0 GB | giống hệt; sau khi đổi Q8_0 cũng giống hệt |
-| JS chạy trên trang chính khi mở `fit.html` | 189 KB (62 KB gzip), đủ tính năng | 154 KB, thiếu Inspector, ⌘K, gợi ý; toàn bộ JS của bản thử 180 KB (70 KB gzip) |
-| Bấm đổi quant tới khi số đổi | ~16 ms (qua worker) | ~12 ms (tính thẳng) |
-| HTML có sẵn khung trước khi JS chạy | không | có (prerender) |
-| URL `fit.html`, `curve.html` | — | giữ nguyên (route tên `fit.html`) |
-| Chuyển view: hiệu ứng, giữ cấu hình, Back | có | có (`onNavigate` + View Transitions), không tải lại trang |
+## Kiểm tra (Chromium của Playwright, chạy trên một bản build đang được phục vụ, ví dụ `python3 -m http.server 8771` trong `build/`)
 
-## Ghi chú cho lần chuyển thật
-
-- SvelteKit 3 bỏ `$lib` và `svelte.config.js`: dùng `#lib/…` (`imports` trong `package.json`) và truyền cấu hình vào `sveltekit({...})` trong `vite.config.ts`.
-- CSS cũ gắn với cấu trúc DOM cũ: `.configbar > [data-f]` cần `data-f` nằm ngay trên ô cấu hình. Bản thử đặt nó ở lớp bọc nên sheet điện thoại bị giãn; đã sửa. Mỗi view chuyển sang phải so ảnh với bản cũ.
-- `data.json` (1,5 MB) không được nạp trong `load` (SvelteKit sẽ nhúng nó vào từng trang khi prerender); bản thử tải nó trong trình duyệt như hiện nay.
-- `loadData` trong `ui/src/kit.ts` đặt mặc định bên trong hàm tải: bản thử chép lại 4 dòng đó. Khi chuyển thật nên tách thành một hàm dùng chung.
+- `node test/smoke.mjs <url>` — đi qua các thao tác chính: Inspector ở cả 8 view, ⌘K, đổi quant/GiB, tuỳ chọn nâng cao, sheet điện thoại, ô hỏi ở trang chủ, trang tìm kiếm không có script; không lỗi console.
+- `node test/shots.mjs <url> <thư mục>` rồi `node test/diff.mjs <thư mục a> <thư mục b>` — chụp mọi trang ở 1440 và 390 px và so điểm ảnh giữa hai bản; `node test/crop.mjs` cắt hai ảnh cạnh nhau để xem chỗ lệch.
