@@ -1,0 +1,167 @@
+<!-- View 2 "Context tối đa": crossings from buildCurve (worker), chart sampled with fitMemory on a log2 axis, cards at common contexts. -->
+<script lang="ts">
+  import { app, KVS } from "#lib/app.svelte.ts";
+  import { ask, latest } from "#lib/ask.ts";
+  import Icon from "#lib/Icon.svelte";
+  import Badge from "#lib/Badge.svelte";
+  import VerdictIcon from "#lib/VerdictIcon.svelte";
+  import ViewHead from "#lib/ViewHead.svelte";
+  import CopyLink from "#lib/CopyLink.svelte";
+  import Alert from "#lib/Alert.svelte";
+  import ModelWarning from "#lib/ModelWarning.svelte";
+  import StatCard from "#lib/StatCard.svelte";
+  import { buildView, ctxLabel, fitInput, fmt, gbNum, num1, quickFit, rangeGB, shortHw, vcls, type CurveResult, type View } from "#lib/core.ts";
+
+  type Part = "weights" | "kv" | "recurrent" | "overhead" | "free";
+  const d = app.data!;
+  app.kvIn(KVS, "f16");
+  app.bar = {
+    fields: ["model", "hw", "quant", "ctx", "kv"], kvs: KVS, verdicts: true,
+    advanced: [
+      { label: "Số sequence", min: 1, get: () => String(app.cfg.seq), set: (v) => { if (Number(v) >= 1) app.cfg.seq = Math.floor(Number(v)); } },
+      { label: "-ub (n_ubatch)", min: 1, get: () => String(app.cfg.ub), set: (v) => { if (Number(v) >= 1) app.cfg.ub = Math.floor(Number(v)); } },
+      { label: "--swa-full", checkbox: true, get: () => (app.cfg.swa ? "1" : "0"), set: (v) => { app.cfg.swa = v === "1"; } },
+      { label: "--no-kv-unified", checkbox: true, get: () => (app.cfg.nku ? "1" : "0"), set: (v) => { app.cfg.nku = v === "1"; } },
+    ],
+  };
+
+  let last = $state.raw<{ c: CurveResult; v: View; modelMax: number } | null>(null), error = $state<string | null>(null);
+  const take = latest();
+  $effect(() => {
+    const cfg = { ...app.cfg }, unit = app.unit;
+    const modelMax = d.models.find((x) => x.id === cfg.model)!.fields.max_context?.value as number | undefined;
+    if (!modelMax) { last = null; error = "hồ sơ model chưa có max_context"; return; }
+    take(ask<{ curve: CurveResult }>({ curve: { input: fitInput(d, cfg), modelMax } }),
+      ({ curve }) => { last = { c: curve, v: buildView(d, cfg, curve.at, unit), modelMax }; error = null; },
+      (e) => { last = null; error = e.message; });
+  });
+  const h = $derived(d.hardware.find((x) => x.id === app.cfg.hw)!);
+  const ctxText = (n: number | null) => (n == null ? "—" : ctxLabel(n));
+  const headline = $derived.by(() => {
+    if (!last) return "";
+    const { max } = last.c;
+    if (max.low == null) return "Không vừa, kể cả 1 token context";
+    if (max.capped) return `Vừa cả ${ctxLabel(last.modelMax)} context của model`;
+    if (max.high == null) return `Chỉ vừa nếu lạc quan: tối đa ${ctxLabel(max.low)}`;
+    return `Chắc chắn vừa tới ${ctxLabel(max.high)} · điển hình ${ctxLabel(max.typical!)}`;
+  });
+  const per1k = $derived.by(() => {
+    const a = quickFit(d, { ...app.cfg, ctx: 1024 }), b = quickFit(d, { ...app.cfg, ctx: 2048 });
+    return a && b ? b.kv.typical - a.kv.typical : null;
+  });
+  const steps = $derived(last ? [4096, 8192, 32768, 131072, 262144, 1048576].filter((n) => n <= last!.modelMax).slice(-5) : []); // 5 cards: 1M models drop 4K
+
+  // Chart: stacked areas sampled with fitMemory (weights flat, KV growing), the error band, the capacity line, crossings, the current context.
+  const H = 360, Lp = 56, R = 16, T = 24, B = 32, x0 = 10;
+  let W = $state(0);
+  const pts = $derived.by(() => {
+    if (!last) return [];
+    const x1 = Math.max(12, Math.ceil(Math.log2(last.modelMax)));
+    const out: { ctx: number; w: number; r: number; kv: number; lo: number; hi: number }[] = [];
+    for (let k = 0; k <= 96; k++) {
+      const ctx = Math.round(2 ** (x0 + ((x1 - x0) * k) / 96));
+      const f = quickFit(d, { ...app.cfg, ctx });
+      if (f) out.push({ ctx, w: f.weights.typical, r: f.recurrent?.typical ?? 0, kv: f.kv.typical, lo: f.used.low, hi: f.used.high });
+    }
+    return out;
+  });
+  const chart = $derived.by(() => {
+    if (!last || !pts.length || !W) return null;
+    const unit = app.unit, cap = last.c.at.capacityBytes, x1 = Math.max(12, Math.ceil(Math.log2(last.modelMax)));
+    const g = unit === "GB" ? 1e9 : 2 ** 30;
+    const top = Math.max(cap, ...pts.map((p) => Math.min(p.hi, cap * 1.6)));
+    const step = [4, 8, 16, 32, 64, 128].find((s) => top / g / s <= 6) ?? 256;
+    const yMax = Math.ceil(((top / g) * 1.05) / step) * step * g;
+    const x = (n: number) => Lp + ((Math.log2(n) - x0) / (x1 - x0)) * (W - Lp - R);
+    const y = (b: number) => H - B - (Math.min(b, yMax) / yMax) * (H - T - B);
+    const area = (hi: (p: (typeof pts)[0]) => number, lo: (p: (typeof pts)[0]) => number) =>
+      pts.map((p) => `${x(p.ctx).toFixed(1)},${y(hi(p)).toFixed(1)}`).concat([...pts].reverse().map((p) => `${x(p.ctx).toFixed(1)},${y(lo(p)).toFixed(1)}`)).join(" ");
+    const yTicks: number[] = [];
+    for (let v = 0; v <= yMax / g + 1e-9; v += step) yTicks.push(v);
+    const xTicks: number[] = [];
+    for (let e = x0; e <= x1; e++) if ((e - x0) % (W < 600 ? 2 : 1) === 0) xTicks.push(e);
+    const { max } = last.c;
+    const cross = max.capped ? [] : ([[max.high, "fits", "chắc chắn", 0], [max.typical, "tight", "điển hình", 16]] as const).filter(([n]) => n != null && n >= 2 ** x0 && n <= 2 ** x1) as [number, string, string, number][];
+    const cur = quickFit(d, app.cfg);
+    const dot = cur && app.cfg.ctx >= 2 ** x0 && app.cfg.ctx <= 2 ** x1 ? { cx: x(app.cfg.ctx), cy: y(cur.used.typical), t: cur.used.typical } : null;
+    const w0 = pts[0].w;
+    return { g, cap, x, y, yTicks, xTicks, cross, dot, area, hasRec: pts.some((p) => p.r > 0), w0, w0Label: y(0) - y(w0) > 30 && W - Lp - R > 360 };
+  });
+
+  let selected = $state<Part | null>(null);
+  const onClose = () => { selected = null; };
+  $effect(() => {
+    if (!selected || !last) return;
+    const det = last.v.details[selected], r = last.c.at, unit = app.unit, p = selected;
+    const range = p === "weights" ? r.weights : p === "kv" ? r.kv : p === "recurrent" ? r.recurrent : r.free;
+    app.inspect({ title: det.title, details: [det], onClose,
+      head: range ? { label: `${det.title} @ ${ctxLabel(app.cfg.ctx)}`, value: num1(range.typical, unit), unit, sub: `dải ${rangeGB(range, unit)}` } : undefined });
+  });
+  const keyShow = (p: Part) => (e: KeyboardEvent) => { if (e.key === "Enter") selected = p; };
+</script>
+
+<ViewHead page="curve.html"><CopyLink /></ViewHead>
+{#if error}<Alert msg="Không tính được cấu hình này: {error}" />
+{:else if !last}<div class="skel" style="height:220px"></div><div class="skel" style="height:140px"></div>
+{:else}
+  {@const { c, v, modelMax } = last}
+  {@const max = c.max}
+  {@const unit = app.unit}
+  {@const sure = max.capped ? modelMax : max.high}
+  <ModelWarning model={app.cfg.model} />
+  <div class="grid-4">
+    <StatCard label="Chắc chắn vừa" value={sure == null ? "Không" : ctxText(sure)} sub={max.capped ? "cả context tối đa của model" : "cận trên dải sai số vẫn vừa"} dot="fits" color="fits" onclick={() => (selected = "free")} />
+    <StatCard label="Điển hình" value={ctxText(max.capped ? modelMax : max.typical)} sub="giá trị điển hình chạm dung lượng" dot="tight" color="tight" onclick={() => (selected = "free")} />
+    <StatCard label="Lạc quan" value={ctxText(max.capped ? modelMax : max.low)} sub="cận dưới dải sai số" dot="nofit" onclick={() => (selected = "free")} />
+    <StatCard label="KV mỗi 1K token" ic="memory-stick" value={per1k == null ? "—" : `${(gbNum(per1k, unit) * 1000).toFixed(0)} M${unit === "GB" ? "B" : "iB"}`} sub="{app.cfg.kv} · tăng tuyến tính" onclick={() => (selected = "kv")} />
+  </div>
+  <section class="card pad" style="gap:16px">
+    <div class="verdict-row"><VerdictIcon v={v.verdict} />
+      <div class="grow"><div class="verdict-title {vcls(v.verdict)}" style="font-size:18px">{headline}{#if v.unverified}<Badge v="unverified" />{/if}</div>
+        <p class="verdict-text">Ở {ctxLabel(app.cfg.ctx)} cần {fmt(c.at.used.typical, unit)} (dải {rangeGB(c.at.used, unit)}) trên {fmt(c.at.capacityBytes, unit)} của {shortHw(h)}.{app.ctxNote}</p></div>
+    </div>
+    <div class="chart-head">
+      <span class="legend">
+        {#each [["weights", "Trọng số"], ["kv", "KV cache"], ...(pts.some((p) => p.r > 0) ? [["recurrent", "Trạng thái hồi quy"]] : []), ["band", "Dải sai số"]] as [p, l] (p)}
+          <button type="button" onclick={() => { if (p !== "band") selected = p as Part; }}><i class="sw sw-{p}" aria-hidden="true"></i>{l}</button>
+        {/each}
+      </span>
+      <span class="end">Trục ngang: context theo thang log₂ · bấm vùng để xem công thức</span>
+    </div>
+    <div class="chart" bind:clientWidth={W}>
+      {#if chart}
+        {@const k = chart}
+        <svg viewBox="0 0 {W} {H}" height={H} role="img" aria-label="Bộ nhớ theo context, dung lượng {fmt(k.cap, unit)}">
+          {#each k.yTicks as t (t)}<line x1={Lp} x2={W - R} y1={k.y(t * k.g)} y2={k.y(t * k.g)} class="grid" /><text x={Lp - 8} y={k.y(t * k.g) + 4} text-anchor="end">{t}</text>{/each}
+          <text x={Lp - 8} y={T - 10} text-anchor="end">{unit}</text>
+          {#each k.xTicks as e (e)}<text x={k.x(2 ** e)} y={H - B + 18} text-anchor="middle">{ctxLabel(2 ** e)}</text>{/each}
+          <polygon points={k.area((p) => p.hi, (p) => p.lo)} fill="var(--data-band)" fill-opacity="0.14" pointer-events="none" />
+          <polygon points={k.area((p) => p.w, () => 0)} fill="var(--data-weights)" fill-opacity="0.85" role="button" tabindex="0" aria-label="Trọng số" onclick={() => (selected = "weights")} onkeydown={keyShow("weights")}><title>Trọng số</title></polygon>
+          {#if k.hasRec}<polygon points={k.area((p) => p.w + p.r, (p) => p.w)} fill="var(--data-recurrent)" fill-opacity="0.85" role="button" tabindex="0" aria-label="Trạng thái hồi quy" onclick={() => (selected = "recurrent")} onkeydown={keyShow("recurrent")}><title>Trạng thái hồi quy</title></polygon>{/if}
+          <polygon points={k.area((p) => p.w + p.r + p.kv, (p) => p.w + p.r)} fill="var(--data-kv)" fill-opacity="0.85" role="button" tabindex="0" aria-label="KV cache" onclick={() => (selected = "kv")} onkeydown={keyShow("kv")}><title>KV cache</title></polygon>
+          {#if k.w0Label}<text x={Lp + 16} y={k.y(k.w0 / 2) + 5} class="on-weights">Trọng số {num1(k.w0, unit)} {unit} — không đổi theo context</text>{/if}
+          <line x1={Lp} x2={W - R} y1={k.y(k.cap)} y2={k.y(k.cap)} stroke="var(--text-primary)" stroke-width="1.5" stroke-dasharray="6 4" role="button" tabindex="0" aria-label="Dung lượng" onclick={() => (selected = "free")} onkeydown={keyShow("free")} />
+          <text x={W - R} y={k.y(k.cap) - 8} text-anchor="end" class="lbl">Dung lượng {num1(k.cap, unit)} {unit} · {shortHw(h)}</text>
+          {#each k.cross as [n, color, label, dy] (label)}
+            <line x1={k.x(n)} x2={k.x(n)} y1={T} y2={H - B} stroke="var(--status-{color})" stroke-dasharray="3 3" pointer-events="none" />
+            <text x={k.x(n) + 6} y={T + 4 + dy} style="fill:var(--status-{color})">{label} ≤ {ctxLabel(n)}</text>
+          {/each}
+          {#if k.dot}
+            <circle cx={k.dot.cx} cy={k.dot.cy} r="5" fill="var(--bg-canvas)" stroke="var(--text-primary)" stroke-width="2" />
+            <text x={k.dot.cx + (k.dot.cx > W - 160 ? -10 : 10)} y={k.dot.cy - 10} text-anchor={k.dot.cx > W - 160 ? "end" : "start"} class="lbl">{ctxLabel(app.cfg.ctx)} · {num1(k.dot.t, unit)} {unit}</text>
+          {/if}
+        </svg>
+      {/if}
+    </div>
+  </section>
+  <div class="section-head"><Icon name="ruler" /><h2 class="t-h3">Ở các mức context thường dùng</h2><span class="end">Bấm để đặt context</span></div>
+  <div class="grid-{Math.min(5, Math.max(3, steps.length))}">
+    {#each steps as n (n)}
+      {@const r = quickFit(d, { ...app.cfg, ctx: n })}
+      <button type="button" class="card stat" class:sel={n === app.cfg.ctx} title="Đặt context {ctxLabel(n)}" onclick={() => (app.cfg.ctx = n)}>
+        <div class="row" style="justify-content:space-between"><span class="t-h3">{ctxLabel(n)}</span>{#if r}<Badge v={r.verdict} />{/if}</div>
+        <div class="stat-sub mono">{r ? `${num1(r.used.typical, unit)} ${unit} · dải ${num1(r.used.low, unit)}–${num1(r.used.high, unit)}` : "—"}</div>
+      </button>
+    {/each}
+  </div>
+{/if}

@@ -1,44 +1,135 @@
-// One state for the whole app: data, the shared config, the memory unit. Every view reads and writes it; the URL mirrors it.
-import { DEFAULTS, KV_BYTES, pickId, posInt, type Config, type HardwareRec, type KvDtype, type UiData, type Unit } from "./core.ts";
+// One state for the whole app: data, the shared config, the unit, the shell's panels. Every view reads and writes it.
+// Like the old site, the config is kept out of the address bar: it lives in sessionStorage (same key, same parameter names), and
+// "Sao chép liên kết" builds the full URL. A link that arrives with a query is read once, then the query is dropped from the bar.
+import type { Snippet } from "svelte";
+import { carry, clampContext, DEFAULTS, KV_BYTES, mergeQuery, pickId, posInt, type Config, type Detail, type HardwareRec, type KvDtype, type UiData, type Unit } from "./core.ts";
 
 export const KVS = Object.keys(KV_BYTES);
+const KEY = "fitlens:q";
+// Shared between views (nav.ts carry keeps the same list); every other key belongs to the view that wrote it and is dropped on a view change.
+const SHARED = ["model", "hw", "quant", "kv", "ctx", "seq", "ub", "swa", "nku", "unit"];
+
+export type FieldKey = "model" | "hw" | "quant" | "ctx" | "kv";
+// checkbox: get() returns "1" / "0"
+export interface Adv { label: string; get: () => string; set: (v: string) => void; min?: number; max?: number; step?: string; placeholder?: string; text?: boolean; checkbox?: boolean }
+export interface BarSpec {
+  fields: FieldKey[];
+  models?: UiData["models"];
+  quants?: { id: string; label: string; title?: string }[];
+  kvs?: string[];
+  kvFixed?: string; // KV is fixed by the view: why
+  verdicts?: boolean; // verdict badges in the model / hardware lists
+  extra?: Snippet; // controls of the view, after the shared ones
+  advanced?: Adv[];
+  advancedNote?: string;
+}
+export interface InspectHead { label: string; value: string; unit?: string; sub?: string; extra?: Snippet }
+export interface Inspect { title: string; details: Detail[]; head?: InspectHead; onClose?: () => void }
+
+export interface Cfg extends Config { ub: number; swa: boolean; nku: boolean }
 
 class App {
   data = $state.raw<UiData | null>(null);
   error = $state<string | null>(null);
   unit = $state<Unit>("GB");
-  cfg = $state<Config>({ model: DEFAULTS.model, hw: DEFAULTS.hw, quant: DEFAULTS.quant, kv: "f16", ctx: DEFAULTS.ctx, seq: 1 });
+  cfg = $state<Cfg>({ model: DEFAULTS.model, hw: DEFAULTS.hw, quant: DEFAULTS.quant, kv: "f16", ctx: DEFAULTS.ctx, seq: 1, ub: 512, swa: false, nku: false });
+  // Keys of the current view (users, gpus, sel…), as strings; a view reads them when it mounts and writes them back.
+  extra = $state<Record<string, string | string[]>>({});
+  bar = $state.raw<BarSpec | null>(null); // null: the view has no config bar (compare)
+  insp = $state.raw<Inspect | null>(null);
+  palette = $state(false);
+  navSheet = $state(false);
+  cfgSheet = $state(false);
+  toastMsg = $state<string | null>(null);
+  ctxNote = $state(""); // " (context giảm còn …)" after a model change pulled the context down to the model's maximum
 
-  query = $derived(`?${new URLSearchParams({ model: this.cfg.model, hw: this.cfg.hw, quant: this.cfg.quant, kv: this.cfg.kv, ctx: String(this.cfg.ctx), seq: String(this.cfg.seq), unit: this.unit })}`);
+  query = $derived.by(() => {
+    const c = this.cfg;
+    const p = new URLSearchParams({ model: c.model, hw: c.hw, quant: c.quant, kv: c.kv, ctx: String(c.ctx), seq: String(c.seq), ub: String(c.ub),
+      swa: c.swa ? "1" : "0", nku: c.nku ? "1" : "0", unit: this.unit });
+    for (const [k, v] of Object.entries(this.extra)) for (const x of Array.isArray(v) ? v : [v]) p.append(k, x);
+    return `?${p}`;
+  });
+  // A link to another view carries the config (opened in a new tab it still has it); compare packs it into `c`, the GPU grid into `gpus`.
+  hrefFor(page: string, q = new URLSearchParams(this.query)) {
+    const s = carry(q, page).toString();
+    return (page === "index.html" ? "/" : `/${page}`) + (s ? `?${s}` : "");
+  }
+  // A link that arrives with a query: its keys win, the options it does not name keep their last values (nav.ts mergeQuery).
+  arrive(search: string) { if (this.data && search) this.read(mergeQuery(search, this.query)); }
+
+  // Reads the config from a query: the URL's, else the saved one.
+  read(search: string) {
+    const d = this.data!;
+    const q = new URLSearchParams(search);
+    const kv = pickId(q, "kv", KVS, "f16") as KvDtype;
+    this.cfg = {
+      model: pickId(q, "model", d.models.map((m) => m.id), DEFAULTS.model), hw: pickId(q, "hw", d.hardware.map((h) => h.id), DEFAULTS.hw),
+      quant: pickId(q, "quant", d.quants.map((x) => x.id), DEFAULTS.quant), kv, ctx: posInt(q, "ctx", DEFAULTS.ctx), seq: posInt(q, "seq", 1),
+      ub: posInt(q, "ub", 512), swa: q.get("swa") === "1", nku: q.get("nku") === "1",
+    };
+    this.unit = q.get("unit") === "GiB" ? "GiB" : "GB";
+    const extra: Record<string, string | string[]> = {};
+    for (const k of new Set(q.keys())) if (!SHARED.includes(k)) { const all = q.getAll(k); extra[k] = all.length > 1 ? all : all[0]; }
+    this.extra = extra;
+  }
 
   async load() {
     try {
       const r = await fetch("/data.json");
       if (!r.ok) throw new Error(`không tải được data.json (${r.status})`);
       const d: UiData = await r.json();
-      // shortcut: copy of the defaults in ui/src/kit.ts loadData (trending model, strongest card); share one function when migrating for real.
+      // The first visit opens on the top trending model, on the strongest hardware (highest bandwidth, then most memory).
       if (d.trending?.length) DEFAULTS.model = d.trending[0];
       const bw = (h: HardwareRec) => [Number(h.fields.memory_bandwidth_gbs?.value ?? 0), Number(h.fields.memory_gb?.value ?? 0)];
       const top = d.hardware.reduce<HardwareRec | null>((a, h) => (!a || bw(h)[0] > bw(a)[0] || (bw(h)[0] === bw(a)[0] && bw(h)[1] > bw(a)[1]) ? h : a), null);
       if (top) DEFAULTS.hw = top.id;
-      const q = new URLSearchParams(location.search);
-      this.cfg = {
-        model: pickId(q, "model", d.models.map((m) => m.id), DEFAULTS.model), hw: pickId(q, "hw", d.hardware.map((h) => h.id), DEFAULTS.hw),
-        quant: pickId(q, "quant", d.quants.map((x) => x.id), DEFAULTS.quant), kv: pickId(q, "kv", KVS, "f16") as KvDtype,
-        ctx: posInt(q, "ctx", DEFAULTS.ctx), seq: posInt(q, "seq", 1),
-      };
-      this.unit = q.get("unit") === "GiB" ? "GiB" : "GB";
       this.data = d;
+      this.read(location.search || sessionStorage.getItem(KEY) || "");
     } catch (e) {
       this.error = (e as Error).message;
     }
   }
+  save() { if (this.data) sessionStorage.setItem(KEY, this.query); }
+  // A view with its own list of KV types (vLLM) moves the shared one into it, as the old per-view pickId did.
+  kvIn(list: string[], dflt: string) { if (!list.includes(this.cfg.kv)) this.cfg.kv = dflt as KvDtype; }
 
-  // A model change keeps the context inside the model's maximum.
-  setModel(id: string) {
-    const max = this.data?.models.find((m) => m.id === id)?.fields.max_context?.value as number | undefined;
-    this.cfg.model = id;
-    if (max && this.cfg.ctx > max) this.cfg.ctx = max;
+  // Run on every config change (the shell's effect): pulls the context down to the model's maximum and says so once, like each old view did.
+  #clamped = false;
+  clamp() {
+    void this.query;
+    const n = clampContext(this.data!, this.cfg);
+    if (n) { this.ctxNote = n; this.#clamped = true; } else if (this.#clamped) this.#clamped = false; else this.ctxNote = "";
+  }
+  get(key: string): string | null { const v = this.extra[key]; return v == null ? null : Array.isArray(v) ? v[0] : v; }
+  getAll(key: string): string[] { const v = this.extra[key]; return v == null ? [] : Array.isArray(v) ? v : [v]; }
+  set(key: string, v: string | string[] | null) { if (v == null) delete this.extra[key]; else this.extra[key] = v; }
+
+  inspect(o: Inspect) {
+    const prev = this.insp;
+    this.insp = o;
+    if (prev?.onClose && prev.onClose !== o.onClose) prev.onClose();
+  }
+  closeInspector(silent = false) {
+    const f = this.insp?.onClose;
+    this.insp = null;
+    if (!silent) f?.();
+  }
+  toast(msg: string) {
+    this.toastMsg = msg;
+    setTimeout(() => { if (this.toastMsg === msg) this.toastMsg = null; }, 2000);
+  }
+  copyLink() {
+    navigator.clipboard.writeText(location.origin + location.pathname + this.query).then(() => this.toast("Đã sao chép liên kết"), () => this.toast("Không sao chép được"));
+  }
+  // Leaving a view: what it left on the shell goes.
+  leaveView() {
+    this.closeInspector(true);
+    this.palette = false;
+    this.navSheet = false;
+    this.cfgSheet = false;
+    this.bar = null;
+    this.extra = {};
   }
 }
 export const app = new App();

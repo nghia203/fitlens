@@ -2,6 +2,7 @@
 <script lang="ts">
   import Icon from "./Icon.svelte";
   import Badge from "./Badge.svelte";
+  import Pop from "./Pop.svelte";
   import type { PickItem, Verdict } from "./core.ts";
   type Item = Omit<PickItem, "badge"> & { verdict?: () => Verdict | null };
   let { label, items, value, onpick, placeholder, cls = "", f, mono = false, tabs, pinned, sheetTitle, sheetSub }: {
@@ -11,7 +12,7 @@
 
   const uid = `pick-${Math.random().toString(36).slice(2, 8)}`;
   let open = $state(false), query = $state(""), tab = $state(""), active = $state(0);
-  let wrap: HTMLDivElement, btn: HTMLButtonElement, input = $state<HTMLInputElement>();
+  let btn = $state<HTMLButtonElement>(), input = $state<HTMLInputElement>();
   const cur = $derived(items.find((i) => i.id === value) ?? items[0]);
 
   const groups = $derived.by(() => {
@@ -33,7 +34,7 @@
     active = Math.max(0, flat.findIndex((x) => x.id === value));
     queueMicrotask(() => { input?.focus({ preventScroll: true }); document.getElementById(`${uid}-${active}`)?.scrollIntoView({ block: "center" }); });
   }
-  function close(refocus = false) { open = false; if (refocus) btn.focus(); }
+  function close(refocus = false) { open = false; if (refocus) btn?.focus(); }
   function pick(id: string) { close(true); if (id !== value) onpick(id); }
   function keys(e: KeyboardEvent) {
     if (e.key === "ArrowDown" || e.key === "ArrowUp") {
@@ -41,19 +42,11 @@
       active = (active + (e.key === "ArrowDown" ? 1 : -1) + flat.length) % Math.max(1, flat.length);
       queueMicrotask(() => document.getElementById(`${uid}-${active}`)?.scrollIntoView({ block: "nearest" }));
     } else if (e.key === "Enter" && flat[active]) { e.preventDefault(); pick(flat[active].id); }
-    else if (e.key === "Escape") { e.stopPropagation(); close(true); }
   }
-  // Outside pointer closes; added after the opening click has passed.
-  $effect(() => {
-    if (!open) return;
-    const outside = (e: Event) => { if (!wrap.contains(e.target as Node)) close(); };
-    const t = setTimeout(() => document.addEventListener("pointerdown", outside, true));
-    return () => { clearTimeout(t); document.removeEventListener("pointerdown", outside, true); };
-  });
   const tabCount = (t: { test: (it: PickItem) => boolean }) => items.filter((it) => t.test(it as PickItem)).length;
 </script>
 
-<div class="field {cls}" data-f={f} bind:this={wrap}>
+<div class="field {cls}" data-f={f}>
   <span class="field-label">{label}</span>
   <button type="button" class="picker" bind:this={btn} aria-haspopup="listbox" aria-expanded={open} aria-label="{label}: {cur?.main}" onclick={() => (open ? close() : show())}>
     <span class="picker-logo" aria-hidden="true">{#if cur?.ic}<Icon name={cur.ic} />{:else}{cur?.logo ?? ""}{/if}</span>
@@ -61,8 +54,7 @@
     <span class="chev"><Icon name="chevron-down" /></span>
   </button>
   {#if open}
-    <div class="scrim m-only" aria-hidden="true" onclick={() => close()}></div>
-    <div class="pop">
+    <Pop anchor={btn} onclose={close}>
       <div class="pop-head">
         <div class="sheet-title"><div><div class="t-h3">{sheetTitle ?? label}</div>{#if sheetSub}<div class="t-small c-secondary">{sheetSub}</div>{/if}</div>
           <button type="button" class="btn icon" title="Đóng" aria-label="Đóng" onclick={() => close(true)}><Icon name="x" /></button></div>
@@ -91,6 +83,6 @@
           <div class="pop-empty">Không tìm thấy “{query}”. Thử tên ngắn hơn, ví dụ “4090” hoặc “qwen 35b”.</div>
         {/each}
       </div>
-    </div>
+    </Pop>
   {/if}
 </div>

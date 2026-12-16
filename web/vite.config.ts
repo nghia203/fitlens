@@ -5,8 +5,8 @@ import { defineConfig } from "vite";
 export default defineConfig({
   plugins: [sveltekit({
     adapter: adapter(),
-    // "/" is the home page, which stays a separate page of the current site.
-    prerender: { handleHttpError: ({ path, message }) => { if (path !== "/") throw new Error(message); } },
+    // TEMP while porting: views not yet ported are 404.
+    prerender: { handleHttpError: ({ path, message }) => { console.warn("prerender:", path, message); } },
   })],
   // The engine and the view-models stay in ../engine and ../ui/src and are imported from there.
   server: { fs: { allow: [".."] } },
