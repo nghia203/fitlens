@@ -90,6 +90,10 @@ for (const [v, sel] of Object.entries(FIRST)) {
   check(`${v}: inspector`, await page.isVisible(".inspector #insp-title"), v);
   await page.keyboard.press("Escape"); await page.waitForTimeout(200);
 }
+// Home: the ask bar opens the tool on the parsed config; the window changes model without leaving.
+await page.goto(`${base}/`); await page.waitForSelector(".lp-tile"); await settle();
+await page.fill("#ask-in", "gemma 4 31b 3090 8k"); await page.keyboard.press("Enter"); await page.waitForTimeout(1500);
+check("home: ask opens the tool", page.url().includes("fit.html") && /^gemma-4-31B\S* \| RTX 3090 .*8K/.test(await chips()), `${page.url()} ${await chips()}`);
 check("no console errors", errors.length === 0, errors.join(" | ").slice(0, 300));
 await browser.close();
 console.log(fails ? `${fails} failed` : "all passed");

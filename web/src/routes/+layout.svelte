@@ -1,4 +1,20 @@
+<!-- Every page of the app (home and the eight views): data.json is loaded once per visit; the config lives in sessionStorage and the
+     address bar stays clean: a query that came with a link is read, then dropped (app.svelte.ts). -->
 <script lang="ts">
+  import { onMount } from "svelte";
+  import { afterNavigate, onNavigate, replaceState } from "$app/navigation";
+  import { page } from "$app/state";
+  import { app } from "#lib/app.svelte.ts";
+
   let { children } = $props();
+  const clean = () => { if (location.search) replaceState(location.pathname + location.hash, page.state); };
+  onMount(async () => { await app.load(); clean(); });
+  $effect(() => { app.save(); });
+  // Leaving a view drops what it left on the shell; a link's query is read before the new page draws.
+  onNavigate((nav) => {
+    if (nav.from?.route.id !== nav.to?.route.id) app.leaveView();
+    app.arrive(nav.to?.url.search ?? "");
+  });
+  afterNavigate(({ type }) => { if (type !== "enter") clean(); });
 </script>
 {@render children()}

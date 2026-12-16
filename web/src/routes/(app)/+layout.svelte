@@ -1,8 +1,7 @@
 <!-- App shell of the eight views: top bar with ⌘K, sidebar in three groups with the data card, the view's config bar, the Inspector,
      toast and the phone tab bar. Views render only once data.json is in; before that the prerendered page shows the head and skeletons. -->
 <script lang="ts">
-  import { onMount } from "svelte";
-  import { afterNavigate, onNavigate, replaceState } from "$app/navigation";
+  import { onNavigate } from "$app/navigation";
   import { page } from "$app/state";
   import Icon from "#lib/Icon.svelte";
   import Segmented from "#lib/Segmented.svelte";
@@ -20,20 +19,13 @@
   const row = (p: string) => PAGES.find((x) => x[0] === p);
   const TABS: [string, string, string][] = [["fit.html", "gauge", "Kiểm tra"], ["curve.html", "trending-up", "Context"], ["matrix.html", "grid-3x3", "Quant"], ["compare.html", "columns-2", "So sánh"]];
 
-  // The address bar stays clean: a query that came with the link is read, then dropped; the config lives in sessionStorage (app.svelte.ts).
-  const clean = () => { if (location.search) replaceState(location.pathname + location.hash, page.state); };
-  onMount(async () => { await app.load(); clean(); });
-  $effect(() => { app.save(); });
   $effect.pre(() => { if (app.data) app.clamp(); });
-  afterNavigate(({ type }) => { if (type !== "enter") clean(); });
 
-  // Leaving a view drops what it left on the shell; a link's query is read before the new view draws. The cross-fade names exist only
-  // while it runs (site.css .vt rules), so they never make a stacking context that would cover a dropdown.
+  // Between views: a cross-fade of the view only; the names exist only while it runs (site.css .vt rules), so they never make a
+  // stacking context that would cover a dropdown.
   let running = 0;
   onNavigate((nav) => {
-    if (nav.from?.route.id !== nav.to?.route.id) app.leaveView();
-    app.arrive(nav.to?.url.search ?? "");
-    if (nav.from?.route.id === nav.to?.route.id || !document.startViewTransition || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (nav.from?.route.id === nav.to?.route.id || !nav.to?.route.id?.startsWith("/(app)") || !document.startViewTransition || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     return new Promise<void>((resolve) => {
       document.documentElement.classList.add("vt");
       running++;
