@@ -48,8 +48,10 @@ export async function loadData(): Promise<UiData> {
   return d;
 }
 
-// One worker per page; each request gets its own id.
-export function makeAsk(file: string) {
+// One worker per file for the whole session (views come and go in the one app); each request gets its own id.
+const asks = new Map<string, ReturnType<typeof makeAskNew>>();
+export const makeAsk = (file: string) => asks.get(file) ?? (asks.set(file, makeAskNew(file)), asks.get(file)!);
+function makeAskNew(file: string) {
   const worker = new Worker(new URL(file, import.meta.url), { type: "module" });
   let reqId = 0;
   return function ask<T>(msg: object = {}): Promise<T> {
