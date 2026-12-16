@@ -112,7 +112,7 @@ export const PLAIN_ARCHS = new Set(["llama", "qwen2", "qwen2moe", "qwen2vl", "qw
   "phi3", "olmo2", "olmoe", "internlm2", "exaone", "starcoder2", "stablelm", "mistral3", "smollm3", "ernie4_5", "ernie4_5-moe", "seed_oss", "minicpm", "command-r"]);
 
 export interface FileSummary {
-  name: string; arch: string; files: number; bytes: number; params: number; bpw: number;
+  name: string; file: string; arch: string; files: number; bytes: number; params: number; bpw: number;
   types: [string, number][]; // ggml type → share of the weight bytes, largest first
 }
 export interface LocalModel { model: ModelRec; quant: QuantRec; summary: FileSummary; kvFrom: string | null; notes: string[] }
@@ -235,7 +235,7 @@ export function localModel(fileName: string, parts: Gguf[], profiles: ModelRec[]
     model: { id, status: "file", attention, fields },
     quant: { id: LOCAL_QUANT, format: "gguf", measured_on: fileName, entry: { value: bpw, unit: "bpw", method: "file_metadata", status: "file", sources: [src, TYPE_SOURCE],
       note: t("Bit trung bình mỗi trọng số của chính file này (tổng byte tensor × 8 / tổng phần tử).", "Average bits per weight of this very file (tensor bytes × 8 / elements).") } },
-    summary: { name, arch, files: parts.length, bytes, params, bpw, types: [...byType.entries()].sort((a, b) => b[1] - a[1]).map(([n, b]) => [n, b / bytes]) },
+    summary: { name, file: fileName, arch, files: parts.length, bytes, params, bpw, types: [...byType.entries()].sort((a, b) => b[1] - a[1]).map(([n, b]) => [n, b / bytes]) },
     kvFrom, notes,
   };
 }
