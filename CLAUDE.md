@@ -10,7 +10,7 @@ Website trực quan hoá yêu cầu phần cứng khi self-host LLM: chọn mode
 - `tools/` — validator, báo cáo độ tươi, diff guard, lấy dữ liệu Hugging Face, golden test, promote.
 - `reports/` — `verification/` (kết quả data-verifier, commit cùng PR), `runs/`, `needs/`, `proposals/`.
 - `web/` — giao diện (SvelteKit, Svelte 5, prerender ra trang tĩnh): trang chủ, 9 view và trang cho công cụ tìm kiếm. Khung app ở `web/src/routes/(app)/+layout.svelte` (nav, thanh cấu hình, Inspector, ⌘K), trạng thái chung ở `web/src/lib/app.svelte.ts`, thành phần ở `web/src/lib/`, token màu và class trong `web/static/site.css`. Bản tiếng Anh của app và trang chủ ở `/en/` (cùng route, `web/src/hooks.ts`; chữ viết bằng `t(vi, en)` của `ui/src/i18n.ts`). Trang tìm kiếm: `web/src/routes/vram/…` và `en/vram/…` (40 model × 14 card, số lấy từ engine, không JS, hreflang hai chiều), `sitemap.xml`, `robots.txt`. Chi tiết: `web/README.md`. Deploy lên GitHub Pages khi merge vào `main` (`.github/workflows/pages.yml`).
-- `ui/` — phần thuần của giao diện, có test (`ui/test/`): view-model từng view (`fitbar.ts`, `curve.ts`, `finder.ts` cho "Máy tôi chạy được gì"…), `nav.ts` (mang cấu hình sang view khác), `seo.ts` (nội dung trang tìm kiếm), `gguf.ts` (đọc header file GGUF trên máy người dùng), `kit.ts`, worker. Không có DOM.
+- `ui/` — phần thuần của giao diện, có test (`ui/test/`): view-model từng view (`fitbar.ts`, `curve.ts`, `finder.ts` cho "Máy tôi chạy được gì"…), `nav.ts` (mang cấu hình sang view khác), `seo.ts` (nội dung trang tìm kiếm), `gguf.ts` (đọc header file GGUF trên máy người dùng), `commands.ts` (lệnh chạy llama.cpp/Ollama/vLLM), `runlog.ts` (đọc log khởi động để so với dự đoán), `kit.ts`, worker. Không có DOM.
 
 ## Lệnh
 

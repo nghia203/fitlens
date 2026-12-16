@@ -12,8 +12,10 @@
   import ModelWarning from "#lib/ModelWarning.svelte";
   import { tw } from "#lib/tween.ts";
   import { buildView, ctxLabel, familyOf, fitInput, fmt, hwMeta, isLocal, modelMeta, modelName, num1, quantsFor, quickFit, rangeGB, shortHw, t, vcls, type Config, type Verdict } from "#lib/core.ts";
-  import { engine, layers as L, run as R } from "#lib/vm.ts";
+  import { engine, layers as L, run as R, runlog as RL } from "#lib/vm.ts";
   import RunCommand from "#lib/RunCommand.svelte";
+  import LogCompare from "#lib/LogCompare.svelte";
+  import type { RunLog } from "../../../../../ui/src/runlog.ts";
 
   type Part = "weights" | "kv" | "recurrent" | "overhead" | "free";
   const d = app.data!;
@@ -113,6 +115,34 @@
     return s.sort((a, b) => rank(a.v) - rank(b.v)).slice(0, 4);
   });
 
+  // "So với máy thật": a pasted llama.cpp log against this estimate; a vLLM log belongs to the serve view.
+  function analyzeLog(l: RunLog) {
+    if (l.runtime === "vllm") return { rows: [], mismatch: [], other: t("Đây là log của vLLM: dán nó ở trang Phục vụ · vLLM, nơi FitLens mô hình hoá pool KV của vLLM.", "This is a vLLM log: paste it on the Serve · vLLM page, where FitLens models vLLM's KV pool.") };
+    const cfg = app.cfg, qs = quantsFor(d.quants, cfg.model).map((q) => q.id);
+    const m = d.models.find((x) => x.id === cfg.model)!;
+    // Another model in the log: compare nothing until the right one is picked (the closest profile of the same shape, if any).
+    if (RL.sameShape(l, m) === false) {
+      const s = l.shape, cand = RL.shapeMatches(l, d.models.filter((x) => !isLocal(x.id)))[0];
+      const what = `${s.name ?? s.arch ?? "?"} (${s.layers} ${t("layer", "layers")}, n_embd ${s.embd}${s.params ? `, ${+(s.params / 1e9).toFixed(2)}B` : ""})`;
+      return { rows: [], mismatch: [t(`model trong log là ${what}, không phải ${modelName(m.id)}`, `the log's model is ${what}, not ${modelName(m.id)}`)],
+        other: cand ? undefined : t("FitLens chưa có hồ sơ model cùng hình dạng; mở file GGUF đó bằng nút cạnh ô chọn model để so.", "FitLens has no model profile of that shape; open that GGUF file with the button next to the model picker to compare."),
+        apply: cand ? () => { app.cfg.model = cand.id; } : undefined, applyLabel: cand ? `${t("Chọn", "Pick")} ${modelName(cand.id)}${RL.sameName(l, cand.id) ? "" : t(" (cùng kiến trúc)", " (same architecture)")}` : undefined };
+    }
+    const want = RL.logConfig(l, qs);
+    return {
+      rows: out.r ? RL.compareLlama(l, out.r) : [],
+      mismatch: RL.mismatches(l, { ctx: cfg.ctx, seq: cfg.seq, kv: cfg.kv, ub: cfg.ub, nku: cfg.nku, quant: cfg.quant }, qs),
+      apply: () => {
+        if (want.seq) app.cfg.seq = want.seq;
+        if (want.ctx) app.cfg.ctx = want.ctx;
+        if (want.kv && KVS.includes(want.kv)) app.cfg.kv = want.kv as typeof app.cfg.kv;
+        if (want.ub) app.cfg.ub = want.ub;
+        if (want.nku != null) app.cfg.nku = want.nku;
+        if (want.quant) app.cfg.quant = want.quant;
+      },
+    };
+  }
+
   // The Inspector follows the selected part and redraws with the config; closing it clears the selection.
   let selected = $state<Part | null>((app.get("part") as Part | null) || null);
   const onClose = () => { selected = null; };
@@ -189,4 +219,5 @@
     </section>
   {/if}
   <RunCommand tabs={[{ id: "llama", label: "llama.cpp", ...R.llamaServer(rc), sources: R.SOURCES.llama }, { id: "ollama", label: "Ollama", ...R.ollama({ ...rc, local: !!local, quant: c.quant }), sources: R.SOURCES.ollama }]} />
+  <LogCompare expect="llama.cpp" analyze={analyzeLog} />
 {/if}

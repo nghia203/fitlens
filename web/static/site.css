@@ -581,6 +581,23 @@ button.find-row:hover { background: var(--bg-hover); }
   .find-ctx { grid-column: 2; } .find-tps { grid-column: 3; text-align: right; }
   .find-row .m-label { display: inline; color: var(--text-tertiary); }
 }
+/* "So với máy thật" (LogCompare.svelte): pasted log, measured vs predicted. */
+.log-in { width: 100%; resize: vertical; min-height: 52px; max-height: 320px; padding: 10px 12px; border-radius: 10px; font-size: 12px; line-height: 18px;
+  background: var(--bg-sunken, var(--bg-raised)); color: var(--text-primary); border: 1px solid var(--border-default); }
+.log-in:focus { outline: none; border-color: var(--accent, var(--border-strong, var(--border-default))); }
+.log-verdict { display: flex; gap: 8px; align-items: center; font-size: 14px; font-weight: 500; }
+.log-verdict.ok { color: var(--status-fits); } .log-verdict.warn { color: var(--status-tight); } .log-verdict.bad { color: var(--status-nofit); }
+.log-table { width: 100%; border-collapse: collapse; font-size: 14px; }
+.log-table th { text-align: left; font-size: 11px; font-weight: 500; letter-spacing: .06em; text-transform: uppercase; color: var(--text-tertiary); padding: 0 10px 8px 0; }
+.log-table td { padding: 10px 10px 10px 0; border-top: 1px solid var(--border-subtle, var(--border-default)); vertical-align: top; color: var(--text-secondary); }
+.log-table td:first-child { color: var(--text-primary); }
+.log-table .n { text-align: right; white-space: nowrap; } .log-table th.n { text-align: right; }
+.log-table tr.sum td { font-weight: 500; }
+.log-gap { display: inline-block; padding: 1px 8px; border-radius: 999px; font-size: 12px; border: 1px solid var(--status-tight-border); background: var(--status-tight-subtle); color: var(--status-tight); }
+.log-gap.in { border-color: var(--status-fits-border); background: var(--status-fits-subtle); color: var(--status-fits); }
+.log-gap.far { border-color: var(--status-nofit-border); background: var(--status-nofit-subtle); color: var(--status-nofit); }
+@media (max-width: 640px) { .log-table td .t-caption { display: none; } .log-table { font-size: 13px; } }
+
 /* View switch (router.ts show): only the view and the config bar cross-fade; the top bar and sidebar stay put. */
 .vt .view { view-transition-name: view; }
 .vt #configbar { view-transition-name: cfgbar; }

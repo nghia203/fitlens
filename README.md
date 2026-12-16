@@ -22,6 +22,8 @@ Mở trang lần đầu, bạn thấy model đang trending trên Hugging Face, c
 
 Có sẵn file GGUF? Bấm nút file cạnh ô model (hoặc kéo thả file vào trang): FitLens đọc header ngay trong trình duyệt, không tải file lên, rồi tính trọng số đúng theo kiểu của từng tensor trong file. Model chia nhiều phần thì chọn cả các phần.
 
+Đã chạy thử? Trang "Kiểm tra cấu hình" và "Phục vụ · vLLM" có lệnh chạy đúng cấu hình đang xem (llama.cpp, Ollama, vLLM). Dán log khởi động vào thẻ "So với máy thật" để đặt số đo thật (trọng số, KV cache, buffer tính toán, pool KV của vLLM) cạnh dự đoán; nếu log chạy model hay context khác, FitLens chỉ ra chỗ khác và chỉnh cấu hình theo log bằng một nút bấm.
+
 Ô tìm kiếm (⌘K) hiểu câu hỏi tự nhiên, ví dụ "Gemma 4 31B trên RTX 4090, context 32K", "deepseek v4 flash h100 1m" hay "RTX 3090 chạy được gì".
 
 ## Cách tính

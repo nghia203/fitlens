@@ -13,6 +13,9 @@
   import { DEFAULTS, num1, shortHw, t, type ModelRec } from "#lib/core.ts";
   import { run as R, serve as S, VLLM_DEFAULT_BLOCK_SIZE } from "#lib/vm.ts";
   import RunCommand from "#lib/RunCommand.svelte";
+  import LogCompare from "#lib/LogCompare.svelte";
+  import { runlog as RL } from "#lib/vm.ts";
+  import type { RunLog } from "../../../../../ui/src/runlog.ts";
 
   const d = app.data!;
   const int = (key: string, min: number, dflt: number) => { const v = app.get(key); return v !== null && v !== "" && Number(v) >= min ? Math.floor(Number(v)) : dflt; };
@@ -54,6 +57,32 @@
       (x) => { result = x.serve; error = null; if (sel?.startsWith("u") && !x.serve.r.allocation[Number(sel.slice(1))]) sel = null; },
       (e) => { result = null; error = e.message; });
   });
+
+  // "So với máy thật": a pasted vLLM log against the pool estimate; a llama.cpp log belongs to the fit view.
+  function analyzeLog(l: RunLog) {
+    if (l.runtime !== "vllm") return { rows: [], mismatch: [], other: t("Đây là log của llama.cpp: dán nó ở trang Kiểm tra cấu hình.", "This is a llama.cpp log: paste it on the Check a setup page.") };
+    const r = result?.r;
+    if (!r) return { rows: [], mismatch: [] };
+    const tokens = r.totalBlocks.typical * r.blockSize;
+    const info = l.maxLen && l.concurrency != null
+      ? t(`vLLM báo đủ chỗ cho ${l.concurrency}× yêu cầu dài ${l.maxLen.toLocaleString("vi")} token; theo dự đoán của FitLens là ${(tokens / l.maxLen).toFixed(2)}×.`,
+          `vLLM reports room for ${l.concurrency}× requests of ${l.maxLen.toLocaleString("en")} tokens; the FitLens estimate gives ${(tokens / l.maxLen).toFixed(2)}×.`)
+      : undefined;
+    const rows = RL.compareVllm(l, { weights: r.weights, kvPool: r.kvPool, totalBlocks: r.totalBlocks, blockSize: r.blockSize, groups: r.groups.length });
+    // Weights far off: most often the checkpoint's dtype differs from the "Trọng số" choice; the closest choice is named.
+    const w = rows.find((x) => x.key === "weights");
+    const mismatch: string[] = [];
+    let apply: (() => void) | undefined, applyLabel: string | undefined;
+    if (w?.err != null && Math.abs(w.err) > 0.25) {
+      const per = r.weights.typical / (S.WEIGHT_DTYPES().find((x) => x.id === wdtype)?.bpw ?? 16);
+      const best = S.WEIGHT_DTYPES().map((x) => ({ x, gap: Math.abs(per * x.bpw - w.measured) })).sort((a, b) => a.gap - b.gap)[0]?.x;
+      mismatch.push(best && best.id !== wdtype
+        ? t(`trọng số đo được gần với ${best.id.toUpperCase()} hơn ${wdtype.toUpperCase()} đang chọn`, `the measured weights are closer to ${best.id.toUpperCase()} than the selected ${wdtype.toUpperCase()}`)
+        : t("trọng số lệch nhiều: kiểm tra model và kiểu trọng số đang chọn có đúng checkpoint đang chạy", "the weights are far off: check that the model and weight type match the running checkpoint"));
+      if (best && best.id !== wdtype) { apply = () => { wdtype = best.id; }; applyLabel = `${t("Chọn", "Pick")} ${best.id.toUpperCase()}`; }
+    }
+    return { rows, mismatch, apply, applyLabel, info };
+  }
 
   const onClose = () => { sel = null; };
   $effect(() => {
@@ -195,6 +224,7 @@
   </section>
   {@const vkv = ({ bf16: "bfloat16", f16: "float16", fp8: "fp8" } as Record<string, string>)[app.cfg.kv] ?? "auto"}
   <RunCommand tabs={[{ id: "vllm", label: "vLLM", ...R.vllmServe({ model: cfg.model, ctx: Math.max(1, prompt + output), users: Math.max(1, users), kv: vkv, util, block, defaultBlock: VLLM_DEFAULT_BLOCK_SIZE }), sources: R.SOURCES.vllm }]} />
+  <LogCompare expect="vllm" analyze={analyzeLog} />
   <p class="t-small c-tertiary"><Icon name="info" size={14} /> {S.WEIGHT_NOTE()}</p>
   {#if excluded.length}
     <details class="t-small c-tertiary"><summary>{t(`${excluded.length} model không có trong danh sách: engine chưa mô hình hoá pool KV của vLLM cho chúng`, `${excluded.length} models are not in the list: the engine does not model vLLM's KV pool for them yet`)}</summary>
