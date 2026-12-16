@@ -59,6 +59,7 @@ export async function start() {
   app.setData(data);
 
   let disposers: (() => void)[] = [];
+  let vtRunning = 0;
   let current = 0; // a newer navigation makes an older one that is still loading drop its result
   // Reset the shell and #view for `page`, then mount it. Resolves when the view is drawn.
   async function swap(page: string, mine: number) {
@@ -90,13 +91,19 @@ export async function start() {
       if (opts.scroll) window.scrollTo(0, 0);
       return swap(page, mine);
     }
+    // The names live only while a transition runs (class vt): a view-transition-name makes the element a stacking context, and left on
+    // #configbar it put the pickers' dropdowns under the view.
+    const root = document.documentElement;
+    root.classList.add("vt");
+    vtRunning++;
     const t = document.startViewTransition(async () => {
       if (opts.scroll) window.scrollTo(0, 0);
       await Promise.race([swap(page, mine), new Promise((done) => setTimeout(done, 250))]);
     });
     // a click that comes while one is running skips the first transition: that is not an error
     t.ready.catch(() => {});
-    t.finished.catch(() => {});
+    const over = () => { if (--vtRunning === 0) root.classList.remove("vt"); }; // a skipped transition ends too, so count them
+    t.finished.then(over, over);
   }
 
   // Go to a view in place. Returns false when the URL is not a view of the app.

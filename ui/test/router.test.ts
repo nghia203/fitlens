@@ -26,3 +26,11 @@ test("router: every view in the app has a title and a description for its head",
     assert.ok(DESC[page], page);
   }
 });
+
+test("view-transition names exist only while a transition runs (a name at rest puts the dropdowns under the view)", async () => {
+  const { readFileSync } = await import("node:fs");
+  const css = readFileSync(new URL("../site.css", import.meta.url), "utf8");
+  const rules = css.split("\n").filter((l) => /view-transition-name:\s*(?!none)/.test(l));
+  assert.ok(rules.length > 0);
+  for (const l of rules) assert.match(l, /^\.vt /, l);
+});
