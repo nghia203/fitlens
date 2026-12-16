@@ -6,9 +6,13 @@ non-candidate benchmarks by tools/accuracy.py; speedRelErr: the policy percentil
 
 relErr: per part (weights / kv / recurrent), the policy percentile of |error| over verified memory golden cases
 in reports/accuracy-latest.json; a part with no measured case falls back to the policy gate, labelled unmeasured.
+
+en: English for the Vietnamese text in the data (ui/src/data-en.json, Vietnamese text -> English, only what is used); the English
+pages swap it in when data.json loads. Text with no entry stays Vietnamese there, and this script lists it.
 """
 import json
 import os
+import re
 import sys
 import urllib.request
 from pathlib import Path
@@ -18,6 +22,8 @@ from common import ROOT, iter_data_files, load_json, load_policy  # noqa: E402
 
 SHOWN = {"provisional", "verified"}
 OUT = ROOT / "web" / "static" / "data.json"
+EN = ROOT / "ui" / "src" / "data-en.json"
+VIETNAMESE = re.compile("[àáảãạăằắẳẵặâầấẩẫậèéẻẽẹêềếểễệìíỉĩịòóỏõọôồốổỗộơờớởỡợùúủũụưừứửữựỳýỷỹỵđ]", re.I)
 
 
 def visible_fields(fields: dict) -> dict:
@@ -154,9 +160,34 @@ def build() -> dict:
         for name, e in visible_fields(r.get("entries")).items():
             if e.get("value"):
                 quants.append({"id": name, "format": r.get("format"), "measured_on": r.get("measured_on"), "entry": e})
-    return {"relErr": rel_err(), "models": sorted(models, key=lambda m: m["id"]),
+    data = {"relErr": rel_err(), "models": sorted(models, key=lambda m: m["id"]),
             "hardware": sorted(hardware, key=lambda h: h["id"]), "quants": quants, "vllm": vllm(),
             "decodeFits": decode_fits(), "speedRelErr": speed_rel_err(), "trending": trending({m["id"] for m in models})}
+    data["en"] = english(data)
+    return data
+
+
+def strings(o):
+    if isinstance(o, str):
+        yield o
+    elif isinstance(o, (list, dict)):
+        for x in (o.values() if isinstance(o, dict) else o):
+            yield from strings(x)
+
+
+def english(data: dict) -> dict:
+    tr = json.loads(EN.read_text(encoding="utf-8"))
+    for r in (data["relErr"], data["speedRelErr"]):  # labels built here: their English is built here too
+        if r:
+            tr[r["label"]] = r.pop("label_en")
+    used = set(strings(data))
+    names = {h["name"] for h in data["hardware"]}  # the app translates hardware names itself (shortHw)
+    missing = sorted(s for s in used if VIETNAMESE.search(s) and s not in tr and s not in names)
+    if missing:
+        print(f"{EN.relative_to(ROOT)}: {len(missing)} Vietnamese text(s) without English, shown in Vietnamese on /en/:", file=sys.stderr)
+        for s in missing:
+            print(f"  {s}", file=sys.stderr)
+    return {k: v for k, v in tr.items() if k in used}
 
 
 def vllm_code_sources() -> list:

@@ -11,7 +11,7 @@ export interface ModelRec { id: string; status: string; revision?: string; atten
 export interface HardwareRec { id: string; name: string; vendor?: string; kind?: string; status: string; fields: Record<string, Sourced> }
 export interface QuantRec { id: string; format?: string; measured_on?: string; entry: Sourced }
 // value: one error for every part, or one per part (weights / kv / recurrent).
-export interface RelErr { value: EngineRelErr; label: string; label_en?: string; source: string }
+export interface RelErr { value: EngineRelErr; label: string; source: string }
 // vllm: data/runtimes/vllm.json settings + code sources of data/golden/formula-vllm-*.json (view 6).
 export interface VllmRec { version: string; status: string; settings: Record<string, Sourced>; code_sources: Source[] }
 // decodeFits: seconds/token = a × roofline seconds + b_s, fitted by tools/accuracy.py per (runtime builds, hardware vendor + kind, quant) (view 7).
@@ -19,12 +19,14 @@ export interface DecodeFitRec {
   runtime: string; versions: string[]; vendor: string; hardware_kind: string; quant: string; a: number; b_s: number; samples: number;
   bandwidth_gbs: [number, number]; models: string[]; batches: number[]; gen_tokens: number[]; status: string; sources: Source[];
 }
-export interface SpeedRelErr { value: number; label: string; label_en?: string; source: string }
+export interface SpeedRelErr { value: number; label: string; source: string }
 export interface UiData {
   relErr: RelErr; models: ModelRec[]; hardware: HardwareRec[]; quants: QuantRec[]; vllm?: VllmRec | null;
   decodeFits?: DecodeFitRec[]; speedRelErr?: SpeedRelErr | null;
   // Shown model ids in Hugging Face trending order (Pages build only); the first one is the default model.
   trending?: string[];
+  // English for the Vietnamese text above (notes, labels): Vietnamese text → English. See localize (i18n.ts).
+  en?: Record<string, string>;
 }
 
 // ub = llama.cpp -ub (n_ubatch): sizes the padded sliding-window cache; absent = llama.cpp's default (512).
@@ -137,7 +139,7 @@ const KV_FIELDS: Record<string, string[]> = {
 };
 
 export const relErrInput = (d: UiData): Input =>
-  ({ name: "relErr", value: fmtErr(d.relErr.value), note: `${t(d.relErr.label, d.relErr.label_en ?? d.relErr.label)} (${d.relErr.source})` });
+  ({ name: "relErr", value: fmtErr(d.relErr.value), note: `${d.relErr.label} (${d.relErr.source})` });
 const pct = (x: number) => `±${+(x * 100).toFixed(2)}%`;
 const fmtErr = (r: EngineRelErr) => typeof r === "number" ? pct(r) : t(`trọng số ${pct(r.weights)}, KV ${pct(r.kv)}, hồi quy ${pct(r.recurrent)}`, `weights ${pct(r.weights)}, KV ${pct(r.kv)}, recurrent ${pct(r.recurrent)}`);
 
