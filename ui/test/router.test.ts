@@ -9,10 +9,15 @@ const at = (path: string) => viewOf(new URL(path, base), base);
 test("router: only listed views of this site are taken over", () => {
   assert.equal(at("curve.html?ctx=4096"), "curve.html");
   assert.equal(at("fit.html"), "fit.html");
-  assert.equal(at("layers.html"), null); // not moved into the app yet
-  assert.equal(at("./"), null); // home is its own page
+  assert.equal(at("index.html"), null); // home is its own page
+  assert.equal(at("./"), null);
+  assert.equal(at("unknown.html"), null);
   assert.equal(at("https://github.com/nghia203/fitlens"), null);
   assert.equal(at("https://example.org/other/fit.html"), null); // outside this site's folder
+});
+
+test("router: every view page of the site is in the app", () => {
+  assert.deepEqual(Object.keys(VIEWS).sort(), PAGES.map((p) => p[0]).filter((p) => p !== "index.html").sort());
 });
 
 test("router: every view in the app has a title and a description for its head", () => {

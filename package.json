@@ -8,8 +8,8 @@
   "scripts": {
     "test": "node --test engine/test/*.test.ts ui/test/*.test.ts",
     "ui:data": "uv run python3 tools/build_ui_data.py",
-    "ui:build": "npm run ui:data && esbuild ui/src/app.ts ui/src/home-main.ts  ui/src/layers-main.ts ui/src/gpugrid-main.ts ui/src/matrix-main.ts ui/src/serve-main.ts ui/src/roofline-main.ts ui/src/compare-main.ts ui/src/worker.ts ui/src/matrix-worker.ts --bundle --splitting --format=esm --outdir=ui/dist",
-    "ui:dev": "npm run ui:build && esbuild ui/src/app.ts ui/src/home-main.ts  ui/src/layers-main.ts ui/src/gpugrid-main.ts ui/src/matrix-main.ts ui/src/serve-main.ts ui/src/roofline-main.ts ui/src/compare-main.ts ui/src/worker.ts ui/src/matrix-worker.ts --bundle --splitting --format=esm --outdir=ui/dist --servedir=ui --watch",
+    "ui:build": "npm run ui:data && esbuild ui/src/app.ts ui/src/home-main.ts  ui/src/worker.ts ui/src/matrix-worker.ts --bundle --splitting --format=esm --outdir=ui/dist",
+    "ui:dev": "npm run ui:build && esbuild ui/src/app.ts ui/src/home-main.ts  ui/src/worker.ts ui/src/matrix-worker.ts --bundle --splitting --format=esm --outdir=ui/dist --servedir=ui --watch",
     "typecheck": "tsc --noEmit -p tsconfig.json",
     "engine": "node engine/src/cli.ts"
   },
