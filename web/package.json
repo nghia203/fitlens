@@ -1,0 +1,23 @@
+{
+  "name": "fitlens-web",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "data": "mkdir -p static && cp ../ui/dist/data.json ../ui/site.css ../ui/favicon.svg static/",
+    "dev": "npm run data && vite dev",
+    "build": "npm run data && vite build",
+    "check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json"
+  },
+  "devDependencies": {
+    "@sveltejs/adapter-static": "^4.0.1",
+    "@sveltejs/kit": "^3.5.3",
+    "@sveltejs/vite-plugin-svelte": "^7.3.3",
+    "svelte": "^5.61.1",
+    "svelte-check": "^4.8.1",
+    "typescript": "^6.0.3",
+    "vite": "^8.4.4"
+  },
+  "imports": {
+    "#lib/*": "./src/lib/*"
+  }
+}
