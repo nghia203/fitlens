@@ -2,7 +2,7 @@
 // Links to a view listed in VIEWS switch it in place (history.pushState); every other link (home, GitHub, a view not moved here yet) is a normal page load.
 // Each view's own .html file stays as the entry point, so shared links and reloads work as before.
 import { DESC, PAGES } from "./nav.ts";
-import { beginView, hrefFor, mountApp, nav, restoreQuery, type App } from "./shell.ts";
+import { beginView, hrefFor, leave, mountApp, restoreQuery, type App } from "./shell.ts";
 import type { UiData } from "./fitbar.ts";
 import { $, closePop, el, errorCard, loadData } from "./kit.ts";
 
@@ -91,7 +91,7 @@ export async function start() {
     void show(page);
     return true;
   }
-  nav.go = (href) => { if (!go(href)) location.href = href; };
+  leave.go = (href) => { if (!go(href)) location.href = href; };
 
   document.addEventListener("click", (e) => {
     const a = (e.target as Element).closest?.("a[href]") as HTMLAnchorElement | null;

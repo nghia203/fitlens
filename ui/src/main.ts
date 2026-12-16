@@ -4,7 +4,7 @@ import type { KvDtype } from "../../engine/src/memory.ts";
 import { parseUb, parseSwa, parseNku, clampContext, buildView, fitInput, fmt, TITLE, type Config, type UiData, type View } from "./fitbar.ts";
 import { buildLayers, layersInput } from "./layers.ts";
 import { familyOf } from "./picker.ts";
-import { hrefFor, nav } from "./shell.ts";
+import { hrefFor, leave } from "./shell.ts";
 import type { ViewEnv } from "./router.ts";
 import {
   $, badge, btn, ctxLabel, DEFAULTS, el, errorCard, fitBar, hwMeta, icon, inspectorBody, makeAsk, modelMeta, modelName, modelWarning, num1, pickId, posInt,
@@ -33,7 +33,7 @@ export async function mount({ app, data, onDispose }: ViewEnv) {
   document.title = `FitLens — ${TITLE}`;
 
   $("actions").append(
-    btn("Thêm vào so sánh", { ic: "plus", onclick: () => { nav.go(hrefFor("compare.html")); } }),
+    btn("Thêm vào so sánh", { ic: "plus", onclick: () => { leave.go(hrefFor("compare.html")); } }),
     btn("Sao chép liên kết", { ic: "copy", onclick: () => app.copyLink() }));
 
   app.config({

@@ -9,7 +9,8 @@
     "verbatimModuleSyntax": true,
     "erasableSyntaxOnly": true,
     "types": ["node"],
-    "skipLibCheck": true
+    "skipLibCheck": true,
+    "lib": ["ES2023", "DOM", "DOM.Iterable"]
   },
-  "include": ["engine/**/*.ts"]
+  "include": ["engine/**/*.ts", "ui/src/**/*.ts"]
 }

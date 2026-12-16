@@ -35,7 +35,7 @@ export function restoreQuery(here?: string) {
 }
 restoreQuery();
 // How the palette leaves for another view: a full page load, unless the router (router.ts) takes over.
-export const nav = { go: (url: string) => { location.href = url; } };
+export const leave = { go: (url: string) => { location.href = url; } };
 export const hrefFor = (page: string, q: URLSearchParams = stored()) => {
   const s = carry(q, page).toString();
   return (page === "index.html" ? "./" : page) + (s ? `?${s}` : "");
@@ -319,7 +319,7 @@ export function mountApp(initial: string): App {
       const q = stored();
       for (const [key, v] of Object.entries(set)) if (v != null) q.set(key, v);
       close();
-      nav.go(hrefFor(p, q));
+      leave.go(hrefFor(p, q));
     };
     const target = PAGES.some((p) => p[0] === page && page !== "index.html") ? page : "fit.html";
     const draw = () => {
@@ -369,7 +369,7 @@ export function mountApp(initial: string): App {
             const q = stored(); const c = carry(q, "compare.html");
             const cur = c.get("c") ?? [base.model, base.hw, base.quant, base.ctx].join(",");
             close();
-            nav.go(`compare.html?${new URLSearchParams([["c", cur], ["c", [want.model, want.hw, want.quant, want.ctx].join(",")], ["pin", "0"]])}`);
+            leave.go(`compare.html?${new URLSearchParams([["c", cur], ["c", [want.model, want.hw, want.quant, want.ctx].join(",")], ["pin", "0"]])}`);
           })]
         : vw.map(([pg, t, l, ic]) => row(el("span", { className: "p-ico" }, icon(ic)), l, t, null, () => go(pg, {})));
       if (goto.length) groups.push(["Đi tới", goto]);
