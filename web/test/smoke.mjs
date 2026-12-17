@@ -109,6 +109,20 @@ for (const [v, sel, count, prep, undo] of [
   if (undo) { await undo(); await settle(); }
 }
 await page.click('.sidebar a[href*="fit.html"]'); await page.waitForTimeout(1200);
+// Compare: "Add to compare" keeps the count; each column has its own, a column that differs from the pinned one is marked, and the
+// pinned column's count comes back to the other views.
+await page.selectOption("[data-f=ngpu] select", "2"); await settle();
+await page.click('button:has-text("Thêm vào so sánh")'); await page.waitForTimeout(1500);
+const colA = 'section[aria-label="Cấu hình A"]', colB = 'section[aria-label="Cấu hình B"]';
+check("compare: the column keeps × 2", (await page.inputValue(`${colA} [data-f=ngpu] select`)) === "2", await page.inputValue(`${colA} [data-f=ngpu] select`));
+await page.click('button:has-text("Thêm cấu hình")'); await page.waitForTimeout(800);
+await page.selectOption(`${colB} [data-f=ngpu] select`, "1"); await page.waitForTimeout(1500);
+const freeRow = (col) => page.textContent(`${col} .kv-row >> nth=2`);
+check("compare: a column's own count, marked as a difference", (await page.getAttribute(`${colB} [data-f=ngpu]`, "class")).includes("diff")
+  && !(await page.getAttribute(`${colA} [data-f=ngpu]`, "class")).includes("diff") && (await freeRow(colA)) !== (await freeRow(colB)), `${await freeRow(colA)} / ${await freeRow(colB)}`);
+await page.click('.sidebar a[href*="fit.html"]'); await page.waitForTimeout(1200);
+check("compare: the pinned column's count comes back", (await chips()).includes("2 × RTX 5090"), await chips());
+await page.selectOption("[data-f=ngpu] select", "1"); await settle();
 
 // Phone: the "Thêm" tab opens the views sheet; the config chips open the sheet.
 await page.setViewportSize({ width: 390, height: 844 }); await settle();

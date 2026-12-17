@@ -47,6 +47,13 @@ test("gpu count: ngpu of hw into the grid; a grid list left in a query never set
   assert.equal(carry(q("hw=h&ngpu=x"), "gpugrid.html").get("gpus"), "h"); // junk count: one GPU
 });
 
+test("compare columns carry their GPU count both ways", () => {
+  assert.equal(carry(q("model=m&hw=h&quant=q4&ctx=4096&ngpu=2"), "compare.html").get("c"), "m,h,q4,4096,2");
+  assert.equal(carry(q("model=m&hw=h&quant=q4&ctx=4096&ngpu=1"), "compare.html").get("c"), "m,h,q4,4096");
+  assert.equal(carry(q("c=a,h1,q4,1024,3&c=b,h2,q8,2048&pin=0&ngpu=1"), "fit.html").get("ngpu"), "3");
+  assert.equal(carry(q("c=a,h1,q4,1024,3&c=b,h2,q8,2048&pin=1&ngpu=3"), "fit.html").get("ngpu"), null); // the pinned column has one GPU
+});
+
 test("-ub is carried between views", () => {
   assert.equal(carry(new URLSearchParams("model=m&ub=1024&junk=1"), "layers.html").get("ub"), "1024");
 });
