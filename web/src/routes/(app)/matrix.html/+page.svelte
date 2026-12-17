@@ -8,13 +8,13 @@
   import CopyLink from "#lib/CopyLink.svelte";
   import Alert from "#lib/Alert.svelte";
   import ModelWarning from "#lib/ModelWarning.svelte";
-  import { ctxLabel, num1, shortHw, t, vcls } from "#lib/core.ts";
+  import { ctxLabel, gpuCount, num1, stackName, t, vcls } from "#lib/core.ts";
   import { engine, matrix as M } from "#lib/vm.ts";
 
   const d = app.data!;
   app.kvIn(KVS, "f16");
   app.bar = {
-    fields: ["model", "hw", "kv"], kvs: KVS,
+    fields: ["model", "hw", "kv"], kvs: KVS, gpus: true,
     advanced: [
       { label: t("Số sequence", "Sequences"), min: 1, get: () => String(app.cfg.seq), set: (v) => { if (Number(v) >= 1) app.cfg.seq = Math.floor(Number(v)); } },
       { label: "-ub (n_ubatch)", min: 1, get: () => String(app.cfg.ub), set: (v) => { if (Number(v) >= 1) app.cfg.ub = Math.floor(Number(v)); } },
@@ -31,13 +31,14 @@
   $effect(() => {
     void gridKey;
     const cfg = { ...app.cfg };
-    take(askMatrix<{ results: engine.FitResult[] }>({ inputs: M.gridInputs(d, cfg) }), (x) => { last = { results: x.results, cfg }; error = null; }, (e) => { last = null; error = e.message; });
+    take(askMatrix<{ results: engine.FitResult[] }>({ inputs: M.gridInputs(d, cfg), n: gpuCount(d, cfg) }), (x) => { last = { results: x.results, cfg }; error = null; }, (e) => { last = null; error = e.message; });
   });
   const results = $derived(last?.results ?? null);
   // Picking a cell changes quant and ctx only, which the grid does not depend on.
   const m = $derived(last ? M.buildMatrix(d, { ...last.cfg, quant: app.cfg.quant, ctx: app.cfg.ctx }, last.results, app.unit) : null);
   const bpw = (id: string) => d.quants.find((x) => x.id === id)!.entry.value as number;
   const h = $derived(d.hardware.find((x) => x.id === app.cfg.hw)!);
+  const hwLabel = $derived(stackName(d, app.cfg, h));
 
   let open = $state(false);
   const onClose = () => { open = false; };
@@ -62,13 +63,13 @@
   <ModelWarning model={app.cfg.model} />
   {#if best != null}
     <div class="banner" style="display:flex;align-items:center;gap:16px"><Icon name="sparkles" size={20} />
-      <div class="grow"><div class="t-body" style="font-weight:500"><b>{m.quants[best]}</b> {t(`là mức cao nhất chắc chắn vừa ở ${ctxLabel(m.contexts[col])} trên ${shortHw(h)}`, `is the highest quant that surely fits at ${ctxLabel(m.contexts[col])} on ${shortHw(h)}`)}</div>
+      <div class="grow"><div class="t-body" style="font-weight:500"><b>{m.quants[best]}</b> {t(`là mức cao nhất chắc chắn vừa ở ${ctxLabel(m.contexts[col])} trên ${hwLabel}`, `is the highest quant that surely fits at ${ctxLabel(m.contexts[col])} on ${hwLabel}`)}</div>
         <div class="t-small c-secondary">{t("Cần", "Needs")} {m.cells[best][col].typical} ({t("dải", "range")} {m.cells[best][col].range}){app.ctxNote}</div></div>
       {#if app.cfg.quant === m.quants[best] && app.cfg.ctx === m.contexts[col]}<Badge v="accent" text={t("Đang dùng", "In use")} />
       {:else}<button type="button" class="btn primary" onclick={() => pick(m.quants[best], m.contexts[col])}>{t("Dùng", "Use")} {m.quants[best]} · {ctxLabel(m.contexts[col])}</button>{/if}
     </div>
   {:else}
-    <div class="alert info" role="status"><Icon name="info" />{t(`Không quant nào chắc chắn vừa ở ${ctxLabel(m.contexts[col])} trên ${shortHw(h)}.`, `No quant surely fits at ${ctxLabel(m.contexts[col])} on ${shortHw(h)}.`)}{app.ctxNote}</div>
+    <div class="alert info" role="status"><Icon name="info" />{t(`Không quant nào chắc chắn vừa ở ${ctxLabel(m.contexts[col])} trên ${hwLabel}.`, `No quant surely fits at ${ctxLabel(m.contexts[col])} on ${hwLabel}.`)}{app.ctxNote}</div>
   {/if}
   <section class="card pad" style="gap:16px;overflow-x:auto">
     <div role="grid" aria-label="Quant × context" style="display:grid;grid-template-columns:minmax(150px,1.2fr) repeat({cols},minmax(84px,1fr));gap:6px;min-width:{150 + cols * 90}px">

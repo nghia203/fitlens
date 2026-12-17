@@ -7,6 +7,7 @@ import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { fitMemory } from "../../engine/src/fit.ts";
 import { maxContext } from "../src/curve.ts";
+import { fitOnGpus } from "../src/gpugrid.ts";
 import { fitInput, type UiData } from "../src/fitbar.ts";
 import { AUTO, AUTO_MAX, autoQuants, baseName, buildFinder, counts, groupVariants, matches, quantsDesc, sharedUnverified, sortRows, type FinderConfig } from "../src/finder.ts";
 
@@ -106,4 +107,19 @@ test("the original release represents its group, and shared unverified inputs ar
   assert.equal(groupVariants(withBase)[0].main.id, "nvidia/Nano-30B");
   const q = data.quants.find((x) => x.entry.status === "provisional");
   if (q) assert.ok(sharedUnverified(data, "nvidia-rtx-4090", [q.id]).some((s) => s.includes(q.id)));
+});
+
+test("two identical GPUs: each row is fitOnGpus' verdict and longest context, and never a lower quant than one GPU", () => {
+  const order = autoQuants(data), one = buildFinder(data, cfg("nvidia-rtx-4090"));
+  const two = buildFinder(data, cfg("nvidia-rtx-4090", { ngpu: 2 }));
+  assert.deepEqual(two.map((r) => r.model), one.map((r) => r.model));
+  for (const r of two) {
+    const i = fitInput(data, { model: r.model, hw: "nvidia-rtx-4090", quant: r.quant, kv: "f16", ctx: r.ctx, seq: 1 });
+    assert.equal(r.verdict, fitOnGpus(i, 2).fit.verdict, r.model);
+    assert.equal(r.fit.capacityBytes, 2 * fitMemory(i).capacityBytes, r.model);
+    assert.equal(r.maxCtx.typical, maxContext(i, "typical", r.maxCtx.modelMax, 2), r.model);
+    const was = one.find((x) => x.model === r.model)!;
+    assert.ok(order.indexOf(r.quant) <= order.indexOf(was.quant), `${r.model}: ${was.quant} → ${r.quant}`);
+  }
+  assert.ok(two.some((r, k) => order.indexOf(r.quant) < order.indexOf(one[k].quant)), "a second card buys a higher quant somewhere");
 });

@@ -10,7 +10,7 @@
   import CopyLink from "#lib/CopyLink.svelte";
   import Alert from "#lib/Alert.svelte";
   import Segmented from "#lib/Segmented.svelte";
-  import { buildView, ctxLabel, fmt, LOCAL_QUANT, modelName, num1, rangeGB, shortHw, t, vcls, verdictLabel } from "#lib/core.ts";
+  import { buildView, ctxLabel, fmt, LOCAL_QUANT, modelName, num1, rangeGB, stackName, t, vcls, verdictLabel } from "#lib/core.ts";
   import { finder as F, roofline as RF } from "#lib/vm.ts";
 
   const d = app.data!;
@@ -24,7 +24,7 @@
   const QUANTS = $derived([{ id: F.AUTO, label: t("Tự chọn", "Auto"), title: t(`Mức cao nhất chắc chắn vừa, tối đa ${F.AUTO_MAX}`, `The highest quant that surely fits, up to ${F.AUTO_MAX}`) },
     ...d.quants.filter((x) => x.id !== LOCAL_QUANT).sort((a, b) => (a.entry.value as number) - (b.entry.value as number)).map((x) => ({ id: x.id, label: x.id, title: `${x.entry.value} ${t("bit/trọng số", "bits/weight")}` }))]);
   app.bar = {
-    fields: ["hw", "ctx", "kv"], kvs: KVS,
+    fields: ["hw", "ctx", "kv"], kvs: KVS, gpus: true,
     advanced: [
       { label: t("Số sequence", "Sequences"), min: 1, get: () => String(app.cfg.seq), set: (v) => { if (Number(v) >= 1) app.cfg.seq = Math.floor(Number(v)); } },
       { label: "-ub (n_ubatch)", min: 1, get: () => String(app.cfg.ub), set: (v) => { if (Number(v) >= 1) app.cfg.ub = Math.floor(Number(v)); } },
@@ -34,11 +34,12 @@
   let rows = $state.raw<F.FinderRow[] | null>(null), error = $state<string | null>(null), busy = $state(false);
   const take = latest();
   $effect(() => {
-    const c = app.cfg, cfg: F.FinderConfig = { hw: c.hw, kv: c.kv, ctx: c.ctx, seq: c.seq, ub: c.ub, swa: c.swa, nku: c.nku, quant };
+    const c = app.cfg, cfg: F.FinderConfig = { hw: c.hw, kv: c.kv, ctx: c.ctx, seq: c.seq, ub: c.ub, swa: c.swa, nku: c.nku, ngpu: c.ngpu, quant };
     busy = true;
     take(askFinder<{ finder: F.FinderRow[] }>(d, cfg), (x) => { rows = x.finder; error = null; busy = false; }, (e) => { error = e.message; busy = false; });
   });
   const h = $derived(d.hardware.find((x) => x.id === app.cfg.hw)!);
+  const hwLabel = $derived(stackName(d, app.cfg, h));
   const n = $derived(rows ? F.counts(rows) : null);
   const shown = $derived(rows ? F.sortRows(rows, sort).filter((r) => (all || r.verdict !== "no_fit") && F.matches(r, text)) : []);
   const LIMIT = 40;
@@ -91,8 +92,8 @@
     <VerdictIcon v={top ? "fits" : "no_fit"} />
     <div class="grow">
       <div class="t-body-l" style="font-weight:600">
-        {#if top}{t(`${shortHw(h)} chạy vừa ${n.fits} model ở ${ctxLabel(app.cfg.ctx)} context`, `${shortHw(h)} fits ${n.fits} models at ${ctxLabel(app.cfg.ctx)} context`)}
-        {:else}{t(`Chưa model nào chắc chắn vừa ${shortHw(h)} ở ${ctxLabel(app.cfg.ctx)} context`, `No model surely fits ${shortHw(h)} at ${ctxLabel(app.cfg.ctx)} context`)}{/if}
+        {#if top}{t(`${hwLabel} chạy vừa ${n.fits} model ở ${ctxLabel(app.cfg.ctx)} context`, `${hwLabel} fits ${n.fits} models at ${ctxLabel(app.cfg.ctx)} context`)}
+        {:else}{t(`Chưa model nào chắc chắn vừa ${hwLabel} ở ${ctxLabel(app.cfg.ctx)} context`, `No model surely fits ${hwLabel} at ${ctxLabel(app.cfg.ctx)} context`)}{/if}
       </div>
       <div class="t-small c-secondary" style="margin-top:4px">
         {t(`Dung lượng cho model: ${fmt(cap, app.unit)}`, `Memory for the model: ${fmt(cap, app.unit)}`)}{h.fields.gpu_memory_fraction_default ? t(" (phần GPU được dùng mặc định)", " (the GPU's default share)") : ""}.

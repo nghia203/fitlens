@@ -1,5 +1,6 @@
 <!-- View 4 "Nhiều GPU · offload": one card per device, the llama-server command, the layer → device strip. Numbers: buildGrid (gpugrid.ts) in the worker. -->
 <script lang="ts">
+  import { untrack } from "svelte";
   import { app, KVS } from "#lib/app.svelte.ts";
   import { ask, latest } from "#lib/ask.ts";
   import { hwItems } from "#lib/items.ts";
@@ -30,7 +31,9 @@
   let sel = $state<string | null>(app.get("sel")); // "<cell index>.<part>"
   const cfg = $derived<G.GridConfig>({ ...app.cfg, gpus: [...gpus], ts, ngl, ram });
   $effect(() => {
-    app.cfg.hw = gpus[0];
+    // The other views read the grid as hw × ngpu. Writes only: a new config on a view change must not run this again.
+    const s = G.stackOf(gpus);
+    untrack(() => { app.cfg.hw = s.hw; app.cfg.ngpu = s.ngpu; });
     app.set("gpus", gpus.join(","));
     app.set("ngl", String(ngl));
     app.set("ts", ts?.join(",") ?? null);

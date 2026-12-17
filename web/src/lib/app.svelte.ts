@@ -145,7 +145,9 @@ class App {
   }
   get(key: string): string | null { const v = this.extra[key]; return v == null ? null : Array.isArray(v) ? v[0] : v; }
   getAll(key: string): string[] { const v = this.extra[key]; return v == null ? [] : Array.isArray(v) ? v : [v]; }
-  set(key: string, v: string | string[] | null) { if (v == null) delete this.extra[key]; else this.extra[key] = v; }
+  // A write, not a read: a view's effect that calls set must not run again when a view change replaces `extra`, or the leaving view
+  // writes its keys into the next view's query (the grid's `gpus` used to follow the user everywhere).
+  set(key: string, v: string | string[] | null) { const e = untrack(() => this.extra); if (v == null) delete e[key]; else e[key] = v; }
 
   // Views call this from an effect: reading the current panel must not make that effect depend on it.
   inspect(o: Inspect) {

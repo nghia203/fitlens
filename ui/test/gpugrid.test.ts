@@ -6,7 +6,7 @@ import { readFileSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import type { UiData } from "../src/fitbar.ts";
-import { buildGrid, cellDetails, cellText, fitGpus, gridInput, NO_DEVICE_WEIGHTS, spans, summary, TITLE, type GridConfig } from "../src/gpugrid.ts";
+import { buildGrid, cellDetails, cellText, fitGpus, gridInput, stackOf, NO_DEVICE_WEIGHTS, spans, summary, TITLE, type GridConfig } from "../src/gpugrid.ts";
 import { fitMemory } from "../../engine/src/fit.ts";
 import { buildView, fitInput, gpuCount } from "../src/fitbar.ts";
 
@@ -143,3 +143,9 @@ test("fit on identical GPUs: unified memory is one device; no per-layer weights 
 });
 
 test("spans compresses layer indices", () => assert.equal(spans([0, 1, 2, 5, 7, 8]), "0–2, 5, 7–8"));
+
+test("the grid's GPUs as a count: identical cards stack, a mix is its first card", () => {
+  assert.deepEqual(stackOf(["a", "a", "a"]), { hw: "a", ngpu: 3 });
+  assert.deepEqual(stackOf(["a"]), { hw: "a", ngpu: 1 });
+  assert.deepEqual(stackOf(["b", "a", "a"]), { hw: "b", ngpu: 1 });
+});

@@ -10,13 +10,14 @@
   import Alert from "#lib/Alert.svelte";
   import ModelWarning from "#lib/ModelWarning.svelte";
   import StatCard from "#lib/StatCard.svelte";
-  import { buildView, ctxLabel, fitInput, fmt, gbNum, num1, quickFit, rangeGB, shortHw, t, vcls, type CurveResult, type View } from "#lib/core.ts";
+  import { buildView, ctxLabel, fitInput, fmt, gbNum, gpuCount, num1, quickFit, rangeGB, stackName, t, vcls, type Config, type CurveResult, type View } from "#lib/core.ts";
+  import { gpugrid as G } from "#lib/vm.ts";
 
   type Part = "weights" | "kv" | "recurrent" | "overhead" | "free";
   const d = app.data!;
   app.kvIn(KVS, "f16");
   app.bar = {
-    fields: ["model", "hw", "quant", "ctx", "kv"], kvs: KVS, verdicts: true,
+    fields: ["model", "hw", "quant", "ctx", "kv"], kvs: KVS, verdicts: true, gpus: true,
     advanced: [
       { label: t("Số sequence", "Sequences"), min: 1, get: () => String(app.cfg.seq), set: (v) => { if (Number(v) >= 1) app.cfg.seq = Math.floor(Number(v)); } },
       { label: "-ub (n_ubatch)", min: 1, get: () => String(app.cfg.ub), set: (v) => { if (Number(v) >= 1) app.cfg.ub = Math.floor(Number(v)); } },
@@ -31,11 +32,15 @@
     const cfg = { ...app.cfg }, unit = app.unit;
     const modelMax = d.models.find((x) => x.id === cfg.model)!.fields.max_context?.value as number | undefined;
     if (!modelMax) { last = null; error = t("hồ sơ model chưa có max_context", "the model profile has no max_context yet"); return; }
-    take(ask<{ curve: CurveResult }>({ curve: { input: fitInput(d, cfg), modelMax } }),
+    take(ask<{ curve: CurveResult }>({ curve: { input: fitInput(d, cfg), modelMax, n: gpuCount(d, cfg) } }),
       ({ curve }) => { last = { c: curve, v: buildView(d, cfg, curve.at, unit), modelMax }; error = null; },
       (e) => { last = null; error = e.message; });
   });
   const h = $derived(d.hardware.find((x) => x.id === app.cfg.hw)!);
+  const hwLabel = $derived(stackName(d, app.cfg, h));
+  // On n identical GPUs: verdicts check the sum and each GPU (fitGpus); the chart plots sums, the same on any count.
+  const fitN = (x: Config) => { try { return G.fitGpus(d, x).fit; } catch { return null; } };
+  const cells = $derived.by(() => { try { return G.fitGpus(d, app.cfg).cells; } catch { return null; } });
   const ctxText = (n: number | null) => (n == null ? "—" : ctxLabel(n));
   const headline = $derived.by(() => {
     if (!last) return "";
@@ -118,7 +123,9 @@
   <section class="card pad" style="gap:16px">
     <div class="verdict-row"><VerdictIcon v={v.verdict} />
       <div class="grow"><div class="verdict-title {vcls(v.verdict)}" style="font-size:18px">{headline}{#if v.unverified}<Badge v="unverified" />{/if}</div>
-        <p class="verdict-text">{t(`Ở ${ctxLabel(app.cfg.ctx)} cần ${fmt(c.at.used.typical, unit)} (dải ${rangeGB(c.at.used, unit)}) trên ${fmt(c.at.capacityBytes, unit)} của ${shortHw(h)}.`, `At ${ctxLabel(app.cfg.ctx)} it needs ${fmt(c.at.used.typical, unit)} (range ${rangeGB(c.at.used, unit)}) of ${fmt(c.at.capacityBytes, unit)} on ${shortHw(h)}.`)}{app.ctxNote}</p></div>
+        <p class="verdict-text">{t(`Ở ${ctxLabel(app.cfg.ctx)} cần ${fmt(c.at.used.typical, unit)} (dải ${rangeGB(c.at.used, unit)}) trên ${fmt(c.at.capacityBytes, unit)} của ${hwLabel}.`, `At ${ctxLabel(app.cfg.ctx)} it needs ${fmt(c.at.used.typical, unit)} (range ${rangeGB(c.at.used, unit)}) of ${fmt(c.at.capacityBytes, unit)} on ${hwLabel}.`)}{app.ctxNote}</p>
+        {#if cells?.some((x) => !x.weights)}<p class="t-small c-tertiary" style="margin-top:6px">{t(`Hồ sơ model chưa có trọng số theo layer (params_per_layer…), nên trên ${cells.length} GPU chỉ kiểm được tổng VRAM và KV của từng GPU.`, `The model profile has no per-layer weights (params_per_layer…), so on ${cells.length} GPUs only the total VRAM and each GPU's KV are checked.`)}</p>
+        {:else if cells && !max.capped}<p class="t-small c-tertiary" style="margin-top:6px">{t(`Trên ${cells.length} GPU, llama.cpp chia layer theo bộ nhớ và dừng khi một GPU đầy (GPU đầu giữ nhiều layer hơn), nên context tối đa là của GPU đầy nhất: sớm hơn chỗ đường tổng chạm vạch dung lượng.`, `On ${cells.length} GPUs llama.cpp splits the layers by memory and stops when one GPU is full (the first GPUs hold more layers), so the max context is the fullest GPU's: before the sum meets the capacity line.`)}</p>{/if}</div>
     </div>
     <div class="chart-head">
       <span class="legend">
@@ -141,7 +148,7 @@
           <polygon points={k.area((p) => p.w + p.r + p.kv, (p) => p.w + p.r)} fill="var(--data-kv)" fill-opacity="0.85" role="button" tabindex="0" aria-label="KV cache" onclick={() => (selected = "kv")} onkeydown={keyShow("kv")}><title>KV cache</title></polygon>
           {#if k.w0Label}<text x={Lp + 16} y={k.y(k.w0 / 2) + 5} class="on-weights">{t("Trọng số", "Weights")} {num1(k.w0, unit)} {unit} — {t("không đổi theo context", "constant with context")}</text>{/if}
           <line x1={Lp} x2={W - R} y1={k.y(k.cap)} y2={k.y(k.cap)} stroke="var(--text-primary)" stroke-width="1.5" stroke-dasharray="6 4" role="button" tabindex="0" aria-label={t("Dung lượng", "Capacity")} onclick={() => (selected = "free")} onkeydown={keyShow("free")} />
-          <text x={W - R} y={k.y(k.cap) - 8} text-anchor="end" class="lbl">{t("Dung lượng", "Capacity")} {num1(k.cap, unit)} {unit} · {shortHw(h)}</text>
+          <text x={W - R} y={k.y(k.cap) - 8} text-anchor="end" class="lbl">{t("Dung lượng", "Capacity")} {num1(k.cap, unit)} {unit} · {hwLabel}</text>
           {#each k.cross as [n, color, label, dy] (label)}
             <line x1={k.x(n)} x2={k.x(n)} y1={T} y2={H - B} stroke="var(--status-{color})" stroke-dasharray="3 3" pointer-events="none" />
             <text x={k.x(n) + 6} y={T + 4 + dy} style="fill:var(--status-{color})">{label} ≤ {ctxLabel(n)}</text>
@@ -157,7 +164,7 @@
   <div class="section-head"><Icon name="ruler" /><h2 class="t-h3">{t("Ở các mức context thường dùng", "At common context lengths")}</h2><span class="end">{t("Bấm để đặt context", "Click to set the context")}</span></div>
   <div class="grid-{Math.min(5, Math.max(3, steps.length))}">
     {#each steps as n (n)}
-      {@const r = quickFit(d, { ...app.cfg, ctx: n })}
+      {@const r = fitN({ ...app.cfg, ctx: n })}
       <button type="button" class="card stat" class:sel={n === app.cfg.ctx} title="{t('Đặt context', 'Set context to')} {ctxLabel(n)}" onclick={() => (app.cfg.ctx = n)}>
         <div class="row" style="justify-content:space-between"><span class="t-h3">{ctxLabel(n)}</span>{#if r}<Badge v={r.verdict} />{/if}</div>
         <div class="stat-sub mono">{r ? `${num1(r.used.typical, unit)} ${unit} · ${t("dải", "range")} ${num1(r.used.low, unit)}–${num1(r.used.high, unit)}` : "—"}</div>

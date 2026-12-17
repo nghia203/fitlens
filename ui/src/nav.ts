@@ -51,8 +51,8 @@ export function mergeQuery(next: string, prev: string): string {
   return s ? `?${s}` : "";
 }
 
-// Query string for `page`, built from the current one. Compare packs model,hw,quant,ctx into `c`; the GPU grid lists `gpus`: `ngpu` of
-// `hw` going in, and back out as `ngpu` when every GPU is the same card (the fit view stacks identical GPUs only; a mix leaves one).
+// Query string for `page`, built from the current one. Compare packs model,hw,quant,ctx into `c`; the GPU grid lists `gpus`, `ngpu` of
+// `hw` going in. The way back is the grid's: it writes hw and ngpu itself (stackOf, gpugrid.ts), as a stale `gpus` cannot be told apart.
 export function carry(from: URLSearchParams, page: string): URLSearchParams {
   const s = new URLSearchParams(from);
   const c = s.getAll("c");
@@ -60,11 +60,7 @@ export function carry(from: URLSearchParams, page: string): URLSearchParams {
     const [model, hw, quant, ctx] = (c[Number(s.get("pin")) || 0] ?? c[0]).split(",");
     Object.entries({ model, hw, quant, ctx }).forEach(([k, v]) => v && s.set(k, v));
   }
-  const gpus = (s.get("gpus") ?? "").split(",").filter(Boolean);
-  if (gpus.length) {
-    if (!s.get("hw")) s.set("hw", gpus[0]);
-    if (gpus.length > 1 && gpus.every((g) => g === gpus[0])) s.set("ngpu", String(gpus.length)); else s.delete("ngpu");
-  }
+  if (!s.get("hw") && s.get("gpus")) s.set("hw", s.get("gpus")!.split(",")[0]);
   const out = new URLSearchParams();
   for (const k of SHARED) if (s.get(k)) out.set(k, s.get(k)!);
   if (page === "compare.html") {
@@ -72,7 +68,7 @@ export function carry(from: URLSearchParams, page: string): URLSearchParams {
     const cfg = ["model", "hw", "quant", "ctx"].map((k) => out.get(k) ?? "");
     return new URLSearchParams(cfg.some(Boolean) ? [["c", cfg.join(",")], ...keep] : keep);
   }
-  if (page === "gpugrid.html" && out.get("hw") && !gpus.length) out.set("gpus", Array(Math.floor(Number(out.get("ngpu"))) || 1).fill(out.get("hw")).join(","));
+  if (page === "gpugrid.html" && out.get("hw") && !s.get("gpus")) out.set("gpus", Array(Math.floor(Number(out.get("ngpu"))) || 1).fill(out.get("hw")).join(","));
   if (page === "gpugrid.html" && s.get("gpus")) out.set("gpus", s.get("gpus")!);
   return out;
 }

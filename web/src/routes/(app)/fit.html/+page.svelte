@@ -11,7 +11,7 @@
   import Alert from "#lib/Alert.svelte";
   import ModelWarning from "#lib/ModelWarning.svelte";
   import { tw } from "#lib/tween.ts";
-  import { buildView, ctxLabel, familyOf, fmt, gpuCount, hwMeta, isLocal, MAX_GPUS, modelMeta, modelName, num1, quantsFor, rangeGB, shortHw, t, vcls, type Config, type HardwareRec, type Verdict } from "#lib/core.ts";
+  import { buildView, ctxLabel, familyOf, fmt, gpuCount, hwMeta, isLocal, MAX_GPUS, modelMeta, modelName, num1, quantsFor, rangeGB, shortHw, stackName, t, vcls, type Config, type Verdict } from "#lib/core.ts";
   import { gpugrid as G, layers as L, run as R, runlog as RL } from "#lib/vm.ts";
   import RunCommand from "#lib/RunCommand.svelte";
   import LogCompare from "#lib/LogCompare.svelte";
@@ -38,11 +38,8 @@
     try { const g = G.fitGpus(d, app.cfg); return { g, r: g.fit, view: buildView(d, app.cfg, g.fit, app.unit), error: null }; }
     catch (e) { return { g: null, r: null, view: null, error: (e as Error).message }; }
   });
-  // The count follows the hardware: unified memory is one device, and a count out of range is pulled back.
-  $effect(() => { const k = gpuCount(d, app.cfg); if (app.cfg.ngpu !== k) app.cfg.ngpu = k; });
   const h = $derived(d.hardware.find((x) => x.id === app.cfg.hw)!);
-  const label = (x: HardwareRec, cfg: Config = app.cfg) => { const k = gpuCount(d, { ...cfg, hw: x.id }); return (k > 1 ? `${k} × ` : "") + shortHw(x); };
-  const hwLabel = $derived(label(h));
+  const hwLabel = $derived(stackName(d, app.cfg, h));
   const gridCfg = $derived<G.GridConfig>({ ...app.cfg, gpus: Array(out.g?.n ?? 1).fill(app.cfg.hw), ts: null, ngl: 999, ram: null });
   const k = $derived(out.view ? vcls(out.view.verdict) : "tight");
   const TITLE = { fits: t("Chạy vừa", "Fits"), tight: t("Hơi sát, chưa chắc", "Tight, not sure"), nofit: t("Không chạy vừa", "Does not fit") };
@@ -101,7 +98,7 @@
     const run = (x: Partial<Config>) => { try { return G.fitGpus(d, { ...cfg, ...x }).fit; } catch { return null; } };
     const hwFits = d.hardware.map((x) => ({ x, f: run({ hw: x.id }) })).filter((o) => o.f?.verdict === "fits")
       .sort((a, b) => Number(a.x.vendor !== h.vendor) - Number(b.x.vendor !== h.vendor) || a.f!.capacityBytes - b.f!.capacityBytes);
-    if (hwFits[0]) { const { x, f } = hwFits[0]; s.push({ ic: "microchip", title: `${t("Đổi sang", "Switch to")} ${label(x, cfg)} · ${gpuCount(d, { ...cfg, hw: x.id }) * (x.fields.memory_gb.value as number)} GB`, sub: `${hwMeta(x)} · ${t("cùng model, quant, context", "same model, quant, context")}`,
+    if (hwFits[0]) { const { x, f } = hwFits[0]; s.push({ ic: "microchip", title: `${t("Đổi sang", "Switch to")} ${stackName(d, cfg, x)} · ${gpuCount(d, { ...cfg, hw: x.id }) * (x.fields.memory_gb.value as number)} GB`, sub: `${hwMeta(x)} · ${t("cùng model, quant, context", "same model, quant, context")}`,
       delta: `${t("trống", "free")} ${num1(f!.free.typical, u)} ${u}`, v: f!.verdict, apply: () => { app.cfg.hw = x.id; } }); }
     // More of the same GPU: the fewest that fit, else the fewest that help (llama.cpp splits the layers across them).
     const n = gpuCount(d, cfg);

@@ -10,7 +10,7 @@
   import GgufButton from "./GgufButton.svelte";
   import { app, type BarSpec } from "./app.svelte.ts";
   import { modelItems, hwItems } from "./items.ts";
-  import { ctxLabel, FEATURED, gpuCount, HW_TABS, MAX_GPUS, modelName, quantsFor, quickFit, shortHw, t, UNVERIFIED, type Verdict } from "./core.ts";
+  import { ctxLabel, FEATURED, gpuCount, HW_TABS, MAX_GPUS, modelName, quantsFor, quickFit, shortHw, stackName, t, UNVERIFIED, type Verdict } from "./core.ts";
   import { gpugrid as G } from "./vm.ts";
 
   let { s }: { s: BarSpec } = $props();
@@ -27,10 +27,13 @@
   const quants = $derived(s.quants ?? [...quantsFor(d.quants, c.model)].sort((a, b) => (a.entry.value as number) - (b.entry.value as number))
     .map((x) => ({ id: x.id, label: x.id, title: `${+(x.entry.value as number).toFixed(2)} ${t("bit/trọng số", "bits/weight")}${x.entry.status === "provisional" ? ` · ${UNVERIFIED()}` : ""}` })));
   const maxCtx = $derived((d.models.find((m) => m.id === c.model)?.fields.max_context?.value as number | undefined) ?? 262144);
-  // With a GPU count (the fit view): "2 × RTX 3090". Unified memory (Apple, APUs) is one device, so no count there.
+  // With a GPU count: "2 × RTX 3090". Unified memory (Apple, APUs) is one device, so no count there.
   const n = $derived(s.gpus ? gpuCount(d, c) : 1);
   const stackable = $derived(!!s.gpus && gpuCount(d, { ...c, ngpu: 2 }) === 2);
-  const hwName = $derived((n > 1 ? `${n} × ` : "") + shortHw(d.hardware.find((h) => h.id === c.hw) ?? d.hardware[0]));
+  const hwRec = $derived(d.hardware.find((h) => h.id === c.hw) ?? d.hardware[0]);
+  const hwName = $derived(s.gpus ? stackName(d, c, hwRec) : shortHw(hwRec));
+  // The count follows the hardware: picking unified memory sets it to 1, and a count out of range is pulled back.
+  $effect(() => { if (s.gpus && c.ngpu !== n) c.ngpu = n; });
   const chip = (k: string) => (k === "model" ? modelName(c.model) : k === "hw" ? hwName : k === "quant" ? c.quant : k === "ctx" ? ctxLabel(c.ctx) : `KV ${s.kvFixed ? "f16" : c.kv}`);
   let bar: HTMLDivElement;
   $effect(() => { if (app.cfgSheet) (bar.querySelector(".sheet-head button") as HTMLElement | null)?.focus(); });
