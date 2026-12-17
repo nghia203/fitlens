@@ -7,7 +7,7 @@ import { readFileSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { buildCurve } from "../src/curve.ts";
-import { buildView, fitInput, type UiData } from "../src/fitbar.ts";
+import { buildView, fitInput, gpuCount, type UiData } from "../src/fitbar.ts";
 import { buildRoofline, rooflineInput } from "../src/roofline.ts";
 import {
   addConfig, asConfig, buildColumn, configParams, diffKeys, fmtDelta, parseConfigs, rows, sharedScale, TITLE, type CompareConfig,
@@ -29,9 +29,9 @@ const data: UiData = {
   decodeFits: [{ runtime: "llama.cpp", versions: ["b1550"], vendor: "apple", hardware_kind: "apple_silicon", quant: "Q4_0", ...overhead.input.decode_fit, samples: 25,
     bandwidth_gbs: [100, 819], models: [llama.id], batches: [1], gen_tokens: [128], status: "provisional", sources: overhead.sources }],
 };
-const pinned: CompareConfig = { model: llama.id, hw: speed.input.hardware_id, quant: speed.input.quant, ctx: speed.input.context_tokens };
+const pinned: CompareConfig = { model: llama.id, hw: speed.input.hardware_id, quant: speed.input.quant, ctx: speed.input.context_tokens, ngpu: 1 };
 const col = (c: CompareConfig) => {
-  const curve = buildCurve(fitInput(data, asConfig(c)), llama.fields.max_context.value);
+  const curve = buildCurve(fitInput(data, asConfig(c)), llama.fields.max_context.value, gpuCount(data, c));
   return buildColumn(data, c, curve, buildRoofline(rooflineInput(data, c)), "GB");
 };
 
@@ -48,7 +48,29 @@ test("view 8: add copies the pinned config, at most 3; diff marks only the chang
   assert.deepEqual(diffKeys(cs[2], cs[0]), ["hw"]);
   assert.deepEqual(parseConfigs(new URLSearchParams(configParams(cs, 1)), data), { configs: cs, pin: 1 });
   // Unknown ids fall back to the first record; a bad pin to 0.
-  assert.deepEqual(parseConfigs(new URLSearchParams("c=x,y,z,0&pin=7"), data).configs[0], { model: llama.id, hw: hw[0].id, quant: "Q4_0", ctx: 4096 });
+  assert.deepEqual(parseConfigs(new URLSearchParams("c=x,y,z,0&pin=7"), data).configs[0], { model: llama.id, hw: hw[0].id, quant: "Q4_0", ctx: 4096, ngpu: 1 });
+});
+
+test("view 8: a column's GPU count rides in the URL only above 1, and unified memory is one device", () => {
+  const two = { ...pinned, hw: "nvidia-rtx-5090", ngpu: 2 };
+  assert.deepEqual(configParams([pinned, two], 0)[1], ["c", `${llama.id},nvidia-rtx-5090,${pinned.quant},${pinned.ctx},2`]);
+  assert.deepEqual(configParams([pinned], 0)[0], ["c", `${llama.id},${pinned.hw},${pinned.quant},${pinned.ctx}`]);
+  assert.deepEqual(parseConfigs(new URLSearchParams(configParams([pinned, two], 1)), data), { configs: [pinned, two], pin: 1 });
+  assert.equal(parseConfigs(new URLSearchParams(`c=${llama.id},${pinned.hw},Q4_0,4096,4`), data).configs[0].ngpu, 1); // M4 Max: unified
+  assert.equal(parseConfigs(new URLSearchParams(`c=${llama.id},nvidia-rtx-5090,Q4_0,4096,99`), data).configs[0].ngpu, 8);
+  assert.equal(parseConfigs(new URLSearchParams(`c=${llama.id},nvidia-rtx-5090,Q4_0,4096,x`), data).configs[0].ngpu, 1);
+  assert.deepEqual(diffKeys(two, { ...two, ngpu: 1 }), ["ngpu"]);
+});
+
+test("view 8: a column on two cards has twice the capacity, the same sums and speed, a max context at least as long", () => {
+  const one = col({ ...pinned, hw: "nvidia-rtx-5090", quant: "F16", ctx: 4096 }), two = col({ ...one.config, ngpu: 2 });
+  assert.equal(two.view.capacity, 2 * one.view.capacity);
+  assert.deepEqual(two.view.band, one.view.band);
+  assert.deepEqual(two.roof, one.roof);
+  assert.ok((two.max.typical ?? 0) >= (one.max.typical ?? 0));
+  assert.match(two.details["speed.upper"].note ?? "", /2 GPU/);
+  assert.match(two.details.maxctx.formula, /2 GPU/);
+  assert.equal(one.details["speed.upper"].note, col({ ...one.config }).details["speed.upper"].note);
 });
 
 test("view 8: deltas", () => {

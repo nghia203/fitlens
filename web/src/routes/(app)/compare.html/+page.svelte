@@ -12,7 +12,7 @@
   import Picker from "#lib/Picker.svelte";
   import Select from "#lib/Select.svelte";
   import FitBar from "#lib/FitBar.svelte";
-  import { clampContext, fitInput, HW_TABS, quantsFor, rangeGB, t, vcls, verdictLabel, type CurveResult } from "#lib/core.ts";
+  import { clampContext, fitInput, gpuCount, HW_TABS, MAX_GPUS, quantsFor, rangeGB, t, vcls, verdictLabel, type CurveResult } from "#lib/core.ts";
   import { compare as C, roofline as RF } from "#lib/vm.ts";
 
   const d = app.data!;
@@ -20,7 +20,7 @@
   // No columns in the URL: start from the shared config (the one the other views carried here) and a copy of it.
   const q = new URLSearchParams(app.getAll("c").map((c) => ["c", c]));
   if (app.get("pin")) q.set("pin", app.get("pin")!);
-  if (!q.getAll("c").length) { const c = [app.cfg.model, app.cfg.hw, app.cfg.quant, app.cfg.ctx].join(","); q.append("c", c); q.append("c", c); }
+  if (!q.getAll("c").length) { const c = [app.cfg.model, app.cfg.hw, app.cfg.quant, app.cfg.ctx, app.cfg.ngpu].join(","); q.append("c", c); q.append("c", c); }
   const p0 = C.parseConfigs(q, d);
   let configs = $state(p0.configs), pin = $state(p0.pin);
   let selected = $state<string | null>(app.get("sel")); // "<column>:<detail key>"
@@ -31,7 +31,7 @@
     app.set("pin", ps.find(([k]) => k === "pin")?.[1] ?? null);
     app.set("sel", selected);
     const c = configs[pin];
-    Object.assign(app.cfg, { model: c.model, hw: c.hw, quant: c.quant, ctx: c.ctx });
+    Object.assign(app.cfg, { model: c.model, hw: c.hw, quant: c.quant, ctx: c.ctx, ngpu: c.ngpu });
   });
 
   let cols = $state.raw<(C.Column | string)[]>([]);
@@ -43,7 +43,7 @@
         const modelMax = d.models.find((x) => x.id === c.model)!.fields.max_context?.value as number | undefined;
         if (!modelMax) throw new Error(t("hồ sơ model chưa có max_context", "the model profile has no max_context yet"));
         const [{ curve }, { roofline }] = await Promise.all([
-          ask<{ curve: CurveResult }>({ curve: { input: fitInput(d, C.asConfig(c)), modelMax } }),
+          ask<{ curve: CurveResult }>({ curve: { input: fitInput(d, C.asConfig(c)), modelMax, n: gpuCount(d, c) } }),
           ask<{ roofline: RF.Roofline }>({ roofline: RF.rooflineInput(d, c) }),
         ]);
         return C.buildColumn(d, c, curve, roofline, unit);
@@ -56,6 +56,7 @@
   const pinned = $derived(typeof cols[pin] === "object" ? (cols[pin] as C.Column) : null);
   const LETTER = "ABC";
   const models = modelItems(d.models), hws = hwItems(d);
+  const GPUS = Array.from({ length: MAX_GPUS }, (_, k) => ({ id: String(k + 1), label: `× ${k + 1}` }));
 
   const onClose = () => { selected = null; };
   $effect(() => {
@@ -97,7 +98,11 @@
         </div>
         <div style="display:flex;flex-direction:column;gap:10px">
           <Picker label="Model" items={models} value={c.model} placeholder={t("Tìm model", "Search models")} cls={diff.includes("model") ? "diff" : ""} title={diff.includes("model") ? t("Khác cấu hình đang ghim", "Differs from the pinned setup") : undefined} onpick={(v) => (c.model = v)} />
-          <Picker label={t("Phần cứng", "Hardware")} items={hws} value={c.hw} tabs={HW_TABS()} placeholder={t("Tìm phần cứng", "Search hardware")} cls={diff.includes("hw") ? "diff" : ""} title={diff.includes("hw") ? t("Khác cấu hình đang ghim", "Differs from the pinned setup") : undefined} onpick={(v) => (c.hw = v)} />
+          <Picker label={t("Phần cứng", "Hardware")} items={hws} value={c.hw} tabs={HW_TABS()} placeholder={t("Tìm phần cứng", "Search hardware")} cls={diff.includes("hw") ? "diff" : ""} title={diff.includes("hw") ? t("Khác cấu hình đang ghim", "Differs from the pinned setup") : undefined} onpick={(v) => { c.hw = v; c.ngpu = gpuCount(d, { hw: v, ngpu: c.ngpu }); }} />
+          {#if gpuCount(d, { hw: c.hw, ngpu: 2 }) === 2}
+            <div class="field" data-f="ngpu" class:diff={diff.includes("ngpu")} title={diff.includes("ngpu") ? t("Khác cấu hình đang ghim", "Differs from the pinned setup") : undefined}><div class="field-head"><span class="field-label">{t("Số GPU", "GPUs")}</span></div>
+              <Select items={GPUS} value={String(c.ngpu)} onpick={(v) => (c.ngpu = Number(v))} label={t("Số GPU cùng loại", "Number of identical GPUs")} /></div>
+          {/if}
           <div class="field" class:diff={diff.includes("quant")} title={diff.includes("quant") ? t("Khác cấu hình đang ghim", "Differs from the pinned setup") : undefined}><div class="field-head"><span class="field-label">Quant</span></div>
             <Select items={quantsFor(d.quants, c.model).map((x) => ({ id: x.id, label: `${x.id} · ${+(x.entry.value as number).toFixed(2)} bit` }))} value={c.quant} onpick={(v) => (c.quant = v)} label="Quant" /></div>
           <div class="field" class:diff={diff.includes("ctx")} title={diff.includes("ctx") ? t("Khác cấu hình đang ghim", "Differs from the pinned setup") : undefined}><div class="field-head"><span class="field-label">Context</span></div>
