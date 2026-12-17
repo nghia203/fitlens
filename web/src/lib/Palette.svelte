@@ -1,11 +1,14 @@
-<!-- ⌘K: free text ("qwen 35b 4090 32k", "2x3090") parsed on the device (ask.ts) into an answer, models, hardware and views to go to. -->
+<!-- ⌘K: free text ("qwen 35b 4090 32k", "2x3090") parsed on the device (ask.ts) into an answer, models, hardware and views to go to.
+     A GPU count ("2x3090") is that many of each card: verdicts check the sum and each GPU (fitGpus), and the answer opens a view that
+     takes a count. -->
 <script lang="ts">
   import { goto } from "$app/navigation";
   import { page } from "$app/state";
   import Icon from "./Icon.svelte";
   import Badge from "./Badge.svelte";
   import { app } from "./app.svelte.ts";
-  import { carry, ctxLabel, DEFAULTS, FEATURED, hwMeta, lang, modelLogo, modelMeta, modelName, pageOf, PAGES, parseAsk, path, quickFit, shortHw, t, type Verdict } from "./core.ts";
+  import { carry, ctxLabel, DEFAULTS, FEATURED, gpuCount, hwMeta, lang, modelLogo, modelMeta, modelName, pageOf, PAGES, parseAsk, path, stackName, t, type Verdict } from "./core.ts";
+  import { gpugrid as G } from "./vm.ts";
 
   let text = $state(""), active = $state(0), input: HTMLInputElement, list: HTMLDivElement;
   const prev = document.activeElement as HTMLElement | null;
@@ -32,21 +35,24 @@
     const has = <T extends { id: string }>(xs: T[], id: string, f: string) => (xs.some((x) => x.id === id) ? id : f);
     const want = { model: p.models[0] ?? has(d.models, base.model, d.models[0].id), hw: p.hw[0] ?? has(d.hardware, base.hw, d.hardware[0].id),
       quant: p.quant ?? has(d.quants, base.quant, d.quants[0].id), ctx: p.ctx ?? base.ctx };
+    // Naming a card without a count means one card; naming none keeps the current setup's count.
+    const n = p.gpus ?? (p.hw.length ? 1 : cur.ngpu), nG = gpuCount(d, { hw: want.hw, ngpu: n });
     const verdictOf = (m: string, h: string) => {
       const max = d.models.find((x) => x.id === m)?.fields.max_context?.value as number | undefined;
-      return quickFit(d, { model: m, hw: h, quant: want.quant, kv: "f16", ctx: max ? Math.min(max, want.ctx) : want.ctx, seq: 1 })?.verdict ?? null;
+      try { return G.fitGpus(d, { model: m, hw: h, quant: want.quant, kv: "f16", ctx: max ? Math.min(max, want.ctx) : want.ctx, seq: 1, ngpu: n }).fit.verdict; } catch { return null; }
     };
-    const hwName = (id: string) => shortHw(d.hardware.find((h) => h.id === id)!);
+    const hwName = (id: string) => stackName(d, { ngpu: n }, d.hardware.find((h) => h.id === id)!);
+    // A count needs a view that takes one; the others would compute for one GPU.
+    const to = nG > 1 && !app.bar?.gpus ? "fit.html" : target;
     // Hardware but no model: "what runs on it?" comes first (the reverse search).
     if (p.hw.length && !p.models.length) out.push(["", [{ ico: "search", accent: true, cls: "answer", t: t(`Model nào chạy được trên ${hwName(want.hw)}${p.ctx ? ` với ${ctxLabel(want.ctx)}` : ""}?`, `Which models run on ${hwName(want.hw)}${p.ctx ? ` with ${ctxLabel(want.ctx)}` : ""}?`),
-      m: t("Mở danh sách: ", "Open the list: "), code: `${hwName(want.hw)} · ${ctxLabel(want.ctx)}`, v: null, go: () => go("find.html", { hw: want.hw, ctx: String(want.ctx) }) }]]);
+      m: t("Mở danh sách: ", "Open the list: "), code: `${hwName(want.hw)} · ${ctxLabel(want.ctx)}`, v: null, go: () => go("find.html", { hw: want.hw, ctx: String(want.ctx), ngpu: String(nG) }) }]]);
     if (p.models.length || p.hw.length || p.ctx || p.quant) {
       const mName = modelName(want.model).replace(/-/g, " ");
-      const nG = p.gpus && p.gpus > 1 ? p.gpus : 0;
-      const set = { model: want.model, hw: want.hw, quant: want.quant, ctx: String(want.ctx), gpus: nG ? Array(nG).fill(want.hw).join(",") : null };
-      out.push(["", [{ ico: "sparkles", accent: true, cls: p.hw.length && !p.models.length ? undefined : "answer", t: t(`${mName} có chạy trên ${nG ? `${nG}× ` : ""}${hwName(want.hw)} với ${ctxLabel(want.ctx)} không?`, `Does ${mName} run on ${nG ? `${nG}× ` : ""}${hwName(want.hw)} with ${ctxLabel(want.ctx)}?`),
-        m: t("Hiểu thành: ", "Read as: "), code: `${modelName(want.model)} · ${hwName(want.hw)}${nG ? ` ×${nG}` : ""} · ${want.quant} · ${ctxLabel(want.ctx)}`,
-        v: nG ? null : verdictOf(want.model, want.hw), go: () => go(nG ? "gpugrid.html" : target, set) }]]);
+      const set = { model: want.model, hw: want.hw, quant: want.quant, ctx: String(want.ctx), ngpu: String(nG) };
+      out.push(["", [{ ico: "sparkles", accent: true, cls: p.hw.length && !p.models.length ? undefined : "answer", t: t(`${mName} có chạy trên ${hwName(want.hw)} với ${ctxLabel(want.ctx)} không?`, `Does ${mName} run on ${hwName(want.hw)} with ${ctxLabel(want.ctx)}?`),
+        m: t("Hiểu thành: ", "Read as: "), code: `${modelName(want.model)} · ${hwName(want.hw)} · ${want.quant} · ${ctxLabel(want.ctx)}`,
+        v: verdictOf(want.model, want.hw), go: () => go(to, set) }]]);
     }
     const words = text.trim();
     const ms = (p.models.length ? p.models : words ? [] : [base.model]).slice(0, 5).map((id) => d.models.find((m) => m.id === id)!).filter(Boolean);
@@ -54,17 +60,17 @@
       v: verdictOf(m.id, want.hw), go: () => go(target, { model: m.id }), mono: true, fill: `${modelName(m.id)} ${hwName(want.hw)} ${ctxLabel(want.ctx).toLowerCase()}` }))]);
     if (p.hw.length) out.push([`${t("Phần cứng · verdict cho", "Hardware · verdict for")} ${modelName(want.model)}`, p.hw.slice(0, 4).map((id) => {
       const h = d.hardware.find((x) => x.id === id)!;
-      return { ico: "microchip", t: shortHw(h), m: hwMeta(h), v: verdictOf(want.model, id), go: () => go(target, { hw: id }), fill: `${modelName(want.model)} ${shortHw(h)} ${ctxLabel(want.ctx).toLowerCase()}` };
+      return { ico: "microchip", t: hwName(id), m: hwMeta(h), v: verdictOf(want.model, id), go: () => go(to, { hw: id, ngpu: String(gpuCount(d, { hw: id, ngpu: n })) }), fill: `${modelName(want.model)} ${hwName(id)} ${ctxLabel(want.ctx).toLowerCase()}` };
     })]);
     const views = PAGES().filter(([pg]) => pg !== "index.html");
     const vw = p.rest.length ? views.filter(([, q, l]) => p.rest.every((w) => `${q} ${l}`.toLowerCase().includes(w))) : views;
     const goto_: Item[] = p.models.length || p.hw.length
-      ? [{ ico: "trending-up", t: t(`Context tối đa của ${modelName(want.model)}`, `Max context of ${modelName(want.model)}`), m: t("Đi tới view · giữ cấu hình", "Go to the view · keep the setup"), v: null, go: () => go("curve.html", { model: want.model, hw: want.hw, quant: want.quant }) },
+      ? [{ ico: "trending-up", t: t(`Context tối đa của ${modelName(want.model)}`, `Max context of ${modelName(want.model)}`), m: t("Đi tới view · giữ cấu hình", "Go to the view · keep the setup"), v: null, go: () => go("curve.html", { model: want.model, hw: want.hw, quant: want.quant, ngpu: String(nG) }) },
         { ico: "columns-2", t: t("So sánh với cấu hình hiện tại", "Compare with the current setup"), m: t("Đi tới view · giữ cấu hình", "Go to the view · keep the setup"), v: null, go: () => {
           const c = carry(new URLSearchParams(app.query), "compare.html");
           const now = c.get("c") ?? [base.model, base.hw, base.quant, base.ctx].join(",");
           close();
-          void goto(`${path("compare.html")}?${new URLSearchParams([["c", now], ["c", [want.model, want.hw, want.quant, want.ctx].join(",")], ["pin", "0"]])}`);
+          void goto(`${path("compare.html")}?${new URLSearchParams([["c", now], ["c", [want.model, want.hw, want.quant, want.ctx, ...(nG > 1 ? [nG] : [])].join(",")], ["pin", "0"]])}`);
         } }]
       : vw.map(([pg, q, l, ic]) => ({ ico: ic, t: l, m: q, v: null, go: () => go(pg, {}) }));
     if (goto_.length) out.push([t("Đi tới", "Go to"), goto_]);

@@ -47,11 +47,14 @@
     const ctx = Math.min(p.ctx ?? app.cfg.ctx, maxOf(model) ?? Infinity);
     const q = new URLSearchParams({ model, hw, quant, ctx: String(ctx) });
     const cards = eachHw(text, d.hardware, FEATURED);
+    // "2x3090": a count of identical GPUs, which the fit, find and compare views take (a column each in compare).
     if (/so sánh|so sanh|compare|\bvs\b/i.test(text) && cards.length > 1) {
-      for (const h of cards.slice(0, 3)) q.append("c", [model, h, quant, ctx].join(","));
+      for (const h of cards.slice(0, 3)) q.append("c", [model, h.id, quant, ctx, ...(h.n > 1 ? [h.n] : [])].join(","));
       void goto(`${path("compare.html")}?${q}`);
-    } else if (p.hw.length && !p.models.length && !(p.gpus && p.gpus > 1)) { q.delete("model"); q.delete("quant"); q.set("ctx", String(p.ctx ?? app.cfg.ctx)); void goto(`${path("find.html")}?${q}`); }
-    else if (p.gpus && p.gpus > 1) { q.set("gpus", Array(p.gpus).fill(hw).join(",")); void goto(`${path("gpugrid.html")}?${q}`); }
+      return;
+    }
+    if (p.gpus && p.gpus > 1) q.set("ngpu", String(p.gpus));
+    if (p.hw.length && !p.models.length) { q.delete("model"); q.delete("quant"); q.set("ctx", String(p.ctx ?? app.cfg.ctx)); void goto(`${path("find.html")}?${q}`); }
     else void goto(`${path("fit.html")}?${q}`);
   }
 
