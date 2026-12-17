@@ -10,7 +10,7 @@
   import ModelWarning from "#lib/ModelWarning.svelte";
   import StatCard from "#lib/StatCard.svelte";
   import Segmented from "#lib/Segmented.svelte";
-  import { DEFAULTS, num1, shortHw, t, type ModelRec } from "#lib/core.ts";
+  import { DEFAULTS, isLocal, num1, shortHw, t, type ModelRec } from "#lib/core.ts";
   import { run as R, serve as S, VLLM_DEFAULT_BLOCK_SIZE } from "#lib/vm.ts";
   import RunCommand from "#lib/RunCommand.svelte";
   import LogCompare from "#lib/LogCompare.svelte";
@@ -34,7 +34,8 @@
   // Models the vLLM pool model does not cover are left out of the list and named with the reason.
   let models = $state.raw<ModelRec[] | null>(null), excluded = $state.raw<{ id: string; error: string | null }[]>([]);
   ask<{ support: { id: string; error: string | null }[] }>({ support: d }).then(({ support }) => {
-    const ms = d.models.filter((m) => support.find((s) => s.id === m.id)?.error == null);
+    // A GGUF file opened on this machine is a llama.cpp model: vLLM serves Hugging Face checkpoints, so it is not offered here.
+    const ms = d.models.filter((m) => !isLocal(m.id) && support.find((s) => s.id === m.id)?.error == null);
     excluded = support.filter((s) => s.error != null);
     // No usable model: the default if vLLM covers it, else the largest covered model whose 16-bit weights take under 80% of the card.
     if (!ms.some((m) => m.id === app.cfg.model)) {
