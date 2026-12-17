@@ -1,5 +1,6 @@
 <!-- View 8 "So sánh cấu hình": up to 3 columns on one scale. Each column: buildCurve + buildRoofline in the worker → buildColumn (compare.ts). -->
 <script lang="ts">
+  import { untrack } from "svelte";
   import { app } from "#lib/app.svelte.ts";
   import { ask, latest } from "#lib/ask.ts";
   import { hwItems, modelItems } from "#lib/items.ts";
@@ -30,8 +31,10 @@
     app.set("c", ps.filter(([k]) => k === "c").map(([, v]) => v));
     app.set("pin", ps.find(([k]) => k === "pin")?.[1] ?? null);
     app.set("sel", selected);
-    const c = configs[pin];
-    Object.assign(app.cfg, { model: c.model, hw: c.hw, quant: c.quant, ctx: c.ctx, ngpu: c.ngpu });
+    const { model, hw, quant, ctx, ngpu } = configs[pin];
+    // Writes only: a new config on a view change must not run this again, or the columns land in the next view's query and its
+    // links open on the pinned column instead of the config picked there.
+    untrack(() => Object.assign(app.cfg, { model, hw, quant, ctx, ngpu }));
   });
 
   let cols = $state.raw<(C.Column | string)[]>([]);

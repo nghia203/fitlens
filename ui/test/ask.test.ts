@@ -50,9 +50,28 @@ test("context in millions of tokens", () => {
 });
 
 test("compare: one card per card named, in the order written, no near-namesake", () => {
-  assert.deepEqual(eachHw("So sánh 3090 với 4090", hardware), ["nvidia-rtx-3090", "nvidia-rtx-4090"]);
-  assert.deepEqual(eachHw("4090 vs h100, 32k", hardware), ["nvidia-rtx-4090", "nvidia-h100-sxm"]);
-  assert.deepEqual(eachHw("so sánh 4090 và 4090", hardware), ["nvidia-rtx-4090"]);
+  const ids = (s: string) => eachHw(s, hardware).map((x) => x.id);
+  assert.deepEqual(ids("So sánh 3090 với 4090"), ["nvidia-rtx-3090", "nvidia-rtx-4090"]);
+  assert.deepEqual(ids("4090 vs h100, 32k"), ["nvidia-rtx-4090", "nvidia-h100-sxm"]);
+  assert.deepEqual(ids("so sánh 4090 và 4090"), ["nvidia-rtx-4090"]);
+});
+
+test("GPU counts: every way the count is written, and per card when comparing", () => {
+  for (const s of ["2x3090", "2x 3090", "2 x 3090", "2 × RTX 3090", "2×3090", "rtx 3090 x2", "3090 ×2"]) {
+    const p = ask(s);
+    assert.deepEqual([p.gpus, p.hw[0]], [2, "nvidia-rtx-3090"], s);
+  }
+  assert.equal(ask("3090").gpus, null);
+  assert.deepEqual(eachHw("so sánh 4090 với 2x3090", hardware), [{ id: "nvidia-rtx-4090", n: 1 }, { id: "nvidia-rtx-3090", n: 2 }]);
+  assert.deepEqual(eachHw("3090 x2 vs 4090", hardware), [{ id: "nvidia-rtx-3090", n: 2 }, { id: "nvidia-rtx-4090", n: 1 }]);
+  assert.deepEqual(eachHw("3090 vs 2 × 3090", hardware), [{ id: "nvidia-rtx-3090", n: 1 }, { id: "nvidia-rtx-3090", n: 2 }]);
+});
+
+test("a model size such as 8x7B is not a GPU count", () => {
+  const p = parseAsk("mixtral 8x7b 4090", [{ id: "mistralai/Mixtral-8x7B-v0.1" }, { id: "Qwen/Qwen3.6-27B" }], hardware, []);
+  assert.equal(p.gpus, null);
+  assert.equal(p.models[0], "mistralai/Mixtral-8x7B-v0.1");
+  assert.equal(p.hw[0], "nvidia-rtx-4090");
 });
 
 test("a question about hardware alone names no model (the reverse search opens on it)", () => {

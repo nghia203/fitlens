@@ -122,6 +122,16 @@ check("compare: a column's own count, marked as a difference", (await page.getAt
   && !(await page.getAttribute(`${colA} [data-f=ngpu]`, "class")).includes("diff") && (await freeRow(colA)) !== (await freeRow(colB)), `${await freeRow(colA)} / ${await freeRow(colB)}`);
 await page.click('.sidebar a[href*="fit.html"]'); await page.waitForTimeout(1200);
 check("compare: the pinned column's count comes back", (await chips()).includes("2 × RTX 5090"), await chips());
+// The columns stay on compare: they used to follow to the next view, whose links then opened on the pinned column, not on its config.
+check("compare: the columns do not follow to other views", !/[?&](c|pin)=/.test(await page.evaluate(() => sessionStorage.getItem("fitlens:q"))), await page.evaluate(() => sessionStorage.getItem("fitlens:q")));
+await page.selectOption("[data-f=ngpu] select", "1"); await settle();
+// ⌘K: "2x3090" is two cards, with a verdict on them, and opens the setup on two cards.
+await page.keyboard.press("Control+k"); await settle();
+await page.keyboard.type("qwen3.5 27b 2x3090 q8"); await settle();
+const ans = (await page.textContent(".p-item.answer")) ?? "";
+check("palette: 2x3090 is two cards, with a verdict", ans.includes("2 × RTX 3090") && (await page.isVisible(".p-item.answer .badge")), ans);
+await page.keyboard.press("Enter"); await page.waitForTimeout(1500);
+check("palette: opens the setup on two cards", (await chips()).includes("2 × RTX 3090") && (await chips()).includes("Q8_0"), await chips());
 await page.selectOption("[data-f=ngpu] select", "1"); await settle();
 
 // Phone: the "Thêm" tab opens the views sheet; the config chips open the sheet.
@@ -152,6 +162,15 @@ await page.goto(`${base}/`); await page.waitForSelector(".lp-tile"); await settl
 await page.fill("#ask-in", "so sánh 3090 với 4090"); await page.keyboard.press("Enter"); await page.waitForTimeout(2500);
 const cols = await page.$$eval('section[aria-label^="Cấu hình"] [data-f=hw] .picker-main, section[aria-label^="Cấu hình"] .picker[aria-label^="Phần cứng"] .picker-main', (e) => e.map((x) => x.textContent).join(" | "));
 check("home: compare ask opens two columns, in order", page.url().includes("compare.html") && cols === "RTX 3090 | RTX 4090", `${page.url()} ${cols}`);
+// Home: a GPU count opens the views that take one: the setup with a model, the reverse search without, a column each in compare.
+const ask = async (s) => { await page.goto(`${base}/`); await page.waitForSelector(".lp-tile"); await settle(); await page.fill("#ask-in", s); await page.keyboard.press("Enter"); await page.waitForTimeout(2500); };
+await ask("qwen3.5 27b 2x3090 32k");
+check("home: a count opens the setup on two cards", page.url().includes("fit.html") && (await chips()).includes("2 × RTX 3090") && (await page.locator(".gpu-split > span").count()) === 2, `${page.url()} ${await chips()}`);
+await ask("2x3090 chạy được gì?");
+check("home: a count without a model opens the reverse search on two cards", page.url().includes("find.html") && (await page.textContent(".banner")).includes("2 × RTX 3090"), page.url());
+await ask("so sánh 5090 với 2x3090");
+const counts = await page.$$eval('section[aria-label^="Cấu hình"]', (s) => s.map((x) => x.querySelector("[data-f=ngpu] select")?.value ?? "-").join(" | "));
+check("home: compare keeps each card's count", page.url().includes("compare.html") && counts === "1 | 2", `${page.url()} ${counts}`);
 // Search-engine pages: prerendered, no script, canonical and both languages linked.
 // The models with pages follow the Hugging Face trending order of the build, so take the first pair the sitemap lists.
 const pair = (await (await fetch(`${base}/sitemap.xml`)).text()).match(/<loc>[^<]*?(\/vram\/[^<]+\.html)<\/loc>/)[1];

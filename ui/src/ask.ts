@@ -8,7 +8,7 @@ export interface Parsed {
   hw: string[];
   quant: string | null;
   ctx: number | null;
-  gpus: number | null; // "2x3090"
+  gpus: number | null; // identical GPUs: "2x3090", "2x 3090", "2 × RTX 3090", "3090 x2"
   rest: string[]; // words that matched nothing (used to filter view names)
 }
 
@@ -20,17 +20,26 @@ const segs = (s: string) => s.toLowerCase().replace(/\(.*?\)/g, " ").split(/[\s/
 const hasDigit = (t: string) => /\d/.test(t);
 // A word matches a segment when it is the segment, or (words with letters) a prefix of it: "qwen" ⊂ "qwen3.6", "4090" = "4090".
 const hit = (w: string, seg: string) => seg === w || (/[a-z]/.test(w) && w.length >= 2 && seg.startsWith(w));
+// "2 × rtx 3090", "2 x 3090" → "2xrtx 3090", "2x3090": the count sticks to the next word, as in "2x3090".
+const split = (text: string) => text.toLowerCase().replace(/[“”"?!,]/g, " ").replace(/(^|\s)(\d)\s*[x×]\s*(?=\S)/g, "$1$2x").split(/\s+/);
+// A count word: "2x…" before a card ("8x7b" is a model size, as in Mixtral 8x7B), or "x2" / "×2" after one.
+const countOf = (w: string): { n: number; rest: string } | null => {
+  const g = /^(\d)x(.*)$/.exec(w);
+  if (g && !/^\d+(\.\d+)?b$/.test(g[2])) return { n: Number(g[1]), rest: g[2] };
+  const s = /^[x×](\d)$/.exec(w);
+  return s ? { n: Number(s[1]), rest: "" } : null;
+};
 
 export function parseAsk(text: string, models: AskModel[], hardware: AskHw[], quants: string[], featured: string[] = []): Parsed {
-  let words = text.toLowerCase().replace(/[“”"?!,]/g, " ").split(/\s+/).filter((w) => w && !STOP.has(w));
+  let words = split(text).filter((w) => w && !STOP.has(w));
   let ctx: number | null = null, quant: string | null = null, gpus: number | null = null;
 
   words = words.flatMap((w) => {
     const m = /^(\d+(?:\.\d+)?)([km])$/.exec(w);
     if (m && ctx == null) { ctx = Math.round(Number(m[1]) * (m[2] === "m" ? 2 ** 20 : 1024)); return []; }
     if (/^\d{4,7}$/.test(w) && Number(w) >= 2048 && Number(w) % 1024 === 0 && ctx == null && !hardware.some((h) => segs(h.name).includes(w))) { ctx = Number(w); return []; }
-    const g = /^(\d)x(.*)$/.exec(w);
-    if (g) { gpus = Number(g[1]); return g[2] ? [g[2]] : []; }
+    const g = countOf(w);
+    if (g) { gpus = g.n; return g.rest ? [g.rest] : []; }
     return [w];
   });
 
@@ -65,12 +74,17 @@ export function parseAsk(text: string, models: AskModel[], hardware: AskHw[], qu
 }
 
 // "So sánh 3090 với 4090": one card per card word, in the order written. parseAsk's `hw` ranks every card that matches any word,
-// so its top three can hold a near-namesake ("RTX 4090 D") and drop a card that was asked for.
-export function eachHw(text: string, hardware: AskHw[], featured: string[] = []): string[] {
-  const out: string[] = [];
-  for (const w of text.toLowerCase().replace(/[“”"?!,]/g, " ").split(/\s+/).filter(hasDigit)) {
-    const id = parseAsk(w, [], hardware, [], featured).hw[0];
-    if (id && !out.includes(id)) out.push(id);
+// so its top three can hold a near-namesake ("RTX 4090 D") and drop a card that was asked for. n: its count ("2x3090", "3090 x2"),
+// so "3090 vs 2x3090" is two setups.
+export function eachHw(text: string, hardware: AskHw[], featured: string[] = []): { id: string; n: number }[] {
+  const out: { id: string; n: number }[] = [];
+  let next = 1;
+  for (const w of split(text).filter(hasDigit)) {
+    const id = parseAsk(w, [], hardware, [], featured).hw[0], g = countOf(w);
+    if (!id) { if (g && /^[x×]/.test(w) && out.length) out[out.length - 1].n = g.n; else if (g) next = g.n; continue; }
+    const n = g?.n ?? next;
+    if (!out.some((x) => x.id === id && x.n === n)) out.push({ id, n });
+    next = 1;
   }
   return out;
 }
