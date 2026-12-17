@@ -1,10 +1,11 @@
 // View "Máy của tôi chạy được model nào?" (reverse search): pure view-model. For one hardware and one context, every model gets
 // the best quant that surely fits, the longest context at that quant and the decode speed. No formula here: memory is fitMemory,
 // the longest context is curve.ts maxContext (bisection on fitMemory), speed is roofline.ts buildRoofline. buildFinder runs in the worker.
-import { fitMemory, type FitResult, type Verdict } from "../../engine/src/fit.ts";
+import type { FitResult, Verdict } from "../../engine/src/fit.ts";
 import type { Range } from "../../engine/src/memory.ts";
 import { maxContext } from "./curve.ts";
-import { fitInput, UNVERIFIED, type Config, type ModelRec, type UiData } from "./fitbar.ts";
+import { fitInput, gpuCount, UNVERIFIED, type Config, type ModelRec, type UiData } from "./fitbar.ts";
+import { fitOnGpus } from "./gpugrid.ts";
 import { buildRoofline, rooflineInput } from "./roofline.ts";
 import { isLocal, LOCAL_QUANT } from "./gguf.ts";
 import { t } from "./i18n.ts";
@@ -83,7 +84,8 @@ export function sharedUnverified(d: UiData, hw: string, quants: string[]): strin
   return out;
 }
 
-function row(d: UiData, c: FinderConfig, m: ModelRec, variants: string[]): FinderRow | null {
+// n identical GPUs (c.ngpu): fit and longest context on llama.cpp's layer split. The speed stays one GPU's: the split runs the GPUs in turn.
+function row(d: UiData, c: FinderConfig, m: ModelRec, variants: string[], n: number): FinderRow | null {
   const modelMax = (m.fields.max_context?.value as number | undefined) ?? c.ctx;
   const ctx = Math.min(c.ctx, modelMax);
   // A file from the user's machine is about its own quant; the GGUF quant is about that file only.
@@ -92,7 +94,7 @@ function row(d: UiData, c: FinderConfig, m: ModelRec, variants: string[]): Finde
   let pick: Try | null = null, tight: Try | null = null, last: Try | null = null;
   for (const quant of tries) {
     let fit: FitResult;
-    try { fit = fitMemory(fitInput(d, { ...c, model: m.id, quant, ctx })); } catch { return null; } // a shape the engine refuses: no row
+    try { fit = fitOnGpus(fitInput(d, { ...c, model: m.id, quant, ctx }), n).fit; } catch { return null; } // a shape the engine refuses: no row
     last = { quant, fit };
     if (fit.verdict === "fits") { pick = last; break; }
     if (fit.verdict === "tight" && !tight) tight = last;
@@ -100,7 +102,7 @@ function row(d: UiData, c: FinderConfig, m: ModelRec, variants: string[]): Finde
   const best = pick ?? tight ?? last;
   if (!best) return null;
   const input = fitInput(d, { ...c, model: m.id, quant: best.quant, ctx });
-  const maxCtx = { sure: maxContext(input, "high", modelMax), typical: maxContext(input, "typical", modelMax), modelMax };
+  const maxCtx = { sure: maxContext(input, "high", modelMax, n), typical: maxContext(input, "typical", modelMax, n), modelMax };
   let speed: Speed | null = null;
   try {
     const r = buildRoofline(rooflineInput(d, { model: m.id, hw: c.hw, quant: best.quant, ctx, ub: c.ub, swa: c.swa, nku: c.nku }), 1);
@@ -115,7 +117,8 @@ function row(d: UiData, c: FinderConfig, m: ModelRec, variants: string[]): Finde
 }
 
 export function buildFinder(d: UiData, c: FinderConfig): FinderRow[] {
-  return groupVariants(d.models).map(({ main, variants }) => row(d, c, main, variants)).filter((r): r is FinderRow => r != null);
+  const n = gpuCount(d, c);
+  return groupVariants(d.models).map(({ main, variants }) => row(d, c, main, variants, n)).filter((r): r is FinderRow => r != null);
 }
 
 export type SortKey = "size" | "speed" | "ctx";

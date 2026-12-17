@@ -3,7 +3,7 @@
 import { fitMemory } from "../../engine/src/fit.ts";
 import type { Verdict } from "../../engine/src/fit.ts";
 import type { Range } from "../../engine/src/memory.ts";
-import { fitInput, UNVERIFIED, type Config, type Detail, type HardwareRec, type ModelRec, type UiData, type Unit } from "./fitbar.ts";
+import { fitInput, gpuCount, UNVERIFIED, type Config, type Detail, type HardwareRec, type ModelRec, type UiData, type Unit } from "./fitbar.ts";
 import { lang, t, type Lang } from "./i18n.ts";
 
 // The configuration the design opens on when the URL has none.
@@ -23,6 +23,8 @@ const VERDICT = (): Record<V, string> => ({ fits: t("Chạy vừa", "Fits"), tig
 export const verdictLabel = (v: Verdict | string) => VERDICT()[vcls(v)];
 
 // Hardware names carry a Vietnamese note in brackets ("GPU 80 nhân", "một GPU"); English pages translate it.
+// "2 × RTX 3090" on a stack of c.ngpu cards (the views with a GPU count), else the short name.
+export const stackName = (d: UiData, c: Pick<Config, "ngpu">, h: HardwareRec) => { const n = gpuCount(d, { hw: h.id, ngpu: c.ngpu }); return (n > 1 ? `${n} × ` : "") + shortHw(h); };
 export const shortHw = (h: HardwareRec, l: Lang = lang()) => {
   const s = h.name.replace("NVIDIA GeForce ", "").replace("NVIDIA ", "").replace("AMD Radeon ", "").replace(" (cấu hình cao nhất)", "").replace(" Generation", "");
   return l === "vi" ? s : s.replace(/\(GPU (\d+) nhân\)/, "($1-core GPU)").replace("(một GPU)", "(single GPU)");

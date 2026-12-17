@@ -35,7 +35,7 @@ export interface Config { model: string; hw: string; quant: string; kv: KvDtype;
 export const MAX_GPUS = 8;
 // GPUs that llama.cpp can stack in one machine; unified memory (Apple, APUs) is one device.
 const STACKABLE = ["discrete_gpu", "datacenter_gpu"];
-export function gpuCount(d: UiData, c: Config): number {
+export function gpuCount(d: UiData, c: Pick<Config, "hw" | "ngpu">): number {
   const h = d.hardware.find((x) => x.id === c.hw);
   return h && STACKABLE.includes(h.kind ?? "") ? Math.min(Math.max(1, Math.floor(c.ngpu ?? 1) || 1), MAX_GPUS) : 1;
 }

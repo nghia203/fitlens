@@ -7,6 +7,7 @@ import { fileURLToPath } from "node:url";
 import { fitMemory } from "../../engine/src/fit.ts";
 import { fitInput, type Config, type UiData } from "../src/fitbar.ts";
 import { buildCurve, maxContext, maxContextText, TITLE } from "../src/curve.ts";
+import { fitOnGpus, fitsAt } from "../src/gpugrid.ts";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
 const read = (p: string) => JSON.parse(readFileSync(join(root, p), "utf8"));
@@ -62,6 +63,26 @@ test("view 2 on H100: memory is not the limit, capped at model max_context", () 
   const c = buildCurve(fitInput(data, cfg("nvidia-h100-sxm")), modelMax);
   assert.equal(c.max.capped, true);
   assert.equal(c.xMax, modelMax);
+});
+
+test("view 2 on identical GPUs: the max context fits the sum and every GPU, one token more does not", () => {
+  // Capacity cut to 17 GB a card so two cards run out of room inside the model's max_context (low and typical; high is null).
+  const i = { ...fitInput(data, cfg("nvidia-rtx-5090")), memoryGb: 17 };
+  const at = (c: number) => fitOnGpus({ ...i, contextTokens: c }, 2);
+  assert.equal(maxContext(i, "high", modelMax, 2), null);
+  for (const b of ["low", "typical"] as const) {
+    const m = maxContext(i, b, modelMax, 2);
+    assert.ok(m != null && m < modelMax, `${b}: ${m}`);
+    assert.ok(fitsAt(at(m), b) && !fitsAt(at(m + 1), b), b);
+    assert.ok(m > (maxContext(i, b, modelMax) ?? 0), `${b}: two cards hold more than one`);
+  }
+  // A GPU fills before the sum meets the capacity (the split is never perfectly even): the sum still has room one token past the max.
+  const m = maxContext(i, "typical", modelMax, 2)!;
+  assert.ok(fitMemory({ ...i, contextTokens: m + 1 }).used.typical <= at(1).fit.capacityBytes);
+  const c = buildCurve(i, modelMax, 2);
+  assert.equal(c.max.typical, m);
+  assert.equal(c.at.capacityBytes, 2 * fitMemory(i).capacityBytes);
+  for (const p of c.points) assert.deepEqual(p.used, fitMemory({ ...i, contextTokens: p.ctx }).used); // the chart plots sums
 });
 
 test("headline when only the optimistic end of the band fits (typical is null)", () => {

@@ -89,6 +89,26 @@ await page.click('.sidebar a[href*="fit.html"]'); await page.waitForTimeout(1200
 check("gpu count: 3 identical GPUs come back as × 3", (await chips()).includes("3 × RTX 5090"), await chips());
 await page.selectOption("[data-f=ngpu] select", "1"); await page.click('[data-f=quant] [role=radio]:has-text("Q4_K_M")'); await settle();
 check("gpu count: back to one GPU", (await chips()).startsWith("Qwen3.5-27B | RTX 5090 | Q4_K_M") && !(await page.isVisible(".gpu-split")), await chips());
+// The grid's own keys stay on the grid: a GPU list left in the query used to set the count back to × 3 on the next view.
+check("gpu count: the grid's GPU list does not follow to other views", !/gpus=|ngl=/.test(await page.evaluate(() => sessionStorage.getItem("fitlens:q"))), await page.evaluate(() => sessionStorage.getItem("fitlens:q")));
+// The other "does it fit" views take the count too: they name "2 × RTX 5090" and the answer grows (more fitting cells or models,
+// a longer sure context; Q8_0 there, as Q4_K_M already fits the full 256K on one card).
+const quant = (q) => page.click(`[data-f=quant] [role=radio]:has-text("${q}")`);
+for (const [v, sel, count, prep, undo] of [
+  ["curve.html", ".verdict-text", () => page.textContent(".stat-value >> nth=0"), () => quant("Q8_0"), () => quant("Q4_K_M")],
+  ["matrix.html", ".banner, .alert.info", () => page.locator('[role=gridcell][style*="status-fits-subtle"]').count()],
+  ["find.html", ".banner", async () => Number((await page.textContent(".banner .t-body-l")).match(/(\d+) model/)?.[1])],
+]) {
+  await page.click(`.sidebar a[href*="${v}"]`); await page.waitForTimeout(1500);
+  if (prep) { await prep(); await page.waitForTimeout(1200); }
+  const one = await count();
+  await page.selectOption("[data-f=ngpu] select", "2"); await page.waitForTimeout(1500);
+  const two = await count(), text = await page.textContent(sel);
+  check(`gpu count on ${v}: names 2 × RTX 5090, the answer grows`, text.includes("2 × RTX 5090") && (typeof one === "number" ? two > one : two !== one), `${one} → ${two} · ${text.slice(0, 80)}`);
+  await page.selectOption("[data-f=ngpu] select", "1"); await settle();
+  if (undo) { await undo(); await settle(); }
+}
+await page.click('.sidebar a[href*="fit.html"]'); await page.waitForTimeout(1200);
 
 // Phone: the "Thêm" tab opens the views sheet; the config chips open the sheet.
 await page.setViewportSize({ width: 390, height: 844 }); await settle();
