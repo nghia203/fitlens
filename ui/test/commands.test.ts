@@ -32,4 +32,6 @@ test("vllm: the repo id, max length, users; defaults left out", () => {
     "vllm serve Qwen/Qwen3.6-27B --max-model-len 5000 --max-num-seqs 32");
   assert.equal(vllmServe({ model: "Qwen/Qwen3.6-27B", ctx: 5000, users: 8, kv: "fp8", util: 0.85, block: 32, defaultBlock: 16 }).text,
     "vllm serve Qwen/Qwen3.6-27B --max-model-len 5000 --max-num-seqs 8 --kv-cache-dtype fp8 --gpu-memory-utilization 0.85 --block-size 32");
+  assert.equal(vllmServe({ model: "Qwen/Qwen3.6-27B", ctx: 5000, users: 8, kv: "auto", util: null, block: 16, defaultBlock: 16, tp: 2 }).text,
+    "vllm serve Qwen/Qwen3.6-27B --max-model-len 5000 --max-num-seqs 8 --tensor-parallel-size 2");
 });

@@ -59,6 +59,14 @@ check("seq kept across views", (await saved()).includes("seq=2"), await saved())
 // vLLM's view lists only the models its pool model covers: with one it does not cover, it opens on another (as the old site did).
 await page.click('.sidebar a[href*="serve.html"]'); await page.waitForTimeout(1500);
 check("serve: opens with a vLLM model", page.url().includes("serve.html") && (await page.isVisible(".stat-value")) && !(await page.isVisible(".alert.error")), page.url());
+// vLLM tensor parallel: two GPUs each hold half the weights and KV heads, so more than twice the users fit.
+const maxUsers = async () => Number(await page.$eval('button.card.stat:has-text("Tối đa đồng thời") .stat-value', (e) => e.textContent.trim()));
+const cap1 = await maxUsers();
+await page.selectOption("[data-f=ngpu] select", "2"); await page.waitForTimeout(1500);
+const cap2 = await maxUsers(), cmd = await page.textContent(".run-cmd pre");
+check("serve: two GPUs hold more than twice the users", cap1 > 0 && cap2 > 2 * cap1, `${cap1} → ${cap2}`);
+check("serve: per-GPU figures named, the command gets the flag", (await page.isVisible('.stat-label:has-text("Pool KV mỗi GPU")')) && (await page.isVisible("[data-tp]")) && cmd.includes("--tensor-parallel-size 2"), cmd);
+await page.selectOption("[data-f=ngpu] select", "1"); await page.waitForTimeout(1000);
 await page.click('.sidebar a[href*="fit.html"]'); await page.waitForTimeout(1200);
 
 // ⌘K: a question goes to the view with that config.
@@ -178,6 +186,9 @@ await page.goto(`${base}${pair}`);
 const seo = await page.evaluate(() => ({ scripts: document.scripts.length, canon: document.querySelector("link[rel=canonical]")?.getAttribute("href"),
   alt: [...document.querySelectorAll("link[rel=alternate]")].map((l) => l.getAttribute("hreflang")).join(","), rows: document.querySelectorAll("tr").length, lang: document.documentElement.lang }));
 check("seo page: static, canonical, hreflang", seo.scripts === 0 && seo.canon?.endsWith(pair) && seo.alt === "vi,en,x-default" && seo.rows > 5 && seo.lang === "vi", JSON.stringify(seo));
+// 24 attention, 4 KV, 16 / 48 Gated DeltaNet heads: vLLM cannot split them over 3 GPUs; the counts that work are named.
+await page.goto(`${base}/serve.html?model=Qwen%2FQwen3.5-27B&hw=nvidia-h100-sxm&ngpu=3`); await page.waitForTimeout(2500);
+check("serve: 3 GPUs refused, the counts that work named", (await page.textContent(".alert.error").catch(() => ""))?.includes("Số GPU dùng được: 1, 2, 4, 8"), await page.textContent(".alert").catch(() => "no alert"));
 await page.goto(`${base}/en/vram/`);
 check("seo index (en): lang and cells", (await page.evaluate(() => document.documentElement.lang)) === "en" && (await page.locator("td.v a").count()) > 100);
 check("no console errors", errors.length === 0, errors.join(" | ").slice(0, 300));

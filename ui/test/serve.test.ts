@@ -6,7 +6,7 @@ import { readFileSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import type { UiData } from "../src/fitbar.ts";
-import { buildServe, errorText, fmtCount, serveDetails, serveInput, summary, TITLE, userDetail, vllmSupport, type ServeConfig } from "../src/serve.ts";
+import { buildServe, errorText, fmtCount, serveDetails, serveInput, summary, TITLE, tpChoices, userDetail, vllmSupport, type ServeConfig } from "../src/serve.ts";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
 const read = (p: string) => JSON.parse(readFileSync(join(root, p), "utf8"));
@@ -70,6 +70,26 @@ test("view 6 details: formula, inputs and sources for the pool and block size", 
   assert.match(d.served.formula, /ceil\(5000 \/ 64\) = 79/);
   assert.ok(d.tps.inputs.find((i) => i.name === "memory_bandwidth_gbs")?.sources?.length);
   assert.match(d.pool.note!, /Chưa mô hình hoá: đỉnh activation/);
+});
+
+test("view 6 tensor parallel: 2 × H100, as data/golden/formula-vllm-qwen3-32b-tp2-*.json", () => {
+  const tp2 = read("data/golden/formula-vllm-qwen3-32b-tp2-decode-per-user-h100.json");
+  const c2 = { ...cfg, tp: 2 };
+  const s2 = buildServe(serveInput(data, c2));
+  assert.equal(s2.r.totalBlocks.typical, read("data/golden/formula-vllm-qwen3-32b-tp2-pool-blocks-h100.json").expected.value);
+  assert.equal(s2.r.usersServed.typical, 10); // the 4 who waited on one H100 now fit
+  assert.ok(Math.abs(s2.r.perUserTps!.typical - tp2.expected.value) / tp2.expected.value < 1e-9);
+  const det = serveDetails(data, c2, s2, "GB");
+  assert.match(det.weights.title, /^Trọng số mỗi GPU: /);
+  assert.match(det.weights.formula, /× bpw \/ 8 \/ tp;/);
+  assert.match(det.blocks.formula, /max\(1, num_key_value_heads \/\/ tp\)/);
+  assert.equal(det.blocks.inputs.find((i) => i.name === "tensor_parallel_size")?.value, "2");
+  assert.match(det.pool.note!, /all-reduce/);
+  // One GPU lists none of it.
+  assert.doesNotMatch(serveDetails(data, cfg, s, "GB").pool.note!, /all-reduce|tensor parallel/);
+  // 64 attention heads, 8 KV heads: 3, 5, 6, 7 GPUs do not divide them.
+  assert.deepEqual(tpChoices(data, model.id, 8), [1, 2, 4, 8]);
+  assert.throws(() => buildServe(serveInput(data, { ...cfg, tp: 3 })), (e: Error) => /vLLM chia đều các head/.test(errorText(e.message)));
 });
 
 test("view 6 unsupported models are named with a Vietnamese reason", () => {

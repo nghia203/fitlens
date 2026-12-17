@@ -9,8 +9,11 @@
 //   blocks/request = sum over groups (full: cdiv(tokens, bs); sliding: minus blocks behind the window;
 //                    mamba: current state + held resume state)                         single_type_kv_cache_manager.py
 //   Gated DeltaNet models raise block_size until the attention page holds the state   platforms/interface.py
+//   tensor parallel = each GPU is a worker with its own pool: 1/tp of the weights, max(1, kv_heads // tp) KV heads
+//                 (the MLA latent is not split), 1/tp of the Gated DeltaNet state; blocks = the smallest rank's  config/model.py, kv_cache_planning.py
 // Not modelled (listed in result.notModelled): activation peak, non-torch memory (CUDA context, NCCL),
-// CUDA graph memory, prefix-cache sharing, preemption/chunked-prefill dynamics, speculative decoding, TP > 1.
+// CUDA graph memory, prefix-cache sharing, preemption/chunked-prefill dynamics, speculative decoding; with TP > 1 the
+// weights every GPU keeps whole and the all-reduce time.
 import {
   activeParams, asRange, checkRelErr, decodeUpperBoundTps, EngineError, errFor, KV_BYTES, kvElemsPerTokenPerLayer, layerMemory, weightsBytes,
   type KvDtype, type ModelShape, type Range, type RelErr,
@@ -25,6 +28,7 @@ export interface ConcurrencyInput {
   includeMtp?: boolean; // vLLM loads the MTP head only for speculative decoding (default false)
   kvDtype: KvDtype; // vLLM: f16 | bf16 | fp8
   memoryGb: number; // one GPU, vendor GB (1e9 bytes)
+  tensorParallel?: number; // --tensor-parallel-size: identical GPUs, default 1
   gpuMemoryUtilization: number; // data/runtimes/vllm.json gpu_memory_utilization_default*
   blockSize?: number; // --block-size, default VLLM_DEFAULT_BLOCK_SIZE; raised for Gated DeltaNet models (result.blockSize)
   users: number;
@@ -50,8 +54,9 @@ export interface KvGroup {
 
 export type NotModelled =
   | "activation_peak" | "non_torch_memory" | "cuda_graph_memory" | "prefix_cache_sharing"
-  | "preemption_dynamics" | "speculative_decoding" | "tensor_parallel" | "moe_experts_touched_grow_with_batch";
+  | "preemption_dynamics" | "speculative_decoding" | "tp_replicated_weights" | "tp_communication" | "moe_experts_touched_grow_with_batch";
 
+// Memory figures are per GPU; blocks, users and tok/s are the whole server's (a block id spans every GPU).
 export interface ConcurrencyResult {
   requestedBytes: number; // ceil(memory * utilization)
   weights: Range;
@@ -89,6 +94,27 @@ const DTYPE_BYTES: Record<string, number> = { bfloat16: 2, float16: 2, float32: 
 const FA_KERNEL_BLOCK = 16;
 // GDN prefix-cache checkpoint alignment on CUDA: FLA_CHUNK_SIZE = FLASHINFER_GDN_CHECKPOINT_ALIGNMENT = 64.
 const GDN_CHECKPOINT_ALIGNMENT = 64;
+
+// One GPU's share of the heads under tensor parallel, as vLLM shards them (models/qwen3.py, config/model.py
+// get_num_kv_heads, mamba_utils.py gated_delta_net_state_shape); the cache layout below then runs unchanged on it.
+function rankShape(m: ModelShape, tp: number): ModelShape {
+  if (tp === 1) return m;
+  const split = (name: string, n: number | null | undefined, replicate: boolean) => {
+    if (n == null) return n;
+    if (replicate && n < tp ? tp % n : n % tp) throw new EngineError(`tensor_parallel_size ${tp} does not divide ${name} ${n}`);
+    return Math.max(1, Math.floor(n / tp));
+  };
+  if (m.num_attention_heads == null) throw new EngineError("tensor parallel needs num_attention_heads");
+  return {
+    ...m,
+    num_attention_heads: split("num_attention_heads", m.num_attention_heads, false)!,
+    // Fewer KV heads than GPUs: each GPU keeps a copy of one (tp must be a multiple of the head count).
+    num_key_value_heads: split("num_key_value_heads", m.num_key_value_heads, true) ?? undefined,
+    num_global_key_value_heads: split("num_global_key_value_heads", m.num_global_key_value_heads, true),
+    linear_num_key_heads: split("linear_num_key_heads", m.linear_num_key_heads, false) ?? undefined,
+    linear_num_value_heads: split("linear_num_value_heads", m.linear_num_value_heads, false) ?? undefined,
+  };
+}
 
 const cdiv = (a: number, b: number) => Math.ceil(a / b);
 const gcd = (a: number, b: number): number => (b === 0 ? a : gcd(b, a % b));
@@ -177,7 +203,10 @@ export function simulateConcurrency(i: ConcurrencyInput): ConcurrencyResult {
   if (!(i.gpuMemoryUtilization > 0 && i.gpuMemoryUtilization <= 1)) throw new EngineError("gpu_memory_utilization must be in (0, 1]");
   const requestedBlockSize = i.blockSize ?? VLLM_DEFAULT_BLOCK_SIZE;
   if (!Number.isInteger(requestedBlockSize) || requestedBlockSize < 1) throw new EngineError("block_size must be a positive integer");
-  const plan = planGroups(i.model, i.kvDtype, requestedBlockSize);
+  const tp = i.tensorParallel ?? 1;
+  if (!Number.isInteger(tp) || tp < 1) throw new EngineError("tensor_parallel_size must be a positive integer");
+  const rank = rankShape(i.model, tp);
+  const plan = planGroups(rank, i.kvDtype, requestedBlockSize);
   const blockSize = plan.blockSize;
   for (const [k, v] of [["users", i.users], ["prompt_tokens", i.promptTokens], ["output_tokens", i.outputTokens]] as const) {
     if (!Number.isInteger(v) || v < 0) throw new EngineError(`${k} must be a non-negative integer`);
@@ -186,7 +215,9 @@ export function simulateConcurrency(i: ConcurrencyInput): ConcurrencyResult {
   if (tokensPerUser < 1) throw new EngineError("prompt_tokens + output_tokens must be >= 1");
 
   const requestedBytes = Math.ceil(i.memoryGb * 1e9 * i.gpuMemoryUtilization);
-  const weights = asRange(weightsBytes(vllmWeightParams(i.model, i.includeMtp ?? false), i.weightBpw), errFor(i.relErr, "weights"));
+  // shortcut: every weight split by tp; norms, MoE routers and KV projections copied to each GPU (fewer KV heads than GPUs)
+  // stay whole, a small share of the model. Upgrade with per-tensor sizes from the checkpoint index.
+  const weights = asRange(weightsBytes(vllmWeightParams(i.model, i.includeMtp ?? false), i.weightBpw) / tp, errFor(i.relErr, "weights"));
   const kvPool = { low: requestedBytes - weights.high, typical: requestedBytes - weights.typical, high: requestedBytes - weights.low };
   const kvErr = errFor(i.relErr, "kv");
   const bytesPerBlock = asRange(Math.max(...plan.groups.map((g) => g.layers)) * plan.page, kvErr);
@@ -212,10 +243,12 @@ export function simulateConcurrency(i: ConcurrencyInput): ConcurrencyResult {
   let perUserTps: Range | null = null;
   let aggregateTps: Range | null = null;
   const notModelled: NotModelled[] = [
-    "activation_peak", "non_torch_memory", "cuda_graph_memory", "prefix_cache_sharing", "preemption_dynamics", "speculative_decoding", "tensor_parallel",
+    "activation_peak", "non_torch_memory", "cuda_graph_memory", "prefix_cache_sharing", "preemption_dynamics", "speculative_decoding",
+    ...(tp > 1 ? ["tp_replicated_weights", "tp_communication"] as const : []),
   ];
   if (i.bandwidthGBs != null) {
-    const active = asRange(weightsBytes(activeParams(i.model), i.weightBpw), errFor(i.relErr, "weights"));
+    // The GPUs read their own shard at the same time: one step reads 1/tp of the weights and the rank's KV on each.
+    const active = asRange(weightsBytes(activeParams(i.model), i.weightBpw) / tp, errFor(i.relErr, "weights"));
     // shortcut: MoE reads params_active per step; a batch touches more experts (up to params_total), so tok/s is optimistic for large batches. Upgrade with a sourced expert-coverage model.
     if ((i.model.num_experts ?? 1) > 1) notModelled.push("moe_experts_touched_grow_with_batch");
     const tps = (w: number, n: number, kv: number) => decodeUpperBoundTps(w, Math.max(1, n) * kv, i.bandwidthGBs!);
