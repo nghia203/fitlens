@@ -10,19 +10,27 @@
   import GgufButton from "./GgufButton.svelte";
   import { app, type BarSpec } from "./app.svelte.ts";
   import { modelItems, hwItems } from "./items.ts";
-  import { ctxLabel, FEATURED, HW_TABS, modelName, quantsFor, quickFit, shortHw, t, UNVERIFIED, type Verdict } from "./core.ts";
+  import { ctxLabel, FEATURED, gpuCount, HW_TABS, MAX_GPUS, modelName, quantsFor, quickFit, shortHw, t, UNVERIFIED, type Verdict } from "./core.ts";
+  import { gpugrid as G } from "./vm.ts";
 
   let { s }: { s: BarSpec } = $props();
   const d = $derived(app.data!);
   const c = $derived(app.cfg);
-  const fit = (over: { model?: string; hw?: string }): Verdict | null =>
-    s.verdicts ? quickFit(d, { model: over.model ?? c.model, hw: over.hw ?? c.hw, quant: c.quant, kv: c.kv, ctx: c.ctx, seq: 1 })?.verdict ?? null : null;
+  const fit = (over: { model?: string; hw?: string }): Verdict | null => {
+    if (!s.verdicts) return null;
+    const x = { model: over.model ?? c.model, hw: over.hw ?? c.hw, quant: c.quant, kv: c.kv, ctx: c.ctx, seq: 1 };
+    if (!s.gpus) return quickFit(d, x)?.verdict ?? null;
+    try { return G.fitGpus(d, { ...x, ngpu: c.ngpu }).fit.verdict; } catch { return null; } // each card as that many of it
+  };
   const models = $derived(modelItems(s.models ?? d.models, s.verdicts ? (id) => fit({ model: id }) : undefined));
   const hws = $derived(hwItems(d, s.verdicts ? (id) => fit({ hw: id }) : undefined));
   const quants = $derived(s.quants ?? [...quantsFor(d.quants, c.model)].sort((a, b) => (a.entry.value as number) - (b.entry.value as number))
     .map((x) => ({ id: x.id, label: x.id, title: `${+(x.entry.value as number).toFixed(2)} ${t("bit/trọng số", "bits/weight")}${x.entry.status === "provisional" ? ` · ${UNVERIFIED()}` : ""}` })));
   const maxCtx = $derived((d.models.find((m) => m.id === c.model)?.fields.max_context?.value as number | undefined) ?? 262144);
-  const hwName = $derived(shortHw(d.hardware.find((h) => h.id === c.hw) ?? d.hardware[0]));
+  // With a GPU count (the fit view): "2 × RTX 3090". Unified memory (Apple, APUs) is one device, so no count there.
+  const n = $derived(s.gpus ? gpuCount(d, c) : 1);
+  const stackable = $derived(!!s.gpus && gpuCount(d, { ...c, ngpu: 2 }) === 2);
+  const hwName = $derived((n > 1 ? `${n} × ` : "") + shortHw(d.hardware.find((h) => h.id === c.hw) ?? d.hardware[0]));
   const chip = (k: string) => (k === "model" ? modelName(c.model) : k === "hw" ? hwName : k === "quant" ? c.quant : k === "ctx" ? ctxLabel(c.ctx) : `KV ${s.kvFixed ? "f16" : c.kv}`);
   let bar: HTMLDivElement;
   $effect(() => { if (app.cfgSheet) (bar.querySelector(".sheet-head button") as HTMLElement | null)?.focus(); });
@@ -43,7 +51,12 @@
       <div class="field" data-f="gguf"><div class="field-head"><span class="field-label">&nbsp;</span></div><GgufButton compact /></div>
     {:else if k === "hw"}
       <Picker f="hw" label={t("Phần cứng", "Hardware")} cls="f-hw" items={hws} value={c.hw} placeholder={t("Tìm GPU, chip…", "Search GPUs, chips…")} tabs={HW_TABS()} pinned={{ label: t("Phổ biến", "Popular"), ids: FEATURED }}
-        sheetTitle={t("Chọn phần cứng", "Pick hardware")} sheetSub="{t("Kết luận cho", "Verdict for")} {modelName(c.model)} · {c.quant} · {ctxLabel(c.ctx)}" onpick={(id) => (c.hw = id)} />
+        sheetTitle={t("Chọn phần cứng", "Pick hardware")} sheetSub="{t("Kết luận cho", "Verdict for")} {modelName(c.model)} · {c.quant} · {ctxLabel(c.ctx)}{n > 1 ? t(` · ${n} GPU mỗi lựa chọn`, ` · ${n} GPUs of each`) : ""}" onpick={(id) => (c.hw = id)} />
+      {#if stackable}
+        <div class="field" data-f="ngpu"><div class="field-head"><span class="field-label">{t("Số GPU", "GPUs")}</span></div>
+          <Select items={Array.from({ length: MAX_GPUS }, (_, k) => ({ id: String(k + 1), label: `× ${k + 1}` }))} value={String(n)} label={t("Số GPU cùng loại", "Number of identical GPUs")}
+            title={t("Số GPU cùng loại trong máy; llama.cpp chia layer cho các GPU", "Identical GPUs in the machine; llama.cpp splits the layers across them")} onpick={(v) => (c.ngpu = Number(v))} /></div>
+      {/if}
     {:else if k === "quant"}
       <div class="field" data-f="quant"><div class="field-head"><span class="field-label">{t("Quant trọng số", "Weight quant")}</span></div>
         <Segmented items={quants} value={c.quant} label={t("Quant trọng số", "Weight quant")} onpick={(id) => (c.quant = id)} /></div>

@@ -1,9 +1,9 @@
 // View 5 "Chia nhiều GPU hoặc offload thế nào?": pure view-model. Layer placement and per-device KV come from
 // engine/src/split.ts, capacity from engine/src/fit.ts; buildGrid runs in the worker, the rest only formats.
-import { fitMemory, type FitInput } from "../../engine/src/fit.ts";
+import { fitMemory, type FitInput, type FitResult, type Verdict } from "../../engine/src/fit.ts";
 import { asRange, errFor, LLAMA_DEFAULT_N_UBATCH, sumRanges, weightParams, weightsBytes, type Part, type Range } from "../../engine/src/memory.ts";
 import { deviceMemory, deviceWeights, type Device } from "../../engine/src/split.ts";
-import { field, fmt, memoryDetails, OVERHEAD, recurrentLayers, relErrInput, shapeOf, UNVERIFIED, type Detail, type Input, type Source, type UiData, type Unit } from "./fitbar.ts";
+import { field, fitInput, fmt, gpuCount, memoryDetails, OVERHEAD, recurrentLayers, relErrInput, shapeOf, UNVERIFIED, type Config, type Detail, type Input, type Source, type UiData, type Unit } from "./fitbar.ts";
 import { fmtSpan, type LayerConfig } from "./layers.ts";
 import { t } from "./i18n.ts";
 
@@ -48,6 +48,22 @@ export function buildGrid(i: GridInput): GridResult {
   });
   return { cells, weights: range(weightsBytes(weightParams(i.fit.model), i.fit.weightBpw), "weights"),
     scaleMax: Math.max(...cells.map((c) => Math.max(c.capacity ?? 0, c.known.high))) };
+}
+
+// "Check a setup" on ngpu identical GPUs, as llama.cpp runs it by default: every layer on the GPUs, split by layer in proportion to
+// memory. Weights, KV and state add up to what one GPU would hold and the capacity is ngpu GPUs', but llama.cpp stops as soon as one
+// GPU is full, so the verdict is also the tightest GPU's. Without per-layer weights the GPUs cannot be checked one by one (cell
+// verdict "open"): the total decides, and the view says so.
+export interface GpusFit { fit: FitResult; n: number; cells: Cell[] | null }
+const SEVERITY: Record<Verdict, number> = { fits: 0, tight: 1, no_fit: 2 };
+export function fitGpus(d: UiData, c: Config): GpusFit {
+  const one = fitMemory(fitInput(d, c)), n = gpuCount(d, c);
+  if (n === 1) return { fit: one, n, cells: null };
+  const cells = buildGrid(gridInput(d, { ...c, gpus: Array(n).fill(c.hw), ts: null, ngl: 999, ram: null })).cells.filter((x) => x.device !== "cpu");
+  const cap = one.capacityBytes * n, u = one.used;
+  const total: Verdict = u.high <= cap ? "fits" : u.low > cap ? "no_fit" : "tight";
+  const verdict = cells.reduce<Verdict>((v, x) => (x.verdict === "no_fit" || x.verdict === "tight" || x.verdict === "fits") && SEVERITY[x.verdict] > SEVERITY[v] ? x.verdict : v, total);
+  return { fit: { ...one, capacityBytes: cap, free: { low: cap - u.high, typical: cap - u.typical, high: cap - u.low }, verdict }, n, cells };
 }
 
 export function tensorSplit(d: UiData, c: GridConfig): number[] {
@@ -96,7 +112,7 @@ export interface CellText { name: string; layers: string; weights: string; kv: s
 export function cellText(d: UiData, c: GridConfig, cell: Cell, unit: Unit): CellText {
   const n = cell.layers.length;
   const layers = n === 0 && !cell.hasOutput ? t("Không có layer nào", "No layers")
-    : `${n} layer${n ? ` (${spans(cell.layers)})` : ""}${cell.hasOutput ? t(" + layer output", " + output layer") : ""}`;
+    : `${n} ${t("layer", n === 1 ? "layer" : "layers")}${n ? ` (${spans(cell.layers)})` : ""}${cell.hasOutput ? t(" + layer output", " + output layer") : ""}`;
   const linear = recurrentLayers(d.models.find((m) => m.id === c.model)!);
   return {
     name: deviceName(d, c, cell.device),

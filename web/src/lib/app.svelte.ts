@@ -2,13 +2,13 @@
 // Like the old site, the config is kept out of the address bar: it lives in sessionStorage (same key, same parameter names), and
 // "Sao chép liên kết" builds the full URL. A link that arrives with a query is read once, then the query is dropped from the bar.
 import { untrack, type Snippet } from "svelte";
-import { carry, clampContext, DEFAULTS, isLocal, KV_BYTES, LOCAL_QUANT, localize, localModel, mergeQuery, path, pickId, posInt, readHeaders, t, type Config, type Detail, type HardwareRec, type KvDtype, type LocalModel, type UiData, type Unit } from "./core.ts";
+import { carry, clampContext, DEFAULTS, isLocal, KV_BYTES, LOCAL_QUANT, localize, localModel, MAX_GPUS, mergeQuery, path, pickId, posInt, readHeaders, t, type Config, type Detail, type HardwareRec, type KvDtype, type LocalModel, type UiData, type Unit } from "./core.ts";
 
 export const KVS = Object.keys(KV_BYTES);
 const KEY = "fitlens:q";
 const LOCAL_KEY = "fitlens:gguf"; // the model read from a GGUF file on this machine, kept for the tab's session
 // Shared between views (nav.ts carry keeps the same list); every other key belongs to the view that wrote it and is dropped on a view change.
-const SHARED = ["model", "hw", "quant", "kv", "ctx", "seq", "ub", "swa", "nku", "unit"];
+const SHARED = ["model", "hw", "quant", "kv", "ctx", "seq", "ub", "swa", "nku", "ngpu", "unit"];
 
 export type FieldKey = "model" | "hw" | "quant" | "ctx" | "kv";
 // checkbox: get() returns "1" / "0"
@@ -20,6 +20,7 @@ export interface BarSpec {
   kvs?: string[];
   kvFixed?: string; // the view reads KV as f16 (speed fits): why
   verdicts?: boolean; // verdict badges in the model / hardware lists
+  gpus?: boolean; // a GPU count next to the hardware (identical GPUs, app.cfg.ngpu); verdicts then count it too
   extra?: Snippet; // controls of the view, after the shared ones
   advanced?: Adv[];
   advancedNote?: string;
@@ -27,13 +28,13 @@ export interface BarSpec {
 export interface InspectHead { label: string; value: string; unit?: string; sub?: string; extra?: Snippet }
 export interface Inspect { title: string; details: Detail[]; head?: InspectHead; onClose?: () => void }
 
-export interface Cfg extends Config { ub: number; swa: boolean; nku: boolean }
+export interface Cfg extends Config { ub: number; swa: boolean; nku: boolean; ngpu: number }
 
 class App {
   data = $state.raw<UiData | null>(null);
   error = $state<string | null>(null);
   unit = $state<Unit>("GB");
-  cfg = $state<Cfg>({ model: DEFAULTS.model, hw: DEFAULTS.hw, quant: DEFAULTS.quant, kv: "f16", ctx: DEFAULTS.ctx, seq: 1, ub: 512, swa: false, nku: false });
+  cfg = $state<Cfg>({ model: DEFAULTS.model, hw: DEFAULTS.hw, quant: DEFAULTS.quant, kv: "f16", ctx: DEFAULTS.ctx, seq: 1, ub: 512, swa: false, nku: false, ngpu: 1 });
   // Keys of the current view (users, gpus, sel…), as strings; a view reads them when it mounts and writes them back.
   extra = $state<Record<string, string | string[]>>({});
   given = new Set<string>(); // keys the last read query had: a view with its own default (vLLM's bf16 KV) uses it only when the key was absent
@@ -79,6 +80,7 @@ class App {
     const c = this.cfg;
     const p = new URLSearchParams({ model: c.model, hw: c.hw, quant: c.quant, kv: c.kv, ctx: String(c.ctx), seq: String(c.seq), ub: String(c.ub),
       swa: c.swa ? "1" : "0", nku: c.nku ? "1" : "0", unit: this.unit });
+    if (c.ngpu > 1) p.set("ngpu", String(c.ngpu)); // one GPU: no key, so links stay as they were
     for (const [k, v] of Object.entries(this.extra)) for (const x of Array.isArray(v) ? v : [v]) p.append(k, x);
     return `?${p}`;
   });
@@ -99,7 +101,7 @@ class App {
     this.cfg = {
       model: pickId(q, "model", d.models.map((m) => m.id), DEFAULTS.model), hw: pickId(q, "hw", d.hardware.map((h) => h.id), DEFAULTS.hw),
       quant: pickId(q, "quant", d.quants.map((x) => x.id), DEFAULTS.quant), kv, ctx: posInt(q, "ctx", DEFAULTS.ctx), seq: posInt(q, "seq", 1),
-      ub: posInt(q, "ub", 512), swa: q.get("swa") === "1", nku: q.get("nku") === "1",
+      ub: posInt(q, "ub", 512), swa: q.get("swa") === "1", nku: q.get("nku") === "1", ngpu: Math.min(posInt(q, "ngpu", 1), MAX_GPUS),
     };
     this.unit = q.get("unit") === "GiB" ? "GiB" : "GB";
     const extra: Record<string, string | string[]> = {};
