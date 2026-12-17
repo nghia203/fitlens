@@ -1,0 +1,92 @@
+{
+  "id": "ollama",
+  "name": "Ollama",
+  "repo": "ollama/ollama",
+  "status": "provisional",
+  "versions": [
+    {
+      "version": "v0.40.23",
+      "released_at": "2026-12-14",
+      "settings": {
+        "kv_cache_type_default": {
+          "value": "f16",
+          "method": "vendor_spec",
+          "status": "provisional",
+          "sources": [
+            {
+              "url": "https://github.com/ollama/ollama/blob/v0.40.23/docs/faq.mdx",
+              "retrieved_at": "2026-12-17",
+              "excerpt": "`OLLAMA_KV_CACHE_TYPE` - The quantization type for the K/V cache. Default is `f16`."
+            }
+          ]
+        },
+        "kv_cache_types": {
+          "value": [
+            "f16",
+            "q8_0",
+            "q4_0"
+          ],
+          "method": "vendor_spec",
+          "status": "provisional",
+          "note": "Cũng có trong docs: q8_0 và q4_0. Là thiết lập toàn cục cho mọi model.",
+          "sources": [
+            {
+              "url": "https://github.com/ollama/ollama/blob/v0.40.23/docs/faq.mdx",
+              "retrieved_at": "2026-12-17",
+              "excerpt": "- `f16` - high precision and memory usage (default)."
+            }
+          ]
+        },
+        "kv_quant_requires_flash_attn": {
+          "value": true,
+          "method": "vendor_spec",
+          "status": "provisional",
+          "sources": [
+            {
+              "url": "https://github.com/ollama/ollama/blob/v0.40.23/docs/faq.mdx",
+              "retrieved_at": "2026-12-17",
+              "excerpt": "The K/V context cache can be quantized to significantly reduce memory usage when Flash Attention is enabled."
+            }
+          ]
+        },
+        "flash_attention_default": {
+          "value": "tự bật khi backend và thiết bị hỗ trợ",
+          "method": "vendor_spec",
+          "status": "provisional",
+          "sources": [
+            {
+              "url": "https://github.com/ollama/ollama/blob/v0.40.23/docs/faq.mdx",
+              "retrieved_at": "2026-12-17",
+              "excerpt": "Ollama uses Flash Attention automatically when the selected backend and devices support it."
+            }
+          ]
+        },
+        "context_length_default": {
+          "value": "4096 (FAQ) hoặc 4k/32k/256k theo VRAM (trang context-length)",
+          "method": "vendor_spec",
+          "status": "provisional",
+          "note": "Hai trang tài liệu cùng tag mâu thuẫn: faq.mdx ghi 'By default, Ollama uses a context window size of 4096 tokens.'; envconfig/config.go và context-length.mdx ghi theo VRAM. Cần người duyệt chốt trước khi engine dùng.",
+          "sources": [
+            {
+              "url": "https://github.com/ollama/ollama/blob/v0.40.23/docs/context-length.mdx",
+              "retrieved_at": "2026-12-17",
+              "excerpt": "< 24 GiB VRAM: 4k context\n    - 24-48 GiB VRAM: 32k context\n    - &gt;= 48 GiB VRAM: 256k context"
+            }
+          ]
+        },
+        "num_parallel_default": {
+          "value": "0 = backend tự chọn (MLX Metal: theo bộ nhớ; backend khác: 1)",
+          "method": "vendor_spec",
+          "status": "provisional",
+          "sources": [
+            {
+              "url": "https://github.com/ollama/ollama/blob/v0.40.23/docs/faq.mdx",
+              "retrieved_at": "2026-12-17",
+              "excerpt": "other backends default to 1"
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,98 @@
+{
+  "record": "data/runtimes/sglang.json",
+  "version": "v1.0.0",
+  "verifier": "data-verifier",
+  "date": "2026-12-17",
+  "verdict": "partial",
+  "fields": {
+    "mem_fraction_static_default": {
+      "file_value": "(GPU memory - reserved memory) / GPU memory; 0.88 nếu không đọc được bộ nhớ GPU",
+      "file_status": "provisional",
+      "extracted": "None -> (GPU memory - reserved memory) / GPU memory; 0.88 nếu không đọc được bộ nhớ GPU (theo docs)",
+      "match": true,
+      "verdict": "unclear",
+      "source_url": "https://github.com/sgl-project/sglang/blob/v1.0.0/docs/docs/advanced_features/server_arguments.mdx",
+      "found_text": "server_arguments.mdx:458-461 `--mem-fraction-static` ... When unset, it is computed as `(GPU memory - reserved memory) / GPU memory`, defaulting to `0.88` if GPU memory cannot be detected. | default `None`",
+      "conflicting_source": {
+        "url": "https://github.com/sgl-project/sglang/blob/v1.0.0/python/sglang/srt/arg_groups/memory_hook.py",
+        "found_text": "memory_hook.py:337-341 mem_fraction_static = (round((gpu_mem - reserved_mem) / gpu_mem, 3) if gpu_mem is not None else 0.95)"
+      },
+      "comment": "Khớp nguyên văn với tài liệu được trích. Nhưng code cùng tag dùng 0.95 (không phải 0.88) khi không đọc được bộ nhớ GPU. Phần công thức khớp code. Không chốt được con số fallback chỉ từ nguồn đã trích."
+    },
+    "kv_cache_dtype_default": {
+      "file_value": "auto",
+      "file_status": "provisional",
+      "extracted": "auto",
+      "match": true,
+      "verdict": "agree",
+      "source_url": "https://github.com/sgl-project/sglang/blob/v1.0.0/docs/docs/advanced_features/server_arguments.mdx",
+      "found_text": "server_arguments.mdx:372-374 `--kv-cache-dtype` ... \"auto\" will use model data type. | default `auto`"
+    },
+    "kv_cache_dtypes": {
+      "file_value": [
+        "auto",
+        "fp8_e5m2",
+        "fp8_e4m3",
+        "mxfp8",
+        "bf16",
+        "bfloat16",
+        "nvfp4",
+        "fp4_mx_block16"
+      ],
+      "file_status": "provisional",
+      "extracted": [
+        "auto",
+        "fp8_e5m2",
+        "fp8_e4m3",
+        "mxfp8",
+        "bf16",
+        "bfloat16",
+        "nvfp4",
+        "fp4_mx_block16"
+      ],
+      "match": true,
+      "verdict": "agree",
+      "source_url": "https://github.com/sgl-project/sglang/blob/v1.0.0/docs/docs/advanced_features/server_arguments.mdx",
+      "found_text": "server_arguments.mdx:375 auto, fp8_e5m2, fp8_e4m3, mxfp8, bf16, bfloat16, nvfp4, fp4_mx_block16, and values registered by platform plugins; mô tả: \"mxfp8\" is supported by the FA4 backend. ... Both require CUDA 12.8+ and PyTorch 2.8.0+.",
+      "comment": "Danh sách khớp. Note ghi nvfp4 và fp4_mx_block16 'là thử nghiệm': nguồn KHÔNG nói vậy (chỉ nêu yêu cầu CUDA 12.8+ và PyTorch 2.8.0+). Yêu cầu CUDA/PyTorch và FA4 cho mxfp8 thì khớp."
+    },
+    "page_size_default": {
+      "file_value": 1,
+      "file_status": "provisional",
+      "extracted": 1,
+      "match": true,
+      "verdict": "agree",
+      "source_url": "https://github.com/sgl-project/sglang/blob/v1.0.0/docs/docs/advanced_features/server_arguments.mdx",
+      "found_text": "server_arguments.mdx:566-568 `--page-size` The number of tokens in a page. | default `1` | Type: int"
+    },
+    "context_length_default": {
+      "file_value": "lấy từ config.json của model",
+      "file_status": "provisional",
+      "extracted": "None (lấy từ config.json của model)",
+      "match": true,
+      "verdict": "agree",
+      "source_url": "https://github.com/sgl-project/sglang/blob/v1.0.0/docs/docs/advanced_features/server_arguments.mdx",
+      "found_text": "server_arguments.mdx:164-166 The model's maximum context length. Defaults to None (will use the value from the model's config.json instead)."
+    },
+    "chunked_prefill_size_default": {
+      "file_value": null,
+      "file_status": "candidate",
+      "extracted": null,
+      "match": true,
+      "verdict": "agree",
+      "source_url": "https://github.com/sgl-project/sglang/blob/v1.0.0/docs/docs/advanced_features/server_arguments.mdx",
+      "found_text": "server_arguments.mdx:482-484 The maximum number of tokens in a chunk for the chunked prefill. Setting this to -1 means disabling chunked prefill. | default `None`",
+      "supporting_source": {
+        "url": "https://github.com/sgl-project/sglang/blob/v1.0.0/python/sglang/srt/arg_groups/memory_hook.py",
+        "found_text": "memory_hook.py:55 Set chunked_prefill_size and cuda_graph_config[decode].max_bs based on the GPU memory capacity; :94-140 nhánh theo dung lượng GPU đặt 2048 / 4096 / 4096 / 8192 ..."
+      },
+      "comment": "Status candidate nên không tính vào verdict tổng. Để null là đúng: mặc định thật phụ thuộc dung lượng GPU. Câu 'tự chọn theo GPU trong code' trong note không có trong nguồn đã trích, nhưng code memory_hook.py cùng tag xác nhận."
+    }
+  },
+  "issues": [
+    "mem_fraction_static_default: tài liệu (server_arguments.mdx) ghi fallback 0.88, code cùng tag (arg_groups/memory_hook.py:337-341) dùng 0.95. Cần người duyệt chọn nguồn; nên thêm code làm nguồn thứ hai và ghi mâu thuẫn vào note.",
+    "kv_cache_dtypes: note gọi nvfp4/fp4_mx_block16 là 'thử nghiệm', nguồn không nói vậy. Đề nghị bỏ chữ 'thử nghiệm' hoặc thêm nguồn.",
+    "chunked_prefill_size_default (candidate): nếu muốn có số, code memory_hook.py đặt theo dung lượng GPU (2048/4096/8192...), không phải một hằng số.",
+    "released_at 2026-12-04 khớp GitHub release v1.0.0 (2026-12-04T22:25:32Z)."
+  ]
+}

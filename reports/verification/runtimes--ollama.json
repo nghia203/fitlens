@@ -1,0 +1,85 @@
+{
+  "record": "data/runtimes/ollama.json",
+  "version": "v0.40.23",
+  "verifier": "data-verifier",
+  "date": "2026-12-17",
+  "verdict": "partial",
+  "fields": {
+    "kv_cache_type_default": {
+      "file_value": "f16",
+      "file_status": "provisional",
+      "extracted": "f16",
+      "match": true,
+      "verdict": "agree",
+      "source_url": "https://github.com/ollama/ollama/blob/v0.40.23/docs/faq.mdx",
+      "found_text": "faq.mdx:401 `OLLAMA_KV_CACHE_TYPE` - The quantization type for the K/V cache. Default is `f16`."
+    },
+    "kv_cache_types": {
+      "file_value": [
+        "f16",
+        "q8_0",
+        "q4_0"
+      ],
+      "file_status": "provisional",
+      "extracted": [
+        "f16",
+        "q8_0",
+        "q4_0"
+      ],
+      "match": true,
+      "verdict": "agree",
+      "source_url": "https://github.com/ollama/ollama/blob/v0.40.23/docs/faq.mdx",
+      "found_text": "faq.mdx:408-412 The currently available K/V cache quantization types are: f16 (default), q8_0, q4_0; faq.mdx:403-406 Currently this is a global option"
+    },
+    "kv_quant_requires_flash_attn": {
+      "file_value": true,
+      "file_status": "provisional",
+      "extracted": true,
+      "match": true,
+      "verdict": "agree",
+      "source_url": "https://github.com/ollama/ollama/blob/v0.40.23/docs/faq.mdx",
+      "found_text": "faq.mdx:397 The K/V context cache can be quantized to significantly reduce memory usage when Flash Attention is enabled."
+    },
+    "flash_attention_default": {
+      "file_value": "tự bật khi backend và thiết bị hỗ trợ",
+      "file_status": "provisional",
+      "extracted": "tự bật khi backend và thiết bị hỗ trợ",
+      "match": true,
+      "verdict": "agree",
+      "source_url": "https://github.com/ollama/ollama/blob/v0.40.23/docs/faq.mdx",
+      "found_text": "faq.mdx:393 Ollama uses Flash Attention automatically when the selected backend and devices support it. ... OLLAMA_FLASH_ATTENTION=1 / =0"
+    },
+    "context_length_default": {
+      "file_value": "4096 (FAQ) hoặc 4k/32k/256k theo VRAM (trang context-length)",
+      "file_status": "provisional",
+      "extracted": {
+        "faq.mdx": 4096,
+        "context-length.mdx": "<24 GiB: 4k; 24-48 GiB: 32k; >=48 GiB: 256k"
+      },
+      "match": true,
+      "verdict": "unclear",
+      "source_url": "https://github.com/ollama/ollama/blob/v0.40.23/docs/context-length.mdx",
+      "found_text": "context-length.mdx: Ollama defaults to the following context lengths based on VRAM: < 24 GiB VRAM: 4k context; 24-48 GiB VRAM: 32k context; >= 48 GiB VRAM: 256k context | faq.mdx:50 By default, Ollama uses a context window size of 4096 tokens.",
+      "resolving_source": {
+        "url": "https://github.com/ollama/ollama/blob/v0.40.23/server/routes.go",
+        "found_text": "routes.go:2623-2632 // Set default context based on VRAM tier // Use slightly lower thresholds (47/23 GiB vs. 48/24 GiB) ... totalVRAM >= 47 GiB: defaultNumCtx = 262144; >= 23 GiB: 32768; default: 4096. totalVRAM = tổng (TotalMemory - OLLAMA_GPU_OVERHEAD) mọi GPU. routes.go:212 chỉ áp dụng khi envconfig.ContextLength() == 0 và model không đặt num_ctx. envconfig/config.go:238 ContextLength = Uint(\"OLLAMA_CONTEXT_LENGTH\", 0); :350 (default: 4k/32k/256k based on VRAM)"
+      },
+      "comment": "File ghi đúng cả hai câu (match về chép lại). Nhưng đây không phải một giá trị mặc định dùng được: hai trang mâu thuẫn. Code cùng tag xác nhận bản theo VRAM; câu 4096 trong FAQ đã cũ (chỉ đúng cho bậc <23 GiB). Lưu ý ngưỡng thật trong code là 23/47 GiB VRAM tổng trừ overhead, không phải 24/48, và 256k = 262144, 32k = 32768, 4k = 4096. Note nhắc envconfig/config.go nhưng sources[] không có URL đó."
+    },
+    "num_parallel_default": {
+      "file_value": "0 = backend tự chọn (MLX Metal: theo bộ nhớ; backend khác: 1)",
+      "file_status": "provisional",
+      "extracted": "0 (unset) -> MLX trên Metal tự chọn theo bộ nhớ; backend khác: 1",
+      "match": true,
+      "verdict": "agree",
+      "source_url": "https://github.com/ollama/ollama/blob/v0.40.23/docs/faq.mdx",
+      "found_text": "faq.mdx:382 `OLLAMA_NUM_PARALLEL` ... When unset or zero, MLX on Metal chooses a conservative default based on available memory and the model's cache requirements; other backends default to 1."
+    }
+  },
+  "issues": [
+    "context_length_default: hai nguồn cùng tag mâu thuẫn (faq.mdx: 4096; context-length.mdx: 4k/32k/256k theo VRAM). Code server/routes.go:2623-2632 ở v0.40.23 xác nhận bản theo VRAM với ngưỡng thật 23/47 GiB (VRAM tổng mọi GPU trừ OLLAMA_GPU_OVERHEAD) -> 4096/32768/262144. Đề nghị người duyệt chốt theo VRAM, thêm routes.go làm nguồn, và ghi FAQ là đã cũ. Engine không nên dùng giá trị dạng chuỗi hiện tại.",
+    "context_length_default: note dẫn envconfig/config.go nhưng sources[] không có URL đó.",
+    "Lưu ý cho engine: faq.mdx:377 song song làm tăng context theo số request song song (2K x 4 = 8K).",
+    "released_at 2026-12-14 khớp GitHub release v0.40.23 (2026-12-14T20:48:44Z)."
+  ]
+}

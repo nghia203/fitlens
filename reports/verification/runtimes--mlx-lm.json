@@ -1,0 +1,78 @@
+{
+  "record": "data/runtimes/mlx-lm.json",
+  "version": "v0.32.2",
+  "verifier": "data-verifier",
+  "date": "2026-12-17",
+  "verdict": "partial",
+  "fields": {
+    "kv_bits_default": {
+      "file_value": "none",
+      "file_status": "provisional",
+      "extracted": null,
+      "match": true,
+      "verdict": "agree",
+      "source_url": "https://github.com/ml-explore/mlx-lm/blob/v0.32.2/mlx_lm/generate.py",
+      "found_text": "generate.py:200-204 \"--kv-bits\", type=int, help=\"Number of bits for KV cache quantization. Defaults to no quantization.\", default=None; server.py:2054-2056 default=None",
+      "comment": "Về ngữ nghĩa khớp (mặc định Python None = không lượng tử hoá). Cách ghi không nhất quán: value là chuỗi \"none\" còn note viết 'null = KV không lượng tử hoá'. Phần '(bf16/f16 theo model)' trong note không có trong nguồn."
+    },
+    "kv_group_size_default": {
+      "file_value": 64,
+      "file_status": "provisional",
+      "extracted": 64,
+      "match": true,
+      "verdict": "agree",
+      "source_url": "https://github.com/ml-explore/mlx-lm/blob/v0.32.2/mlx_lm/generate.py",
+      "found_text": "generate.py:206-210 \"--kv-group-size\" ... default=64; :350 Default: ``64``; server.py:2062-2065 default=64",
+      "comment": "Đoạn excerpt trong file ('Group size for KV cache quantization.') không chứa số 64; số nằm ở default=64 ngay dưới."
+    },
+    "quantized_kv_start_default": {
+      "file_value": 5000,
+      "file_status": "provisional",
+      "extracted": 5000,
+      "match": true,
+      "verdict": "agree",
+      "source_url": "https://github.com/ml-explore/mlx-lm/blob/v0.32.2/mlx_lm/SERVER.md",
+      "found_text": "SERVER.md:46-47 Use `--kv-group-size` for the group size and `--quantized-kv-start` for the token position at which quantization starts (default `5000`). generate.py:49 DEFAULT_QUANTIZED_KV_START = 5000"
+    },
+    "prefill_step_size_default": {
+      "file_value": 2048,
+      "file_status": "provisional",
+      "extracted": 2048,
+      "match": true,
+      "verdict": "agree",
+      "source_url": "https://github.com/ml-explore/mlx-lm/blob/v0.32.2/README.md",
+      "found_text": "README.md:212-214 To change it pass `--prefill-step-size n`. The default is `2048`, and `mlx_lm.generate`, `mlx_lm.chat`, `mlx_lm.server` and `mlx_lm.benchmark` all accept it. generate.py:50 DEFAULT_PREFILL_STEP_SIZE = 2048; server.py:2039 default=2048",
+      "comment": "Chỉ đúng cho CLI/server. Hàm Python speculative_generate_step (generate.py:496) có prefill_step_size: int = 512."
+    },
+    "max_kv_size_default": {
+      "file_value": "none",
+      "file_status": "provisional",
+      "extracted": null,
+      "match": true,
+      "verdict": "unclear",
+      "source_url": "https://github.com/ml-explore/mlx-lm/blob/v0.32.2/README.md",
+      "found_text": "README.md:205-208 To use the rotating key-value cache pass the argument `--max-kv-size n` where `n` can be any integer. ... (README không nêu giá trị mặc định)",
+      "supporting_source": {
+        "url": "https://github.com/ml-explore/mlx-lm/blob/v0.32.2/mlx_lm/generate.py",
+        "found_text": "generate.py:175-178 \"--max-kv-size\", type=int, help=\"Set the maximum key-value cache size\", default=None; :321 max_kv_size: Optional[int] = None"
+      },
+      "comment": "Giá trị đúng (generate.py cùng tag: default=None, nghĩa là không giới hạn). Nhưng nguồn đã trích (README) không nêu mặc định, nên giá trị không được nguồn của chính nó chứng minh. Đề nghị đổi/thêm nguồn generate.py. server.py ở v0.32.2 không có cờ --max-kv-size. Cùng vấn đề chuỗi \"none\" như kv_bits_default."
+    },
+    "quantized_kv_no_batching": {
+      "file_value": true,
+      "file_status": "provisional",
+      "extracted": true,
+      "match": true,
+      "verdict": "agree",
+      "source_url": "https://github.com/ml-explore/mlx-lm/blob/v0.32.2/mlx_lm/SERVER.md",
+      "found_text": "SERVER.md:50-51 A quantized KV cache does not support batching. The server processes requests one at a time when you set `--kv-bits`. server.py:2057-2058 ... Disables batching"
+    }
+  },
+  "issues": [
+    "max_kv_size_default: nguồn đã ghi (README.md) không nêu giá trị mặc định; giá trị chỉ được xác nhận bởi generate.py:175-178 (default=None). Cần thêm/đổi nguồn trước khi coi là agree.",
+    "kv_bits_default và max_kv_size_default: value là chuỗi \"none\" trong khi note của kv_bits_default nói 'null'. Đề nghị thống nhất cách biểu diễn (theo quy ước schema) để engine không hiểu nhầm.",
+    "prefill_step_size_default = 2048 là mặc định CLI/server; API speculative_generate_step dùng 512.",
+    "SERVER.md:42-44: attention trên cache lượng tử hoá không fused, giữ ma trận prefill_step_size x context_length - có thể liên quan engine khi mô hình bộ nhớ kv_bits.",
+    "released_at 2026-10-16 khớp GitHub release v0.32.2 (2026-10-16T02:49:02Z)."
+  ]
+}

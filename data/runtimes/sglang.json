@@ -1,0 +1,98 @@
+{
+  "id": "sglang",
+  "name": "SGLang",
+  "repo": "sgl-project/sglang",
+  "status": "provisional",
+  "versions": [
+    {
+      "version": "v1.0.0",
+      "released_at": "2026-12-04",
+      "settings": {
+        "mem_fraction_static_default": {
+          "value": "(GPU memory - reserved memory) / GPU memory; 0.88 nếu không đọc được bộ nhớ GPU",
+          "method": "vendor_spec",
+          "status": "provisional",
+          "note": "Không phải hằng số: phụ thuộc bộ nhớ dành riêng của từng GPU nên không đoán thành một số. Tỷ lệ này chứa cả trọng số và KV pool.",
+          "sources": [
+            {
+              "url": "https://github.com/sgl-project/sglang/blob/v1.0.0/docs/docs/advanced_features/server_arguments.mdx",
+              "retrieved_at": "2026-12-17",
+              "excerpt": "When unset, it is computed as `(GPU memory - reserved memory) / GPU memory`, defaulting to `0.88` if GPU memory cannot be detected."
+            }
+          ]
+        },
+        "kv_cache_dtype_default": {
+          "value": "auto",
+          "method": "vendor_spec",
+          "status": "provisional",
+          "sources": [
+            {
+              "url": "https://github.com/sgl-project/sglang/blob/v1.0.0/docs/docs/advanced_features/server_arguments.mdx",
+              "retrieved_at": "2026-12-17",
+              "excerpt": "\"auto\" will use model data type."
+            }
+          ]
+        },
+        "kv_cache_dtypes": {
+          "value": [
+            "auto",
+            "fp8_e5m2",
+            "fp8_e4m3",
+            "mxfp8",
+            "bf16",
+            "bfloat16",
+            "nvfp4",
+            "fp4_mx_block16"
+          ],
+          "method": "vendor_spec",
+          "status": "provisional",
+          "note": "nvfp4 và fp4_mx_block16 là thử nghiệm, cần CUDA 12.8+ và PyTorch 2.8.0+; mxfp8 cần backend FA4.",
+          "sources": [
+            {
+              "url": "https://github.com/sgl-project/sglang/blob/v1.0.0/docs/docs/advanced_features/server_arguments.mdx",
+              "retrieved_at": "2026-12-17",
+              "excerpt": "auto , fp8_e5m2 , fp8_e4m3 , mxfp8 , bf16 , bfloat16 , nvfp4 , fp4_mx_block16 , and values registered by platform plugins"
+            }
+          ]
+        },
+        "page_size_default": {
+          "value": 1,
+          "method": "vendor_spec",
+          "status": "provisional",
+          "sources": [
+            {
+              "url": "https://github.com/sgl-project/sglang/blob/v1.0.0/docs/docs/advanced_features/server_arguments.mdx",
+              "retrieved_at": "2026-12-17",
+              "excerpt": "The number of tokens in a page."
+            }
+          ]
+        },
+        "context_length_default": {
+          "value": "lấy từ config.json của model",
+          "method": "vendor_spec",
+          "status": "provisional",
+          "sources": [
+            {
+              "url": "https://github.com/sgl-project/sglang/blob/v1.0.0/docs/docs/advanced_features/server_arguments.mdx",
+              "retrieved_at": "2026-12-17",
+              "excerpt": "Defaults to None (will use the value from the model's config.json instead)."
+            }
+          ]
+        },
+        "chunked_prefill_size_default": {
+          "value": null,
+          "method": "vendor_spec",
+          "status": "candidate",
+          "note": "Tài liệu ghi mặc định None (tự chọn theo GPU trong code); chưa đọc code để chốt số nên để null.",
+          "sources": [
+            {
+              "url": "https://github.com/sgl-project/sglang/blob/v1.0.0/docs/docs/advanced_features/server_arguments.mdx",
+              "retrieved_at": "2026-12-17",
+              "excerpt": "The maximum number of tokens in a chunk for the chunked prefill. Setting this to -1 means disabling chunked prefill."
+            }
+          ]
+        }
+      }
+    }
+  ]
+}
