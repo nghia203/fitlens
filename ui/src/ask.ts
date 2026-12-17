@@ -13,7 +13,8 @@ export interface Parsed {
 }
 
 const STOP = new Set(["trên", "tren", "với", "voi", "có", "co", "chạy", "chay", "được", "duoc", "không", "khong", "vừa", "vua", "context", "ctx", "gpu", "card",
-  "và", "va", "the", "on", "with", "in", "of", "for", "run", "fit", "fits", "can", "bằng", "dùng", "cho", "token", "?", "-", "·"]);
+  "và", "va", "the", "on", "with", "in", "of", "for", "run", "fit", "fits", "can", "bằng", "dùng", "cho", "token", "?", "-", "·",
+  "gì", "gi", "nào", "nao", "model", "máy", "may", "tôi", "toi", "của", "cua", "what", "which", "runs", "an", "a", "my", "i", "models", "does", "do", "is"]);
 // Segments of an id or name: "google/gemma-4-31B-it" → google, gemma, 4, 31b, it.
 const segs = (s: string) => s.toLowerCase().replace(/\(.*?\)/g, " ").split(/[\s/_\-,()]+/).filter(Boolean);
 const hasDigit = (t: string) => /\d/.test(t);

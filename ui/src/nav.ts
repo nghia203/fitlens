@@ -7,11 +7,13 @@ import { TITLE as matrix } from "./matrix.ts";
 import { TITLE as serve } from "./serve.ts";
 import { TITLE as roofline } from "./roofline.ts";
 import { TITLE as compare } from "./compare.ts";
+import { TITLE as find } from "./finder.ts";
 import { t } from "./i18n.ts";
 
 // [file, the question the page answers (its h1, the card title on home), short name for the sidebar, Lucide icon]
 export const PAGES = () => [
   ["index.html", t("Trang chủ", "Home"), t("Trang chủ", "Home"), "gauge"], ["fit.html", fit(), t("Kiểm tra cấu hình", "Check a setup"), "gauge"],
+  ["find.html", find(), t("Máy tôi chạy được gì", "What can I run"), "search"],
   ["curve.html", curve(), t("Context tối đa", "Max context"), "trending-up"], ["layers.html", layers(), t("Theo từng layer", "Layer by layer"), "layers"],
   ["gpugrid.html", gpugrid(), t("Nhiều GPU · offload", "Multi-GPU · offload"), "server"], ["matrix.html", matrix(), t("Chọn quant", "Pick a quant"), "grid-3x3"],
   ["serve.html", serve(), t("Phục vụ · vLLM", "Serving · vLLM"), "users"], ["roofline.html", roofline(), t("Tốc độ · roofline", "Speed · roofline"), "zap"],
@@ -19,6 +21,7 @@ export const PAGES = () => [
 ] as const;
 // The line under each view's h1 (same text as the page's meta description), so the router can draw the head without the page's HTML.
 export const DESC = (): Record<string, string> => ({
+  "find.html": t("Chọn phần cứng của bạn: mọi model chạy vừa, với mức quant tốt nhất, context dài nhất và tốc độ ước tính.", "Pick your hardware: every model that fits, with the best quant, the longest context and the estimated speed."),
   "fit.html": t("Model có chạy vừa GPU của bạn không, và VRAM bị chia ra sao giữa trọng số, KV cache và trạng thái.", "Does the model fit your GPU, and how is the VRAM split between weights, KV cache and state."),
   "curve.html": t("Bạn có thể đọc/viết dài tới đâu trước khi hết bộ nhớ — kèm cả mức dao động của ước lượng.", "How long you can read/write before memory runs out — with the estimate's spread."),
   "layers.html": t("Mỗi layer của model chiếm bao nhiêu bộ nhớ, và chiếm vào việc gì.", "How much memory each layer of the model takes, and for what."),
@@ -31,7 +34,7 @@ export const DESC = (): Record<string, string> => ({
 // Sidebar groups of the design: memory, choice, performance.
 export const GROUPS = (): [string, string[]][] => [
   [t("Bộ nhớ", "Memory"), ["fit.html", "curve.html", "layers.html", "gpugrid.html"]],
-  [t("Lựa chọn", "Choice"), ["matrix.html", "compare.html"]],
+  [t("Lựa chọn", "Choice"), ["find.html", "matrix.html", "compare.html"]],
   [t("Hiệu năng", "Performance"), ["serve.html", "roofline.html"]],
 ];
 

@@ -7,7 +7,7 @@ import { homedir } from "node:os";
 const [A, B, out = "/tmp/interact"] = process.argv.slice(2);
 mkdirSync(out, { recursive: true });
 const exe = `${homedir()}/.cache/ms-playwright/chromium-1243/chrome-linux64/chrome`;
-const browser = await chromium.launch({ executablePath: existsSync(exe) ? exe : undefined });
+const browser = await chromium.launch({ executablePath: existsSync(exe) ? exe : process.env.CHROME });
 const Q = "?model=Qwen%2FQwen3.5-27B&hw=nvidia-rtx-4090&quant=Q4_K_M&ctx=32768";
 // [name, page, steps]; a step is [action, selector or key, value?]
 const DESKTOP = [

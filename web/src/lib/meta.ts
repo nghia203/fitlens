@@ -2,6 +2,7 @@
 import { t } from "./core.ts";
 export const META = (): Record<string, string> => ({
   "index.html": t("Chọn model và phần cứng, xem VRAM chia thế nào giữa trọng số, KV cache và trạng thái, và đổi ra sao theo context, batch và độ chính xác. Mỗi con số có nguồn và dải sai số.", "Pick a model and hardware, see how VRAM splits between weights, KV cache and state, and how it changes with context, batch and precision. Every number has a source and an error range."),
+  "find.html": t("Nhập GPU hoặc chip của bạn, xem mọi model LLM chạy vừa: quant tốt nhất, context tối đa và tốc độ ước tính.", "Enter your GPU or chip and see every LLM that fits: the best quant, the longest context and the estimated speed."),
   "fit.html": t("VRAM chia thế nào giữa trọng số, KV cache và trạng thái — và có vừa không.", "How VRAM splits between weights, KV cache and state — and whether it fits."),
   "curve.html": t("Context dài nhất chạy được trước khi hết bộ nhớ — đọc theo cả dải sai số.", "The longest context that runs before memory runs out — read across the whole error range."),
   "layers.html": t("Từng layer giữ bao nhiêu trọng số, KV cache hoặc trạng thái.", "How much weight, KV cache or state each layer holds."),

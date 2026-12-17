@@ -72,6 +72,7 @@ export const sourceLabel = (i: Detail["inputs"][number]) => {
   const s = i.sources?.[0];
   if (s) {
     const u = s.url.toLowerCase();
+    if (u.startsWith("gguf:")) return t("file GGUF", "GGUF file");
     return u.includes("config.json") ? "config.json" : u.includes("huggingface.co") ? "Hugging Face" : u.includes("github.com/ggml-org/llama.cpp") ? "llama.cpp"
       : u.includes("github.com/vllm") ? "vLLM" : (() => { try { return new URL(s.url).hostname.replace(/^www\./, ""); } catch { return t("nguồn", "source"); } })();
   }

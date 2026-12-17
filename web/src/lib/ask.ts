@@ -27,3 +27,11 @@ export function latest() {
     p.then((v) => { if (mine === n) ok(v); }, (e: Error) => { if (mine === n) fail(e); });
   };
 }
+
+// The reverse search: the worker keeps data.json after the first request, so later ones carry only the config.
+let finderSent: object | null = null;
+export function askFinder<T>(data: object, cfg: object): Promise<T> {
+  const first = finderSent !== data;
+  finderSent = data;
+  return ask<T>({ finder: first ? { data, cfg } : { cfg } });
+}

@@ -12,6 +12,15 @@
     <rect x="0" y={h / 2 - 14} width={w * 0.56} height="28" rx="7" fill={V("data-weights")} />
     <rect x={w * 0.55} y={h / 2 - 14} width={w * 0.14} height="28" fill={V("data-kv")} />
     <rect x={w * 0.78} y={h / 2 - 24} width="2" height="48" fill={V("data-capacity")} />
+  {:else if kind === "find.html"}
+    {#each [[0.42, 0.1, "status-fits"], [0.5, 0.14, "status-fits"], [0.62, 0.12, "status-tight"]] as [a, b, st], i (i)}
+      <circle cx="8" cy={14 + i * 26} r="6" fill={V(st as string)} fill-opacity="0.35" stroke={V(st as string)} />
+      <rect x="24" y={9 + i * 26} width={w * 0.3} height="10" rx="3" fill={V("text-tertiary")} fill-opacity="0.35" />
+      <rect x={w * 0.42} y={9 + i * 26} width={w * 0.5} height="10" rx="5" fill={V("data-free")} />
+      <rect x={w * 0.42} y={9 + i * 26} width={w * 0.5 * (a as number)} height="10" rx="5" fill={V("data-weights")} />
+      <rect x={w * 0.42 + w * 0.5 * (a as number)} y={9 + i * 26} width={w * 0.5 * (b as number)} height="10" fill={V("data-kv")} />
+    {/each}
+    <rect x={w * 0.42 + w * 0.5 * 0.7} y="2" width="2" height={h - 12} fill={V("data-capacity")} />
   {:else if kind === "curve.html"}
     <line x1="0" x2={w} y1="26" y2="26" stroke={V("text-tertiary")} stroke-width="1.5" /><polyline points={curve} fill="none" stroke={V("data-kv")} stroke-width="2.5" />
     <circle cx={w * 0.83} cy="26" r="4.5" fill={V("data-capacity")} />

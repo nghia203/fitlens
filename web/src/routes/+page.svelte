@@ -37,7 +37,7 @@
   };
 
   // Ask bar: parsed on this device, then opened in the right view.
-  const TRY = ["Qwen4 35B A3B · RTX 5090", "DeepSeek V4 Flash · H100", "Gemma 4 12B · M4 Max", t("So sánh 3090 với 4090", "Compare 3090 vs 4090")];
+  const TRY = ["Qwen4 35B A3B · RTX 5090", t("RTX 4090 chạy được gì?", "What runs on an RTX 4090?"), "Gemma 4 12B · M4 Max", t("So sánh 3090 với 4090", "Compare 3090 vs 4090")];
   let ask = $state(""), note = $state("");
   function go(text: string) {
     if (!d) return;
@@ -50,13 +50,15 @@
     if (/so sánh|so sanh|compare|\bvs\b/i.test(text) && cards.length > 1) {
       for (const h of cards.slice(0, 3)) q.append("c", [model, h, quant, ctx].join(","));
       void goto(`${path("compare.html")}?${q}`);
-    } else if (p.gpus && p.gpus > 1) { q.set("gpus", Array(p.gpus).fill(hw).join(",")); void goto(`${path("gpugrid.html")}?${q}`); }
+    } else if (p.hw.length && !p.models.length && !(p.gpus && p.gpus > 1)) { q.delete("model"); q.delete("quant"); q.set("ctx", String(p.ctx ?? app.cfg.ctx)); void goto(`${path("find.html")}?${q}`); }
+    else if (p.gpus && p.gpus > 1) { q.set("gpus", Array(p.gpus).fill(hw).join(",")); void goto(`${path("gpugrid.html")}?${q}`); }
     else void goto(`${path("fit.html")}?${q}`);
   }
 
-  const ORDER = ["fit.html", "curve.html", "layers.html", "gpugrid.html", "matrix.html", "serve.html", "roofline.html", "compare.html"];
+  const ORDER = ["fit.html", "find.html", "curve.html", "layers.html", "gpugrid.html", "matrix.html", "serve.html", "roofline.html", "compare.html"];
   const ABOUT: Record<string, string> = {
     "fit.html": t("VRAM chia thế nào giữa trọng số, KV cache và trạng thái, và có vừa không.", "How VRAM splits between weights, KV cache and state, and whether it fits."),
+    "find.html": t("Chọn phần cứng, thấy mọi model chạy vừa kèm quant, context và tốc độ.", "Pick hardware, see every model that fits with its quant, context and speed."),
     "curve.html": t("Context dài nhất chạy được trước khi hết bộ nhớ.", "The longest context that runs before memory runs out."),
     "layers.html": t("Từng layer giữ bao nhiêu KV cache hoặc trạng thái.", "How much KV cache or state each layer holds."),
     "gpugrid.html": t("Chia model qua nhiều GPU hoặc offload sang RAM.", "Split a model across GPUs or offload to RAM."),
@@ -65,7 +67,7 @@
     "roofline.html": t("Tốc độ decode ước lượng và nút thắt.", "Estimated decode speed and the bottleneck."),
     "compare.html": t("Đặt nhiều cấu hình cạnh nhau.", "Put several setups side by side."),
   };
-  const SPAN: Record<string, number> = { "fit.html": 2, "matrix.html": 2, "roofline.html": 2, "compare.html": 2 };
+  const SPAN: Record<string, number> = { "fit.html": 2, "find.html": 2, "roofline.html": 2 };
   const href = (p: string) => (d ? app.hrefFor(p) : path(p));
   const VENDOR: Record<string, string> = { nvidia: "NVIDIA", amd: "AMD", apple: "Apple Silicon", intel: "Intel" };
   // Hardware tiles and the receipt: the window's model · quant at 32K, as first drawn.
@@ -91,7 +93,7 @@
   <div class="lp-in row">
     <a class="logo" href={path("index.html")} aria-label={t("FitLens, về trang chủ", "FitLens home")}><span class="logo-mark" aria-hidden="true"><i></i><i></i><i></i></span><span>FitLens</span></a>
     <nav class="lp-links" aria-label={t("Trang", "Pages")}>
-      <a href="#tool">{t("Công cụ", "Tool")}</a><a href="#views">{t("8 góc nhìn", "8 views")}</a><a href={METHOD}>{t("Phương pháp", "Method")}</a><a href="#hardware">{t("Dữ liệu", "Data")}</a><a href={lang() === "en" ? "/en/vram/" : "/vram/"} data-sveltekit-reload>{t("Bảng tra VRAM", "VRAM table")}</a><a href={path("index.html", other)} hreflang={other} lang={other} data-sveltekit-reload>{other === "en" ? "English" : "Tiếng Việt"}</a>
+      <a href="#tool">{t("Công cụ", "Tool")}</a><a href="#views">{t("9 góc nhìn", "9 views")}</a><a href={METHOD}>{t("Phương pháp", "Method")}</a><a href="#hardware">{t("Dữ liệu", "Data")}</a><a href={lang() === "en" ? "/en/vram/" : "/vram/"} data-sveltekit-reload>{t("Bảng tra VRAM", "VRAM table")}</a><a href={path("index.html", other)} hreflang={other} lang={other} data-sveltekit-reload>{other === "en" ? "English" : "Tiếng Việt"}</a>
     </nav>
     <span class="grow"></span>
     <a class="btn ghost" id="nav-gh" href={GITHUB} target="_blank" rel="noopener">GitHub <Icon name="arrow-up-right" /></a>
@@ -168,8 +170,8 @@
   </section>
 
   <section class="lp-section lp-in" id="views">
-    <p class="t-overline c-accent">{t("Một cấu hình · tám góc nhìn", "One setup · eight views")}</p>
-    <h2 class="lp-h2">{t("Tám câu hỏi về cùng một cấu hình", "Eight questions about one setup")}</h2>
+    <p class="t-overline c-accent">{t("Một cấu hình · chín góc nhìn", "One setup · nine views")}</p>
+    <h2 class="lp-h2">{t("Chín câu hỏi về cùng một cấu hình", "Nine questions about one setup")}</h2>
     <p class="lp-sub">{t("Bạn chọn cấu hình một lần, rồi sang trang nào cũng được giữ nguyên — so sánh, chia GPU hay ước tốc độ mà không phải nhập lại.", "Pick a setup once and every page keeps it — compare, split across GPUs or estimate speed without entering it again.")}</p>
     <div class="lp-bento">
       {#if d}

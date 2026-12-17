@@ -161,7 +161,7 @@ export function indexPage(d: UiData, models: ModelRec[], cards: HardwareRec[], l
 
 export const sitemap = (paths: string[]) => `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-${["", "fit.html", "en/", "en/fit.html", ...paths].map((p) => `  <url><loc>${esc(`${SITE}/${p}`)}</loc></url>`).join("\n")}
+${[...new Set(["", "fit.html", "en/", "en/fit.html", ...paths])].map((p) => `  <url><loc>${esc(`${SITE}/${p}`)}</loc></url>`).join("\n")}
 </urlset>
 `;
 export const robots = () => `User-agent: *\nAllow: /\nSitemap: ${SITE}/sitemap.xml\n`;

@@ -2,6 +2,7 @@
 import type { FitInput, FitResult, Verdict } from "../../engine/src/fit.ts";
 import { buildView, fitInput, fmt, type Config, type Detail, type UiData, type Unit } from "./fitbar.ts";
 import { t } from "./i18n.ts";
+import { quantsFor } from "./gguf.ts";
 
 export const TITLE = () => t("Nên chọn quant nào?", "Which quant should I pick?");
 // Grid steps (4K ... 256K), cut at the model's max_context. The limits come from the profile, not from here.
@@ -23,7 +24,7 @@ export interface Matrix { title: string; quants: string[]; contexts: number[]; c
 
 export function axes(d: UiData, c: Config): { quants: string[]; contexts: number[] } {
   const max = d.models.find((m) => m.id === c.model)?.fields.max_context?.value as number | undefined;
-  const q = new Map(d.quants.map((x) => [x.id, x.entry.value as number]));
+  const q = new Map(quantsFor(d.quants, c.model).map((x) => [x.id, x.entry.value as number]));
   return {
     quants: [...q.keys()].sort((a, b) => q.get(a)! - q.get(b)!),
     contexts: CONTEXT_STEPS.filter((n) => max == null || n <= max),

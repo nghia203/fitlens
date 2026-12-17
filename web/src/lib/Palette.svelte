@@ -37,11 +37,14 @@
       return quickFit(d, { model: m, hw: h, quant: want.quant, kv: "f16", ctx: max ? Math.min(max, want.ctx) : want.ctx, seq: 1 })?.verdict ?? null;
     };
     const hwName = (id: string) => shortHw(d.hardware.find((h) => h.id === id)!);
+    // Hardware but no model: "what runs on it?" comes first (the reverse search).
+    if (p.hw.length && !p.models.length) out.push(["", [{ ico: "search", accent: true, cls: "answer", t: t(`Model nào chạy được trên ${hwName(want.hw)}${p.ctx ? ` với ${ctxLabel(want.ctx)}` : ""}?`, `Which models run on ${hwName(want.hw)}${p.ctx ? ` with ${ctxLabel(want.ctx)}` : ""}?`),
+      m: t("Mở danh sách: ", "Open the list: "), code: `${hwName(want.hw)} · ${ctxLabel(want.ctx)}`, v: null, go: () => go("find.html", { hw: want.hw, ctx: String(want.ctx) }) }]]);
     if (p.models.length || p.hw.length || p.ctx || p.quant) {
       const mName = modelName(want.model).replace(/-/g, " ");
       const nG = p.gpus && p.gpus > 1 ? p.gpus : 0;
       const set = { model: want.model, hw: want.hw, quant: want.quant, ctx: String(want.ctx), gpus: nG ? Array(nG).fill(want.hw).join(",") : null };
-      out.push(["", [{ ico: "sparkles", accent: true, cls: "answer", t: t(`${mName} có chạy trên ${nG ? `${nG}× ` : ""}${hwName(want.hw)} với ${ctxLabel(want.ctx)} không?`, `Does ${mName} run on ${nG ? `${nG}× ` : ""}${hwName(want.hw)} with ${ctxLabel(want.ctx)}?`),
+      out.push(["", [{ ico: "sparkles", accent: true, cls: p.hw.length && !p.models.length ? undefined : "answer", t: t(`${mName} có chạy trên ${nG ? `${nG}× ` : ""}${hwName(want.hw)} với ${ctxLabel(want.ctx)} không?`, `Does ${mName} run on ${nG ? `${nG}× ` : ""}${hwName(want.hw)} with ${ctxLabel(want.ctx)}?`),
         m: t("Hiểu thành: ", "Read as: "), code: `${modelName(want.model)} · ${hwName(want.hw)}${nG ? ` ×${nG}` : ""} · ${want.quant} · ${ctxLabel(want.ctx)}`,
         v: nG ? null : verdictOf(want.model, want.hw), go: () => go(nG ? "gpugrid.html" : target, set) }]]);
     }

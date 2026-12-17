@@ -19,7 +19,7 @@
   const here = $derived(pageOf(page.url.pathname));
   const other = lang() === "en" ? "vi" : "en";
   const row = (p: string) => PAGES().find((x) => x[0] === p);
-  const TABS: [string, string, string][] = [["fit.html", "gauge", t("Kiểm tra", "Check")], ["curve.html", "trending-up", "Context"], ["matrix.html", "grid-3x3", "Quant"], ["compare.html", "columns-2", t("So sánh", "Compare")]];
+  const TABS: [string, string, string][] = [["fit.html", "gauge", t("Kiểm tra", "Check")], ["find.html", "search", t("Tìm model", "Find")], ["curve.html", "trending-up", "Context"], ["matrix.html", "grid-3x3", "Quant"]];
 
   $effect.pre(() => { if (app.data) app.clamp(); });
 
@@ -48,6 +48,13 @@
   });
 
   $effect(() => { document.body.classList.toggle("nav-sheet", app.navSheet); if (app.navSheet) (document.querySelector(".sidebar [aria-current]") as HTMLElement | null)?.focus(); });
+  // A .gguf dropped anywhere on the app: read its header (see GgufButton).
+  function drop(e: DragEvent) {
+    const files = [...(e.dataTransfer?.files ?? [])].filter((f) => /\.gguf$/i.test(f.name));
+    if (!files.length || !app.data) return;
+    e.preventDefault();
+    app.openGguf(files).catch((err: Error) => app.toast(`${t("Không đọc được file", "Could not read the file")}: ${err.message}`));
+  }
   function keydown(e: KeyboardEvent) {
     const typing = /^(INPUT|TEXTAREA|SELECT)$/.test((e.target as HTMLElement).tagName);
     if ((e.key === "k" || e.key === "K") && (e.metaKey || e.ctrlKey)) { e.preventDefault(); app.palette = true; }
@@ -64,7 +71,7 @@
   }
 </script>
 
-<svelte:window onkeydown={keydown} onpointerdown={pointerdown} />
+<svelte:window onkeydown={keydown} onpointerdown={pointerdown} ondragover={(e) => { if (e.dataTransfer?.types.includes("Files")) e.preventDefault(); }} ondrop={drop} />
 <svelte:head>
   <title>FitLens — {row(here)?.[1] ?? "FitLens"}</title>
   <meta name="description" content={META()[here] ?? ""} />
@@ -112,7 +119,7 @@
   <div class="body">
     <div class="view" id="view">
       {#if app.error}<ViewHead page={here} /><Alert msg="{t('Không tải được dữ liệu', 'Could not load the data')}: {app.error}" retry={() => location.reload()} />
-      {:else if app.data}{@render children()}
+      {:else if app.data}{#key app.data}{@render children()}{/key}
       {:else}<ViewHead page={here} /><div class="skel" style="height:220px"></div><div class="skel" style="height:140px"></div>{/if}
     </div>
     <Inspector />

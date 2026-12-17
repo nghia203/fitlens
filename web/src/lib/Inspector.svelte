@@ -47,7 +47,7 @@
           {#if srcs.length}
             <span class="field-label" style="margin-top:8px">{t("Nguồn", "Sources")}</span>
             {#each srcs.slice(0, 8) as s (s.url)}
-              <div class="insp-src"><Icon name="external-link" size={14} /><span><a href={s.url} target="_blank" rel="noopener">{s.title ?? s.url.replace(/^https?:\/\//, "")}</a> <small>{t("lấy ngày", "retrieved")} {s.retrieved_at}</small></span></div>
+              <div class="insp-src"><Icon name="external-link" size={14} /><span>{#if s.url.startsWith("gguf:")}{s.title}{:else}<a href={s.url} target="_blank" rel="noopener">{s.title ?? s.url.replace(/^https?:\/\//, "")}</a>{/if} <small>{t("lấy ngày", "retrieved")} {s.retrieved_at}</small></span></div>
             {/each}
             {#if srcs.length > 8}<div class="insp-note">{t(`+ ${srcs.length - 8} nguồn khác trong bảng đầu vào`, `+ ${srcs.length - 8} more sources in the inputs table`)}</div>{/if}
           {/if}

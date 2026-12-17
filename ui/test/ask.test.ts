@@ -54,3 +54,13 @@ test("compare: one card per card named, in the order written, no near-namesake",
   assert.deepEqual(eachHw("4090 vs h100, 32k", hardware), ["nvidia-rtx-4090", "nvidia-h100-sxm"]);
   assert.deepEqual(eachHw("so sánh 4090 và 4090", hardware), ["nvidia-rtx-4090"]);
 });
+
+test("a question about hardware alone names no model (the reverse search opens on it)", () => {
+  const models = [{ id: "microsoft/Sentiment-Analysis-7B" }, { id: "Qwen/Qwen3.6-27B" }];
+  const hardware = [{ id: "nvidia-rtx-4090", name: "NVIDIA GeForce RTX 4090" }];
+  for (const s of ["RTX 4090 chạy được gì?", "What runs on an RTX 4090?", "máy tôi 4090 chạy model nào"]) {
+    const p = parseAsk(s, models, hardware, ["Q4_K_M"]);
+    assert.deepEqual(p.models, [], s);
+    assert.deepEqual(p.hw, ["nvidia-rtx-4090"], s);
+  }
+});

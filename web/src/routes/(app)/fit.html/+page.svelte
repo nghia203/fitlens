@@ -11,8 +11,11 @@
   import Alert from "#lib/Alert.svelte";
   import ModelWarning from "#lib/ModelWarning.svelte";
   import { tw } from "#lib/tween.ts";
-  import { buildView, ctxLabel, familyOf, fitInput, fmt, hwMeta, modelMeta, modelName, num1, quickFit, rangeGB, shortHw, t, vcls, type Config, type Verdict } from "#lib/core.ts";
-  import { engine, layers as L } from "#lib/vm.ts";
+  import { buildView, ctxLabel, familyOf, fitInput, fmt, hwMeta, isLocal, modelMeta, modelName, num1, quantsFor, quickFit, rangeGB, shortHw, t, vcls, type Config, type Verdict } from "#lib/core.ts";
+  import { engine, layers as L, run as R, runlog as RL } from "#lib/vm.ts";
+  import RunCommand from "#lib/RunCommand.svelte";
+  import LogCompare from "#lib/LogCompare.svelte";
+  import type { RunLog } from "../../../../../ui/src/runlog.ts";
 
   type Part = "weights" | "kv" | "recurrent" | "overhead" | "free";
   const d = app.data!;
@@ -61,7 +64,7 @@
     const r = out.r!, u = app.unit;
     if (p === "weights") {
       const q = d.quants.find((x) => x.id === app.cfg.quant)!;
-      return { value: fmt(r.weights.typical, u), rng: rangeGB(r.weights, u), note: `${Math.round((r.weights.typical / r.used.typical) * 100)}% · ${q.id} = ${q.entry.value} ${t("bit/trọng số", "bits/weight")}` };
+      return { value: fmt(r.weights.typical, u), rng: rangeGB(r.weights, u), note: `${Math.round((r.weights.typical / r.used.typical) * 100)}% · ${q.id} = ${+(q.entry.value as number).toFixed(2)} ${t("bit/trọng số", "bits/weight")}` };
     }
     if (p === "kv") return { value: fmt(r.kv.typical, u), rng: rangeGB(r.kv, u), note: layerMix };
     if (p === "recurrent") {
@@ -96,7 +99,7 @@
       if (f) s.push({ ic: "memory-stick", title: t(`KV cache q8_0 thay vì ${cfg.kv}`, `KV cache q8_0 instead of ${cfg.kv}`), sub: t("Giảm khoảng một nửa KV, chất lượng gần như không đổi", "Cuts the KV about in half, with almost the same quality"),
         delta: `−${num1(r.used.typical - f.used.typical, u)} ${u}`, v: f.verdict, apply: () => { app.cfg.kv = "q8_0"; } });
     }
-    const qs = [...d.quants].sort((a, b) => (b.entry.value as number) - (a.entry.value as number));
+    const qs = [...quantsFor(d.quants, cfg.model)].sort((a, b) => (b.entry.value as number) - (a.entry.value as number));
     const lower = qs.slice(qs.findIndex((x) => x.id === cfg.quant) + 1).map((x) => ({ x, f: run({ quant: x.id }) })).find((o) => o.f && rank(o.f.verdict) < rank(r.verdict));
     if (lower) s.push({ ic: "ruler", title: t(`Quant ${lower.x.id} thay vì ${cfg.quant}`, `Quant ${lower.x.id} instead of ${cfg.quant}`), sub: `${lower.x.entry.value} ${t("bit/trọng số · trọng số còn", "bits/weight · weights down to")} ${num1(lower.f!.weights.typical, u)} ${u}`,
       delta: `−${num1(r.used.typical - lower.f!.used.typical, u)} ${u}`, v: lower.f!.verdict, apply: () => { app.cfg.quant = lower.x.id; } });
@@ -111,6 +114,34 @@
     }
     return s.sort((a, b) => rank(a.v) - rank(b.v)).slice(0, 4);
   });
+
+  // "So với máy thật": a pasted llama.cpp log against this estimate; a vLLM log belongs to the serve view.
+  function analyzeLog(l: RunLog) {
+    if (l.runtime === "vllm") return { rows: [], mismatch: [], other: t("Đây là log của vLLM: dán nó ở trang Phục vụ · vLLM, nơi FitLens mô hình hoá pool KV của vLLM.", "This is a vLLM log: paste it on the Serve · vLLM page, where FitLens models vLLM's KV pool.") };
+    const cfg = app.cfg, qs = quantsFor(d.quants, cfg.model).map((q) => q.id);
+    const m = d.models.find((x) => x.id === cfg.model)!;
+    // Another model in the log: compare nothing until the right one is picked (the closest profile of the same shape, if any).
+    if (RL.sameShape(l, m) === false) {
+      const s = l.shape, cand = RL.shapeMatches(l, d.models.filter((x) => !isLocal(x.id)))[0];
+      const what = `${s.name ?? s.arch ?? "?"} (${s.layers} ${t("layer", "layers")}, n_embd ${s.embd}${s.params ? `, ${+(s.params / 1e9).toFixed(2)}B` : ""})`;
+      return { rows: [], mismatch: [t(`model trong log là ${what}, không phải ${modelName(m.id)}`, `the log's model is ${what}, not ${modelName(m.id)}`)],
+        other: cand ? undefined : t("FitLens chưa có hồ sơ model cùng hình dạng; mở file GGUF đó bằng nút cạnh ô chọn model để so.", "FitLens has no model profile of that shape; open that GGUF file with the button next to the model picker to compare."),
+        apply: cand ? () => { app.cfg.model = cand.id; } : undefined, applyLabel: cand ? `${t("Chọn", "Pick")} ${modelName(cand.id)}${RL.sameName(l, cand.id) ? "" : t(" (cùng kiến trúc)", " (same architecture)")}` : undefined };
+    }
+    const want = RL.logConfig(l, qs);
+    return {
+      rows: out.r ? RL.compareLlama(l, out.r) : [],
+      mismatch: RL.mismatches(l, { ctx: cfg.ctx, seq: cfg.seq, kv: cfg.kv, ub: cfg.ub, nku: cfg.nku, quant: cfg.quant }, qs),
+      apply: () => {
+        if (want.seq) app.cfg.seq = want.seq;
+        if (want.ctx) app.cfg.ctx = want.ctx;
+        if (want.kv && KVS.includes(want.kv)) app.cfg.kv = want.kv as typeof app.cfg.kv;
+        if (want.ub) app.cfg.ub = want.ub;
+        if (want.nku != null) app.cfg.nku = want.nku;
+        if (want.quant) app.cfg.quant = want.quant;
+      },
+    };
+  }
 
   // The Inspector follows the selected part and redraws with the config; closing it clears the selection.
   let selected = $state<Part | null>((app.get("part") as Part | null) || null);
@@ -173,6 +204,8 @@
       </button>
     {/each}
   </div>
+  {@const local = isLocal(c.model) && app.local ? app.local : null}
+  {@const rc = { file: local ? local.summary.file : `${modelName(c.model)}-${c.quant}.gguf`, layers: d.models.find((m) => m.id === c.model)!.fields.num_hidden_layers.value as number, kv: c.kv, ctx: c.ctx, seq: c.seq, ub: c.ub, swa: c.swa, nku: c.nku }}
   {#if suggestions.length}
     <section style="display:flex;flex-direction:column;gap:12px">
       <div class="section-head"><Icon name="lightbulb" /><h2 class="t-h3">{t("Cách để chạy vừa", "Ways to make it fit")}</h2><span class="end">{t("Bấm một cách để thử ngay — cấu hình được giữ khi bạn sang trang khác", "Click one to try it now — the setup is kept when you move to another page")}</span></div>
@@ -185,4 +218,6 @@
       {/each}
     </section>
   {/if}
+  <RunCommand tabs={[{ id: "llama", label: "llama.cpp", ...R.llamaServer(rc), sources: R.SOURCES.llama }, { id: "ollama", label: "Ollama", ...R.ollama({ ...rc, local: !!local, quant: c.quant }), sources: R.SOURCES.ollama }]} />
+  <LogCompare expect="llama.cpp" analyze={analyzeLog} />
 {/if}
