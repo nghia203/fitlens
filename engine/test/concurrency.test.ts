@@ -32,6 +32,32 @@ test("simulateConcurrency: pool, blocks, queue, allocation", () => {
   assert.equal(r.aggregateTps!.typical, 6 * r.perUserTps!.typical);
 });
 
+// data/golden/formula-vllm-*-tp*.json hold the hand arithmetic; these pin the rules around it.
+test("simulateConcurrency: tensor parallel splits weights and KV heads per GPU", () => {
+  assert.deepEqual(simulateConcurrency({ ...base, tensorParallel: 1 }), simulateConcurrency(base));
+  assert.ok(!simulateConcurrency(base).notModelled.some((k) => k.startsWith("tp_")));
+  const r = simulateConcurrency({ ...base, tensorParallel: 2 });
+  assert.equal(r.weights.typical, 65524246528 / 2);
+  assert.equal(r.bytesPerBlock.typical, 16777216 / 2); // 4 of the 8 KV heads on each GPU
+  assert.equal(r.totalBlocks.typical, 4867);
+  assert.deepEqual(r.notModelled.filter((k) => k.startsWith("tp_")), ["tp_replicated_weights", "tp_communication"]);
+  // 16 GPUs, 8 KV heads: each GPU keeps a copy of one, so the block stops shrinking at 1 head.
+  assert.equal(simulateConcurrency({ ...base, tensorParallel: 16 }).bytesPerBlock.typical, 16777216 / 8);
+  // MLA caches one latent shared by all heads: vLLM keeps all of it on every GPU.
+  const mla = { attention: "mla" as const, num_hidden_layers: 2, num_attention_heads: 16, kv_lora_rank: 512, qk_rope_head_dim: 64, params_total: 1e9 };
+  const one = simulateConcurrency({ ...base, model: mla }), eight = simulateConcurrency({ ...base, model: mla, tensorParallel: 8 });
+  assert.equal(eight.bytesPerBlock.typical, one.bytesPerBlock.typical);
+  assert.equal(eight.weights.typical, one.weights.typical / 8);
+});
+
+test("simulateConcurrency: tensor parallel sizes vLLM refuses", () => {
+  assert.throws(() => simulateConcurrency({ ...base, tensorParallel: 3 }), /does not divide num_attention_heads 64/);
+  assert.throws(() => simulateConcurrency({ ...base, tensorParallel: 0 }), /tensor_parallel_size must be/);
+  // 12 KV heads on 8 GPUs: neither divides the other.
+  assert.throws(() => simulateConcurrency({ ...base, model: { ...base.model, num_key_value_heads: 12 }, tensorParallel: 8 }), /num_key_value_heads 12/);
+  assert.throws(() => simulateConcurrency({ ...coderNext, model: { ...coderNext.model, linear_num_key_heads: 6 }, tensorParallel: 4 }), /linear_num_key_heads 6/);
+});
+
 test("simulateConcurrency: ranges widen with relErr and stay ordered", () => {
   const r = simulateConcurrency({ ...base, relErr: 0.02 });
   for (const k of ["kvPool", "totalBlocks", "usersServed", "usersQueued", "perUserTps", "aggregateTps"] as const) {

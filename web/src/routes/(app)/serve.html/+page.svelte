@@ -10,7 +10,7 @@
   import ModelWarning from "#lib/ModelWarning.svelte";
   import StatCard from "#lib/StatCard.svelte";
   import Segmented from "#lib/Segmented.svelte";
-  import { DEFAULTS, isLocal, num1, shortHw, t, type ModelRec } from "#lib/core.ts";
+  import { DEFAULTS, gpuCount, isLocal, MAX_GPUS, num1, shortHw, t, type ModelRec } from "#lib/core.ts";
   import { run as R, serve as S, VLLM_DEFAULT_BLOCK_SIZE } from "#lib/vm.ts";
   import RunCommand from "#lib/RunCommand.svelte";
   import LogCompare from "#lib/LogCompare.svelte";
@@ -25,7 +25,9 @@
   let util = $state<number | null>(urlUtil > 0 && urlUtil <= 1 && urlUtil !== S.defaultUtil(d) ? urlUtil : null);
   let block = $state(int("block", 1, VLLM_DEFAULT_BLOCK_SIZE)), users = $state(int("users", 0, 32)), prompt = $state(int("prompt", 0, 4000)), output = $state(int("output", 0, 1000));
   let sel = $state<string | null>(app.get("sel")); // a PartKey or "u<index>"
-  const cfg = $derived<S.ServeConfig>({ model: app.cfg.model, hw: app.cfg.hw, kv: app.cfg.kv, wdtype, util, block, users, prompt, output });
+  // The GPU count is vLLM's --tensor-parallel-size: identical cards, each holding its share of the model.
+  const mla = $derived(d.models.find((m) => m.id === cfg.model)?.attention === "mla");
+  const cfg = $derived<S.ServeConfig>({ model: app.cfg.model, hw: app.cfg.hw, kv: app.cfg.kv, wdtype, util, block, users, prompt, output, tp: gpuCount(d, app.cfg) });
   $effect(() => {
     app.set("wdtype", wdtype); app.set("block", String(block)); app.set("users", String(users)); app.set("prompt", String(prompt)); app.set("output", String(output));
     app.set("util", util == null ? null : String(util)); app.set("sel", sel);
@@ -47,7 +49,7 @@
     }
     app.kvIn(S.VLLM_KV, "bf16");
     models = ms;
-    app.bar = { fields: ["model", "hw", "kv"], models: ms, kvs: S.VLLM_KV, extra: wd };
+    app.bar = { fields: ["model", "hw", "kv"], gpus: true, models: ms, kvs: S.VLLM_KV, extra: wd };
   });
 
   let result = $state.raw<S.ServeResult | null>(null), error = $state<string | null>(null);
@@ -174,7 +176,8 @@
 
 <ViewHead page="serve.html"><CopyLink /></ViewHead>
 {#if !models}<div class="skel" style="height:220px"></div><div class="skel" style="height:140px"></div>
-{:else if error}{@render inputs()}<Alert msg={S.errorText(error)} />
+{:else if error}{@render inputs()}<Alert msg={/tensor_parallel_size/.test(error)
+  ? `${S.errorText(error)}. ${t("Số GPU dùng được", "GPU counts that work")}: ${S.tpChoices(d, cfg.model, MAX_GPUS).join(", ")}.` : S.errorText(error)} />
 {:else if !result}<div class="skel" style="height:220px"></div><div class="skel" style="height:140px"></div>
 {:else}
   {@const s = result}
@@ -191,7 +194,7 @@
   <ModelWarning model={cfg.model} />
   {@render inputs()}
   <div class="grid-4">
-    <StatCard label={t("Pool KV", "KV pool")} ic="database" value={r.kvPool.typical > 0 ? `${num1(r.kvPool.typical, u)} ${u}` : "0"} sub="{S.fmtCount(r.totalBlocks)} block{t('', 's')} × {r.blockSize} {t('token', 'tokens')}" onclick={() => (sel = "pool")} />
+    <StatCard label={cfg.tp! > 1 ? t("Pool KV mỗi GPU", "KV pool per GPU") : t("Pool KV", "KV pool")} ic="database" value={r.kvPool.typical > 0 ? `${num1(r.kvPool.typical, u)} ${u}` : "0"} sub="{S.fmtCount(r.totalBlocks)} block{t('', 's')} × {r.blockSize} {t('token', 'tokens')}" onclick={() => (sel = "pool")} />
     <StatCard label={t("Mỗi người", "Per user")} ic="users" value="{r.blocksPerUser} block{t('', r.blocksPerUser === 1 ? '' : 's')}" sub="{r.tokensPerUser} {t('token', 'tokens')} · {num1(r.blocksPerUser * r.bytesPerBlock.typical * 1000, u)} M{u === 'GB' ? 'B' : 'iB'}" onclick={() => (sel = "served")} />
     <StatCard label={t("Tối đa đồng thời", "Max concurrent")} value={String(cap)} sub={t("người, giá trị điển hình", "users, typical value")} dot="fits" color="fits" onclick={() => (sel = "blocks")} />
     <StatCard label={t("Đang yêu cầu", "Requesting")} value="{served} / {users}" sub={full ? t(`${S.fmtCount(r.usersQueued)} người phải chờ`, `${S.fmtCount(r.usersQueued)} users must wait`) : t("không ai phải chờ", "nobody waits")} dot={full ? "nofit" : "fits"} color={full ? "nofit" : undefined} onclick={() => (sel = full ? "queued" : "served")} />
@@ -201,13 +204,15 @@
       {#if S.isUnverified(d, cfg)}<Badge v="unverified" />{/if}
       {#if r.perUserTps && r.kvPool.typical > 0}<button type="button" class="badge" data-inspect="1" onclick={() => (sel = "tps")}><Icon name="zap" size={12} />{S.fmtTps(r.perUserTps)} {t("mỗi người", "per user")}</button>{/if}
     </div>
-    <div style="display:flex;height:40px;border-radius:8px;overflow:hidden;background:var(--bg-hover)" role="img" aria-label="{h.fields.memory_gb.value} GB {t('của', 'on')} {shortHw(h)}">
+    <div style="display:flex;height:40px;border-radius:8px;overflow:hidden;background:var(--bg-hover)" role="img" aria-label="{h.fields.memory_gb.value} GB {t('của', 'on')} {cfg.tp! > 1 ? t('một', 'one') : ''} {shortHw(h)}">
       {#each SEGS as [cls, label, k, st], i (k)}
         <button type="button" class="fb-seg {cls === 'overhead' || cls === 'free' || cls === 'band' ? '' : cls}" data-inspect="1" style="position:relative;width:{Math.max(0, (sizes[i] / total) * 100)}%;height:100%;{st}"
           title="{label}: {num1(sizes[i], u)} {u}" aria-label={label} onclick={() => (sel = k)}></button>
       {/each}
     </div>
     <div class="legend">{#each SEGS as [sw, l, k] (k)}<button type="button" data-inspect="1" onclick={() => (sel = k)}><i class="sw sw-{sw}" aria-hidden="true"></i>{l}</button>{/each}</div>
+    {#if cfg.tp! > 1}<p class="t-small c-tertiary" data-tp>{t(`Thanh trên là một trong ${cfg.tp} GPU (tensor parallel): mỗi GPU giữ 1/${cfg.tp} trọng số và ${mla ? "toàn bộ KV MLA (latent không chia)" : "phần KV head của nó"}. Số block, số người và tok/s là của cả server.`,
+      `The bar above is one of the ${cfg.tp} GPUs (tensor parallel): each holds 1/${cfg.tp} of the weights and ${mla ? "all of the MLA KV (the latent is not split)" : "its share of the KV heads"}. Blocks, users and tok/s are the whole server's.`)}</p>{/if}
   </section>
   <section class="card pad" style="gap:14px">
     <div class="section-head"><Icon name="grid-3x3" /><h2 class="t-h3">{t(`Pool KV · ${r.totalBlocks.typical} ô`, `KV pool · ${r.totalBlocks.typical} cells`)}</h2>
@@ -224,7 +229,7 @@
       : full ? t(`Hàng chờ: người ${served + 1}–${users} chờ tới khi có người xong và trả block.`, `Queue: users ${served + 1}–${users} wait until someone finishes and returns blocks.`) : t("Không ai phải chờ (điển hình).", "Nobody waits (typical).")}</p>
   </section>
   {@const vkv = ({ bf16: "bfloat16", f16: "float16", fp8: "fp8" } as Record<string, string>)[app.cfg.kv] ?? "auto"}
-  <RunCommand tabs={[{ id: "vllm", label: "vLLM", ...R.vllmServe({ model: cfg.model, ctx: Math.max(1, prompt + output), users: Math.max(1, users), kv: vkv, util, block, defaultBlock: VLLM_DEFAULT_BLOCK_SIZE }), sources: R.SOURCES.vllm }]} />
+  <RunCommand tabs={[{ id: "vllm", label: "vLLM", ...R.vllmServe({ model: cfg.model, ctx: Math.max(1, prompt + output), users: Math.max(1, users), kv: vkv, util, block, defaultBlock: VLLM_DEFAULT_BLOCK_SIZE, tp: cfg.tp }), sources: R.SOURCES.vllm }]} />
   <LogCompare expect="vllm" analyze={analyzeLog} />
   <p class="t-small c-tertiary"><Icon name="info" size={14} /> {S.WEIGHT_NOTE()}</p>
   {#if excluded.length}

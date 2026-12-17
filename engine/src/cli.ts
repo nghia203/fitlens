@@ -25,6 +25,7 @@ interface Job {
     memory_gb?: number;
     gpu_memory_utilization?: number;
     block_size?: number;
+    tensor_parallel_size?: number;
     users?: number;
     prompt_tokens?: number;
     output_tokens?: number;
@@ -75,7 +76,7 @@ for (const job of jobs) {
     } else if (job.metric.startsWith("vllm_")) {
       const r = simulateConcurrency({
         model: i.model, weightBpw: i.weight_bpw ?? NaN, includeMtp: i.include_mtp, kvDtype: i.kv_dtype ?? "f16",
-        memoryGb: i.memory_gb ?? NaN, gpuMemoryUtilization: i.gpu_memory_utilization ?? NaN, blockSize: i.block_size,
+        memoryGb: i.memory_gb ?? NaN, gpuMemoryUtilization: i.gpu_memory_utilization ?? NaN, blockSize: i.block_size, tensorParallel: i.tensor_parallel_size,
         users: i.users ?? NaN, promptTokens: i.prompt_tokens ?? NaN, outputTokens: i.output_tokens ?? NaN, bandwidthGBs: i.bandwidth_gbs, relErr: 0,
       });
       const v = { vllm_kv_pool_blocks: r.totalBlocks.typical, vllm_users_served: r.usersServed.typical, vllm_decode_tokens_per_s_per_user: r.perUserTps?.typical }[job.metric];

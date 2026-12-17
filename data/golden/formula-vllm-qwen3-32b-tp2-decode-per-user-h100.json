@@ -1,0 +1,79 @@
+{
+  "id": "formula-vllm-qwen3-32b-tp2-decode-per-user-h100",
+  "kind": "formula",
+  "status": "provisional",
+  "note": "Như ca formula-vllm-qwen3-32b-decode-per-user-h100 nhưng --tensor-parallel-size 2 trên 2 x H100 SXM. Pool mỗi GPU 4867 block (ca tp2-pool-blocks); mỗi người giữ ceil(5000 / 64) = 79 block, nên cả 10 người được phục vụ (floor(4867 / 79) = 61). Mỗi bước decode, mỗi GPU đọc song song phần của nó: trọng số 65524246528 / 2 = 32762123264 byte và KV của 4 head mỗi người = 64 x 2 x 4 x 128 x 2 byte x 5000 token = 655360000 byte. tok/s mỗi người = 3350e9 / (32762123264 + 10 x 655360000) = 3350e9 / 39315723264 = 85,2076. Trần băng thông: chưa tính thời gian all-reduce giữa các GPU sau mỗi layer, nên số thực thấp hơn.",
+  "input": {
+    "model": {
+      "attention": "gqa",
+      "num_hidden_layers": 64,
+      "num_attention_heads": 64,
+      "num_key_value_heads": 8,
+      "head_dim": 128,
+      "params_total": 32762123264
+    },
+    "weight_bpw": 16,
+    "kv_dtype": "bf16",
+    "memory_gb": 80,
+    "gpu_memory_utilization": 0.92,
+    "block_size": 64,
+    "users": 10,
+    "prompt_tokens": 4000,
+    "output_tokens": 1000,
+    "bandwidth_gbs": 3350,
+    "tensor_parallel_size": 2
+  },
+  "expected": {
+    "metric": "vllm_decode_tokens_per_s_per_user",
+    "value": 85.20764014705219,
+    "unit": "tokens/s"
+  },
+  "tolerance_pct": 0.01,
+  "sources": [
+    {
+      "url": "https://huggingface.co/Qwen/Qwen3-32B/raw/main/config.json",
+      "retrieved_at": "2026-12-04",
+      "excerpt": "num_hidden_layers 64, num_key_value_heads 8, head_dim 128 (params_total 32762123264 from verified profile data/models/qwen--qwen3-32b.json)"
+    },
+    {
+      "url": "https://www.nvidia.com/en-us/data-center/h100/",
+      "retrieved_at": "2026-12-04",
+      "excerpt": "Specifications table, H100 SXM column: GPU memory bandwidth 3.35TB/s (data/hardware/nvidia-h100-sxm.json, verified)"
+    },
+    {
+      "url": "https://github.com/vllm-project/vllm/blob/e9316b5bd79b270d6fda660a633f4882523effe7/vllm/config/model.py",
+      "retrieved_at": "2026-12-17",
+      "excerpt": "def get_num_kv_heads(...): \"\"\"Returns the number of KV heads per GPU.\"\"\" if self.use_mla: # When using MLA during decode it becomes MQA return 1 ... return max(1, total_num_kv_heads // parallel_config.tensor_parallel_size)"
+    },
+    {
+      "url": "https://github.com/vllm-project/vllm/blob/e9316b5bd79b270d6fda660a633f4882523effe7/vllm/config/model.py",
+      "retrieved_at": "2026-12-17",
+      "excerpt": "verify_with_parallel_config: if total_num_attention_heads % tensor_parallel_size != 0: raise ValueError(\"Total number of attention heads (...) must be divisible by tensor parallel size (...)\")"
+    },
+    {
+      "url": "https://github.com/vllm-project/vllm/blob/e9316b5bd79b270d6fda660a633f4882523effe7/vllm/model_executor/models/qwen3.py",
+      "retrieved_at": "2026-12-17",
+      "excerpt": "assert self.total_num_heads % tp_size == 0 ... if self.total_num_kv_heads >= tp_size: assert self.total_num_kv_heads % tp_size == 0 else: # replicate the KV heads assert tp_size % self.total_num_kv_heads == 0; self.num_kv_heads = max(1, self.total_num_kv_heads // tp_size)"
+    },
+    {
+      "url": "https://github.com/vllm-project/vllm/blob/e9316b5bd79b270d6fda660a633f4882523effe7/vllm/model_executor/layers/linear.py",
+      "retrieved_at": "2026-12-17",
+      "excerpt": "ColumnParallelLinear: self.output_size_per_partition = divide(output_size, self.tp_size) ... RowParallelLinear: self.input_size_per_partition = divide(input_size, self.tp_size) ... QKV: if tp_size >= self.total_num_kv_heads: self.num_kv_head_replicas = divide(tp_size, self.total_num_kv_heads)"
+    },
+    {
+      "url": "https://github.com/vllm-project/vllm/blob/e9316b5bd79b270d6fda660a633f4882523effe7/vllm/model_executor/layers/vocab_parallel_embedding.py",
+      "retrieved_at": "2026-12-17",
+      "excerpt": "# Divide the weight matrix along the vocabulary dimension. self.num_embeddings_per_partition = divide(self.num_embeddings_padded, self.tp_size)"
+    },
+    {
+      "url": "https://github.com/vllm-project/vllm/blob/e9316b5bd79b270d6fda660a633f4882523effe7/vllm/v1/core/kv_cache_planning.py",
+      "retrieved_at": "2026-12-17",
+      "excerpt": "num_blocks = available_memory_one_worker // bytes_per_block ... # Change the num_blocks of each rank to the smallest among all ranks. ... min_num_blocks = min(kv_cache_config.num_blocks for kv_cache_config in kv_cache_configs)"
+    },
+    {
+      "url": "https://github.com/vllm-project/vllm/blob/e9316b5bd79b270d6fda660a633f4882523effe7/vllm/v1/worker/utils.py",
+      "retrieved_at": "2026-12-17",
+      "excerpt": "requested_memory = math.ceil(init_snapshot.total_memory * gpu_memory_utilization)  [per worker: each TP rank runs on its own GPU]"
+    }
+  ]
+}

@@ -1,0 +1,156 @@
+{
+  "id": "formula-vllm-qwen3-coder-next-gdn-tp4-pool-blocks-h200",
+  "kind": "formula",
+  "status": "provisional",
+  "note": "Như ca formula-vllm-qwen3-coder-next-gdn-pool-blocks-h200 nhưng --tensor-parallel-size 4 trên 4 x H200. Attention: 16 head / 4 = 4; KV head mỗi GPU = max(1, 2 // 4) = 1 (ít KV head hơn số GPU nên vLLM nhân bản: 4 % 2 = 0) => 1 x (256 + 256) x 2 byte = 1024 byte/token/layer. Trạng thái GDN mỗi GPU: conv_dim = 8192 / 4 = 2048, conv = 2048 x 3 x 2 = 12288 byte; ssm = (32 / 4) x 128 x 128 x 2 = 262144 byte; tổng 274432 byte/layer. Căn block hybrid theo kích thước mỗi GPU: lcm(max(16, 64), 64) = 64; attn_block_size = 64 x cdiv(274432, 64 x 1024) = 64 x 5 = 320 (bội của 16) > 64 => block_size 320. Page = 320 x 1024 = 327680; 1 nhóm full + 3 nhóm mamba, 12 layer mỗi nhóm => byte mỗi block = 12 x 327680 = 3932160. requested = ceil(141e9 x 0,92) = 129720000000. Trọng số mỗi GPU = 79679212800 x 8 / 8 / 4 = 19919803200 (expert MoE chia intermediate_size theo TP). Pool = 109800196800. num_blocks = floor(109800196800 / 3932160) = floor(27923,63) = 27923; trừ null block => 27922.",
+  "input": {
+    "model": {
+      "attention": "hybrid",
+      "num_hidden_layers": 48,
+      "num_attention_heads": 16,
+      "num_key_value_heads": 2,
+      "head_dim": 256,
+      "layer_types": [
+        "linear_attention",
+        "linear_attention",
+        "linear_attention",
+        "full_attention",
+        "linear_attention",
+        "linear_attention",
+        "linear_attention",
+        "full_attention",
+        "linear_attention",
+        "linear_attention",
+        "linear_attention",
+        "full_attention",
+        "linear_attention",
+        "linear_attention",
+        "linear_attention",
+        "full_attention",
+        "linear_attention",
+        "linear_attention",
+        "linear_attention",
+        "full_attention",
+        "linear_attention",
+        "linear_attention",
+        "linear_attention",
+        "full_attention",
+        "linear_attention",
+        "linear_attention",
+        "linear_attention",
+        "full_attention",
+        "linear_attention",
+        "linear_attention",
+        "linear_attention",
+        "full_attention",
+        "linear_attention",
+        "linear_attention",
+        "linear_attention",
+        "full_attention",
+        "linear_attention",
+        "linear_attention",
+        "linear_attention",
+        "full_attention",
+        "linear_attention",
+        "linear_attention",
+        "linear_attention",
+        "full_attention",
+        "linear_attention",
+        "linear_attention",
+        "linear_attention",
+        "full_attention"
+      ],
+      "linear_conv_kernel_dim": 4,
+      "linear_num_key_heads": 16,
+      "linear_key_head_dim": 128,
+      "linear_num_value_heads": 32,
+      "linear_value_head_dim": 128,
+      "torch_dtype": "bfloat16",
+      "num_experts": 512,
+      "params_total": 79679212800,
+      "params_active": 3875124480
+    },
+    "weight_bpw": 8,
+    "kv_dtype": "bf16",
+    "memory_gb": 141,
+    "gpu_memory_utilization": 0.92,
+    "block_size": 64,
+    "users": 200,
+    "prompt_tokens": 8000,
+    "output_tokens": 2000,
+    "tensor_parallel_size": 4
+  },
+  "expected": {
+    "metric": "vllm_kv_pool_blocks",
+    "value": 27922,
+    "unit": "blocks"
+  },
+  "tolerance_pct": 0.01,
+  "sources": [
+    {
+      "url": "https://huggingface.co/Qwen/Qwen3-Coder-Next-FP8/blob/da6e2ed27304dd39abadd9c82ef50e8de67bdd4c/config.json",
+      "retrieved_at": "2026-12-08",
+      "excerpt": "num_hidden_layers 48, full_attention_interval 4, num_key_value_heads 2, head_dim 256, linear_conv_kernel_dim 4, linear_num_key_heads 16, linear_key_head_dim 128, linear_num_value_heads 32, linear_value_head_dim 128, torch_dtype bfloat16 (no mamba_ssm_dtype) ... params_total 79679212800"
+    },
+    {
+      "url": "https://huggingface.co/Qwen/Qwen3-Coder-Next-FP8/blob/da6e2ed27304dd39abadd9c82ef50e8de67bdd4c/config.json",
+      "retrieved_at": "2026-12-08",
+      "excerpt": "params_active 3875124480 from verified profile data/models/qwen--qwen3-coder-next-fp8.json"
+    },
+    {
+      "url": "https://github.com/vllm-project/vllm/blob/e9316b5bd79b270d6fda660a633f4882523effe7/vllm/config/model.py",
+      "retrieved_at": "2026-12-17",
+      "excerpt": "def get_num_kv_heads(...): \"\"\"Returns the number of KV heads per GPU.\"\"\" if self.use_mla: # When using MLA during decode it becomes MQA return 1 ... return max(1, total_num_kv_heads // parallel_config.tensor_parallel_size)"
+    },
+    {
+      "url": "https://github.com/vllm-project/vllm/blob/e9316b5bd79b270d6fda660a633f4882523effe7/vllm/config/model.py",
+      "retrieved_at": "2026-12-17",
+      "excerpt": "verify_with_parallel_config: if total_num_attention_heads % tensor_parallel_size != 0: raise ValueError(\"Total number of attention heads (...) must be divisible by tensor parallel size (...)\")"
+    },
+    {
+      "url": "https://github.com/vllm-project/vllm/blob/e9316b5bd79b270d6fda660a633f4882523effe7/vllm/model_executor/models/qwen3.py",
+      "retrieved_at": "2026-12-17",
+      "excerpt": "assert self.total_num_heads % tp_size == 0 ... if self.total_num_kv_heads >= tp_size: assert self.total_num_kv_heads % tp_size == 0 else: # replicate the KV heads assert tp_size % self.total_num_kv_heads == 0; self.num_kv_heads = max(1, self.total_num_kv_heads // tp_size)"
+    },
+    {
+      "url": "https://github.com/vllm-project/vllm/blob/e9316b5bd79b270d6fda660a633f4882523effe7/vllm/model_executor/layers/linear.py",
+      "retrieved_at": "2026-12-17",
+      "excerpt": "ColumnParallelLinear: self.output_size_per_partition = divide(output_size, self.tp_size) ... RowParallelLinear: self.input_size_per_partition = divide(input_size, self.tp_size) ... QKV: if tp_size >= self.total_num_kv_heads: self.num_kv_head_replicas = divide(tp_size, self.total_num_kv_heads)"
+    },
+    {
+      "url": "https://github.com/vllm-project/vllm/blob/e9316b5bd79b270d6fda660a633f4882523effe7/vllm/model_executor/layers/fused_moe/layer.py",
+      "retrieved_at": "2026-12-17",
+      "excerpt": "intermediate_size_per_partition_unpadded=(None if intermediate_size_unpadded is None # the divisor FusedMoEConfig splits intermediate_size by else divide(intermediate_size_unpadded, moe_parallel_config.tp_size))"
+    },
+    {
+      "url": "https://github.com/vllm-project/vllm/blob/e9316b5bd79b270d6fda660a633f4882523effe7/vllm/model_executor/layers/mamba/mamba_utils.py",
+      "retrieved_at": "2026-12-17",
+      "excerpt": "conv_dim = head_k_dim * num_k_heads * 2 + head_v_dim * num_v_heads; conv_state_shape = (divide(conv_dim, tp_world_size), conv_kernel_size - 1 + num_spec); local_v_heads = divide(num_v_heads, tp_world_size); temporal_state_shape = (local_v_heads, head_v_dim, head_k_dim)"
+    },
+    {
+      "url": "https://github.com/vllm-project/vllm/blob/e9316b5bd79b270d6fda660a633f4882523effe7/vllm/platforms/interface.py",
+      "retrieved_at": "2026-12-17",
+      "excerpt": "_align_hybrid_block_size: attn_page_size_1_token = FullAttentionSpec(block_size=1, num_kv_heads=model_config.get_num_kv_heads(parallel_config), ...) ... mamba_page_size = MambaSpec(shapes=model_cls.get_mamba_state_shape_from_config(vllm_config), ...)"
+    },
+    {
+      "url": "https://github.com/vllm-project/vllm/blob/e9316b5bd79b270d6fda660a633f4882523effe7/vllm/model_executor/models/qwen3_next.py",
+      "retrieved_at": "2026-12-17",
+      "excerpt": "get_mamba_state_shape_from_config: tp_size = parallel_config.tensor_parallel_size ... return MambaStateShapeCalculator.gated_delta_net_state_shape(tp_size, hf_config.linear_num_key_heads, hf_config.linear_num_value_heads, ...)"
+    },
+    {
+      "url": "https://github.com/vllm-project/vllm/blob/e9316b5bd79b270d6fda660a633f4882523effe7/vllm/v1/core/kv_cache_planning.py",
+      "retrieved_at": "2026-12-17",
+      "excerpt": "num_blocks = available_memory_one_worker // bytes_per_block ... # Change the num_blocks of each rank to the smallest among all ranks. ... min_num_blocks = min(kv_cache_config.num_blocks for kv_cache_config in kv_cache_configs)"
+    },
+    {
+      "url": "https://github.com/vllm-project/vllm/blob/e9316b5bd79b270d6fda660a633f4882523effe7/vllm/v1/worker/utils.py",
+      "retrieved_at": "2026-12-17",
+      "excerpt": "requested_memory = math.ceil(init_snapshot.total_memory * gpu_memory_utilization)  [per worker: each TP rank runs on its own GPU]"
+    },
+    {
+      "url": "https://github.com/vllm-project/vllm/blob/e9316b5bd79b270d6fda660a633f4882523effe7/vllm/v1/core/block_pool.py",
+      "retrieved_at": "2026-12-17",
+      "excerpt": "self.null_block = self.free_block_queue.popleft() ... # Subtract 1 to account for null block. total_gpu_blocks = self.num_gpu_blocks - 1"
+    }
+  ]
+}

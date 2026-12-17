@@ -453,8 +453,32 @@ def _cdiv(a: int, b: int) -> int:
     return -(-a // b)
 
 
-def _vllm_gdn_state(model: dict) -> int:
-    """One Gated DeltaNet layer's vLLM state (tp 1, no spec decode): conv in the model dtype, ssm in mamba_ssm_dtype."""
+def _tp_share(n: int, tp: int, name: str, replicate: bool = False) -> int:
+    """Heads one GPU holds under vLLM tensor parallel; replicate: fewer heads than GPUs means one copied head per GPU."""
+    if n >= tp or not replicate:
+        if n % tp:
+            raise EngineError(f"tensor_parallel_size {tp} does not divide {name} {n}")
+        return n // tp
+    if tp % n:
+        raise EngineError(f"tensor_parallel_size {tp} does not divide {name} {n}")
+    return 1
+
+
+def _kv_heads(model: dict, kind: str) -> int:
+    """KV heads one attention layer of this kind caches (whole model, before tensor parallel)."""
+    attn = model.get("attention", "gqa")
+    if attn == "mha":
+        return model["num_attention_heads"]
+    if attn == "mqa":
+        return 1
+    if kind == "full" and model.get("attention_k_eq_v") and model.get("num_global_key_value_heads") is not None:
+        return model["num_global_key_value_heads"]
+    return model["num_key_value_heads"]
+
+
+def _vllm_gdn_state(model: dict, tp: int = 1) -> int:
+    """One Gated DeltaNet layer's vLLM state on one GPU (no spec decode): conv in the model dtype, ssm in mamba_ssm_dtype.
+    Tensor parallel splits the key and value heads, so conv channels and ssm both shrink by tp."""
     need = ("linear_conv_kernel_dim", "linear_num_key_heads", "linear_key_head_dim", "linear_num_value_heads", "linear_value_head_dim")
     if any(model.get(k) is None for k in need):
         raise EngineError("linear_attention layers need the Gated DeltaNet sizes")
@@ -462,17 +486,19 @@ def _vllm_gdn_state(model: dict) -> int:
     ssm_b = TORCH_DTYPE_BYTES.get(model.get("mamba_ssm_dtype") or model.get("torch_dtype"))
     if conv_b is None or ssm_b is None:
         raise EngineError("Gated DeltaNet state needs torch_dtype (and mamba_ssm_dtype if config.json has it)")
-    conv_channels = model["linear_key_head_dim"] * model["linear_num_key_heads"] * 2 \
-        + model["linear_value_head_dim"] * model["linear_num_value_heads"]
+    hk = _tp_share(model["linear_num_key_heads"], tp, "linear_num_key_heads")
+    hv = _tp_share(model["linear_num_value_heads"], tp, "linear_num_value_heads")
+    conv_channels = model["linear_key_head_dim"] * hk * 2 + model["linear_value_head_dim"] * hv
     conv = conv_channels * (model["linear_conv_kernel_dim"] - 1) * conv_b
-    ssm = model["linear_num_value_heads"] * model["linear_value_head_dim"] * model["linear_key_head_dim"] * ssm_b
+    ssm = hv * model["linear_value_head_dim"] * model["linear_key_head_dim"] * ssm_b
     return conv + ssm
 
 
 def vllm_concurrency(model: dict, weight_bpw: float, kv_dtype: str, memory_gb: float, gpu_memory_utilization: float,
                      block_size: int, users: int, prompt_tokens: int, output_tokens: int,
-                     bandwidth_gbs: float | None = None, include_mtp: bool = False) -> dict:
-    """vLLM's paged KV pool for one GPU, typical values only.
+                     bandwidth_gbs: float | None = None, include_mtp: bool = False, tensor_parallel_size: int = 1) -> dict:
+    """vLLM's paged KV pool, typical values only. With tensor parallel each GPU holds its share of the weights, KV heads
+    and GDN state; the server has as many blocks as one GPU (all are the same), a block id spanning every GPU.
 
     Layers are bucketed by cache manager (full / sliding / mamba); buckets are cut into KV cache groups of
     group_size layers; one block id = group_size layer pages from a shared pool; a request holds blocks in every group.
@@ -498,9 +524,25 @@ def vllm_concurrency(model: dict, weight_bpw: float, kv_dtype: str, memory_gb: f
         raise EngineError("MLA mixed with sliding / linear layers not modelled")
     if n_sw and n_lin:
         raise EngineError("sliding + linear layers together not modelled")
+    tp = tensor_parallel_size
+    if not isinstance(tp, int) or tp < 1:
+        raise EngineError("tensor_parallel_size must be a positive integer")
+    if tp > 1:
+        if model.get("num_attention_heads") is None:
+            raise EngineError("tensor parallel needs num_attention_heads")
+        _tp_share(model["num_attention_heads"], tp, "num_attention_heads")
     dt = VLLM_KV_BYTES[kv_dtype]
-    tok_full = kv_elems_per_token_per_layer(model, "full") * dt if n_full else 0
-    tok_sw = kv_elems_per_token_per_layer(model, "sliding") * dt if n_sw else 0
+
+    def rank_tok(kind: str) -> int:
+        """KV bytes per token per layer on one GPU; the MLA latent is shared by all heads and never split."""
+        elems = kv_elems_per_token_per_layer(model, kind)
+        if attn == "mla" or tp == 1:
+            return int(elems * dt)
+        total = _kv_heads(model, kind)
+        return int(elems // total * _tp_share(total, tp, "num_key_value_heads", replicate=True) * dt)
+
+    tok_full = rank_tok("full") if n_full else 0
+    tok_sw = rank_tok("sliding") if n_sw else 0
     if n_full and n_sw and tok_full != tok_sw:
         raise EngineError("full and sliding pages differ (padding / packed layout): not modelled")
     per_token = int(tok_full or tok_sw)
@@ -513,7 +555,7 @@ def vllm_concurrency(model: dict, weight_bpw: float, kv_dtype: str, memory_gb: f
             raise EngineError("sliding window with block_size not a multiple of 16 not modelled")
     state = 0
     if n_lin:
-        state = _vllm_gdn_state(model)
+        state = _vllm_gdn_state(model, tp)
         # attention block raised so that one attention page holds a whole GDN state (FA kernel 16, checkpoint 64)
         kernel = math.lcm(max(16, bs), 64)
         raised = kernel * _cdiv(state, kernel * per_token)
@@ -530,7 +572,7 @@ def vllm_concurrency(model: dict, weight_bpw: float, kv_dtype: str, memory_gb: f
     block_bytes = max(layers for _, layers in groups) * page
 
     params = model["params_total"] - (0 if include_mtp else (model.get("params_mtp") or 0))
-    weights = params * weight_bpw / 8
+    weights = params * weight_bpw / 8 / tp  # every tensor split evenly (norms / routers copied per GPU are ignored)
     requested = math.ceil(memory_gb * 1e9 * gpu_memory_utilization)
     pool = requested - weights
     blocks = max(0, int(pool // block_bytes) - 1)
@@ -550,7 +592,7 @@ def vllm_concurrency(model: dict, weight_bpw: float, kv_dtype: str, memory_gb: f
     out = {"kv_pool_blocks": blocks, "users_served": served, "users_queued": users - served, "blocks_per_user": per_user,
            "block_size": bs}
     if bandwidth_gbs is not None:
-        active = active_params(model) * weight_bpw / 8
+        active = active_params(model) * weight_bpw / 8 / tp  # all GPUs read their shard at once
         kv_user = n_full * tokens * tok_full + n_sw * min(tokens, window or tokens) * tok_sw + n_lin * state
         out["decode_tokens_per_s_per_user"] = bandwidth_gbs * 1e9 / (active + max(1, served) * kv_user)
     return out
@@ -597,7 +639,7 @@ def evaluate(case_input: dict, metric: str) -> float:
         r = vllm_concurrency(model, case_input["weight_bpw"], kv_dtype, case_input["memory_gb"],
                              case_input["gpu_memory_utilization"], case_input.get("block_size", 64), case_input["users"],
                              case_input["prompt_tokens"], case_input["output_tokens"], case_input.get("bandwidth_gbs"),
-                             case_input.get("include_mtp", False))
+                             case_input.get("include_mtp", False), case_input.get("tensor_parallel_size", 1))
         key = metric.removeprefix("vllm_")
         if key not in r:
             raise EngineError(f"metric {metric!r} needs bandwidth_gbs")

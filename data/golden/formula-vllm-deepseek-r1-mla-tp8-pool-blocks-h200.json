@@ -1,0 +1,88 @@
+{
+  "id": "formula-vllm-deepseek-r1-mla-tp8-pool-blocks-h200",
+  "kind": "formula",
+  "status": "provisional",
+  "note": "DeepSeek-R1 FP8 (8 bpw) trên 8 x H200 141 GB, vLLM --tensor-parallel-size 8, KV bf16, gpu_memory_utilization 0,92, block_size 64. MLA: vLLM coi mỗi GPU có 1 KV head (latent dùng chung cho mọi head), nên cache MLA KHÔNG chia theo TP: mỗi GPU giữ cả latent (512 + 64) x 2 byte = 1152 byte/token/layer. Byte mỗi block = 61 layer x 64 x 1152 = 4497408. 128 head chia hết cho 8. requested = ceil(141e9 x 0,92) = 129720000000. Trọng số mỗi GPU = 684531386000 x 8 / 8 / 8 = 85566423250 (input không có params_mtp nên không trừ đầu MTP). Pool = 44153576750. num_blocks = floor(44153576750 / 4497408) = floor(9817,56) = 9817; trừ null block => 9816.",
+  "input": {
+    "model": {
+      "attention": "mla",
+      "num_hidden_layers": 61,
+      "num_attention_heads": 128,
+      "num_key_value_heads": 128,
+      "kv_lora_rank": 512,
+      "qk_rope_head_dim": 64,
+      "params_total": 684531386000
+    },
+    "weight_bpw": 8,
+    "kv_dtype": "bf16",
+    "memory_gb": 141,
+    "gpu_memory_utilization": 0.92,
+    "block_size": 64,
+    "users": 1,
+    "prompt_tokens": 1000,
+    "output_tokens": 1000,
+    "tensor_parallel_size": 8
+  },
+  "expected": {
+    "metric": "vllm_kv_pool_blocks",
+    "value": 9816,
+    "unit": "blocks"
+  },
+  "tolerance_pct": 0.01,
+  "sources": [
+    {
+      "url": "https://huggingface.co/deepseek-ai/DeepSeek-R1/blob/56d4cbbb4d29f4355bab4b9a39ccb717a14ad5ad/config.json",
+      "retrieved_at": "2026-12-04",
+      "excerpt": "\"kv_lora_rank\": 512, \"qk_rope_head_dim\": 64, \"num_hidden_layers\": 61"
+    },
+    {
+      "url": "https://arxiv.org/html/2405.04434",
+      "retrieved_at": "2026-12-04"
+    },
+    {
+      "url": "https://huggingface.co/deepseek-ai/DeepSeek-R1/tree/56d4cbbb4d29f4355bab4b9a39ccb717a14ad5ad",
+      "retrieved_at": "2026-12-17",
+      "excerpt": "params_total 684531386000 from verified field of data/models/deepseek-ai--deepseek-r1.json"
+    },
+    {
+      "url": "https://github.com/vllm-project/vllm/blob/e9316b5bd79b270d6fda660a633f4882523effe7/vllm/config/cache.py",
+      "retrieved_at": "2026-12-17",
+      "excerpt": "DEFAULT_BLOCK_SIZE: ClassVar[int] = 64 / DEFAULT_GPU_MEMORY_UTILIZATION: ClassVar[float] = 0.92"
+    },
+    {
+      "url": "https://github.com/vllm-project/vllm/blob/e9316b5bd79b270d6fda660a633f4882523effe7/vllm/config/model.py",
+      "retrieved_at": "2026-12-17",
+      "excerpt": "def get_num_kv_heads(...): \"\"\"Returns the number of KV heads per GPU.\"\"\" if self.use_mla: # When using MLA during decode it becomes MQA return 1 ... return max(1, total_num_kv_heads // parallel_config.tensor_parallel_size)"
+    },
+    {
+      "url": "https://github.com/vllm-project/vllm/blob/e9316b5bd79b270d6fda660a633f4882523effe7/vllm/config/model.py",
+      "retrieved_at": "2026-12-17",
+      "excerpt": "verify_with_parallel_config: if total_num_attention_heads % tensor_parallel_size != 0: raise ValueError(\"Total number of attention heads (...) must be divisible by tensor parallel size (...)\")"
+    },
+    {
+      "url": "https://github.com/vllm-project/vllm/blob/e9316b5bd79b270d6fda660a633f4882523effe7/vllm/model_executor/layers/linear.py",
+      "retrieved_at": "2026-12-17",
+      "excerpt": "ColumnParallelLinear: self.output_size_per_partition = divide(output_size, self.tp_size) ... RowParallelLinear: self.input_size_per_partition = divide(input_size, self.tp_size) ... QKV: if tp_size >= self.total_num_kv_heads: self.num_kv_head_replicas = divide(tp_size, self.total_num_kv_heads)"
+    },
+    {
+      "url": "https://github.com/vllm-project/vllm/blob/e9316b5bd79b270d6fda660a633f4882523effe7/vllm/model_executor/layers/fused_moe/layer.py",
+      "retrieved_at": "2026-12-17",
+      "excerpt": "intermediate_size_per_partition_unpadded=(None if intermediate_size_unpadded is None # the divisor FusedMoEConfig splits intermediate_size by else divide(intermediate_size_unpadded, moe_parallel_config.tp_size))"
+    },
+    {
+      "url": "https://github.com/vllm-project/vllm/blob/e9316b5bd79b270d6fda660a633f4882523effe7/vllm/v1/core/kv_cache_planning.py",
+      "retrieved_at": "2026-12-17",
+      "excerpt": "num_blocks = available_memory_one_worker // bytes_per_block ... # Change the num_blocks of each rank to the smallest among all ranks. ... min_num_blocks = min(kv_cache_config.num_blocks for kv_cache_config in kv_cache_configs)"
+    },
+    {
+      "url": "https://github.com/vllm-project/vllm/blob/e9316b5bd79b270d6fda660a633f4882523effe7/vllm/v1/worker/utils.py",
+      "retrieved_at": "2026-12-17",
+      "excerpt": "requested_memory = math.ceil(init_snapshot.total_memory * gpu_memory_utilization)  [per worker: each TP rank runs on its own GPU]"
+    },
+    {
+      "url": "https://github.com/vllm-project/vllm/blob/e9316b5bd79b270d6fda660a633f4882523effe7/vllm/v1/core/block_pool.py",
+      "retrieved_at": "2026-12-17",
+      "excerpt": "self.null_block = self.free_block_queue.popleft() ... # Subtract 1 to account for null block. total_gpu_blocks = self.num_gpu_blocks - 1"
+    }
+  ]
+}

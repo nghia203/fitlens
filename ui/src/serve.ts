@@ -24,6 +24,7 @@ export interface ServeConfig {
   model: string; hw: string; wdtype: string; kv: KvDtype;
   util: number | null; // null = data/runtimes/vllm.json default
   block: number; users: number; prompt: number; output: number;
+  tp?: number; // --tensor-parallel-size over identical GPUs, default 1
 }
 export interface ServeInput { main: ConcurrencyInput; curveMax: number }
 export interface CurvePoint { users: number; tps: Range }
@@ -58,12 +59,22 @@ export function buildServe(i: ServeInput): ServeResult {
   };
 }
 
+const tiny = (m: UiData["models"][number], tp = 1) => simulateConcurrency({ model: shapeOf(m), weightBpw: 16, kvDtype: "bf16", memoryGb: 1,
+  gpuMemoryUtilization: 1, users: 1, promptTokens: 1, outputTokens: 0, relErr: 0, tensorParallel: tp });
+
+// GPU counts up to max that vLLM can split this model over: its attention, KV and Gated DeltaNet heads must divide evenly.
+export function tpChoices(d: UiData, model: string, max: number): number[] {
+  const m = d.models.find((x) => x.id === model);
+  return !m ? [] : Array.from({ length: max }, (_, k) => k + 1).filter((tp) => {
+    try { tiny(m, tp); return true; } catch (e) { if (!(e instanceof EngineError)) throw e; return !/tensor_parallel_size/.test(e.message); }
+  });
+}
+
 // Which shown models the vLLM pool model covers; runs every model once with a tiny config.
 export function vllmSupport(d: UiData): { id: string; error: string | null }[] {
   return d.models.map((m) => {
     try {
-      simulateConcurrency({ model: shapeOf(m), weightBpw: 16, kvDtype: "bf16", memoryGb: 1, gpuMemoryUtilization: 1,
-        users: 1, promptTokens: 1, outputTokens: 0, relErr: 0 });
+      tiny(m);
       return { id: m.id, error: null };
     } catch (e) {
       if (!(e instanceof EngineError)) throw e;
@@ -92,6 +103,7 @@ export function errorText(msg: string): string {
     [/different KV sizes/, `${HYBRID()} ${t("(layer full và sliding có kích thước KV khác nhau)", "(full and sliding layers have different KV sizes)")}`],
     [/linear_\* sizes without/, t("Hồ sơ model có kích thước linear_* nhưng thiếu layer_types: không biết layer nào là full attention", "The model profile has linear_* sizes but no layer_types: which layers are full attention is unknown")],
     [/fp8 MLA/, t("Cache MLA fp8 của vLLM (fp8_ds_mla) chưa được mô hình hoá", "vLLM's fp8 MLA cache (fp8_ds_mla) is not modelled yet")],
+    [/tensor_parallel_size \d+ does not divide/, t("vLLM chia đều các head của model (attention, KV, Gated DeltaNet) cho từng GPU: số GPU đang chọn không chia được với model này", "vLLM splits the model's heads (attention, KV, Gated DeltaNet) evenly over the GPUs: the selected GPU count does not divide them for this model")],
     [/KV cache dtype must be/, t(`KV dtype này không dùng được với vLLM trong engine (chỉ ${VLLM_KV.join(", ")})`, `This KV dtype is not available for vLLM in the engine (only ${VLLM_KV.join(", ")})`)],
     [/params_total is required/, t("Hồ sơ model thiếu params_total", "The model profile lacks params_total")],
     [/params_active/, t("Model MoE thiếu params_active: chưa tính được tok/s", "The MoE model lacks params_active: tok/s cannot be computed yet")],
@@ -120,7 +132,7 @@ export function serveInput(d: UiData, c: ServeConfig): ServeInput {
     main: {
       model: shapeOf(m), weightBpw: w.bpw, kvDtype: c.kv, memoryGb: h.fields.memory_gb.value as number,
       gpuMemoryUtilization: util, blockSize: c.block, users: c.users, promptTokens: c.prompt, outputTokens: c.output,
-      bandwidthGBs: typeof bw === "number" ? bw : undefined, relErr: d.relErr.value,
+      bandwidthGBs: typeof bw === "number" ? bw : undefined, relErr: d.relErr.value, tensorParallel: c.tp ?? 1,
     },
     curveMax: Math.max(2, c.users),
   };
@@ -136,7 +148,8 @@ export const NOT_MODELLED_TEXT = (): Record<NotModelled, string> => ({
   prefix_cache_sharing: t("chia sẻ block nhờ prefix cache", "blocks shared through the prefix cache"),
   preemption_dynamics: t("preemption và chunked prefill theo thời gian", "preemption and chunked prefill over time"),
   speculative_decoding: "speculative decoding",
-  tensor_parallel: t("tensor parallel (nhiều GPU)", "tensor parallel (several GPUs)"),
+  tp_replicated_weights: t("phần trọng số mọi GPU đều giữ nguyên (norm, router MoE, KV head nhân bản khi ít head hơn GPU)", "the weights every GPU keeps whole (norms, MoE routers, KV heads copied when there are fewer heads than GPUs)"),
+  tp_communication: t("thời gian all-reduce giữa các GPU sau mỗi layer, nên tok/s ở đây lạc quan", "the all-reduce time between GPUs after every layer, so tok/s here is optimistic"),
   moe_experts_touched_grow_with_batch: t("MoE: batch lớn chạm nhiều expert hơn, nên tok/s ở đây lạc quan", "MoE: large batches touch more experts, so tok/s here is optimistic"),
 });
 
@@ -186,7 +199,13 @@ export function serveDetails(d: UiData, c: ServeConfig, s: ServeResult, unit: Un
       : r.blockSize === VLLM_DEFAULT_BLOCK_SIZE ? t("mặc định của vLLM (--block-size không đặt)", "vLLM's default (--block-size not set)") : t(`người dùng nhập; mặc định ${VLLM_DEFAULT_BLOCK_SIZE}`, `entered by you; default ${VLLM_DEFAULT_BLOCK_SIZE}`) };
   const blockSrc = codeInput(d, t(`block_size mặc định ${VLLM_DEFAULT_BLOCK_SIZE}; block_size từ attention backend`, `default block_size ${VLLM_DEFAULT_BLOCK_SIZE}; block_size from the attention backend`), "config/cache.py", "attention/backend.py");
   const kvDtype: Input = { name: "kv_dtype (--kv-cache-dtype)", value: c.kv, note: t("byte/phần tử theo engine KV_BYTES", "bytes per element from the engine's KV_BYTES") };
-  const perTok = m.attention === "mla" ? "(kv_lora_rank + qk_rope_head_dim)" : m.attention === "mha" ? "2 × num_attention_heads × head_dim" : "2 × num_key_value_heads × head_dim";
+  // Tensor parallel: memory is one GPU's (each has its own pool); blocks, users and tok/s are the server's.
+  const tp = c.tp ?? 1, per = tp > 1 ? t(" mỗi GPU", " per GPU") : "";
+  const perTok = m.attention === "mla" ? "(kv_lora_rank + qk_rope_head_dim)"
+    : m.attention === "mha" ? `2 × ${tp > 1 ? "(num_attention_heads / tp)" : "num_attention_heads"} × head_dim`
+    : `2 × ${tp > 1 ? "max(1, num_key_value_heads // tp)" : "num_key_value_heads"} × head_dim`;
+  const tpIn: Input[] = tp > 1 ? [{ name: "tensor_parallel_size", value: String(tp), note: t("số GPU giống nhau, mỗi GPU một worker với pool riêng", "identical GPUs, one worker with its own pool on each") },
+    codeInput(d, t("KV head mỗi GPU; số block lấy theo GPU ít block nhất", "KV heads per GPU; the block count of the GPU with the fewest"), "config/model.py", "kv_cache_planning.py")] : [];
   const kvFields = m.attention === "mla" ? f("num_hidden_layers", "kv_lora_rank", "qk_rope_head_dim")
     : f("num_hidden_layers", m.attention === "mha" ? "num_attention_heads" : "num_key_value_heads", "head_dim");
   const reqText = fmtSpan({ low: r.requestedBytes, typical: r.requestedBytes, high: r.requestedBytes }, unit);
@@ -196,19 +215,20 @@ export function serveDetails(d: UiData, c: ServeConfig, s: ServeResult, unit: Un
   const servedFormula = `served = min(users, floor(total_blocks / blocks_per_user)); ${perUserFormula(r)}`;
   const tpsInputs: Input[] = [
     ...[field(h, "memory_bandwidth_gbs")].filter((x): x is Input => !!x),
-    ...f("params_active", "params_total", "params_mtp", "num_experts"), ...kvFields, kvDtype, ...tokens, err,
+    ...f("params_active", "params_total", "params_mtp", "num_experts"), ...kvFields, ...tpIn, kvDtype, ...tokens, err,
   ];
   const tpsNote = (s.tpsError ? `${errorText(s.tpsError)}. ` : "")
+    + (tp > 1 ? t(`Trên ${tp} GPU, mỗi GPU đọc phần trọng số và KV của nó cùng lúc với các GPU khác; thời gian all-reduce giữa các GPU chưa tính nên số này lạc quan hơn. `, `On ${tp} GPUs, each GPU reads its own share of the weights and KV at the same time as the others; the all-reduce time between GPUs is not counted, so this is more optimistic. `) : "")
     + t("Trần băng thông: mỗi bước decode đọc trọng số active một lần và KV của mọi người đang chạy (ở cuối request). Chưa nhân hệ số hiệu suất; prefill và người đang chờ không tính.", "Bandwidth ceiling: each decode step reads the active weights once and the KV of every running user (at the end of the request). No efficiency factor yet; prefill and waiting users are not counted.");
   return {
     weights: {
-      title: `${t("Trọng số", "Weights")}: ${fmtSpan(r.weights, unit)}`,
-      formula: `weights = (params_total − params_mtp) × bpw / 8; bpw = ${w.bpw} (${w.id}). ${t("vLLM chỉ nạp đầu MTP khi bật speculative decoding.", "vLLM loads the MTP head only with speculative decoding on.")}`,
-      inputs: [...f("params_total", "params_mtp", "torch_dtype"), { name: "bpw", value: String(w.bpw), note: w.label }, err],
-      note: WEIGHT_NOTE(),
+      title: `${t("Trọng số", "Weights")}${per}: ${fmtSpan(r.weights, unit)}`,
+      formula: `weights = (params_total − params_mtp) × bpw / 8${tp > 1 ? " / tp" : ""}; bpw = ${w.bpw} (${w.id}). ${t("vLLM chỉ nạp đầu MTP khi bật speculative decoding.", "vLLM loads the MTP head only with speculative decoding on.")}`,
+      inputs: [...f("params_total", "params_mtp", "torch_dtype"), { name: "bpw", value: String(w.bpw), note: w.label }, ...tpIn, err],
+      note: tp > 1 ? `${WEIGHT_NOTE()} ${t("Tensor parallel chia mọi lớp linear, embedding và expert cho các GPU; norm, router MoE và KV head nhân bản thì GPU nào cũng giữ nguyên, nên trọng số mỗi GPU thực tế lớn hơn số này một chút.", "Tensor parallel splits every linear layer, the embedding and the experts over the GPUs; norms, MoE routers and copied KV heads stay whole on every GPU, so the real weights per GPU are a little larger than this.")}` : WEIGHT_NOTE(),
     },
     requested: {
-      title: `${t("Bộ nhớ vLLM xin", "Memory vLLM requests")}: ${reqText}`,
+      title: `${t("Bộ nhớ vLLM xin", "Memory vLLM requests")}${per}: ${reqText}`,
       formula: "requested = ceil(memory_gb × 1e9 × gpu_memory_utilization)",
       inputs: [...memory, ...util, codeInput(d, "request_memory", "worker/utils.py")],
     },
@@ -219,7 +239,7 @@ export function serveDetails(d: UiData, c: ServeConfig, s: ServeResult, unit: Un
       note: t("Để lại cho tiến trình khác trên GPU; không thuộc pool KV.", "Left for other processes on the GPU; not part of the KV pool."),
     },
     pool: {
-      title: `${t("Pool KV", "KV pool")}: ${r.kvPool.typical <= 0 ? t("không còn chỗ", "no room left") : fmtSpan(r.kvPool, unit)}`,
+      title: `${t("Pool KV", "KV pool")}${per}: ${r.kvPool.typical <= 0 ? t("không còn chỗ", "no room left") : fmtSpan(r.kvPool, unit)}`,
       formula: t("kv_pool = requested − weights (vLLM còn trừ activation, bộ nhớ ngoài torch, CUDA graph: chưa có trong engine)", "kv_pool = requested − weights (vLLM also subtracts activations, memory outside torch, CUDA graphs: not in the engine yet)"),
       inputs: [{ name: "requested", value: reqText }, { name: "weights", value: fmtSpan(r.weights, unit) }, err, codeInput(d, "available_kv_cache_memory_bytes", "gpu_worker.py")],
       note: `${notModelled} ${t("Pool thực tế nhỏ hơn.", "The real pool is smaller.")}`,
@@ -227,8 +247,9 @@ export function serveDetails(d: UiData, c: ServeConfig, s: ServeResult, unit: Un
     blocks: {
       title: t(`Pool chia thành ${fmtCount(r.totalBlocks)} block, mỗi block ${fmtSpan(r.bytesPerBlock, unit)}`, `The pool splits into ${fmtCount(r.totalBlocks)} blocks of ${fmtSpan(r.bytesPerBlock, unit)}`),
       formula: `bytes_per_block = Σ_layer block_size × ${perTok} × bytes(kv_dtype); total_blocks = floor(kv_pool / bytes_per_block) − 1 (null block)`,
-      inputs: [...kvFields, kvDtype, block, blockSrc, err, codeInput(d, t("1 KV cache group cho model toàn full attention; page size; null block", "1 KV cache group for an all-full-attention model; page size; null block"), "kv_cache_planning.py", "kv_cache_interface.py", "block_pool.py")],
-      note: t("Model chỉ có layer full attention: vLLM xếp mọi layer vào một KV cache group, nên một block giữ KV của block_size token ở mọi layer. Mỗi ô trên lưới là một block.", "The model has only full attention layers: vLLM puts every layer in one KV cache group, so one block holds the KV of block_size tokens in every layer. Each cell of the grid is one block."),
+      inputs: [...kvFields, ...tpIn, kvDtype, block, blockSrc, err, codeInput(d, t("1 KV cache group cho model toàn full attention; page size; null block", "1 KV cache group for an all-full-attention model; page size; null block"), "kv_cache_planning.py", "kv_cache_interface.py", "block_pool.py")],
+      note: t("Model chỉ có layer full attention: vLLM xếp mọi layer vào một KV cache group, nên một block giữ KV của block_size token ở mọi layer. Mỗi ô trên lưới là một block.", "The model has only full attention layers: vLLM puts every layer in one KV cache group, so one block holds the KV of block_size tokens in every layer. Each cell of the grid is one block.")
+        + (tp > 1 ? ` ${t(`Mỗi GPU có pool riêng với cùng số block, và một block gồm phần KV của nó trên cả ${tp} GPU, nên đây cũng là số block của cả server.`, `Each GPU has its own pool with the same block count, and one block spans its share of the KV on all ${tp} GPUs, so this is also the whole server's block count.`)}${m.attention === "mla" ? ` ${t("MLA: latent dùng chung cho mọi head nên vLLM không chia nó, GPU nào cũng giữ đủ.", "MLA: the latent is shared by every head, so vLLM does not split it and every GPU keeps all of it.")}` : ""}` : ""),
     },
     null: {
       title: "Null block",
@@ -255,7 +276,9 @@ export function serveDetails(d: UiData, c: ServeConfig, s: ServeResult, unit: Un
     },
     tps: {
       title: r.perUserTps ? t(`tok/s mỗi người khi ${fmtCount(r.usersServed)} người chạy: ${fmtTps(r.perUserTps)}`, `tok/s per user with ${fmtCount(r.usersServed)} users running: ${fmtTps(r.perUserTps)}`) : t("tok/s mỗi người: chưa có", "tok/s per user: not known"),
-      formula: t("tok/s mỗi người = bandwidth / (weights_active + max(1, served) × kv_read_per_user); kv_read_per_user = KV của (prompt + output) token", "tok/s per user = bandwidth / (weights_active + max(1, served) × kv_read_per_user); kv_read_per_user = KV of (prompt + output) tokens"),
+      formula: tp > 1
+        ? t("tok/s mỗi người = bandwidth / (weights_active / tp + max(1, served) × kv_read_per_user_per_gpu); kv_read_per_user_per_gpu = KV một GPU giữ cho (prompt + output) token", "tok/s per user = bandwidth / (weights_active / tp + max(1, served) × kv_read_per_user_per_gpu); kv_read_per_user_per_gpu = the KV one GPU holds for (prompt + output) tokens")
+        : t("tok/s mỗi người = bandwidth / (weights_active + max(1, served) × kv_read_per_user); kv_read_per_user = KV của (prompt + output) token", "tok/s per user = bandwidth / (weights_active + max(1, served) × kv_read_per_user); kv_read_per_user = KV of (prompt + output) tokens"),
       inputs: tpsInputs,
       note: `${tpsNote} ${t("Với 1 người", "With 1 user")}: ${s.one.perUserTps ? fmtTps(s.one.perUserTps) : t("chưa có", "not known")}.`,
     },

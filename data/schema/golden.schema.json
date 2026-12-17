@@ -34,6 +34,7 @@
         "memory_gb": { "description": "vllm_*: bộ nhớ một GPU, GB của hãng (1e9 byte).", "type": "number" },
         "gpu_memory_utilization": { "description": "vllm_*: --gpu-memory-utilization.", "type": "number" },
         "block_size": { "description": "vllm_*: --block-size (token mỗi block).", "type": "integer", "minimum": 1 },
+        "tensor_parallel_size": { "description": "vllm_*: --tensor-parallel-size, số GPU giống nhau (mặc định 1). memory_gb vẫn là bộ nhớ một GPU.", "type": "integer", "minimum": 1 },
         "users": { "description": "vllm_*: số người dùng đồng thời.", "type": "integer", "minimum": 0 },
         "prompt_tokens": { "description": "vllm_*: độ dài prompt trung bình.", "type": "integer", "minimum": 0 },
         "output_tokens": { "description": "vllm_*: độ dài output trung bình.", "type": "integer", "minimum": 0 },

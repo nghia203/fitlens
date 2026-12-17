@@ -52,12 +52,13 @@ export function ollama(c: RunConfig & { local: boolean; quant: string }): Comman
   return { text: `${env.join(" ")} ollama serve\n${run}`, notes };
 }
 
-export interface VllmRunConfig { model: string; ctx: number; users: number; kv: string; util: number | null; block: number; defaultBlock: number }
+export interface VllmRunConfig { model: string; ctx: number; users: number; kv: string; util: number | null; block: number; defaultBlock: number; tp?: number }
 // vLLM serves the Hugging Face repo itself (its own weight format, not a GGUF quant).
 export function vllmServe(c: VllmRunConfig): Command {
   const f = [`vllm serve ${sh(c.model)}`, `--max-model-len ${c.ctx}`, `--max-num-seqs ${c.users}`];
   if (c.kv !== "auto") f.push(`--kv-cache-dtype ${c.kv}`);
   if (c.util != null) f.push(`--gpu-memory-utilization ${c.util}`);
   if (c.block !== c.defaultBlock) f.push(`--block-size ${c.block}`);
+  if ((c.tp ?? 1) > 1) f.push(`--tensor-parallel-size ${c.tp}`);
   return { text: f.join(" "), notes: [] };
 }
