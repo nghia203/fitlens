@@ -71,6 +71,25 @@ check("palette answer applies", (await chips()) .startsWith("Qwen3.5-27B | RTX 5
 await page.reload(); await page.waitForSelector(".part-card"); await settle();
 check("reload keeps the config", (await chips()).startsWith("Qwen3.5-27B | RTX 5090"), await chips());
 
+// GPU count (fit view): × 2 doubles the capacity and lists each GPU; the hardware list judges each card as two of it; the multi-GPU
+// view opens with those GPUs, and identical GPUs there come back as the count.
+await page.selectOption("[data-f=ngpu] select", "2"); await settle();
+check("gpu count: chip, verdict text and one row per GPU", (await chips()).includes("2 × RTX 5090") && (await page.textContent(".verdict-text"))?.includes("2 × RTX 5090")
+  && (await page.locator(".gpu-split > span").count()) === 2, await chips());
+const optBadge = async (hw) => { await page.click("[data-f=hw] .picker"); await settle(); await page.fill(".pop input", hw);  await settle();
+  const b = await page.getAttribute(".pop-list .opt >> nth=0 >> .badge", "class"); await page.keyboard.press("Escape"); await settle(); return b; };
+await page.click('[data-f=quant] [role=radio]:has-text("Q8_0")'); await page.selectOption("[data-f=ngpu] select", "1"); await settle();
+const one = await optBadge("RTX 3090");
+await page.selectOption("[data-f=ngpu] select", "2"); await settle();
+check("gpu count: the hardware list judges two of each card", /nofit/.test(one) && /fits/.test(await optBadge("RTX 3090")), `${one} → ${await optBadge("RTX 3090")}`);
+await page.click('.sidebar a[href*="gpugrid.html"]'); await page.waitForTimeout(1500);
+check("gpu count: the multi-GPU view opens with 2 GPUs", (await page.locator('section[aria-label^="GPU "]').count()) === 2, String(await page.locator('section[aria-label^="GPU "]').count()));
+await page.click('button:has-text("Thêm GPU")'); await page.waitForTimeout(1200);
+await page.click('.sidebar a[href*="fit.html"]'); await page.waitForTimeout(1200);
+check("gpu count: 3 identical GPUs come back as × 3", (await chips()).includes("3 × RTX 5090"), await chips());
+await page.selectOption("[data-f=ngpu] select", "1"); await page.click('[data-f=quant] [role=radio]:has-text("Q4_K_M")'); await settle();
+check("gpu count: back to one GPU", (await chips()).startsWith("Qwen3.5-27B | RTX 5090 | Q4_K_M") && !(await page.isVisible(".gpu-split")), await chips());
+
 // Phone: the "Thêm" tab opens the views sheet; the config chips open the sheet.
 await page.setViewportSize({ width: 390, height: 844 }); await settle();
 await page.click(".tabbar button"); await settle();

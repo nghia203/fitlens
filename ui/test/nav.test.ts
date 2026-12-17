@@ -37,6 +37,15 @@ test("gpu grid: hw becomes gpus and back", () => {
   assert.equal(carry(q("gpus=h1,h2"), "index.html").get("hw"), "h1");
 });
 
+test("gpu count: ngpu of hw into the grid, identical grid GPUs back out as ngpu", () => {
+  assert.equal(carry(q("model=m&hw=h&ngpu=3"), "gpugrid.html").get("gpus"), "h,h,h");
+  assert.equal(carry(q("model=m&hw=h&ngpu=3"), "curve.html").get("ngpu"), "3"); // shared: kept for the fit view
+  assert.equal(carry(q("hw=h&ngpu=4&gpus=h,h"), "fit.html").get("ngpu"), "2"); // the grid's list wins over the old count
+  assert.equal(carry(q("hw=h1&ngpu=4&gpus=h1,h2"), "fit.html").get("ngpu"), null); // a mix: one GPU, the first
+  assert.equal(carry(q("hw=h1&ngpu=4&gpus=h1,h2"), "fit.html").get("hw"), "h1");
+  assert.equal(carry(q("hw=h&ngpu=x"), "gpugrid.html").get("gpus"), "h"); // junk count: one GPU
+});
+
 test("-ub is carried between views", () => {
   assert.equal(carry(new URLSearchParams("model=m&ub=1024&junk=1"), "layers.html").get("ub"), "1024");
 });

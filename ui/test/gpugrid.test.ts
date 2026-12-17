@@ -6,7 +6,9 @@ import { readFileSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import type { UiData } from "../src/fitbar.ts";
-import { buildGrid, cellDetails, cellText, gridInput, NO_DEVICE_WEIGHTS, spans, summary, TITLE, type GridConfig } from "../src/gpugrid.ts";
+import { buildGrid, cellDetails, cellText, fitGpus, gridInput, NO_DEVICE_WEIGHTS, spans, summary, TITLE, type GridConfig } from "../src/gpugrid.ts";
+import { fitMemory } from "../../engine/src/fit.ts";
+import { buildView, fitInput, gpuCount } from "../src/fitbar.ts";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
 const read = (p: string) => JSON.parse(readFileSync(join(root, p), "utf8"));
@@ -94,6 +96,50 @@ test("view 5 real profile with per-layer sizes: every GPU fits, legend draws wei
   assert.match(summary(d, c, r, "GB"), /^Các GPU đều vừa; chưa nhập RAM/); // ram: null
   assert.match(summary(d, { ...c, ram: 64 }, buildGrid(gridInput(d, { ...c, ram: 64 })), "GB"), /^Mọi thiết bị đều vừa/);
   assert.match(cellDetails(d, c, r, 1, "GB").weights.formula, /params_per_layer/);
+});
+
+// The fit view on ngpu identical GPUs (fitGpus): totals as one GPU, capacity × ngpu, verdict also per GPU.
+test("fit on identical GPUs: one GPU is the single-GPU fit; more add capacity, not memory", () => {
+  const model = read("data/models/qwen--qwen3.5-35b-a3b.json");
+  const d: UiData = { ...data, models: [{ id: model.id, status: model.status, attention: model.architecture.attention, fields: model.fields }] };
+  const c = { model: model.id, hw: rtx.id, quant: "Q8_0", kv: "f16" as const, ctx: 4096, seq: 1 };
+  const one = fitGpus(d, c);
+  assert.deepEqual(one, { fit: fitMemory(fitInput(d, c)), n: 1, cells: null });
+  const two = fitGpus(d, { ...c, ngpu: 2 });
+  assert.equal(two.n, 2);
+  assert.equal(two.fit.capacityBytes, 2 * one.fit.capacityBytes);
+  assert.deepEqual(two.fit.used, one.fit.used);
+  assert.equal(two.fit.free.typical, two.fit.capacityBytes - two.fit.used.typical);
+  assert.deepEqual(two.cells!.map((x) => x.device), [0, 1]); // the CPU (input embedding) is not a GPU
+  assert.ok(Math.abs(two.cells!.reduce((a, x) => a + x.known.typical, 0) - one.fit.used.typical) < 1, "the GPUs hold what one GPU would");
+  assert.match(buildView(d, { ...c, ngpu: 2 }, two.fit, "GB").details.free.formula, /^capacity = ngpu × memory_gb/);
+});
+
+test("fit on identical GPUs: the fullest GPU decides even when the total fits", () => {
+  const model = read("data/models/qwen--qwen3.5-35b-a3b.json");
+  const mk = (gb: number): UiData => ({ ...data, models: [{ id: model.id, status: model.status, attention: model.architecture.attention, fields: model.fields }],
+    hardware: [{ ...rtx, fields: { ...rtx.fields, memory_gb: { ...rtx.fields.memory_gb, value: gb } } }] });
+  const c = { model: model.id, hw: rtx.id, quant: "Q8_0", kv: "f16" as const, ctx: 4096, seq: 1, ngpu: 4 };
+  const cells = fitGpus(mk(1000), c).cells!;
+  // 40 layers + output over 4 GPUs: llama.cpp's float split points give GPU 0 eleven layers, so it holds the most.
+  assert.deepEqual(cells.map((x) => x.layers.length), [11, 10, 10, 9]);
+  const most = Math.max(...cells.map((x) => x.known.high)), even = cells.reduce((a, x) => a + x.known.high, 0) / 4;
+  const g = fitGpus(mk((most + even) / 2 / 1e9), c); // each GPU gets a little more than an even share, less than GPU 0 needs
+  assert.ok(g.fit.used.high <= g.fit.capacityBytes, "the total fits");
+  assert.notEqual(g.fit.verdict, "fits");
+  assert.notEqual(g.cells![0].verdict, "fits");
+});
+
+test("fit on identical GPUs: unified memory is one device; no per-layer weights leaves the total to decide", () => {
+  const mac = read("data/hardware/apple-m4-max.json");
+  const d: UiData = { ...data, hardware: [rtx, mac] };
+  assert.equal(gpuCount(d, { ...cfg, hw: mac.id, ngpu: 2 }), 1);
+  assert.equal(gpuCount(d, { ...cfg, hw: rtx.id, ngpu: 99 }), 8);
+  assert.equal(gpuCount(d, { ...cfg, hw: rtx.id, ngpu: 0 }), 1);
+  const c = { model: "synthetic", hw: rtx.id, quant: "Q8_0", kv: cpu.input.kv_dtype, ctx: cpu.input.context_tokens, seq: 1, ngpu: 2 };
+  const g = fitGpus(d, c); // the synthetic profile has no params_per_layer
+  assert.ok(g.cells!.every((x) => x.verdict === "open"));
+  assert.equal(g.fit.verdict, g.fit.used.high <= g.fit.capacityBytes ? "fits" : "tight");
 });
 
 test("spans compresses layer indices", () => assert.equal(spans([0, 1, 2, 5, 7, 8]), "0–2, 5, 7–8"));

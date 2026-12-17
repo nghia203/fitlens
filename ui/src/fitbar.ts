@@ -30,7 +30,15 @@ export interface UiData {
 }
 
 // ub = llama.cpp -ub (n_ubatch): sizes the padded sliding-window cache; absent = llama.cpp's default (512).
-export interface Config { model: string; hw: string; quant: string; kv: KvDtype; ctx: number; seq: number; ub?: number; swa?: boolean; nku?: boolean }
+// ngpu = how many of `hw` (the fit view: identical GPUs, llama.cpp's layer split); absent = 1. Only fitGpus (gpugrid.ts) reads it.
+export interface Config { model: string; hw: string; quant: string; kv: KvDtype; ctx: number; seq: number; ub?: number; swa?: boolean; nku?: boolean; ngpu?: number }
+export const MAX_GPUS = 8;
+// GPUs that llama.cpp can stack in one machine; unified memory (Apple, APUs) is one device.
+const STACKABLE = ["discrete_gpu", "datacenter_gpu"];
+export function gpuCount(d: UiData, c: Config): number {
+  const h = d.hardware.find((x) => x.id === c.hw);
+  return h && STACKABLE.includes(h.kind ?? "") ? Math.min(Math.max(1, Math.floor(c.ngpu ?? 1) || 1), MAX_GPUS) : 1;
+}
 export const parseUb = (q: URLSearchParams): number => (Number(q.get("ub")) >= 1 ? Math.floor(Number(q.get("ub"))) : LLAMA_DEFAULT_N_UBATCH);
 // swa = llama.cpp --swa-full (URL ?swa=1): sliding layers keep the whole context.
 export const parseSwa = (q: URLSearchParams): boolean => q.get("swa") === "1";
@@ -235,7 +243,9 @@ export function buildView(d: UiData, c: Config, r: FitResult, unit: Unit): View 
       `llama.cpp always keeps the input layer (embedding${m.fields.params_embedding_per_layer ? ", the Per-Layer Embeddings table" : ""}) on the CPU, even with every layer on the GPU; a tied model loads one more copy of the embedding onto the GPU as its output. The part in system RAM: ${fmtRange(r.cpuWeights!, unit)}, not counted in the bar.`), w.note].filter(Boolean).join(" "),
     };
   }
-  const capInputs = [field(h, "memory_gb"), field(h, "gpu_memory_fraction_default")].filter((x): x is Input => !!x);
+  const n = gpuCount(d, c);
+  const capInputs = [field(h, "memory_gb"), field(h, "gpu_memory_fraction_default"),
+    n > 1 ? { name: "ngpu", value: String(n), note: t("GPU cùng loại, chọn trên thanh cấu hình", "identical GPUs, picked in the setup bar") } : null].filter((x): x is Input => !!x);
   const all = [m.status, h.status, q.entry.status, ...Object.values(m.fields).map((f) => f.status),
     ...capInputs.map((i) => i.status)];
 
@@ -253,8 +263,11 @@ export function buildView(d: UiData, c: Config, r: FitResult, unit: Unit): View 
       overhead: OVERHEAD(),
       free: {
         title: t("Còn trống", "Free"),
-        formula: t("capacity = memory_gb × 1e9 × gpu_memory_fraction_default (nếu có); trống = capacity − (trọng số + KV + trạng thái hồi quy)", "capacity = memory_gb × 1e9 × gpu_memory_fraction_default (if any); free = capacity − (weights + KV + recurrent state)"),
+        formula: n > 1
+          ? t("capacity = ngpu × memory_gb × 1e9; trống = capacity − (trọng số + KV + trạng thái hồi quy)", "capacity = ngpu × memory_gb × 1e9; free = capacity − (weights + KV + recurrent state)")
+          : t("capacity = memory_gb × 1e9 × gpu_memory_fraction_default (nếu có); trống = capacity − (trọng số + KV + trạng thái hồi quy)", "capacity = memory_gb × 1e9 × gpu_memory_fraction_default (if any); free = capacity − (weights + KV + recurrent state)"),
         inputs: [...capInputs, errInput],
+        note: n > 1 ? t("llama.cpp chia layer cho các GPU theo tỉ lệ bộ nhớ (-ts mặc định) và dừng nạp khi một GPU đầy, nên ngoài tổng, từng GPU cũng phải vừa: kết luận là của GPU sát nhất.", "llama.cpp splits the layers across the GPUs in proportion to their memory (default -ts) and stops loading when one GPU is full, so besides the total, each GPU must fit too: the verdict is the tightest GPU's.") : undefined,
       },
     },
   };

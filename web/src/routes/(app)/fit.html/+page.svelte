@@ -11,8 +11,8 @@
   import Alert from "#lib/Alert.svelte";
   import ModelWarning from "#lib/ModelWarning.svelte";
   import { tw } from "#lib/tween.ts";
-  import { buildView, ctxLabel, familyOf, fitInput, fmt, hwMeta, isLocal, modelMeta, modelName, num1, quantsFor, quickFit, rangeGB, shortHw, t, vcls, type Config, type Verdict } from "#lib/core.ts";
-  import { engine, layers as L, run as R, runlog as RL } from "#lib/vm.ts";
+  import { buildView, ctxLabel, familyOf, fmt, gpuCount, hwMeta, isLocal, MAX_GPUS, modelMeta, modelName, num1, quantsFor, rangeGB, shortHw, t, vcls, type Config, type HardwareRec, type Verdict } from "#lib/core.ts";
+  import { gpugrid as G, layers as L, run as R, runlog as RL } from "#lib/vm.ts";
   import RunCommand from "#lib/RunCommand.svelte";
   import LogCompare from "#lib/LogCompare.svelte";
   import type { RunLog } from "../../../../../ui/src/runlog.ts";
@@ -22,7 +22,7 @@
   const c = app.cfg;
   app.kvIn(KVS, "f16");
   app.bar = {
-    fields: ["model", "hw", "quant", "ctx", "kv"], kvs: KVS, verdicts: true,
+    fields: ["model", "hw", "quant", "ctx", "kv"], kvs: KVS, verdicts: true, gpus: true,
     advanced: [
       { label: t("Context (token)", "Context (tokens)"), min: 1, get: () => String(app.cfg.ctx), set: (v) => { if (Number(v) >= 1) app.cfg.ctx = Math.floor(Number(v)); } },
       { label: t("Số sequence", "Sequences"), min: 1, get: () => String(app.cfg.seq), set: (v) => { if (Number(v) >= 1) app.cfg.seq = Math.floor(Number(v)); } },
@@ -33,11 +33,17 @@
     advancedNote: t("Số sequence: số chuỗi song song (llama.cpp -np). -ub quyết định cache của layer sliding.", "Sequences: parallel sequences (llama.cpp -np). -ub sets the cache of sliding layers."),
   };
 
+  // On n identical GPUs (app.cfg.ngpu) the totals stay, the capacity grows and each GPU is checked too (fitGpus, gpugrid.ts).
   const out = $derived.by(() => {
-    try { const r = engine.fitMemory(fitInput(d, app.cfg)); return { r, view: buildView(d, app.cfg, r, app.unit), error: null }; }
-    catch (e) { return { r: null, view: null, error: (e as Error).message }; }
+    try { const g = G.fitGpus(d, app.cfg); return { g, r: g.fit, view: buildView(d, app.cfg, g.fit, app.unit), error: null }; }
+    catch (e) { return { g: null, r: null, view: null, error: (e as Error).message }; }
   });
+  // The count follows the hardware: unified memory is one device, and a count out of range is pulled back.
+  $effect(() => { const k = gpuCount(d, app.cfg); if (app.cfg.ngpu !== k) app.cfg.ngpu = k; });
   const h = $derived(d.hardware.find((x) => x.id === app.cfg.hw)!);
+  const label = (x: HardwareRec, cfg: Config = app.cfg) => { const k = gpuCount(d, { ...cfg, hw: x.id }); return (k > 1 ? `${k} × ` : "") + shortHw(x); };
+  const hwLabel = $derived(label(h));
+  const gridCfg = $derived<G.GridConfig>({ ...app.cfg, gpus: Array(out.g?.n ?? 1).fill(app.cfg.hw), ts: null, ngl: 999, ram: null });
   const k = $derived(out.view ? vcls(out.view.verdict) : "tight");
   const TITLE = { fits: t("Chạy vừa", "Fits"), tight: t("Hơi sát, chưa chắc", "Tight, not sure"), nofit: t("Không chạy vừa", "Does not fit") };
   const TAIL = {
@@ -45,6 +51,14 @@
     tight: t("Con số sát dung lượng, nên có thể vừa, có thể không — tuỳ máy thật.", "The number is close to capacity, so it may or may not fit — it depends on the real machine."),
     nofit: t("Dù ước lượng lệch về phía tốt, vẫn thiếu chỗ.", "Even if the estimate is off on the good side, there is not enough room."),
   };
+  // On a GPU stack whose total has room, the GPU that sets a worse verdict, to say why (llama.cpp's split gives the first GPUs a layer more).
+  const blame = $derived.by(() => {
+    const g = out.g, r = out.r;
+    if (!g?.cells || !r || r.verdict === (r.used.high <= r.capacityBytes ? "fits" : r.used.low > r.capacityBytes ? "no_fit" : "tight")) return null;
+    const x = g.cells.find((c) => c.verdict === r.verdict)!, u = app.unit, cap = `${num1(x.capacity ?? 0, u)} ${u}`, over = r.verdict === "no_fit";
+    return t(`Tổng VRAM đủ, nhưng GPU ${x.device} giữ ${x.layers.length} layer${x.hasOutput ? " và layer output" : ""} nên ${over ? "tràn" : "sát"} ${cap} của nó.`,
+      `The total is enough, but GPU ${x.device} holds ${x.layers.length} layers${x.hasOutput ? " and the output layer" : ""}, so it ${over ? "overflows" : "is close to"} its ${cap}.`);
+  });
   const PARTS: [Part, string][] = [["weights", t("Trọng số", "Weights")], ["kv", "KV cache"], ["recurrent", t("Trạng thái hồi quy", "Recurrent state")], ["free", t("Còn trống", "Free")]];
 
   // "10 layer full + 50 sliding": how the model's KV layers split, from the engine's per-layer memory.
@@ -84,11 +98,19 @@
     const r = out.r, u = app.unit, cfg: Config = { ...app.cfg };
     if (!r || r.verdict === "fits") return [];
     const s: S[] = [];
-    const run = (x: Partial<Config>) => quickFit(d, { ...cfg, ...x });
+    const run = (x: Partial<Config>) => { try { return G.fitGpus(d, { ...cfg, ...x }).fit; } catch { return null; } };
     const hwFits = d.hardware.map((x) => ({ x, f: run({ hw: x.id }) })).filter((o) => o.f?.verdict === "fits")
       .sort((a, b) => Number(a.x.vendor !== h.vendor) - Number(b.x.vendor !== h.vendor) || a.f!.capacityBytes - b.f!.capacityBytes);
-    if (hwFits[0]) { const { x, f } = hwFits[0]; s.push({ ic: "microchip", title: `${t("Đổi sang", "Switch to")} ${shortHw(x)} · ${x.fields.memory_gb.value} GB`, sub: `${hwMeta(x)} · ${t("cùng model, quant, context", "same model, quant, context")}`,
+    if (hwFits[0]) { const { x, f } = hwFits[0]; s.push({ ic: "microchip", title: `${t("Đổi sang", "Switch to")} ${label(x, cfg)} · ${gpuCount(d, { ...cfg, hw: x.id }) * (x.fields.memory_gb.value as number)} GB`, sub: `${hwMeta(x)} · ${t("cùng model, quant, context", "same model, quant, context")}`,
       delta: `${t("trống", "free")} ${num1(f!.free.typical, u)} ${u}`, v: f!.verdict, apply: () => { app.cfg.hw = x.id; } }); }
+    // More of the same GPU: the fewest that fit, else the fewest that help (llama.cpp splits the layers across them).
+    const n = gpuCount(d, cfg);
+    if (gpuCount(d, { ...cfg, ngpu: 2 }) === 2) {
+      const more = Array.from({ length: MAX_GPUS - n }, (_, i) => n + 1 + i).map((k) => ({ k, f: run({ ngpu: k }) })).filter((o) => o.f && rank(o.f.verdict) < rank(r.verdict));
+      const best = more.find((o) => o.f!.verdict === "fits") ?? more[0];
+      if (best) s.push({ ic: "plus", title: t(`Dùng ${best.k} × ${shortHw(h)}`, `Use ${best.k} × ${shortHw(h)}`), sub: t(`Thêm ${best.k - n} GPU cùng loại · llama.cpp chia layer cho các GPU`, `${best.k - n} more of the same GPU · llama.cpp splits the layers across them`),
+        delta: `${t("trống", "free")} ${num1(best.f!.free.typical, u)} ${u}`, v: best.f!.verdict, apply: () => { app.cfg.ngpu = best.k; } });
+    }
     const fam = familyOf(cfg.model), size = (id: string) => (d.models.find((m) => m.id === id)!.fields.params_total?.value as number) ?? 0;
     const small = d.models.filter((m) => m.id !== cfg.model && familyOf(m.id) === fam && size(m.id) < size(cfg.model))
       .map((m) => ({ m, f: run({ model: m.id }) })).filter((o) => o.f?.verdict === "fits").sort((a, b) => size(b.m.id) - size(a.m.id))[0];
@@ -185,15 +207,29 @@
       <div class="grow">
         <div class="verdict-title {k}">{TITLE[k]}{#if v.unverified}<Badge v="unverified" />{/if}</div>
         <p class="verdict-text">{t("Cần", "Needs")} <b>{fmt(r.used.typical, app.unit)}</b> ({t("dải", "range")} {rangeGB(r.used, app.unit)}) {t("trên", "of")}
-          <b>{frac ? `${fmt(r.capacityBytes, app.unit)} (${Math.round(frac * 100)}% ${t("của", "of")} ${h.fields.memory_gb.value} GB)` : fmt(r.capacityBytes, app.unit)}</b> {t("của", "on")} {shortHw(h)}. {TAIL[k]}{app.ctxNote}</p>
+          <b>{frac ? `${fmt(r.capacityBytes, app.unit)} (${Math.round(frac * 100)}% ${t("của", "of")} ${h.fields.memory_gb.value} GB)` : fmt(r.capacityBytes, app.unit)}</b> {t("của", "on")} {hwLabel}. {blame ?? TAIL[k]}{app.ctxNote}</p>
       </div>
     </div>
     <FitBar segments={v.segments.filter((s) => s.part !== "free")} capacity={r.capacityBytes} band={r.used} unit={app.unit} style="margin-top:28px"
-      capLabel="{t('Dung lượng', 'Capacity')} {num1(r.capacityBytes, app.unit)} {app.unit} · {shortHw(h)}" {selected} onpick={(p) => (selected = p as Part)} />
+      capLabel="{t('Dung lượng', 'Capacity')} {num1(r.capacityBytes, app.unit)} {app.unit} · {hwLabel}" {selected} onpick={(p) => (selected = p as Part)} />
     <div class="legend" style="margin-top:12px">
       {#each PARTS as [p, l] (p)}<button type="button" data-inspect="1" onclick={() => (selected = p)}><i class="sw sw-{p}" aria-hidden="true"></i>{l}</button>{/each}
       <button type="button" class="end" data-inspect="1" onclick={() => (selected = "overhead")}><Icon name="info" size={14} />{t("Chưa tính overhead / activation", "Overhead / activation not counted")}</button>
     </div>
+    {#if out.g?.cells}
+      <!-- Each GPU of the stack: its layers and what it holds against its own memory; the tightest one sets the verdict above. -->
+      <div class="legend gpu-split" style="margin-top:14px;padding-top:14px;border-top:1px solid var(--border-subtle)">
+        {#each out.g.cells as x (x.device)}
+          {@const xt = G.cellText(d, gridCfg, x, app.unit)}
+          <span>{#if x.verdict === "open"}<Badge v="tight" text={t("Chưa kết luận", "No verdict yet")} />{:else}<Badge v={x.verdict === "no_capacity" ? "tight" : x.verdict} />{/if}
+            GPU {x.device} · {xt.layers}<b style="white-space:nowrap">{x.weights ? `${num1(x.known.typical, app.unit)} / ${num1(x.capacity ?? 0, app.unit)} ${app.unit}` : `KV ${num1(x.kv.typical, app.unit)} ${app.unit}`}</b></span>
+        {/each}
+        <a class="end" href={app.hrefFor("gpugrid.html")} style="color:var(--accent);text-decoration:none">{t("Chia layer từng GPU", "Layers per GPU")} →</a>
+      </div>
+      {#if out.g.cells.some((x) => x.verdict === "open")}
+        <p class="t-small c-tertiary" style="margin-top:8px">{t("Hồ sơ model chưa có trọng số theo layer (params_per_layer…), nên chưa kiểm được từng GPU: kết luận ở trên dựa trên tổng VRAM.", "The model profile has no per-layer weights (params_per_layer…), so each GPU cannot be checked: the verdict above is on the total VRAM.")}</p>
+      {/if}
+    {/if}
   </section>
   <div class="grid-4">
     {#each PARTS as [p, l] (p)}
