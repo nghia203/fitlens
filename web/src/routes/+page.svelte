@@ -11,7 +11,7 @@
   import Picker from "#lib/Picker.svelte";
   import Segmented from "#lib/Segmented.svelte";
   import Thumb from "#lib/Thumb.svelte";
-  import { buildView, COMPARE, ctxLabel, DEFAULTS, eachHw, FEATURED, MAX_GPUS, mixOf, fmt, GITHUB, HW_TABS, lang, METHOD, num1, PAGES, parseAsk, path, quickFit, rangeGB, shortHw, sourceLabel, t, vcls, type Config } from "#lib/core.ts";
+  import { buildView, COMPARE, ctxLabel, DEFAULTS, eachHw, FEATURED, MAX_GPUS, gpusOf, isMix, fmt, GITHUB, HW_TABS, lang, METHOD, num1, PAGES, parseAsk, path, quickFit, rangeGB, shortHw, sourceLabel, t, vcls, type Config } from "#lib/core.ts";
   import { META } from "#lib/meta.ts";
   import LangLinks from "#lib/LangLinks.svelte";
 
@@ -54,13 +54,16 @@
       return;
     }
     // "3090 + 4090": different cards in one machine; only the multi-GPU view takes a mix (it asks for a model, the current one if none).
-    const mix = mixOf(text, d.hardware, FEATURED, MAX_GPUS);
-    if (mix) {
-      q.set("hw", mix[0]); q.set("gpus", mix.join(","));
+    const gs = gpusOf(text, d.hardware, FEATURED, MAX_GPUS);
+    if (gs && isMix(gs)) {
+      q.set("hw", gs[0]); q.set("gpus", gs.join(","));
       void goto(`${path("gpugrid.html")}?${q}`);
       return;
     }
-    if (p.gpus && p.gpus > 1) q.set("ngpu", String(p.gpus));
+    // "3090 + 3090" is "2x3090".
+    if (gs) q.set("hw", gs[0]);
+    const n = gs?.length ?? p.gpus;
+    if (n && n > 1) q.set("ngpu", String(n));
     if (p.hw.length && !p.models.length) { q.delete("model"); q.delete("quant"); q.set("ctx", String(p.ctx ?? app.cfg.ctx)); void goto(`${path("find.html")}?${q}`); }
     else void goto(`${path("fit.html")}?${q}`);
   }

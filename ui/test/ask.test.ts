@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { readdirSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { eachHw, mixOf, parseAsk } from "../src/ask.ts";
+import { eachHw, gpusOf, isMix, parseAsk } from "../src/ask.ts";
 
 const models = ["google/gemma-4-31B-it", "google/gemma-4-12B-it", "Qwen/Qwen3.6-35B-A3B", "Qwen/Qwen3.5-35B-A3B", "nvidia/Qwen3.6-35B-A3B-NVFP4", "Qwen/Qwen3.6-27B",
   "deepseek-ai/DeepSeek-V4-Flash"].map((id) => ({ id }));
@@ -87,13 +87,20 @@ test("a question about hardware alone names no model (the reverse search opens o
   }
 });
 
-test("a mix of cards is one machine's GPUs; a comparison or a single card is not", () => {
-  const mix = (s: string, max = 8) => mixOf(s, hardware, [], max);
+test("the cards of a question are one machine's GPUs; a comparison or a single GPU is not", () => {
+  const mix = (s: string, max = 8) => gpusOf(s, hardware, [], max);
   assert.deepEqual(mix("qwen 27b trên 3090 + 4090"), ["nvidia-rtx-3090", "nvidia-rtx-4090"]);
   assert.deepEqual(mix("2x3090 và 4090 chạy được gì"), ["nvidia-rtx-3090", "nvidia-rtx-3090", "nvidia-rtx-4090"]);
   assert.deepEqual(mix("4090 and 3090 x2"), ["nvidia-rtx-4090", "nvidia-rtx-3090", "nvidia-rtx-3090"]);
   assert.deepEqual(mix("4x4090 + 3090", 4), ["nvidia-rtx-4090", "nvidia-rtx-4090", "nvidia-rtx-4090", "nvidia-rtx-4090"]);
-  for (const s of ["so sánh 3090 với 4090", "3090 vs 4090", "4090 hay 3090?", "4090 or 3090", "4090 hoặc 3090", "2x3090", "qwen 27b 4090"]) assert.equal(mix(s), null, s);
+  for (const s of ["so sánh 3090 với 4090", "3090 vs 4090", "4090 hay 3090?", "4090 or 3090", "4090 hoặc 3090", "so sánh 4090 và 4090", "qwen 27b 4090"]) assert.equal(mix(s), null, s);
+  // The same card twice is a count, as "2x3090"; a mix needs two different cards.
+  assert.deepEqual(mix("qwen 27b 3090 + 3090"), ["nvidia-rtx-3090", "nvidia-rtx-3090"]);
+  assert.deepEqual(mix("2x3090"), mix("3090 + 3090"));
+  assert.deepEqual(mix("3090 + 3090 + 4090"), ["nvidia-rtx-3090", "nvidia-rtx-3090", "nvidia-rtx-4090"]);
+  assert.equal(isMix(mix("3090 + 3090")), false);
+  assert.equal(isMix(mix("3090 + 3090 + 4090")), true);
+  assert.equal(isMix(null), false);
 });
 
 test("card qualifiers join the number before them, on the real hardware list", () => {

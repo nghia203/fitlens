@@ -7,7 +7,7 @@
   import Icon from "./Icon.svelte";
   import Badge from "./Badge.svelte";
   import { app } from "./app.svelte.ts";
-  import { carry, ctxLabel, DEFAULTS, FEATURED, gpuCount, hwMeta, lang, MAX_GPUS, mixOf, modelLogo, modelMeta, modelName, pageOf, PAGES, parseAsk, path, stackName, t, type Verdict } from "./core.ts";
+  import { carry, ctxLabel, DEFAULTS, FEATURED, gpuCount, hwMeta, lang, MAX_GPUS, gpusOf, isMix, modelLogo, modelMeta, modelName, pageOf, PAGES, parseAsk, path, stackName, t, type Verdict } from "./core.ts";
   import { gpugrid as G } from "./vm.ts";
 
   let text = $state(""), active = $state(0), input: HTMLInputElement, list: HTMLDivElement;
@@ -35,11 +35,11 @@
     const has = <T extends { id: string }>(xs: T[], id: string, f: string) => (xs.some((x) => x.id === id) ? id : f);
     const want = { model: p.models[0] ?? has(d.models, base.model, d.models[0].id), hw: p.hw[0] ?? has(d.hardware, base.hw, d.hardware[0].id),
       quant: p.quant ?? has(d.quants, base.quant, d.quants[0].id), ctx: p.ctx ?? base.ctx };
-    // Naming a card without a count means one card; naming none keeps the current setup's count.
-    const n = p.gpus ?? (p.hw.length ? 1 : cur.ngpu), nG = gpuCount(d, { hw: want.hw, ngpu: n });
     // "3090 + 4090": the GPUs of one machine, which only the multi-GPU view takes; its answer replaces the one-card ones, the models
-    // are judged on it, and each card is listed with its own count in it.
-    const mix = mixOf(text, d.hardware, FEATURED, MAX_GPUS);
+    // are judged on it, and each card is listed with its own count in it. "3090 + 3090" is "2x3090".
+    const gs = gpusOf(text, d.hardware, FEATURED, MAX_GPUS), mix = gs && isMix(gs) ? gs : null;
+    // Naming a card without a count means one card; naming none keeps the current setup's count.
+    const n = (gs && !mix ? gs.length : p.gpus) ?? (p.hw.length ? 1 : cur.ngpu), nG = gpuCount(d, { hw: want.hw, ngpu: n });
     const nOf = (id: string) => (mix ? Math.max(1, mix.filter((x) => x === id).length) : n);
     const cfgOf = (m: string, h: string) => {
       const max = d.models.find((x) => x.id === m)?.fields.max_context?.value as number | undefined;

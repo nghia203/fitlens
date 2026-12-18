@@ -200,6 +200,14 @@ check("home: compare keeps each card's count", page.url().includes("compare.html
 // Home: different cards without "compare" are one machine (the multi-GPU view, counts kept); "hay" / "or" weighs them (compare).
 await ask("qwen3.5 27b trên 2x3090 + 4090");
 check("home: a mix of cards opens the multi-GPU view on them", page.url().includes("gpugrid.html") && /^GPU 0 · RTX 3090(?! Ti).* \| GPU 1 · RTX 3090(?! Ti).* \| GPU 2 · RTX 4090(?! D)/.test(await gpuLegend()), `${page.url()} ${await gpuLegend()}`);
+// The same card twice is a count, as "2x3090": the setup on two cards, not the multi-GPU view.
+await ask("qwen3.5 27b trên 3090 + 3090");
+check("home: \"3090 + 3090\" is two of the card", page.url().includes("fit.html") && (await chips()).includes("2 × RTX 3090") && (await page.locator(".gpu-split > span").count()) === 2, `${page.url()} ${await chips()}`);
+await page.keyboard.press("Control+k"); await settle();
+await page.keyboard.type("qwen3.5 27b 3090 + 3090"); await settle();
+const twice = (await page.textContent(".p-item.answer")) ?? "";
+check("palette: \"3090 + 3090\" is two of the card", twice.includes("2 × RTX 3090") && !twice.includes("+ RTX"), twice);
+await page.keyboard.press("Escape"); await settle();
 await ask("qwen3.5 27b 4090 hay 5090?");
 const orCols = await page.$$eval('section[aria-label^="Cấu hình"] [data-f=hw] .picker-main, section[aria-label^="Cấu hình"] .picker[aria-label^="Phần cứng"] .picker-main', (e) => e.map((x) => x.textContent).join(" | "));
 check("home: \"4090 hay 5090\" compares them", page.url().includes("compare.html") && orCols === "RTX 4090 | RTX 5090", `${page.url()} ${orCols}`);
