@@ -2,7 +2,7 @@
   "id": "formula-vllm-synthetic-mla-pool-blocks",
   "kind": "formula",
   "status": "provisional",
-  "note": "MLA tổng hợp: 2 layer, kv_lora_rank 512 + qk_rope_head_dim 64 = 576. vLLM MLAAttentionSpec: num_kv_heads = 1, head_size = 576, head_size_v = 0, nên byte mỗi block = 2 layer x 64 token x 1 x 576 x 2 byte (bf16) = 147456. Trọng số 1e9 tham số x 8 bpw / 8 = 1e9 byte. requested = ceil(2e9 x 0,75) = 1500000000. Pool = 500000000. num_blocks = floor(500000000 / 147456) = floor(3390,8) = 3390 (147456 x 3391 = 500023296 > pool); trừ null block => 3389.",
+  "note": "MLA tổng hợp: 2 layer, kv_lora_rank 512 + qk_rope_head_dim 64 = 576. vLLM MLAAttentionSpec: num_kv_heads = 1, head_size = 576, head_size_v = 0, nên byte mỗi block = 2 layer x 64 token x 1 x 576 x 2 byte (bf16) = 147456. Trọng số 1e9 tham số x 8 bpw / 8 = 1e9 byte. requested = ceil(2 x 2^30 x 0,75) = 1610612736 (dung lượng hiểu là GiB như mọi ca vLLM). Pool = 610612736. num_blocks = floor(610612736 / 147456) = floor(4140,98) = 4140 (147456 x 4141 = 610615296 > pool); trừ null block => 4139.",
   "input": {
     "model": {
       "attention": "mla",
@@ -23,7 +23,7 @@
   },
   "expected": {
     "metric": "vllm_kv_pool_blocks",
-    "value": 3389,
+    "value": 4139,
     "unit": "blocks"
   },
   "tolerance_pct": 0.01,

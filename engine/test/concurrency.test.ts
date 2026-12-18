@@ -10,7 +10,7 @@ const base: ConcurrencyInput = {
   kvDtype: "bf16",
   memoryGb: 80,
   gpuMemoryUtilization: 0.92,
-  users: 10,
+  users: 15,
   promptTokens: 4000,
   outputTokens: 1000,
   bandwidthGBs: 3350,
@@ -21,15 +21,17 @@ test("simulateConcurrency: pool, blocks, queue, allocation", () => {
   const r = simulateConcurrency(base);
   assert.equal(r.blockSize, 64);
   assert.equal(r.bytesPerBlock.typical, 16777216);
-  assert.equal(r.totalBlocks.typical, 480);
+  assert.equal(r.totalBlocks.typical, 803);
   assert.equal(r.blocksPerUser, 79);
-  assert.deepEqual(r.usersServed, { low: 6, typical: 6, high: 6 });
-  assert.equal(r.usersQueued.typical, 4);
+  assert.deepEqual(r.usersServed, { low: 10, typical: 10, high: 10 });
+  assert.equal(r.usersQueued.typical, 5);
   assert.equal(r.poolFull, true);
-  assert.equal(r.allocation.length, 6);
-  assert.deepEqual(r.allocation[5], { user: 5, firstBlock: 395, blocks: 79 });
-  assert.equal(r.perUserTps!.typical, 3350e9 / 73388566528);
-  assert.equal(r.aggregateTps!.typical, 6 * r.perUserTps!.typical);
+  assert.equal(r.allocation.length, 10);
+  assert.deepEqual(r.allocation[9], { user: 9, firstBlock: 711, blocks: 79 });
+  assert.equal(r.perUserTps!.typical, 3350e9 / 78631446528);
+  assert.equal(r.aggregateTps!.typical, 10 * r.perUserTps!.typical);
+  // The card's memory is GiB, as vLLM reads it: requested = ceil(80 × 2^30 × 0.92).
+  assert.equal(r.requestedBytes, 79027398247);
 });
 
 // data/golden/formula-vllm-*-tp*.json hold the hand arithmetic; these pin the rules around it.
@@ -39,7 +41,7 @@ test("simulateConcurrency: tensor parallel splits weights and KV heads per GPU",
   const r = simulateConcurrency({ ...base, tensorParallel: 2 });
   assert.equal(r.weights.typical, 65524246528 / 2);
   assert.equal(r.bytesPerBlock.typical, 16777216 / 2); // 4 of the 8 KV heads on each GPU
-  assert.equal(r.totalBlocks.typical, 4867);
+  assert.equal(r.totalBlocks.typical, 5514);
   assert.deepEqual(r.notModelled.filter((k) => k.startsWith("tp_")), ["tp_replicated_weights", "tp_communication"]);
   // 16 GPUs, 8 KV heads: each GPU keeps a copy of one, so the block stops shrinking at 1 head.
   assert.equal(simulateConcurrency({ ...base, tensorParallel: 16 }).bytesPerBlock.typical, 16777216 / 8);
@@ -71,7 +73,7 @@ test("simulateConcurrency: model larger than the budget serves nobody", () => {
   const r = simulateConcurrency({ ...base, memoryGb: 60 });
   assert.equal(r.totalBlocks.typical, 0);
   assert.equal(r.usersServed.typical, 0);
-  assert.equal(r.usersQueued.typical, 10);
+  assert.equal(r.usersQueued.typical, base.users);
 });
 
 // Same shapes as data/golden/formula-vllm-olmo31-* and formula-vllm-qwen3-coder-next-gdn-* (hand arithmetic there).
@@ -99,9 +101,9 @@ test("simulateConcurrency: sliding-window groups free blocks behind the window",
   const r = simulateConcurrency(olmo);
   assert.deepEqual(r.groups.map((g) => [g.kind, g.layers, g.blocksPerUser]), [["full", 16, 157], ["sliding", 16, 65], ["sliding", 16, 65], ["sliding", 16, 65]]);
   assert.equal(r.bytesPerBlock.typical, 4194304);
-  assert.equal(r.totalBlocks.typical, 2176);
+  assert.equal(r.totalBlocks.typical, 3470);
   assert.equal(r.blocksPerUser, 352);
-  assert.equal(r.usersServed.typical, 6);
+  assert.equal(r.usersServed.typical, 9);
   // Short requests stay inside the window: every group holds cdiv(tokens, 64).
   assert.equal(simulateConcurrency({ ...olmo, promptTokens: 1000, outputTokens: 0 }).blocksPerUser, 4 * 16);
 });
@@ -111,9 +113,9 @@ test("simulateConcurrency: Gated DeltaNet raises the block size and holds 1-2 st
   assert.equal(r.blockSize, 576);
   assert.deepEqual(r.groups.map((g) => [g.kind, g.layers, g.blocksPerUser]), [["full", 12, 18], ["linear", 12, 2], ["linear", 12, 2], ["linear", 12, 2]]);
   assert.equal(r.bytesPerBlock.typical, 14155776);
-  assert.equal(r.totalBlocks.typical, 3534);
-  assert.equal(r.usersServed.typical, 147);
-  assert.equal(r.usersQueued.typical, 53);
+  assert.equal(r.totalBlocks.typical, 4209);
+  assert.equal(r.usersServed.typical, 175);
+  assert.equal(r.usersQueued.typical, 25);
   // Decode has not crossed a block boundary past the prompt: only the running state.
   assert.equal(simulateConcurrency({ ...coderNext, promptTokens: 8000, outputTokens: 10 }).groups[1].blocksPerUser, 1);
   const { torch_dtype: _, ...noDtype } = coderNext.model;

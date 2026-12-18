@@ -36,25 +36,25 @@ test("view 6 inputs come from data: util default from vllm.json, memory and band
     [g.gpu_memory_utilization, g.memory_gb, decode.input.bandwidth_gbs, g.weight_bpw, g.model.params_total]);
 });
 
-test("view 6 snapshot: Qwen3-32B on H100 SXM, 10 users x (4000 + 1000) tokens", () => {
+test("view 6 snapshot: Qwen3-32B on H100 SXM, 15 users x (4000 + 1000) tokens", () => {
   const r = s.r;
-  assert.equal(r.totalBlocks.typical, 480);
+  assert.equal(r.totalBlocks.typical, 803);
   assert.equal(r.blocksPerUser, 79);
   assert.equal(r.usersServed.typical, queued.expected.value);
-  assert.deepEqual([r.usersServed.typical, r.usersQueued.typical, r.poolFull], [6, 4, true]);
+  assert.deepEqual([r.usersServed.typical, r.usersQueued.typical, r.poolFull], [10, 5, true]);
   assert.ok(Math.abs(r.perUserTps!.typical - decode.expected.value) / decode.expected.value < 1e-9);
-  assert.equal(r.perUserTps!.typical.toFixed(4), "45.6474");
-  assert.equal(r.allocation.length, 6);
+  assert.equal(r.perUserTps!.typical.toFixed(4), "42.6038");
+  assert.equal(r.allocation.length, 10);
   for (const k of ["totalBlocks", "usersServed", "usersQueued", "perUserTps", "aggregateTps"] as const) {
     assert.ok(r[k]!.low <= r[k]!.typical && r[k]!.typical <= r[k]!.high, k);
   }
-  // 1 user reads one KV instead of six: faster.
+  // 1 user reads one KV instead of ten: faster.
   assert.ok(s.one.perUserTps!.typical > r.perUserTps!.typical);
   assert.equal(s.curve[0].users, 1);
   // Curve runs past the pool-full point of the range's upper end.
-  assert.equal(s.curve.at(-1)!.users, Math.max(10, Math.floor(r.totalBlocks.high / 79) + 1));
+  assert.equal(s.curve.at(-1)!.users, Math.max(cfg.users, Math.floor(r.totalBlocks.high / 79) + 1));
   assert.ok(s.curve.at(-1)!.tps.typical === r.perUserTps!.typical); // flat once the pool is full
-  assert.match(summary(data, cfg, s), /^Phục vụ 6 \(\d+ – \d+\) người, 4 \(\d+ – \d+\) phải chờ — dùng dữ liệu chưa xác minh$/);
+  assert.match(summary(data, cfg, s), /^Phục vụ 10 \(\d+ – \d+\) người, 5 \(\d+ – \d+\) phải chờ — dùng dữ liệu chưa xác minh$/);
   assert.equal(userDetail(cfg, s, 1).title, "Người 2: block 80–158 (79 block)");
 });
 
@@ -70,14 +70,17 @@ test("view 6 details: formula, inputs and sources for the pool and block size", 
   assert.match(d.served.formula, /ceil\(5000 \/ 64\) = 79/);
   assert.ok(d.tps.inputs.find((i) => i.name === "memory_bandwidth_gbs")?.sources?.length);
   assert.match(d.pool.note!, /Chưa mô hình hoá: đỉnh activation/);
+  // vLLM reads the real total: the card's GB are GiB.
+  assert.equal(d.requested.formula, "requested = ceil(memory_gb × 2^30 × gpu_memory_utilization)");
+  assert.match(d.requested.note!, /81559 MiB/);
 });
 
 test("view 6 tensor parallel: 2 × H100, as data/golden/formula-vllm-qwen3-32b-tp2-*.json", () => {
   const tp2 = read("data/golden/formula-vllm-qwen3-32b-tp2-decode-per-user-h100.json");
-  const c2 = { ...cfg, tp: 2 };
+  const c2 = { ...cfg, tp: 2, users: tp2.input.users };
   const s2 = buildServe(serveInput(data, c2));
   assert.equal(s2.r.totalBlocks.typical, read("data/golden/formula-vllm-qwen3-32b-tp2-pool-blocks-h100.json").expected.value);
-  assert.equal(s2.r.usersServed.typical, 10); // the 4 who waited on one H100 now fit
+  assert.equal(s2.r.usersServed.typical, tp2.input.users); // everyone fits: 5514 blocks, 79 each
   assert.ok(Math.abs(s2.r.perUserTps!.typical - tp2.expected.value) / tp2.expected.value < 1e-9);
   const det = serveDetails(data, c2, s2, "GB");
   assert.match(det.weights.title, /^Trọng số mỗi GPU: /);

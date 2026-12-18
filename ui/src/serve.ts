@@ -209,7 +209,8 @@ export function serveDetails(d: UiData, c: ServeConfig, s: ServeResult, unit: Un
   const kvFields = m.attention === "mla" ? f("num_hidden_layers", "kv_lora_rank", "qk_rope_head_dim")
     : f("num_hidden_layers", m.attention === "mha" ? "num_attention_heads" : "num_key_value_heads", "head_dim");
   const reqText = fmtSpan({ low: r.requestedBytes, typical: r.requestedBytes, high: r.requestedBytes }, unit);
-  const total = (h.fields.memory_gb.value as number) * 1e9;
+  // vLLM reads the card's real total: the vendor's GB are GiB (engine simulateConcurrency).
+  const total = (h.fields.memory_gb.value as number) * 2 ** 30;
   const tokens: Input[] = [{ name: t("prompt_tokens (trung bình)", "prompt_tokens (average)"), value: String(c.prompt) }, { name: t("output_tokens (trung bình)", "output_tokens (average)"), value: String(c.output) }];
   const notModelled = `${t("Chưa mô hình hoá", "Not modelled yet")}: ${r.notModelled.map((k) => NOT_MODELLED_TEXT()[k]).join("; ")}.`;
   const servedFormula = `served = min(users, floor(total_blocks / blocks_per_user)); ${perUserFormula(r)}`;
@@ -229,12 +230,14 @@ export function serveDetails(d: UiData, c: ServeConfig, s: ServeResult, unit: Un
     },
     requested: {
       title: `${t("Bộ nhớ vLLM xin", "Memory vLLM requests")}${per}: ${reqText}`,
-      formula: "requested = ceil(memory_gb × 1e9 × gpu_memory_utilization)",
+      formula: "requested = ceil(memory_gb × 2^30 × gpu_memory_utilization)",
       inputs: [...memory, ...util, codeInput(d, "request_memory", "worker/utils.py")],
+      note: t("vLLM lấy tổng bộ nhớ thật mà torch đọc được. \"GB\" bộ nhớ GPU của hãng thực ra là GiB (H100 80 GB: nvidia-smi báo 81559 MiB), nên tính memory_gb × 2^30, nhỉnh hơn số driver báo vài trăm MiB.",
+        "vLLM takes the real total memory torch reads. A GPU's \"GB\" from the vendor are in fact GiB (H100 80 GB: nvidia-smi reports 81559 MiB), so this is memory_gb × 2^30, a few hundred MiB above what the driver reports."),
     },
     reserve: {
       title: `${t("Phần vLLM không dùng", "Left unused by vLLM")}: ${fmtSpan({ low: total - r.requestedBytes, typical: total - r.requestedBytes, high: total - r.requestedBytes }, unit)}`,
-      formula: "reserve = memory_gb × 1e9 − requested (1 − gpu_memory_utilization)",
+      formula: "reserve = memory_gb × 2^30 − requested (1 − gpu_memory_utilization)",
       inputs: [...memory, ...util],
       note: t("Để lại cho tiến trình khác trên GPU; không thuộc pool KV.", "Left for other processes on the GPU; not part of the KV pool."),
     },

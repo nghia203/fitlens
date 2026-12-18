@@ -2,7 +2,7 @@
   "id": "formula-vllm-deepseek-r1-mla-tp8-pool-blocks-h200",
   "kind": "formula",
   "status": "provisional",
-  "note": "DeepSeek-R1 FP8 (8 bpw) trên 8 x H200 141 GB, vLLM --tensor-parallel-size 8, KV bf16, gpu_memory_utilization 0,92, block_size 64. MLA: vLLM coi mỗi GPU có 1 KV head (latent dùng chung cho mọi head), nên cache MLA KHÔNG chia theo TP: mỗi GPU giữ cả latent (512 + 64) x 2 byte = 1152 byte/token/layer. Byte mỗi block = 61 layer x 64 x 1152 = 4497408. 128 head chia hết cho 8. requested = ceil(141e9 x 0,92) = 129720000000. Trọng số mỗi GPU = 684531386000 x 8 / 8 / 8 = 85566423250 (input không có params_mtp nên không trừ đầu MTP). Pool = 44153576750. num_blocks = floor(44153576750 / 4497408) = floor(9817,56) = 9817; trừ null block => 9816.",
+  "note": "DeepSeek-R1 FP8 (8 bpw) trên 8 x H200 141 GB, vLLM --tensor-parallel-size 8, KV bf16, gpu_memory_utilization 0,92, block_size 64. MLA: vLLM coi mỗi GPU có 1 KV head (latent dùng chung cho mọi head), nên cache MLA KHÔNG chia theo TP: mỗi GPU giữ cả latent (512 + 64) x 2 byte = 1152 byte/token/layer. Byte mỗi block = 61 layer x 64 x 1152 = 4497408. 128 head chia hết cho 8. requested = ceil(141 x 2^30 x 0,92) = 139285789410 (vLLM đo tổng bộ nhớ thật bằng torch; \"141 GB\" của H200 hiểu là 141 GiB, nvidia-smi báo 143771 MiB, nên 141 x 2^30 lệch khoảng +613 MiB). Trọng số mỗi GPU = 684531386000 x 8 / 8 / 8 = 85566423250 (input không có params_mtp nên không trừ đầu MTP). Pool = 53719366160. num_blocks = floor(53719366160 / 4497408) = floor(11944,52) = 11944; trừ null block => 11943.",
   "input": {
     "model": {
       "attention": "mla",
@@ -25,7 +25,7 @@
   },
   "expected": {
     "metric": "vllm_kv_pool_blocks",
-    "value": 9816,
+    "value": 11943,
     "unit": "blocks"
   },
   "tolerance_pct": 0.01,

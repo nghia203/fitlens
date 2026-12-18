@@ -2,7 +2,7 @@
   "id": "formula-vllm-qwen3-32b-tp2-decode-per-user-h100",
   "kind": "formula",
   "status": "provisional",
-  "note": "Như ca formula-vllm-qwen3-32b-decode-per-user-h100 nhưng --tensor-parallel-size 2 trên 2 x H100 SXM. Pool mỗi GPU 4867 block (ca tp2-pool-blocks); mỗi người giữ ceil(5000 / 64) = 79 block, nên cả 10 người được phục vụ (floor(4867 / 79) = 61). Mỗi bước decode, mỗi GPU đọc song song phần của nó: trọng số 65524246528 / 2 = 32762123264 byte và KV của 4 head mỗi người = 64 x 2 x 4 x 128 x 2 byte x 5000 token = 655360000 byte. tok/s mỗi người = 3350e9 / (32762123264 + 10 x 655360000) = 3350e9 / 39315723264 = 85,2076. Trần băng thông: chưa tính thời gian all-reduce giữa các GPU sau mỗi layer, nên số thực thấp hơn.",
+  "note": "Như ca formula-vllm-qwen3-32b-decode-per-user-h100 nhưng --tensor-parallel-size 2 trên 2 x H100 SXM. Pool mỗi GPU 5514 block (ca tp2-pool-blocks); mỗi người giữ ceil(5000 / 64) = 79 block, nên cả 10 người được phục vụ (floor(5514 / 79) = 69). Mỗi bước decode, mỗi GPU đọc song song phần của nó: trọng số 65524246528 / 2 = 32762123264 byte và KV của 4 head mỗi người = 64 x 2 x 4 x 128 x 2 byte x 5000 token = 655360000 byte. tok/s mỗi người = 3350e9 / (32762123264 + 10 x 655360000) = 3350e9 / 39315723264 = 85,2076. Trần băng thông: chưa tính thời gian all-reduce giữa các GPU sau mỗi layer, nên số thực thấp hơn.",
   "input": {
     "model": {
       "attention": "gqa",

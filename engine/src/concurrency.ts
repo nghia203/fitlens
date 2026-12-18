@@ -1,6 +1,7 @@
 // "How many users can it serve?" — vLLM paged KV pool (view 6). Pure, no I/O.
 // Follows vLLM e9316b5bd79b270d6fda660a633f4882523effe7 (sources in data/golden/formula-vllm-*.json):
 //   requested   = ceil(total_memory * gpu_memory_utilization)                       v1/worker/utils.py request_memory
+//                 total_memory is what torch reads: the vendor's "80 GB" is GiB (memory_gb * 2^30; nvidia-smi 81559 MiB)
 //   pool        = requested - non_kv_cache_memory - cudagraph_memory_estimate         v1/worker/gpu_worker.py
 //   groups      = layers bucketed by manager (full / sliding window / mamba), each bucket split into
 //                 groups of group_size layers (min bucket, or max if max < 1.5 min)    v1/core/kv_cache_planning.py
@@ -27,7 +28,7 @@ export interface ConcurrencyInput {
   weightBpw: number;
   includeMtp?: boolean; // vLLM loads the MTP head only for speculative decoding (default false)
   kvDtype: KvDtype; // vLLM: f16 | bf16 | fp8
-  memoryGb: number; // one GPU, vendor GB (1e9 bytes)
+  memoryGb: number; // one GPU, vendor GB, read as GiB (2^30 bytes) as the runtime measures it
   tensorParallel?: number; // --tensor-parallel-size: identical GPUs, default 1
   gpuMemoryUtilization: number; // data/runtimes/vllm.json gpu_memory_utilization_default*
   blockSize?: number; // --block-size, default VLLM_DEFAULT_BLOCK_SIZE; raised for Gated DeltaNet models (result.blockSize)
@@ -214,7 +215,8 @@ export function simulateConcurrency(i: ConcurrencyInput): ConcurrencyResult {
   const tokensPerUser = i.promptTokens + i.outputTokens;
   if (tokensPerUser < 1) throw new EngineError("prompt_tokens + output_tokens must be >= 1");
 
-  const requestedBytes = Math.ceil(i.memoryGb * 1e9 * i.gpuMemoryUtilization);
+  // shortcut: memory_gb * 2^30 is a little above what the driver reports (H100 +361 MiB); upgrade with a sourced per-card total.
+  const requestedBytes = Math.ceil(i.memoryGb * 2 ** 30 * i.gpuMemoryUtilization);
   // shortcut: every weight split by tp; norms, MoE routers and KV projections copied to each GPU (fewer KV heads than GPUs)
   // stay whole, a small share of the model. Upgrade with per-tensor sizes from the checkpoint index.
   const weights = asRange(weightsBytes(vllmWeightParams(i.model, i.includeMtp ?? false), i.weightBpw) / tp, errFor(i.relErr, "weights"));
