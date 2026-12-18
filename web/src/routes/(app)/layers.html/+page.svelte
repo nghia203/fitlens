@@ -1,4 +1,5 @@
-<!-- View 3 "Theo từng layer": one bar per layer (KV or recurrent state), a kind strip, experts grid. Numbers: buildLayers (layers.ts) in the worker. -->
+<!-- View 3 "Theo từng layer": one bar per layer (KV or recurrent state), a kind strip, experts grid. Numbers: buildLayers (layers.ts) in the worker.
+     On several GPUs, each GPU's layers are marked on the chart and listed with the cache they keep (llama.cpp's default layer split). -->
 <script lang="ts">
   import { app, KVS } from "#lib/app.svelte.ts";
   import { ask, latest } from "#lib/ask.ts";
@@ -9,14 +10,14 @@
   import Alert from "#lib/Alert.svelte";
   import ModelWarning from "#lib/ModelWarning.svelte";
   import StatCard from "#lib/StatCard.svelte";
-  import { ctxLabel, num1, t } from "#lib/core.ts";
+  import { ctxLabel, gpuCount, num1, t } from "#lib/core.ts";
   import { layers as L } from "#lib/vm.ts";
 
   type Layer = L.Layer;
   const d = app.data!;
   app.kvIn(KVS, "f16");
   app.bar = {
-    fields: ["model", "hw", "quant", "ctx", "kv"], kvs: KVS, verdicts: true,
+    fields: ["model", "hw", "quant", "ctx", "kv"], kvs: KVS, verdicts: true, gpus: true,
     advanced: [
       { label: t("Số sequence", "Sequences"), min: 1, get: () => String(app.cfg.seq), set: (v) => { if (Number(v) >= 1) app.cfg.seq = Math.floor(Number(v)); } },
       { label: "-ub (n_ubatch)", min: 1, get: () => String(app.cfg.ub), set: (v) => { if (Number(v) >= 1) app.cfg.ub = Math.floor(Number(v)); } },
@@ -29,7 +30,7 @@
   let result = $state.raw<L.LayersResult | null>(null), error = $state<string | null>(null);
   const take = latest();
   $effect(() => {
-    take(ask<{ layers: L.LayersResult }>({ layers: L.layersInput(d, { ...app.cfg }) }),
+    take(ask<{ layers: L.LayersResult }>({ layers: L.layersInput(d, { ...app.cfg }, gpuCount(d, app.cfg)) }),
       (x) => { result = x.layers; error = null; if (typeof sel === "number" && sel >= x.layers.layers.length) sel = null; },
       (e) => { result = null; error = e.message; });
   });
@@ -43,6 +44,7 @@
     return [...n].map(([k, c]) => `${c} ${k}`).join(" · ");
   };
   const ex = $derived(L.experts(d, app.cfg));
+  const gpuOf = (r: L.LayersResult, i: number) => r.gpus?.find((g) => g.layers.includes(i))?.gpu;
 
   // The Inspector: a layer (its index is kept in the URL as `sel`), a total, or the experts.
   type Sel = number | "weights" | "kv" | "recurrent" | "experts";
@@ -57,7 +59,7 @@
     if (typeof s !== "number") { const td = L.totalDetails(d, app.cfg, r, u)[s]; app.inspect({ title: td.title, details: [td], onClose }); return; }
     const l = r.layers[s], v = mem(l), mb = `M${u === "GB" ? "B" : "iB"}`;
     app.inspect({ title: `Layer ${s}`, details: L.layerDetails(d, app.cfg, r, s, u), onClose,
-      head: v ? { label: `${L.KIND_LABEL()[l.kind]} · ${ctxLabel(l.tokens)} ${t("token", "tokens")}`, value: Number(num1(v.typical * 1000, u)).toFixed(0), unit: mb, sub: `${t("dải", "range")} ${num1(v.low * 1000, u)} – ${num1(v.high * 1000, u)} ${mb}` } : undefined });
+      head: v ? { label: `${L.KIND_LABEL()[l.kind]} · ${ctxLabel(l.tokens)} ${t("token", "tokens")}${r.gpus ? ` · GPU ${gpuOf(r, s)}` : ""}`, value: Number(num1(v.typical * 1000, u)).toFixed(0), unit: mb, sub: `${t("dải", "range")} ${num1(v.low * 1000, u)} – ${num1(v.high * 1000, u)} ${mb}` } : undefined });
   });
 
   // Chart: one vertical bar per layer on a shared scale, lo–hi tick, kind strip below.
@@ -114,12 +116,18 @@
             <text x={Lp - 6} y={k.y((k.top * tk) / 4) + 4} text-anchor="end">{Number(num1(((k.top * tk) / 4) * 1000, u)).toFixed(0)}</text>
           {/each}
           <text x={Lp - 6} y={T - 8} text-anchor="end">{MB}</text>
+          {#each r.gpus ?? [] as g (g.gpu)}
+            {@const x0 = Lp + g.layers[0] * k.slot}
+            {@const w = g.layers.length * k.slot}
+            {#if g.layers[0] > 0}<line x1={x0} x2={x0} y1={T - 18} y2={H - B + strip + 6} stroke="var(--border-strong)" stroke-dasharray="3 3" />{/if}
+            <text x={x0 + w / 2} y={T - 10} text-anchor="middle" data-gpu={g.gpu}>{w >= 40 ? `GPU ${g.gpu}` : g.gpu}</text>
+          {/each}
           {#each r.layers as l (l.index)}
             {@const x = Lp + l.index * k.slot + (k.slot - k.bw) / 2}
             {@const v = mem(l)}
             <!-- the chart itself takes ←/→ -->
             <!-- svelte-ignore a11y_click_events_have_key_events, a11y_interactive_supports_focus -->
-            <g role="button" aria-label="Layer {l.index}, {L.KIND_LABEL()[l.kind]}" onclick={() => (sel = l.index)}>
+            <g role="button" aria-label="Layer {l.index}, {L.KIND_LABEL()[l.kind]}{r.gpus ? `, GPU ${gpuOf(r, l.index)}` : ''}" onclick={() => (sel = l.index)}>
               <rect x={Lp + l.index * k.slot} y={T} width={k.slot} height={H - T - B + strip + 6} fill="transparent" />
               {#if v && v.typical > 0}
                 <rect {x} y={k.y(v.typical)} width={k.bw} height={k.y(0) - k.y(v.typical)} rx={Math.min(2, k.bw / 3)} fill="var(--data-{COLOR[l.kind]})" />
@@ -133,6 +141,14 @@
         </svg>
       {/if}
     </div>
+    {#if r.gpus}
+      <div class="t-small c-secondary" data-gpus>
+        <p>{t(`Chia cho ${r.gpus.length} GPU như llama.cpp mặc định (-ngl 999, theo tỉ lệ bộ nhớ: chia đều); KV và trạng thái của một layer nằm trên GPU của layer đó.`,
+          `Split over ${r.gpus.length} GPUs as llama.cpp does by default (-ngl 999, in proportion to memory: evenly); a layer's KV and state sit on that layer's GPU.`)}
+          <a href={app.hrefFor("gpugrid.html")} style="color:var(--accent);text-decoration:none">{t("Trọng số từng GPU", "Weights per GPU")} →</a></p>
+        <ul style="margin:4px 0 0;padding-left:18px">{#each L.gpuText(r, u) as s (s)}<li class="t-mono-s">{s}</li>{/each}</ul>
+      </div>
+    {/if}
     <p class="t-small c-tertiary"><Icon name="info" size={14} /> {L.NO_LAYER_WEIGHTS()}</p>
   </section>
   {#if ex}

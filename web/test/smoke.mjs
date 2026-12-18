@@ -51,7 +51,8 @@ check("model picker picks by search", (await chips()).startsWith("gemma-4-31B"),
 
 // Every view through the sidebar keeps the config and shows no error.
 for (const v of ["find", "curve", "layers", "gpugrid", "matrix", "roofline", "compare", "fit"]) {
-  await page.click(`.sidebar a[href*="${v}.html"]`); await page.waitForTimeout(1200);
+  // A view's first visit loads its code: wait for the address, then let the view settle (a fixed wait failed on the live site).
+  await page.click(`.sidebar a[href*="${v}.html"]`); await page.waitForURL(`**/${v}.html**`, { timeout: 15000 }).catch(() => {}); await page.waitForTimeout(1200);
   const s = await saved();
   check(`${v}: opens, keeps the model`, page.url().includes(`${v}.html`) && s.includes("gemma-4-31B") && !(await page.isVisible(".alert.error")), `${page.url()} ${s.slice(0, 80)}`);
 }
@@ -212,6 +213,10 @@ check("seo page: static, canonical, hreflang", seo.scripts === 0 && seo.canon?.e
 // 24 attention, 4 KV, 16 / 48 Gated DeltaNet heads: vLLM cannot split them over 3 GPUs; the counts that work are named.
 await page.goto(`${base}/serve.html?model=Qwen%2FQwen3.5-27B&hw=nvidia-h100-sxm&ngpu=3`); await page.waitForTimeout(2500);
 check("serve: 3 GPUs refused, the counts that work named", (await page.textContent(".alert.error").catch(() => ""))?.includes("Số GPU dùng được: 1, 2, 4, 8"), await page.textContent(".alert").catch(() => "no alert"));
+// Layers on several GPUs: llama.cpp's even split of 40 layers (+ output) over 2 GPUs is 0–20 | 21–39, marked and listed with their KV.
+await page.goto(`${base}/layers.html?model=Qwen%2FQwen3.5-35B-A3B&hw=nvidia-rtx-3090&ngpu=2`); await page.waitForSelector("button.card.stat"); await settle();
+const gpuLines = await page.$$eval("[data-gpus] li", (l) => l.map((x) => x.textContent).join(" | "));
+check("layers: two GPUs, each with its layers and KV", /^GPU 0 · layer 0–20 · KV .* \| GPU 1 · layer 21–39 · KV /.test(gpuLines) && (await page.locator("svg text[data-gpu]").count()) === 2, gpuLines);
 await page.goto(`${base}/en/vram/`);
 check("seo index (en): lang and cells", (await page.evaluate(() => document.documentElement.lang)) === "en" && (await page.locator("td.v a").count()) > 100);
 check("no console errors", errors.length === 0, errors.join(" | ").slice(0, 300));

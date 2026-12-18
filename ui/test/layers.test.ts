@@ -6,7 +6,7 @@ import { readFileSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import type { UiData } from "../src/fitbar.ts";
-import { buildLayers, experts, layerDetails, layersInput, NO_LAYER_WEIGHTS, rowText, summary, TITLE, totalDetails, type LayerConfig } from "../src/layers.ts";
+import { buildLayers, experts, gpuText, layerDetails, layersInput, NO_LAYER_WEIGHTS, rowText, summary, TITLE, totalDetails, type LayerConfig } from "../src/layers.ts";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
 const read = (p: string) => JSON.parse(readFileSync(join(root, p), "utf8"));
@@ -169,4 +169,23 @@ test("view 4 --no-kv-unified control: one KV stream per sequence (golden formula
   assert.equal(lr.kv.typical, g.expected.value);
   assert.ok(buildLayers(layersInput(d, { ...c, nku: false })).kv.typical < g.expected.value);
   assert.match(layerDetails(d, c, lr, 0, "GB")[0].formula, /--no-kv-unified/);
+});
+
+test("view 4 on several GPUs: llama.cpp's even layer split, each GPU with its layers' KV and state", () => {
+  assert.equal(r.gpus, null);
+  // -ngl 999 on n GPUs: layer il → GPU upper_bound(splits, il / (n_layer + 1)); 40 layers, the output layer is the 41st.
+  const two = buildLayers(layersInput(data, cfg, 2)), three = buildLayers(layersInput(data, cfg, 3));
+  const range = (xs: number[]) => `${xs[0]}–${xs[xs.length - 1]}`;
+  assert.deepEqual(two.gpus!.map((g) => range(g.layers)), ["0–20", "21–39"]);
+  assert.deepEqual(three.gpus!.map((g) => range(g.layers)), ["0–13", "14–27", "28–39"]);
+  // Full layers are every 4th (3, 7, …): five on each of two GPUs, so the KV halves; the state follows the linear layers (16 and 14).
+  assert.equal(two.gpus![0].kv.typical, r.kv.typical / 2);
+  assert.equal(two.gpus![0].kv.typical + two.gpus![1].kv.typical, r.kv.typical);
+  const lin = r.layers.find((l) => l.kind === "linear")!.recurrent!.typical;
+  assert.deepEqual(two.gpus!.map((g) => g.recurrent!.typical), [16 * lin, 14 * lin]);
+  assert.deepEqual(gpuText(two, "GB"), ["GPU 0 · layer 0–20 · KV 1.4 GB (1.3 – 1.6) · trạng thái hồi quy 35.1 MB (31.6 – 38.6)",
+    "GPU 1 · layer 21–39 · KV 1.4 GB (1.3 – 1.6) · trạng thái hồi quy 30.7 MB (27.7 – 33.8)"]);
+  // More GPUs than layers: the empty ones are not listed.
+  const tiny = buildLayers({ ...layersInput(data, cfg, 8), model: { ...layersInput(data, cfg).model, num_hidden_layers: 4, layer_types: ["linear_attention", "linear_attention", "linear_attention", "full_attention"] } });
+  assert.ok(tiny.gpus!.length <= 4 && tiny.gpus!.every((g) => g.layers.length === 1), JSON.stringify(tiny.gpus!.map((g) => g.layers)));
 });
