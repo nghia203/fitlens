@@ -2,7 +2,7 @@
   "id": "formula-vllm-qwen3-coder-next-gdn-tp4-pool-blocks-h200",
   "kind": "formula",
   "status": "provisional",
-  "note": "Như ca formula-vllm-qwen3-coder-next-gdn-pool-blocks-h200 nhưng --tensor-parallel-size 4 trên 4 x H200. Attention: 16 head / 4 = 4; KV head mỗi GPU = max(1, 2 // 4) = 1 (ít KV head hơn số GPU nên vLLM nhân bản: 4 % 2 = 0) => 1 x (256 + 256) x 2 byte = 1024 byte/token/layer. Trạng thái GDN mỗi GPU: conv_dim = 8192 / 4 = 2048, conv = 2048 x 3 x 2 = 12288 byte; ssm = (32 / 4) x 128 x 128 x 2 = 262144 byte; tổng 274432 byte/layer. Căn block hybrid theo kích thước mỗi GPU: lcm(max(16, 64), 64) = 64; attn_block_size = 64 x cdiv(274432, 64 x 1024) = 64 x 5 = 320 (bội của 16) > 64 => block_size 320. Page = 320 x 1024 = 327680; 1 nhóm full + 3 nhóm mamba, 12 layer mỗi nhóm => byte mỗi block = 12 x 327680 = 3932160. requested = ceil(141e9 x 0,92) = 129720000000. Trọng số mỗi GPU = 79679212800 x 8 / 8 / 4 = 19919803200 (expert MoE chia intermediate_size theo TP). Pool = 109800196800. num_blocks = floor(109800196800 / 3932160) = floor(27923,63) = 27923; trừ null block => 27922.",
+  "note": "Như ca formula-vllm-qwen3-coder-next-gdn-pool-blocks-h200 nhưng --tensor-parallel-size 4 trên 4 x H200. Attention: 16 head / 4 = 4; KV head mỗi GPU = max(1, 2 // 4) = 1 (ít KV head hơn số GPU nên vLLM nhân bản: 4 % 2 = 0) => 1 x (256 + 256) x 2 byte = 1024 byte/token/layer. Trạng thái GDN mỗi GPU: conv_dim = 8192 / 4 = 2048, conv = 2048 x 3 x 2 = 12288 byte; ssm = (32 / 4) x 128 x 128 x 2 = 262144 byte; tổng 274432 byte/layer. Căn block hybrid theo kích thước mỗi GPU: lcm(max(16, 64), 64) = 64; attn_block_size = 64 x cdiv(274432, 64 x 1024) = 64 x 5 = 320 (bội của 16) > 64 => block_size 320. Page = 320 x 1024 = 327680; 1 nhóm full + 3 nhóm mamba, 12 layer mỗi nhóm => byte mỗi block = 12 x 327680 = 3932160. requested = ceil(141 x 2^30 x 0,92) = 139285789410 (vLLM đo tổng bộ nhớ thật bằng torch; \"141 GB\" của H200 hiểu là 141 GiB, nvidia-smi báo 143771 MiB, nên 141 x 2^30 lệch khoảng +613 MiB). Trọng số mỗi GPU = 79679212800 x 8 / 8 / 4 = 19919803200 (expert MoE chia intermediate_size theo TP). Pool = 119365986210. num_blocks = floor(119365986210 / 3932160) = floor(30356,34) = 30356; trừ null block => 30355.",
   "input": {
     "model": {
       "attention": "hybrid",
@@ -82,7 +82,7 @@
   },
   "expected": {
     "metric": "vllm_kv_pool_blocks",
-    "value": 27922,
+    "value": 30355,
     "unit": "blocks"
   },
   "tolerance_pct": 0.01,

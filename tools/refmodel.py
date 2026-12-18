@@ -578,7 +578,8 @@ def vllm_concurrency(model: dict, weight_bpw: float, kv_dtype: str, memory_gb: f
 
     params = model["params_total"] - (0 if include_mtp else (model.get("params_mtp") or 0))
     weights = params * weight_bpw / 8 / tp  # every tensor split evenly (norms / routers copied per GPU are ignored)
-    requested = math.ceil(memory_gb * 1e9 * gpu_memory_utilization)
+    # vLLM sizes from torch's total memory; a GPU's vendor "GB" is GiB.
+    requested = math.ceil(memory_gb * (1 << 30) * gpu_memory_utilization)
     pool = requested - weights
     blocks = max(0, int(pool // block_bytes) - 1)
     tokens = prompt_tokens + output_tokens

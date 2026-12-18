@@ -31,7 +31,7 @@
         "n_gpu_layers": { "description": "device_*: số layer đưa lên GPU như -ngl của llama.cpp (tính cả layer output, nên n_layer + 1 = tất cả).", "type": "integer", "minimum": 0 },
         "tensor_split": { "description": "device_*: tỷ lệ chia layer giữa các GPU như -ts của llama.cpp (mặc định của llama.cpp là bộ nhớ trống của từng GPU).", "type": "array", "items": { "type": "number", "minimum": 0 }, "minItems": 1 },
         "device": { "description": "device_*: thiết bị cần lấy: \"cpu\" hoặc chỉ số GPU (0 = đầu tiên).", "oneOf": [{ "const": "cpu" }, { "type": "integer", "minimum": 0 }] },
-        "memory_gb": { "description": "vllm_*: bộ nhớ một GPU, GB của hãng (1e9 byte).", "type": "number" },
+        "memory_gb": { "description": "vllm_*: bộ nhớ một GPU theo hãng; runtime phục vụ đo dung lượng thật nên hiểu là GiB (memory_gb x 2^30 byte).", "type": "number" },
         "gpu_memory_utilization": { "description": "vllm_*: --gpu-memory-utilization.", "type": "number" },
         "block_size": { "description": "vllm_*: --block-size (token mỗi block).", "type": "integer", "minimum": 1 },
         "tensor_parallel_size": { "description": "vllm_*: --tensor-parallel-size, số GPU giống nhau (mặc định 1). memory_gb vẫn là bộ nhớ một GPU.", "type": "integer", "minimum": 1 },

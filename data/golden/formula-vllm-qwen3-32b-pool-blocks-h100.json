@@ -2,7 +2,7 @@
   "id": "formula-vllm-qwen3-32b-pool-blocks-h100",
   "kind": "formula",
   "status": "provisional",
-  "note": "Qwen3-32B bf16 trên 1 x H100 80 GB, vLLM, gpu_memory_utilization 0,92, block_size 64 (mặc định). requested = ceil(80e9 x 0,92) = 73600000000 byte. Trọng số bf16 = 32762123264 x 16 / 8 = 65524246528 byte. Pool KV = 73600000000 - 65524246528 = 8075753472 byte (KHÔNG trừ activation, bộ nhớ ngoài torch, CUDA graph: engine chưa mô hình hoá). Mọi layer là full attention nên vLLM xếp 64 layer vào 1 KV cache group; byte mỗi block = 64 layer x 64 token x 8 KV head x (128 + 128) x 2 byte = 16777216. num_blocks = floor(8075753472 / 16777216) = floor(481,35) = 481; trừ 1 null block => 480 block dùng được.",
+  "note": "Qwen3-32B bf16 trên 1 x H100 80 GB, vLLM, gpu_memory_utilization 0,92, block_size 64 (mặc định). requested = ceil(80 x 2^30 x 0,92) = 79027398247 byte (vLLM đo tổng bộ nhớ thật bằng torch; \"80 GB\" của H100 là 80 GiB, nvidia-smi báo 81559 MiB, nên 80 x 2^30 lệch +361 MiB). Trọng số bf16 = 32762123264 x 16 / 8 = 65524246528 byte. Pool KV = 79027398247 - 65524246528 = 13503151719 byte (KHÔNG trừ activation, bộ nhớ ngoài torch, CUDA graph: engine chưa mô hình hoá). Mọi layer là full attention nên vLLM xếp 64 layer vào 1 KV cache group; byte mỗi block = 64 layer x 64 token x 8 KV head x (128 + 128) x 2 byte = 16777216. num_blocks = floor(13503151719 / 16777216) = floor(804,85) = 804; trừ 1 null block => 803 block dùng được.",
   "input": {
     "model": {
       "attention": "gqa",
@@ -23,7 +23,7 @@
   },
   "expected": {
     "metric": "vllm_kv_pool_blocks",
-    "value": 480,
+    "value": 803,
     "unit": "blocks"
   },
   "tolerance_pct": 0.01,

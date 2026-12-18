@@ -44,7 +44,7 @@
       const hw = d.hardware.find((h) => h.id === app.cfg.hw)!;
       const size = (m: ModelRec) => (m.fields.params_total?.value as number | undefined) ?? Infinity;
       const fb = ms.some((m) => m.id === DEFAULTS.model) ? DEFAULTS.model
-        : ms.filter((m) => size(m) * 2 < (hw.fields.memory_gb.value as number) * 1e9 * 0.8).sort((a, b) => size(b) - size(a))[0]?.id;
+        : ms.filter((m) => size(m) * 2 < (hw.fields.memory_gb.value as number) * 2 ** 30 * 0.8).sort((a, b) => size(b) - size(a))[0]?.id;
       app.cfg.model = fb ?? ms[0].id;
     }
     app.kvIn(S.VLLM_KV, "bf16");
@@ -187,7 +187,7 @@
   {@const served = r.usersServed.typical}
   {@const full = served < users}
   {@const h = d.hardware.find((x) => x.id === cfg.hw)!}
-  {@const total = (h.fields.memory_gb.value as number) * 1e9}
+  {@const total = (h.fields.memory_gb.value as number) * 2 ** 30}
   {@const blk = r.bytesPerBlock.typical}
   {@const usedKv = r.allocation.length * r.blocksPerUser * blk}
   {@const sizes = [Math.min(r.weights.typical, r.requestedBytes), r.kvPool.typical > 0 ? blk : 0, usedKv, Math.max(0, r.kvPool.typical - usedKv - blk), total - r.requestedBytes]}

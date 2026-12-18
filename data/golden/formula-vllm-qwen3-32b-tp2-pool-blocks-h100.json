@@ -2,7 +2,7 @@
   "id": "formula-vllm-qwen3-32b-tp2-pool-blocks-h100",
   "kind": "formula",
   "status": "provisional",
-  "note": "Qwen3-32B bf16 trên 2 x H100 80 GB, vLLM --tensor-parallel-size 2, gpu_memory_utilization 0,92, block_size 64. Mỗi GPU là một worker: requested = ceil(80e9 x 0,92) = 73600000000 byte mỗi GPU. Trọng số mỗi GPU = 32762123264 x 16 / 8 / 2 = 32762123264 byte (lớp linear, embedding và lm_head chia đều theo TP; norm nhân bản trên mọi GPU nhưng nhỏ nên bỏ qua). Pool mỗi GPU = 73600000000 - 32762123264 = 40837876736 byte. KV head mỗi GPU = max(1, 8 // 2) = 4. Byte mỗi block mỗi GPU = 64 layer x 64 token x 4 head x (128 + 128) x 2 byte = 8388608. num_blocks = floor(40837876736 / 8388608) = floor(4868,25) = 4868 (mọi GPU bằng nhau nên min qua các GPU vẫn là 4868); trừ 1 null block => 4867. Một block id dùng chung cho cả 2 GPU, mỗi GPU giữ nửa số KV head của nó.",
+  "note": "Qwen3-32B bf16 trên 2 x H100 80 GB, vLLM --tensor-parallel-size 2, gpu_memory_utilization 0,92, block_size 64. Mỗi GPU là một worker: requested = ceil(80 x 2^30 x 0,92) = 79027398247 byte mỗi GPU (vLLM đo tổng bộ nhớ thật bằng torch; \"80 GB\" của H100 là 80 GiB, nvidia-smi báo 81559 MiB, nên 80 x 2^30 lệch +361 MiB). Trọng số mỗi GPU = 32762123264 x 16 / 8 / 2 = 32762123264 byte (lớp linear, embedding và lm_head chia đều theo TP; norm nhân bản trên mọi GPU nhưng nhỏ nên bỏ qua). Pool mỗi GPU = 79027398247 - 32762123264 = 46265274983 byte. KV head mỗi GPU = max(1, 8 // 2) = 4. Byte mỗi block mỗi GPU = 64 layer x 64 token x 4 head x (128 + 128) x 2 byte = 8388608. num_blocks = floor(46265274983 / 8388608) = floor(5515,25) = 5515 (mọi GPU bằng nhau nên min qua các GPU vẫn là 5515); trừ 1 null block => 5514. Một block id dùng chung cho cả 2 GPU, mỗi GPU giữ nửa số KV head của nó.",
   "input": {
     "model": {
       "attention": "gqa",
@@ -24,7 +24,7 @@
   },
   "expected": {
     "metric": "vllm_kv_pool_blocks",
-    "value": 4867,
+    "value": 5514,
     "unit": "blocks"
   },
   "tolerance_pct": 0.01,

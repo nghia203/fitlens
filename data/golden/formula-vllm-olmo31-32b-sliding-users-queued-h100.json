@@ -2,7 +2,7 @@
   "id": "formula-vllm-olmo31-32b-sliding-users-queued-h100",
   "kind": "formula",
   "status": "provisional",
-  "note": "Olmo 3.1 32B Think: 64 layer = 48 sliding_attention (cửa sổ 4096) + 16 full_attention, 8 KV head, head_dim 128, bf16. Mỗi token mỗi layer = 8 x (128 + 128) x 2 byte = 4096 byte; mọi layer cùng kích thước nên page (64 token) = 64 x 4096 = 262144 byte cho cả hai loại, không cần đệm. Nhóm KV của vLLM (_get_kv_cache_groups_uniform_page_size): bucket full 16 layer, bucket sliding 48 layer; min 16, max 48 >= 1,5 x 16 nên group_size = 16 => 1 nhóm full + cdiv(48,16) = 3 nhóm sliding, mỗi nhóm 16 layer. Byte mỗi block = 16 x 262144 = 4194304 (block id dùng chung một pool, nhóm nào giữ block đó thì 16 layer của nhóm dùng nó). requested = ceil(80e9 x 0,92) = 73600000000. Trọng số bf16 = 32233522176 x 2 = 64467044352. Pool = 9132955648. num_blocks = floor(9132955648 / 4194304) = floor(2177,47) = 2177; trừ null block => 2176. Mỗi người: prompt 8000 + output 2000 = 10000 token. Nhóm full: cdiv(10000, 64) = 157 block. Nhóm sliding ở bước decode cuối: đã tính 9999 token, bỏ qua max(0, 9999 - (4096 - 1)) = 5904 token = floor(5904 / 64) = 92 block đầu (trả về pool, thay bằng null block) => giữ 157 - 92 = 65 block, x 3 nhóm = 195. Tổng 157 + 195 = 352 block mỗi người (nếu coi mọi layer là full: 4 x 157 = 628). Phục vụ floor(2176 / 352) = 6 người (2112 block), 4 trong 10 người phải chờ.",
+  "note": "Olmo 3.1 32B Think: 64 layer = 48 sliding_attention (cửa sổ 4096) + 16 full_attention, 8 KV head, head_dim 128, bf16. Mỗi token mỗi layer = 8 x (128 + 128) x 2 byte = 4096 byte; mọi layer cùng kích thước nên page (64 token) = 64 x 4096 = 262144 byte cho cả hai loại, không cần đệm. Nhóm KV của vLLM (_get_kv_cache_groups_uniform_page_size): bucket full 16 layer, bucket sliding 48 layer; min 16, max 48 >= 1,5 x 16 nên group_size = 16 => 1 nhóm full + cdiv(48,16) = 3 nhóm sliding, mỗi nhóm 16 layer. Byte mỗi block = 16 x 262144 = 4194304 (block id dùng chung một pool, nhóm nào giữ block đó thì 16 layer của nhóm dùng nó). requested = ceil(80 x 2^30 x 0,92) = 79027398247 (vLLM đo tổng bộ nhớ thật bằng torch; \"80 GB\" của H100 là 80 GiB, nvidia-smi báo 81559 MiB, nên 80 x 2^30 lệch +361 MiB). Trọng số bf16 = 32233522176 x 2 = 64467044352. Pool = 14560353895. num_blocks = floor(14560353895 / 4194304) = floor(3471,46) = 3471; trừ null block => 3470. Mỗi người: prompt 8000 + output 2000 = 10000 token. Nhóm full: cdiv(10000, 64) = 157 block. Nhóm sliding ở bước decode cuối: đã tính 9999 token, bỏ qua max(0, 9999 - (4096 - 1)) = 5904 token = floor(5904 / 64) = 92 block đầu (trả về pool, thay bằng null block) => giữ 157 - 92 = 65 block, x 3 nhóm = 195. Tổng 157 + 195 = 352 block mỗi người (nếu coi mọi layer là full: 4 x 157 = 628). Phục vụ floor(3470 / 352) = 9 người (3168 block), 1 trong 10 người phải chờ.",
   "input": {
     "model": {
       "attention": "hybrid",
@@ -90,7 +90,7 @@
   },
   "expected": {
     "metric": "vllm_users_served",
-    "value": 6,
+    "value": 9,
     "unit": "users"
   },
   "tolerance_pct": 0.01,

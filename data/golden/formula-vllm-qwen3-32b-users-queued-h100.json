@@ -2,7 +2,7 @@
   "id": "formula-vllm-qwen3-32b-users-queued-h100",
   "kind": "formula",
   "status": "provisional",
-  "note": "Như ca pool-blocks: 480 block dùng được. 10 người, prompt 4000 + output 1000 = 5000 token mỗi người => ceil(5000 / 64) = ceil(78,125) = 79 block mỗi người (cdiv của vLLM). Phục vụ cùng lúc floor(480 / 79) = 6 người (474 block), 4 người phải chờ (pool đầy). requested = ceil(80e9 x 0,92) = 73600000000 byte. Trọng số bf16 = 32762123264 x 16 / 8 = 65524246528 byte. Pool KV = 73600000000 - 65524246528 = 8075753472 byte (KHÔNG trừ activation, bộ nhớ ngoài torch, CUDA graph: engine chưa mô hình hoá). Mọi layer là full attention nên vLLM xếp 64 layer vào 1 KV cache group; byte mỗi block = 64 layer x 64 token x 8 KV head x (128 + 128) x 2 byte = 16777216. num_blocks = floor(8075753472 / 16777216) = floor(481,35) = 481; trừ 1 null block => 480 block dùng được.",
+  "note": "Như ca pool-blocks: 803 block dùng được. 15 người, prompt 4000 + output 1000 = 5000 token mỗi người => ceil(5000 / 64) = ceil(78,125) = 79 block mỗi người (cdiv của vLLM). Phục vụ cùng lúc floor(803 / 79) = 10 người (790 block), 5 người phải chờ (pool đầy). requested = ceil(80 x 2^30 x 0,92) = 79027398247 byte (vLLM đo tổng bộ nhớ thật bằng torch; \"80 GB\" của H100 là 80 GiB, nvidia-smi báo 81559 MiB, nên 80 x 2^30 lệch +361 MiB). Trọng số bf16 = 32762123264 x 16 / 8 = 65524246528 byte. Pool KV = 79027398247 - 65524246528 = 13503151719 byte (KHÔNG trừ activation, bộ nhớ ngoài torch, CUDA graph: engine chưa mô hình hoá). Mọi layer là full attention nên vLLM xếp 64 layer vào 1 KV cache group; byte mỗi block = 64 layer x 64 token x 8 KV head x (128 + 128) x 2 byte = 16777216. num_blocks = floor(13503151719 / 16777216) = floor(804,85) = 804; trừ 1 null block => 803 block dùng được.",
   "input": {
     "model": {
       "attention": "gqa",
@@ -17,13 +17,13 @@
     "memory_gb": 80,
     "gpu_memory_utilization": 0.92,
     "block_size": 64,
-    "users": 10,
+    "users": 15,
     "prompt_tokens": 4000,
     "output_tokens": 1000
   },
   "expected": {
     "metric": "vllm_users_served",
-    "value": 6,
+    "value": 10,
     "unit": "users"
   },
   "tolerance_pct": 0.01,

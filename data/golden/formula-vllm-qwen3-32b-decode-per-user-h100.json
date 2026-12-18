@@ -2,7 +2,7 @@
   "id": "formula-vllm-qwen3-32b-decode-per-user-h100",
   "kind": "formula",
   "status": "provisional",
-  "note": "Trần băng thông decode khi 6 người đang được phục vụ (như ca users-queued). Mỗi bước decode đọc trọng số một lần + KV của mọi người đang chạy. KV mỗi người ở cuối request = 64 x 2 x 8 x 128 x 2 byte x 5000 token = 1310720000 byte. Tổng đọc = 65524246528 + 6 x 1310720000 = 73388566528 byte. tok/s mỗi người = 3350e9 / 73388566528 = 45,6474 (tổng 6 x 45,6474 = 273,88). Băng thông H100 SXM 3350 GB/s (hồ sơ verified). Chưa nhân hệ số hiệu suất.",
+  "note": "Trần băng thông decode khi cả 10 người được phục vụ (pool 803 block như ca pool-blocks, mỗi người giữ 79 block, floor(803 / 79) = 10). Mỗi bước decode đọc trọng số một lần + KV của mọi người đang chạy. KV mỗi người ở cuối request = 64 x 2 x 8 x 128 x 2 byte x 5000 token = 1310720000 byte. Tổng đọc = 65524246528 + 10 x 1310720000 = 78631446528 byte. tok/s mỗi người = 3350e9 / 78631446528 = 42,6038 (tổng 10 x 42,6038 = 426,04). Băng thông H100 SXM 3350 GB/s (hồ sơ verified). Chưa nhân hệ số hiệu suất.",
   "input": {
     "model": {
       "attention": "gqa",
@@ -24,7 +24,7 @@
   },
   "expected": {
     "metric": "vllm_decode_tokens_per_s_per_user",
-    "value": 45.64743744820076,
+    "value": 42.603820073526094,
     "unit": "tokens/s"
   },
   "tolerance_pct": 0.01,

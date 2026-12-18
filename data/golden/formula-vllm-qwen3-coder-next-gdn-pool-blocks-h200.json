@@ -2,7 +2,7 @@
   "id": "formula-vllm-qwen3-coder-next-gdn-pool-blocks-h200",
   "kind": "formula",
   "status": "provisional",
-  "note": "Qwen3-Coder-Next-FP8 (qwen3_next): 48 layer, layer_types từ full_attention_interval 4 => 12 full_attention + 36 linear_attention (Gated DeltaNet). Attention: 2 KV head x (256 + 256) x 2 byte (bf16 KV) = 2048 byte/token/layer. Trạng thái GDN của vLLM (tp 1, không spec decode, mamba_cache_dtype auto = dtype model bfloat16, Qwen3Next không đọc mamba_ssm_dtype nên ssm cũng bf16): conv_dim = 128 x 16 x 2 + 128 x 32 = 8192, conv = 8192 x (4 - 1) x 2 = 49152 byte; ssm = 32 x 128 x 128 x 2 = 1048576 byte; tổng 1097728 byte/layer. Prefix caching bật mặc định; checkpoint GDN trên CUDA căn 64 token. Căn block cho hybrid (_align_hybrid_block_size): kernel_block_alignment_size = max(16 [FlashAttention MultipleOf(16)], 64) = 64, lcm(64, 64) = 64; attn_block_size = 64 x cdiv(1097728, 64 x 2048) = 64 x cdiv(8,375) = 64 x 9 = 576 (bội của 16) > 64 => block_size = 576, mamba_block_size = 576. Page attention = 576 x 2048 = 1179648; page mamba đệm lên 1179648. Nhóm: full 12, linear 36 >= 1,5 x 12 => group_size 12 => 1 nhóm full + 3 nhóm mamba; byte mỗi block = 12 x 1179648 = 14155776. requested = ceil(141e9 x 0,92) = 129720000000. Trọng số 79679212800 x 8 / 8 = 79679212800. Pool = 50040787200. num_blocks = floor(50040787200 / 14155776) = floor(3535,008) = 3535; trừ null block => 3534.",
+  "note": "Qwen3-Coder-Next-FP8 (qwen3_next): 48 layer, layer_types từ full_attention_interval 4 => 12 full_attention + 36 linear_attention (Gated DeltaNet). Attention: 2 KV head x (256 + 256) x 2 byte (bf16 KV) = 2048 byte/token/layer. Trạng thái GDN của vLLM (tp 1, không spec decode, mamba_cache_dtype auto = dtype model bfloat16, Qwen3Next không đọc mamba_ssm_dtype nên ssm cũng bf16): conv_dim = 128 x 16 x 2 + 128 x 32 = 8192, conv = 8192 x (4 - 1) x 2 = 49152 byte; ssm = 32 x 128 x 128 x 2 = 1048576 byte; tổng 1097728 byte/layer. Prefix caching bật mặc định; checkpoint GDN trên CUDA căn 64 token. Căn block cho hybrid (_align_hybrid_block_size): kernel_block_alignment_size = max(16 [FlashAttention MultipleOf(16)], 64) = 64, lcm(64, 64) = 64; attn_block_size = 64 x cdiv(1097728, 64 x 2048) = 64 x cdiv(8,375) = 64 x 9 = 576 (bội của 16) > 64 => block_size = 576, mamba_block_size = 576. Page attention = 576 x 2048 = 1179648; page mamba đệm lên 1179648. Nhóm: full 12, linear 36 >= 1,5 x 12 => group_size 12 => 1 nhóm full + 3 nhóm mamba; byte mỗi block = 12 x 1179648 = 14155776. requested = ceil(141 x 2^30 x 0,92) = 139285789410 (vLLM đo tổng bộ nhớ thật bằng torch; \"141 GB\" của H200 hiểu là 141 GiB, nvidia-smi báo 143771 MiB, nên 141 x 2^30 lệch khoảng +613 MiB). Trọng số 79679212800 x 8 / 8 = 79679212800. Pool = 59606576610. num_blocks = floor(59606576610 / 14155776) = floor(4210,76) = 4210; trừ null block => 4209.",
   "input": {
     "model": {
       "attention": "hybrid",
@@ -81,7 +81,7 @@
   },
   "expected": {
     "metric": "vllm_kv_pool_blocks",
-    "value": 3534,
+    "value": 4209,
     "unit": "blocks"
   },
   "tolerance_pct": 0.01,
