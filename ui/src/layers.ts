@@ -4,6 +4,7 @@ import {
   asRange, EngineError, errFor, kvCacheBytes, layerMemory, LLAMA_DEFAULT_N_UBATCH, recurrentStateBytes, weightParams, weightsBytes,
   type KvDtype, type LayerMemory, type ModelShape, type Part, type Range, type RelErr,
 } from "../../engine/src/memory.ts";
+import { deviceMemory } from "../../engine/src/split.ts";
 import { field, MAMBA_FIELDS, memoryDetails, rangeText, relErrInput, shapeOf, UNVERIFIED, type Config, type Detail, type Input, type UiData, type Unit } from "./fitbar.ts";
 import { t } from "./i18n.ts";
 
@@ -16,10 +17,12 @@ export const KIND_LABEL = (): Record<LayerKind, string> => ({ full: t("full (to�
 export const KIND_LETTER: Record<LayerKind, string> = { full: "F", sliding: "S", linear: "L", ffn: "N" };
 
 export type LayerConfig = Omit<Config, "hw">;
-export interface LayersInput { model: ModelShape; weightBpw: number; kvDtype: KvDtype; contextTokens: number; sequences: number; nUbatch?: number; swaFull?: boolean; kvUnified?: boolean; relErr: RelErr }
+export interface LayersInput { model: ModelShape; weightBpw: number; kvDtype: KvDtype; contextTokens: number; sequences: number; nUbatch?: number; swaFull?: boolean; kvUnified?: boolean; nGpus?: number; relErr: RelErr }
 // ratio: DeepSeek-V4 compress ratio of the layer (0 = sliding window only); undefined for other attention kinds.
 export interface Layer { index: number; kind: LayerKind; tokens: number; kv: Range; recurrent: Range | null; ratio?: number }
-export interface LayersResult { layers: Layer[]; weights: Range; kv: Range; recurrent: Range | null; max: number }
+// One GPU's share of the layers, with their KV and recurrent state (llama.cpp keeps them on the layer's device); null when unknown.
+export interface GpuShare { gpu: number; layers: number[]; kv: Range; recurrent: Range | null }
+export interface LayersResult { layers: Layer[]; weights: Range; kv: Range; recurrent: Range | null; max: number; gpus: GpuShare[] | null }
 
 // Indexer dtype is left at the engine default (= kv dtype), as in engine/src/fit.ts used by the other views.
 export function buildLayers(i: LayersInput): LayersResult {
@@ -41,15 +44,20 @@ export function buildLayers(i: LayersInput): LayersResult {
     kv: range(kvCacheBytes(i.model, i.contextTokens, i.sequences, i.kvDtype, i.kvDtype, i.nUbatch, i.swaFull, i.kvUnified), "kv"),
     recurrent: rec,
     max: Math.max(...layers.map((l) => Math.max(l.kv.high, l.recurrent?.high ?? 0))), // bar scale
+    // n identical GPUs, every layer on them (-ngl 999), split as llama.cpp does by default: in proportion to their memory, i.e. evenly.
+    // The multi-GPU view's split (engine deviceMemory); a GPU left with no layer (more GPUs than layers) is not listed.
+    gpus: (i.nGpus ?? 1) <= 1 ? null : deviceMemory(i.model, 999, Array<number>(i.nGpus!).fill(1), i.contextTokens, i.sequences, i.kvDtype, i.kvDtype, i.nUbatch, i.swaFull, i.kvUnified)
+      .flatMap((x) => (x.device === "cpu" || !x.layers.length ? [] : [{ gpu: x.device, layers: x.layers, kv: range(x.kv_cache_bytes, "kv"),
+        recurrent: x.recurrent_state_bytes == null ? null : range(x.recurrent_state_bytes, "recurrent") }])),
   };
 }
 
-export function layersInput(d: UiData, c: LayerConfig): LayersInput {
+export function layersInput(d: UiData, c: LayerConfig, nGpus = 1): LayersInput {
   const m = d.models.find((x) => x.id === c.model);
   const q = d.quants.find((x) => x.id === c.quant);
   if (!m || !q) throw new Error(t("cấu hình không có trong dữ liệu", "this setup is not in the data"));
   // shortcut: llama.cpp default -ub, see fitInput.
-  return { model: shapeOf(m), weightBpw: q.entry.value as number, kvDtype: c.kv, contextTokens: c.ctx, sequences: c.seq, nUbatch: c.ub ?? LLAMA_DEFAULT_N_UBATCH, swaFull: c.swa, kvUnified: c.nku ? false : undefined, relErr: d.relErr.value };
+  return { model: shapeOf(m), weightBpw: q.entry.value as number, kvDtype: c.kv, contextTokens: c.ctx, sequences: c.seq, nUbatch: c.ub ?? LLAMA_DEFAULT_N_UBATCH, swaFull: c.swa, kvUnified: c.nku ? false : undefined, nGpus, relErr: d.relErr.value };
 }
 
 // One layer is orders of magnitude below the model total, so the prefix follows the size.
@@ -63,6 +71,16 @@ export function fmtBytes(bytes: number, unit: Unit): string {
 }
 export const fmtSpan = (r: Range, unit: Unit): string =>
   r.high === 0 ? `0 ${unit}` : rangeText(fmtBytes(r.low, unit), fmtBytes(r.typical, unit), fmtBytes(r.high, unit));
+
+// "GPU 0 · layer 0–20 · KV 2.9 GB": each GPU's layers (contiguous in llama.cpp's split) and the cache they keep there.
+export function gpuText(r: LayersResult, unit: Unit): string[] {
+  const linear = r.layers.some((l) => l.kind === "linear");
+  return (r.gpus ?? []).map((g) => {
+    const first = g.layers[0], last = g.layers[g.layers.length - 1];
+    const state = !linear ? "" : ` · ${t("trạng thái hồi quy", "recurrent state")} ${g.recurrent ? fmtSpan(g.recurrent, unit) : t("chưa có", "none yet")}`;
+    return `GPU ${g.gpu} · layer ${first === last ? first : `${first}–${last}`} · KV ${fmtSpan(g.kv, unit)}${state}`;
+  });
+}
 
 export function rowText(l: Layer, unit: Unit): string {
   if (l.kind === "ffn") return t("không cache", "no cache");
