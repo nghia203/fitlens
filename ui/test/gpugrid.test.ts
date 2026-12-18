@@ -6,7 +6,7 @@ import { readFileSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import type { UiData } from "../src/fitbar.ts";
-import { buildGrid, cellDetails, cellText, fitGpus, gridInput, stackOf, NO_DEVICE_WEIGHTS, spans, summary, TITLE, type GridConfig } from "../src/gpugrid.ts";
+import { buildGrid, cellDetails, cellText, fitGpus, fitMix, gridInput, stackOf, NO_DEVICE_WEIGHTS, spans, summary, TITLE, type GridConfig } from "../src/gpugrid.ts";
 import { fitMemory } from "../../engine/src/fit.ts";
 import { buildView, fitInput, gpuCount } from "../src/fitbar.ts";
 
@@ -140,6 +140,22 @@ test("fit on identical GPUs: unified memory is one device; no per-layer weights 
   const g = fitGpus(d, c); // the synthetic profile has no params_per_layer
   assert.ok(g.cells!.every((x) => x.verdict === "open"));
   assert.equal(g.fit.verdict, g.fit.used.high <= g.fit.capacityBytes ? "fits" : "tight");
+});
+
+test("fit on a mix of cards: each GPU against its own memory, capacity the sum", () => {
+  const model = read("data/models/qwen--qwen3.5-35b-a3b.json"), r3090 = read("data/hardware/nvidia-rtx-3090.json"), r4060 = read("data/hardware/nvidia-rtx-4060-ti-16gb.json");
+  const d: UiData = { ...data, models: [{ id: model.id, status: model.status, attention: model.architecture.attention, fields: model.fields }], hardware: [rtx, r3090, r4060] };
+  const c = { model: model.id, hw: rtx.id, quant: "Q8_0", kv: "f16" as const, ctx: 4096, seq: 1 };
+  // Identical cards are the count.
+  assert.deepEqual(fitMix(d, c, [rtx.id, rtx.id]), fitGpus(d, { ...c, ngpu: 2 }));
+  const m = fitMix(d, c, [r3090.id, r4060.id]);
+  const cap = (h: typeof rtx) => fitMemory(fitInput(d, { ...c, hw: h.id })).capacityBytes;
+  assert.equal(m.n, 2);
+  assert.equal(m.fit.capacityBytes, cap(r3090) + cap(r4060));
+  assert.deepEqual(m.cells!.map((x) => x.capacity), [cap(r3090), cap(r4060)]);
+  // llama.cpp's default split follows memory: the 24 GB card takes more layers than the 16 GB one.
+  assert.ok(m.cells![0].layers.length > m.cells![1].layers.length);
+  assert.deepEqual(m.fit.used, fitGpus(d, c).fit.used);
 });
 
 test("spans compresses layer indices", () => assert.equal(spans([0, 1, 2, 5, 7, 8]), "0–2, 5, 7–8"));

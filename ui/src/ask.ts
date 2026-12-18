@@ -73,14 +73,36 @@ export function parseAsk(text: string, models: AskModel[], hardware: AskHw[], qu
   return { models: ms.filter((id) => mScore(models.find((m) => m.id === id)!) >= Math.max(1, best - 1)), hw, quant, ctx, gpus, rest: left.filter((w) => !used.has(w)) };
 }
 
+// A question that weighs setups against each other: its cards are columns to compare, not GPUs of one machine.
+export const COMPARE = /so sánh|so sanh|compare|\bvs\b|\bor\b|\bhay\b|hoặc|hoac/i;
+
+// "3090 + 4090", "2x3090 và 4090": several cards that are not compared are the GPUs of one machine, each repeated by its count, at
+// most max in all. null for a single card (its count is AskResult.gpus) or a comparison.
+export function mixOf(text: string, hardware: AskHw[], featured: string[], max: number): string[] | null {
+  const cards = COMPARE.test(text) ? [] : eachHw(text, hardware, featured);
+  return cards.length > 1 ? cards.flatMap((c) => Array<string>(c.n).fill(c.id)).slice(0, max) : null;
+}
+
 // "So sánh 3090 với 4090": one card per card word, in the order written. parseAsk's `hw` ranks every card that matches any word,
 // so its top three can hold a near-namesake ("RTX 4090 D") and drop a card that was asked for. n: its count ("2x3090", "3090 x2"),
 // so "3090 vs 2x3090" is two setups.
 export function eachHw(text: string, hardware: AskHw[], featured: string[] = []): { id: string; n: number }[] {
   const out: { id: string; n: number }[] = [];
+  const top = (q: string) => parseAsk(q, [], hardware, [], featured).hw[0];
+  const named = (id: string, ws: string[]) => { const n = hardware.find((h) => h.id === id)!.name.toLowerCase().split(/[\s-]+/); return ws.every((w) => n.includes(w)); };
+  const words = split(text);
   let next = 1;
-  for (const w of split(text).filter(hasDigit)) {
-    const id = parseAsk(w, [], hardware, [], featured).hw[0], g = countOf(w);
+  for (let k = 0; k < words.length; k++) {
+    const w = words[k], g = countOf(w);
+    // A memory size alone is no card ("16gb" would read as a 16 GB Tesla): it only qualifies the card before it.
+    if (!hasDigit(w) || /^\d+gb$/.test(w)) continue;
+    let id = top(w);
+    // "4060 ti 16gb", "7900 xtx", "m4 max": the next words join while the card they pick has every one of them in its name.
+    for (let q = [g?.rest || w]; id && k + 1 < words.length; k++) {
+      const more = [...q, words[k + 1]], m = top(more.join(" "));
+      if (!m || !named(m, more)) break;
+      id = m; q = more;
+    }
     if (!id) { if (g && /^[x×]/.test(w) && out.length) out[out.length - 1].n = g.n; else if (g) next = g.n; continue; }
     const n = g?.n ?? next;
     if (!out.some((x) => x.id === id && x.n === n)) out.push({ id, n });
