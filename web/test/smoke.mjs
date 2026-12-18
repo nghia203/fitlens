@@ -149,6 +149,15 @@ check("palette: 2x3090 is two cards, with a verdict", ans.includes("2 × RTX 309
 await page.keyboard.press("Enter"); await page.waitForTimeout(1500);
 check("palette: opens the setup on two cards", (await chips()).includes("2 × RTX 3090") && (await chips()).includes("Q8_0"), await chips());
 await page.selectOption("[data-f=ngpu] select", "1"); await settle();
+// ⌘K: different cards are one machine's GPUs: a verdict on the mix, and the multi-GPU view opens on them.
+const gpuLegend = () => page.$$eval(".legend button", (b) => b.map((x) => x.textContent.trim()).filter((x) => x.startsWith("GPU")).join(" | "));
+await page.keyboard.press("Control+k"); await settle();
+await page.keyboard.type("qwen3.5 27b 3090 + 4090"); await settle();
+const mixAns = (await page.textContent(".p-item.answer")) ?? "";
+check("palette: 3090 + 4090 is one machine, with a verdict", mixAns.includes("RTX 3090 + RTX 4090") && (await page.isVisible(".p-item.answer .badge")), mixAns);
+await page.keyboard.press("Enter"); await page.waitForTimeout(2000);
+check("palette: opens the multi-GPU view on those cards", page.url().includes("gpugrid.html") && /^GPU 0 · RTX 3090(?! Ti).* \| GPU 1 · RTX 4090(?! D)/.test(await gpuLegend()), `${page.url()} ${await gpuLegend()}`);
+await page.click('.sidebar a[href*="fit.html"]'); await page.waitForTimeout(1200);
 
 // Phone: the "Thêm" tab opens the views sheet; the config chips open the sheet.
 await page.setViewportSize({ width: 390, height: 844 }); await settle();
@@ -187,6 +196,12 @@ check("home: a count without a model opens the reverse search on two cards", pag
 await ask("so sánh 5090 với 2x3090");
 const counts = await page.$$eval('section[aria-label^="Cấu hình"]', (s) => s.map((x) => x.querySelector("[data-f=ngpu] select")?.value ?? "-").join(" | "));
 check("home: compare keeps each card's count", page.url().includes("compare.html") && counts === "1 | 2", `${page.url()} ${counts}`);
+// Home: different cards without "compare" are one machine (the multi-GPU view, counts kept); "hay" / "or" weighs them (compare).
+await ask("qwen3.5 27b trên 2x3090 + 4090");
+check("home: a mix of cards opens the multi-GPU view on them", page.url().includes("gpugrid.html") && /^GPU 0 · RTX 3090(?! Ti).* \| GPU 1 · RTX 3090(?! Ti).* \| GPU 2 · RTX 4090(?! D)/.test(await gpuLegend()), `${page.url()} ${await gpuLegend()}`);
+await ask("qwen3.5 27b 4090 hay 5090?");
+const orCols = await page.$$eval('section[aria-label^="Cấu hình"] [data-f=hw] .picker-main, section[aria-label^="Cấu hình"] .picker[aria-label^="Phần cứng"] .picker-main', (e) => e.map((x) => x.textContent).join(" | "));
+check("home: \"4090 hay 5090\" compares them", page.url().includes("compare.html") && orCols === "RTX 4090 | RTX 5090", `${page.url()} ${orCols}`);
 // Search-engine pages: prerendered, no script, canonical and both languages linked.
 // The models with pages follow the Hugging Face trending order of the build, so take the first pair the sitemap lists.
 const pair = (await (await fetch(`${base}/sitemap.xml`)).text()).match(/<loc>[^<]*?(\/vram\/[^<]+\.html)<\/loc>/)[1];

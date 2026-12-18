@@ -57,16 +57,24 @@ export function buildGrid(i: GridInput): GridResult {
 export interface GpusFit { fit: FitResult; n: number; cells: Cell[] | null }
 const SEVERITY: Record<Verdict, number> = { fits: 0, tight: 1, no_fit: 2 };
 export const fitGpus = (d: UiData, c: Config): GpusFit => fitOnGpus(fitInput(d, c), gpuCount(d, c));
+// A mix of cards ("3090 + 4090"), the first one being c.hw's place: the same checks on each card's own memory.
+export const fitMix = (d: UiData, c: Config, gpus: string[]): GpusFit => fitOnMix(fitInput(d, { ...c, hw: gpus[0] }), gpus.map((id) => {
+  const h = d.hardware.find((x) => x.id === id);
+  if (!h) throw new Error(t("cấu hình không có trong dữ liệu", "this setup is not in the data"));
+  return { memoryGb: h.fields.memory_gb.value as number, gpuMemoryFraction: h.fields.gpu_memory_fraction_default?.value as number | undefined };
+}));
 // The same from a FitInput (the workers have no UiData): n copies of its GPU, split in proportion to memory, i.e. evenly.
-export function fitOnGpus(i: FitInput, n: number): GpusFit {
-  const one = fitMemory(i);
-  if (n <= 1) return { fit: one, n: 1, cells: null };
-  const gpu = { memoryGb: i.memoryGb, gpuMemoryFraction: i.gpuMemoryFraction };
-  const cells = buildGrid({ fit: i, gpus: Array(n).fill(gpu), ramGb: null, nGpuLayers: 999, tensorSplit: Array(n).fill(i.memoryGb) }).cells.filter((x) => x.device !== "cpu");
-  const cap = one.capacityBytes * n, u = one.used;
+export const fitOnGpus = (i: FitInput, n: number): GpusFit =>
+  fitOnMix(i, Array(Math.max(1, n)).fill({ memoryGb: i.memoryGb, gpuMemoryFraction: i.gpuMemoryFraction }));
+// Any GPUs, split in proportion to memory (llama.cpp's default -ts); capacity is the sum of theirs.
+export function fitOnMix(i: FitInput, gpus: { memoryGb: number; gpuMemoryFraction?: number }[]): GpusFit {
+  const one = fitMemory({ ...i, ...gpus[0] });
+  if (gpus.length <= 1) return { fit: one, n: 1, cells: null };
+  const cells = buildGrid({ fit: i, gpus, ramGb: null, nGpuLayers: 999, tensorSplit: gpus.map((g) => g.memoryGb) }).cells.filter((x) => x.device !== "cpu");
+  const cap = gpus.reduce((s, g) => s + fitMemory({ ...i, ...g }).capacityBytes, 0), u = one.used;
   const total: Verdict = u.high <= cap ? "fits" : u.low > cap ? "no_fit" : "tight";
   const verdict = cells.reduce<Verdict>((v, x) => (x.verdict === "no_fit" || x.verdict === "tight" || x.verdict === "fits") && SEVERITY[x.verdict] > SEVERITY[v] ? x.verdict : v, total);
-  return { fit: { ...one, capacityBytes: cap, free: { low: cap - u.high, typical: cap - u.typical, high: cap - u.low }, verdict }, n, cells };
+  return { fit: { ...one, capacityBytes: cap, free: { low: cap - u.high, typical: cap - u.typical, high: cap - u.low }, verdict }, n: gpus.length, cells };
 }
 // used[b] within capacity on the whole stack and on each GPU: at b = "high" this is verdict "fits", at "low" it is "not no_fit".
 export const fitsAt = (g: GpusFit, b: keyof Range) => g.fit.used[b] <= g.fit.capacityBytes && (g.cells ?? []).every((x) => x.capacity == null || x.known[b] <= x.capacity);

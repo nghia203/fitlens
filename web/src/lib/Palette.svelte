@@ -1,13 +1,13 @@
 <!-- ⌘K: free text ("qwen 35b 4090 32k", "2x3090") parsed on the device (ask.ts) into an answer, models, hardware and views to go to.
      A GPU count ("2x3090") is that many of each card: verdicts check the sum and each GPU (fitGpus), and the answer opens a view that
-     takes a count. -->
+     takes a count. Different cards ("3090 + 4090") are one machine: one answer, judged as a mix (fitMix), opens the multi-GPU view. -->
 <script lang="ts">
   import { goto } from "$app/navigation";
   import { page } from "$app/state";
   import Icon from "./Icon.svelte";
   import Badge from "./Badge.svelte";
   import { app } from "./app.svelte.ts";
-  import { carry, ctxLabel, DEFAULTS, FEATURED, gpuCount, hwMeta, lang, modelLogo, modelMeta, modelName, pageOf, PAGES, parseAsk, path, stackName, t, type Verdict } from "./core.ts";
+  import { carry, ctxLabel, DEFAULTS, FEATURED, gpuCount, hwMeta, lang, MAX_GPUS, mixOf, modelLogo, modelMeta, modelName, pageOf, PAGES, parseAsk, path, stackName, t, type Verdict } from "./core.ts";
   import { gpugrid as G } from "./vm.ts";
 
   let text = $state(""), active = $state(0), input: HTMLInputElement, list: HTMLDivElement;
@@ -37,17 +37,30 @@
       quant: p.quant ?? has(d.quants, base.quant, d.quants[0].id), ctx: p.ctx ?? base.ctx };
     // Naming a card without a count means one card; naming none keeps the current setup's count.
     const n = p.gpus ?? (p.hw.length ? 1 : cur.ngpu), nG = gpuCount(d, { hw: want.hw, ngpu: n });
-    const verdictOf = (m: string, h: string) => {
+    // "3090 + 4090": the GPUs of one machine, which only the multi-GPU view takes; its answer replaces the one-card ones, the models
+    // are judged on it, and each card is listed with its own count in it.
+    const mix = mixOf(text, d.hardware, FEATURED, MAX_GPUS);
+    const nOf = (id: string) => (mix ? Math.max(1, mix.filter((x) => x === id).length) : n);
+    const cfgOf = (m: string, h: string) => {
       const max = d.models.find((x) => x.id === m)?.fields.max_context?.value as number | undefined;
-      try { return G.fitGpus(d, { model: m, hw: h, quant: want.quant, kv: "f16", ctx: max ? Math.min(max, want.ctx) : want.ctx, seq: 1, ngpu: n }).fit.verdict; } catch { return null; }
+      return { model: m, hw: h, quant: want.quant, kv: "f16" as const, ctx: max ? Math.min(max, want.ctx) : want.ctx, seq: 1, ngpu: nOf(h) };
     };
-    const hwName = (id: string) => stackName(d, { ngpu: n }, d.hardware.find((h) => h.id === id)!);
+    const verdictOf = (m: string, h: string) => { try { return G.fitGpus(d, cfgOf(m, h)).fit.verdict; } catch { return null; } };
+    const hwName = (id: string) => stackName(d, { ngpu: nOf(id) }, d.hardware.find((h) => h.id === id)!);
+    const mixName = mix && [...new Set(mix)].map(hwName).join(" + ");
+    const onMix = (m: string) => { try { return G.fitMix(d, cfgOf(m, mix![0]), mix!).fit.verdict; } catch { return null; } };
+    const openMix = (model: string) => go("gpugrid.html", { model, hw: mix![0], quant: want.quant, ctx: String(want.ctx), gpus: mix!.join(",") });
     // A count needs a view that takes one; the others would compute for one GPU.
     const to = nG > 1 && !app.bar?.gpus ? "fit.html" : target;
     // Hardware but no model: "what runs on it?" comes first (the reverse search).
-    if (p.hw.length && !p.models.length) out.push(["", [{ ico: "search", accent: true, cls: "answer", t: t(`Model nào chạy được trên ${hwName(want.hw)}${p.ctx ? ` với ${ctxLabel(want.ctx)}` : ""}?`, `Which models run on ${hwName(want.hw)}${p.ctx ? ` with ${ctxLabel(want.ctx)}` : ""}?`),
+    if (mix) {
+      const mName = modelName(want.model).replace(/-/g, " ");
+      out.push(["", [{ ico: "server", accent: true, cls: "answer", t: t(`${mName} có chạy trên ${mixName} với ${ctxLabel(want.ctx)} không?`, `Does ${mName} run on ${mixName} with ${ctxLabel(want.ctx)}?`),
+        m: t("Hiểu thành: ", "Read as: "), code: `${modelName(want.model)} · ${mixName} · ${want.quant} · ${ctxLabel(want.ctx)}`, v: onMix(want.model), go: () => openMix(want.model) }]]);
+    }
+    else if (p.hw.length && !p.models.length) out.push(["", [{ ico: "search", accent: true, cls: "answer", t: t(`Model nào chạy được trên ${hwName(want.hw)}${p.ctx ? ` với ${ctxLabel(want.ctx)}` : ""}?`, `Which models run on ${hwName(want.hw)}${p.ctx ? ` with ${ctxLabel(want.ctx)}` : ""}?`),
       m: t("Mở danh sách: ", "Open the list: "), code: `${hwName(want.hw)} · ${ctxLabel(want.ctx)}`, v: null, go: () => go("find.html", { hw: want.hw, ctx: String(want.ctx), ngpu: String(nG) }) }]]);
-    if (p.models.length || p.hw.length || p.ctx || p.quant) {
+    if (!mix && (p.models.length || p.hw.length || p.ctx || p.quant)) {
       const mName = modelName(want.model).replace(/-/g, " ");
       const set = { model: want.model, hw: want.hw, quant: want.quant, ctx: String(want.ctx), ngpu: String(nG) };
       out.push(["", [{ ico: "sparkles", accent: true, cls: p.hw.length && !p.models.length ? undefined : "answer", t: t(`${mName} có chạy trên ${hwName(want.hw)} với ${ctxLabel(want.ctx)} không?`, `Does ${mName} run on ${hwName(want.hw)} with ${ctxLabel(want.ctx)}?`),
@@ -56,11 +69,11 @@
     }
     const words = text.trim();
     const ms = (p.models.length ? p.models : words ? [] : [base.model]).slice(0, 5).map((id) => d.models.find((m) => m.id === id)!).filter(Boolean);
-    if (ms.length) out.push([`Model · ${t("verdict trên", "verdict on")} ${hwName(want.hw)} · ${ctxLabel(want.ctx)}`, ms.map((m) => ({ ico: "", logo: modelLogo(m.id), t: modelName(m.id), m: modelMeta(m),
-      v: verdictOf(m.id, want.hw), go: () => go(target, { model: m.id }), mono: true, fill: `${modelName(m.id)} ${hwName(want.hw)} ${ctxLabel(want.ctx).toLowerCase()}` }))]);
-    if (p.hw.length) out.push([`${t("Phần cứng · verdict cho", "Hardware · verdict for")} ${modelName(want.model)}`, p.hw.slice(0, 4).map((id) => {
+    if (ms.length) out.push([`Model · ${t("verdict trên", "verdict on")} ${mixName ?? hwName(want.hw)} · ${ctxLabel(want.ctx)}`, ms.map((m) => ({ ico: "", logo: modelLogo(m.id), t: modelName(m.id), m: modelMeta(m),
+      v: mix ? onMix(m.id) : verdictOf(m.id, want.hw), go: () => (mix ? openMix(m.id) : go(target, { model: m.id })), mono: true, fill: `${modelName(m.id)} ${mixName ?? hwName(want.hw)} ${ctxLabel(want.ctx).toLowerCase()}` }))]);
+    if (p.hw.length) out.push([`${t("Phần cứng · verdict cho", "Hardware · verdict for")} ${modelName(want.model)}`, (mix ? [...new Set(mix)] : p.hw).slice(0, 4).map((id) => {
       const h = d.hardware.find((x) => x.id === id)!;
-      return { ico: "microchip", t: hwName(id), m: hwMeta(h), v: verdictOf(want.model, id), go: () => go(to, { hw: id, ngpu: String(gpuCount(d, { hw: id, ngpu: n })) }), fill: `${modelName(want.model)} ${hwName(id)} ${ctxLabel(want.ctx).toLowerCase()}` };
+      return { ico: "microchip", t: hwName(id), m: hwMeta(h), v: verdictOf(want.model, id), go: () => go(to, { hw: id, ngpu: String(gpuCount(d, { hw: id, ngpu: nOf(id) })) }), fill: `${modelName(want.model)} ${hwName(id)} ${ctxLabel(want.ctx).toLowerCase()}` };
     })]);
     const views = PAGES().filter(([pg]) => pg !== "index.html");
     const vw = p.rest.length ? views.filter(([, q, l]) => p.rest.every((w) => `${q} ${l}`.toLowerCase().includes(w))) : views;

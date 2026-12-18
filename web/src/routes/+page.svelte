@@ -11,7 +11,7 @@
   import Picker from "#lib/Picker.svelte";
   import Segmented from "#lib/Segmented.svelte";
   import Thumb from "#lib/Thumb.svelte";
-  import { buildView, ctxLabel, DEFAULTS, eachHw, FEATURED, fmt, GITHUB, HW_TABS, lang, METHOD, num1, PAGES, parseAsk, path, quickFit, rangeGB, shortHw, sourceLabel, t, vcls, type Config } from "#lib/core.ts";
+  import { buildView, COMPARE, ctxLabel, DEFAULTS, eachHw, FEATURED, MAX_GPUS, mixOf, fmt, GITHUB, HW_TABS, lang, METHOD, num1, PAGES, parseAsk, path, quickFit, rangeGB, shortHw, sourceLabel, t, vcls, type Config } from "#lib/core.ts";
   import { META } from "#lib/meta.ts";
   import LangLinks from "#lib/LangLinks.svelte";
 
@@ -48,9 +48,16 @@
     const q = new URLSearchParams({ model, hw, quant, ctx: String(ctx) });
     const cards = eachHw(text, d.hardware, FEATURED);
     // "2x3090": a count of identical GPUs, which the fit, find and compare views take (a column each in compare).
-    if (/so sánh|so sanh|compare|\bvs\b/i.test(text) && cards.length > 1) {
+    if (COMPARE.test(text) && cards.length > 1) {
       for (const h of cards.slice(0, 3)) q.append("c", [model, h.id, quant, ctx, ...(h.n > 1 ? [h.n] : [])].join(","));
       void goto(`${path("compare.html")}?${q}`);
+      return;
+    }
+    // "3090 + 4090": different cards in one machine; only the multi-GPU view takes a mix (it asks for a model, the current one if none).
+    const mix = mixOf(text, d.hardware, FEATURED, MAX_GPUS);
+    if (mix) {
+      q.set("hw", mix[0]); q.set("gpus", mix.join(","));
+      void goto(`${path("gpugrid.html")}?${q}`);
       return;
     }
     if (p.gpus && p.gpus > 1) q.set("ngpu", String(p.gpus));

@@ -1,6 +1,9 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { eachHw, parseAsk } from "../src/ask.ts";
+import { readdirSync, readFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+import { eachHw, mixOf, parseAsk } from "../src/ask.ts";
 
 const models = ["google/gemma-4-31B-it", "google/gemma-4-12B-it", "Qwen/Qwen3.6-35B-A3B", "Qwen/Qwen3.5-35B-A3B", "nvidia/Qwen3.6-35B-A3B-NVFP4", "Qwen/Qwen3.6-27B",
   "deepseek-ai/DeepSeek-V4-Flash"].map((id) => ({ id }));
@@ -82,4 +85,25 @@ test("a question about hardware alone names no model (the reverse search opens o
     assert.deepEqual(p.models, [], s);
     assert.deepEqual(p.hw, ["nvidia-rtx-4090"], s);
   }
+});
+
+test("a mix of cards is one machine's GPUs; a comparison or a single card is not", () => {
+  const mix = (s: string, max = 8) => mixOf(s, hardware, [], max);
+  assert.deepEqual(mix("qwen 27b trên 3090 + 4090"), ["nvidia-rtx-3090", "nvidia-rtx-4090"]);
+  assert.deepEqual(mix("2x3090 và 4090 chạy được gì"), ["nvidia-rtx-3090", "nvidia-rtx-3090", "nvidia-rtx-4090"]);
+  assert.deepEqual(mix("4090 and 3090 x2"), ["nvidia-rtx-4090", "nvidia-rtx-3090", "nvidia-rtx-3090"]);
+  assert.deepEqual(mix("4x4090 + 3090", 4), ["nvidia-rtx-4090", "nvidia-rtx-4090", "nvidia-rtx-4090", "nvidia-rtx-4090"]);
+  for (const s of ["so sánh 3090 với 4090", "3090 vs 4090", "4090 hay 3090?", "4090 or 3090", "4090 hoặc 3090", "2x3090", "qwen 27b 4090"]) assert.equal(mix(s), null, s);
+});
+
+test("card qualifiers join the number before them, on the real hardware list", () => {
+  const dir = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "data", "hardware");
+  const all = readdirSync(dir).filter((f) => f.endsWith(".json")).map((f) => JSON.parse(readFileSync(join(dir, f), "utf8")) as { id: string; name: string });
+  const ids = (s: string) => eachHw(s, all).map((x) => `${x.n}×${x.id}`);
+  assert.deepEqual(ids("gemma 4 31b 3090 and 4060 ti 16gb"), ["1×nvidia-rtx-3090", "1×nvidia-rtx-4060-ti-16gb"]);
+  assert.deepEqual(ids("so sánh 7900 xtx với 7900 xt"), ["1×amd-rx-7900-xtx", "1×amd-rx-7900-xt"]);
+  assert.deepEqual(ids("2x4060 ti 16gb + 3090 x2"), ["2×nvidia-rtx-4060-ti-16gb", "2×nvidia-rtx-3090"]);
+  // A word the card's name lacks stays out of it; a memory size alone is no card.
+  assert.deepEqual(ids("3090 max context 16gb"), ["1×nvidia-rtx-3090"]);
+  assert.deepEqual(ids("3090 4090"), ["1×nvidia-rtx-3090", "1×nvidia-rtx-4090"]);
 });
