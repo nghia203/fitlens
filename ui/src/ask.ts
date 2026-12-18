@@ -76,17 +76,20 @@ export function parseAsk(text: string, models: AskModel[], hardware: AskHw[], qu
 // A question that weighs setups against each other: its cards are columns to compare, not GPUs of one machine.
 export const COMPARE = /so sánh|so sanh|compare|\bvs\b|\bor\b|\bhay\b|hoặc|hoac/i;
 
-// "3090 + 4090", "2x3090 và 4090": several cards that are not compared are the GPUs of one machine, each repeated by its count, at
-// most max in all. null for a single card (its count is AskResult.gpus) or a comparison.
-export function mixOf(text: string, hardware: AskHw[], featured: string[], max: number): string[] | null {
-  const cards = COMPARE.test(text) ? [] : eachHw(text, hardware, featured);
-  return cards.length > 1 ? cards.flatMap((c) => Array<string>(c.n).fill(c.id)).slice(0, max) : null;
+// "3090 + 4090", "2x3090 và 4090", "3090 + 3090": the GPUs of one machine when the question compares nothing, each card repeated
+// by its count, at most max in all; null for one GPU or a comparison. All the same card is a count of it, as "2x3090".
+export function gpusOf(text: string, hardware: AskHw[], featured: string[], max: number): string[] | null {
+  const all = (COMPARE.test(text) ? [] : eachHw(text, hardware, featured, true)).flatMap((c) => Array<string>(c.n).fill(c.id)).slice(0, max);
+  return all.length > 1 ? all : null;
 }
+// Different cards, which only the multi-GPU view takes.
+export const isMix = (gpus: string[] | null): boolean => !!gpus && new Set(gpus).size > 1;
 
 // "So sánh 3090 với 4090": one card per card word, in the order written. parseAsk's `hw` ranks every card that matches any word,
 // so its top three can hold a near-namesake ("RTX 4090 D") and drop a card that was asked for. n: its count ("2x3090", "3090 x2"),
 // so "3090 vs 2x3090" is two setups.
-export function eachHw(text: string, hardware: AskHw[], featured: string[] = []): { id: string; n: number }[] {
+// keep: a card named twice is two entries ("3090 + 3090"); else once, as a comparison wants it.
+export function eachHw(text: string, hardware: AskHw[], featured: string[] = [], keep = false): { id: string; n: number }[] {
   const out: { id: string; n: number }[] = [];
   const top = (q: string) => parseAsk(q, [], hardware, [], featured).hw[0];
   const named = (id: string, ws: string[]) => { const n = hardware.find((h) => h.id === id)!.name.toLowerCase().split(/[\s-]+/); return ws.every((w) => n.includes(w)); };
@@ -105,7 +108,7 @@ export function eachHw(text: string, hardware: AskHw[], featured: string[] = [])
     }
     if (!id) { if (g && /^[x×]/.test(w) && out.length) out[out.length - 1].n = g.n; else if (g) next = g.n; continue; }
     const n = g?.n ?? next;
-    if (!out.some((x) => x.id === id && x.n === n)) out.push({ id, n });
+    if (keep || !out.some((x) => x.id === id && x.n === n)) out.push({ id, n });
     next = 1;
   }
   return out;
