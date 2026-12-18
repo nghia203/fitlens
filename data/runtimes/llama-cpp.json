@@ -8,31 +8,197 @@
       "version": "unpinned@2026-12-04",
       "settings": {
         "kv_cache_types_common": {
-          "value": ["f16", "q8_0", "q4_0"],
+          "value": [
+            "f16",
+            "q8_0",
+            "q4_0"
+          ],
           "method": "secondary_source",
           "status": "provisional",
           "note": "Cần đối chiếu với README của llama-server ở một bản phát hành cụ thể (runtime-curator).",
-          "sources": [{ "url": "https://llmhardware.io/guides/kv-cache-quantization-ollama-llama-cpp", "retrieved_at": "2026-12-04" }]
+          "sources": [
+            {
+              "url": "https://llmhardware.io/guides/kv-cache-quantization-ollama-llama-cpp",
+              "retrieved_at": "2026-12-04"
+            }
+          ]
         },
         "v_cache_quant_requires_flash_attn": {
           "value": true,
           "method": "secondary_source",
           "status": "provisional",
           "note": "Chỉ áp dụng cho V cache; K cache lượng tử hoá không cần.",
-          "sources": [{ "url": "https://llmhardware.io/guides/kv-cache-quantization-ollama-llama-cpp", "retrieved_at": "2026-12-04", "excerpt": "The check is on the V cache only." }]
+          "sources": [
+            {
+              "url": "https://llmhardware.io/guides/kv-cache-quantization-ollama-llama-cpp",
+              "retrieved_at": "2026-12-04",
+              "excerpt": "The check is on the V cache only."
+            }
+          ]
         },
         "kv_q8_0_size_ratio_vs_f16": {
           "value": 0.531,
           "method": "secondary_source",
           "status": "provisional",
           "note": "Khớp với tính toán khối q8_0: 34 byte / 32 giá trị so với 2 byte.",
-          "sources": [{ "url": "https://llmhardware.io/guides/kv-cache-quantization-ollama-llama-cpp", "retrieved_at": "2026-12-04", "excerpt": "53.1 percent of the f16 size" }]
+          "sources": [
+            {
+              "url": "https://llmhardware.io/guides/kv-cache-quantization-ollama-llama-cpp",
+              "retrieved_at": "2026-12-04",
+              "excerpt": "53.1 percent of the f16 size"
+            }
+          ]
         },
         "kv_q4_0_size_ratio_vs_f16": {
           "value": 0.281,
           "method": "secondary_source",
           "status": "provisional",
-          "sources": [{ "url": "https://llmhardware.io/guides/kv-cache-quantization-ollama-llama-cpp", "retrieved_at": "2026-12-04", "excerpt": "28.1 percent" }]
+          "sources": [
+            {
+              "url": "https://llmhardware.io/guides/kv-cache-quantization-ollama-llama-cpp",
+              "retrieved_at": "2026-12-04",
+              "excerpt": "28.1 percent"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "version": "b13413",
+      "released_at": "2026-12-17",
+      "settings": {
+        "kv_cache_types_allowed": {
+          "value": [
+            "f32",
+            "f16",
+            "bf16",
+            "f8_e4m3",
+            "q8_0",
+            "q4_0",
+            "q4_1",
+            "iq4_nl",
+            "q5_0",
+            "q5_1"
+          ],
+          "method": "vendor_spec",
+          "status": "provisional",
+          "note": "Áp dụng cho cả -ctk và -ctv. Mới so với bản cũ trong hồ sơ: f8_e4m3, q4_1, iq4_nl, q5_0, q5_1 (engine chưa có; xem reports/needs). Bản này là build tự động đánh dấu prerelease.",
+          "sources": [
+            {
+              "url": "https://github.com/ggml-org/llama.cpp/blob/b13413/tools/server/README.md",
+              "retrieved_at": "2026-12-17",
+              "excerpt": "allowed values: f32, f16, bf16, f8_e4m3, q8_0, q4_0, q4_1, iq4_nl, q5_0, q5_1"
+            }
+          ]
+        },
+        "kv_cache_type_default": {
+          "value": "f16",
+          "method": "vendor_spec",
+          "status": "provisional",
+          "sources": [
+            {
+              "url": "https://github.com/ggml-org/llama.cpp/blob/b13413/tools/server/README.md",
+              "retrieved_at": "2026-12-17",
+              "excerpt": "(default: f16)"
+            }
+          ]
+        },
+        "flash_attn_default": {
+          "value": "auto",
+          "method": "vendor_spec",
+          "status": "provisional",
+          "sources": [
+            {
+              "url": "https://github.com/ggml-org/llama.cpp/blob/b13413/tools/server/README.md",
+              "retrieved_at": "2026-12-17",
+              "excerpt": "set Flash Attention use ('on', 'off', or 'auto', default: 'auto')"
+            }
+          ]
+        },
+        "ctx_size_default": {
+          "value": 0,
+          "method": "vendor_spec",
+          "status": "provisional",
+          "note": "0 = lấy từ model; với --fit bật thì context được chọn lớn nhất còn vừa bộ nhớ (tối thiểu --fit-ctx).",
+          "sources": [
+            {
+              "url": "https://github.com/ggml-org/llama.cpp/blob/b13413/tools/server/README.md",
+              "retrieved_at": "2026-12-17",
+              "excerpt": "size of the prompt context (default: 0, 0 = loaded from model)"
+            }
+          ]
+        },
+        "batch_size_default": {
+          "value": 2048,
+          "method": "vendor_spec",
+          "status": "provisional",
+          "sources": [
+            {
+              "url": "https://github.com/ggml-org/llama.cpp/blob/b13413/tools/server/README.md",
+              "retrieved_at": "2026-12-17",
+              "excerpt": "logical maximum batch size (default: 2048)"
+            }
+          ]
+        },
+        "ubatch_size_default": {
+          "value": 512,
+          "method": "vendor_spec",
+          "status": "provisional",
+          "sources": [
+            {
+              "url": "https://github.com/ggml-org/llama.cpp/blob/b13413/tools/server/README.md",
+              "retrieved_at": "2026-12-17",
+              "excerpt": "physical maximum batch size (default: 512)"
+            }
+          ]
+        },
+        "fit_default": {
+          "value": "on",
+          "method": "vendor_spec",
+          "status": "provisional",
+          "sources": [
+            {
+              "url": "https://github.com/ggml-org/llama.cpp/blob/b13413/tools/server/README.md",
+              "retrieved_at": "2026-12-17",
+              "excerpt": "whether to adjust unset arguments to fit in device memory ('on' or 'off', default: 'on')"
+            }
+          ]
+        },
+        "fit_target_mib_default": {
+          "value": 1024,
+          "method": "vendor_spec",
+          "status": "provisional",
+          "sources": [
+            {
+              "url": "https://github.com/ggml-org/llama.cpp/blob/b13413/tools/server/README.md",
+              "retrieved_at": "2026-12-17",
+              "excerpt": "target margin per device for --fit, comma-separated list of values, single value is broadcast across all devices, default: 1024"
+            }
+          ]
+        },
+        "fit_ctx_min_default": {
+          "value": 4096,
+          "method": "vendor_spec",
+          "status": "provisional",
+          "sources": [
+            {
+              "url": "https://github.com/ggml-org/llama.cpp/blob/b13413/tools/server/README.md",
+              "retrieved_at": "2026-12-17",
+              "excerpt": "minimum ctx size that can be set by --fit option, default: 4096"
+            }
+          ]
+        },
+        "swa_full_default": {
+          "value": false,
+          "method": "vendor_spec",
+          "status": "provisional",
+          "sources": [
+            {
+              "url": "https://github.com/ggml-org/llama.cpp/blob/b13413/tools/server/README.md",
+              "retrieved_at": "2026-12-17",
+              "excerpt": "use full-size SWA cache (default: false)"
+            }
+          ]
         }
       }
     }

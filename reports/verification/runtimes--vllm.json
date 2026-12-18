@@ -1,0 +1,119 @@
+{
+  "record": "data/runtimes/vllm.json",
+  "version": "v0.35.0",
+  "verifier": "data-verifier",
+  "date": "2026-12-17",
+  "verdict": "partial",
+  "fields": {
+    "gpu_memory_utilization_default": {
+      "file_value": 0.92,
+      "file_status": "provisional",
+      "extracted": 0.92,
+      "match": true,
+      "verdict": "agree",
+      "source_url": "https://github.com/vllm-project/vllm/blob/v0.35.0/vllm/config/cache.py",
+      "found_text": "cache.py:186 DEFAULT_GPU_MEMORY_UTILIZATION: ClassVar[float] = 0.92; :230 If unspecified, 1.0 with the extensible KV cache (sized from measured memory) and 0.92 otherwise; :493-499 resolved_gpu_memory_utilization"
+    },
+    "gpu_memory_utilization_default_extensible_kv": {
+      "file_value": 1.0,
+      "file_status": "provisional",
+      "extracted": 1.0,
+      "match": true,
+      "verdict": "agree",
+      "source_url": "https://github.com/vllm-project/vllm/blob/v0.35.0/vllm/config/cache.py",
+      "found_text": "cache.py:497-498 if self.enable_extensible_kv_cache: return 1.0; :233 With the extensible KV cache (the default on CUDA and ROCm)"
+    },
+    "extensible_kv_cache_default": {
+      "file_value": "enabled on CUDA and ROCm unless kv_cache_memory_bytes is set",
+      "file_status": "provisional",
+      "extracted": "If unspecified, enabled on CUDA and ROCm unless kv_cache_memory_bytes is set, or NIXL on device memory has no IMEX channel; falls back to estimate-based sizing where the driver lacks VMM support.",
+      "match": true,
+      "verdict": "agree",
+      "source_url": "https://github.com/vllm-project/vllm/blob/v0.35.0/vllm/config/cache.py",
+      "found_text": "cache.py:391-399 enable_extensible_kv_cache: bool = Field(default=None) ... If unspecified, enabled on CUDA and ROCm unless kv_cache_memory_bytes is set, or NIXL on device memory has no IMEX channel; falls back to estimate-based sizing where the driver lacks VMM support.",
+      "condition_incomplete": true,
+      "comment": "Giá trị là đoạn trích nguyên văn nhưng bị cắt: thiếu hai điều kiện 'or NIXL on device memory has no IMEX channel' và 'falls back to estimate-based sizing where the driver lacks VMM support'."
+    },
+    "kv_cache_dtype_default": {
+      "file_value": "auto",
+      "file_status": "provisional",
+      "extracted": "auto",
+      "match": true,
+      "verdict": "agree",
+      "source_url": "https://github.com/vllm-project/vllm/blob/v0.35.0/vllm/config/cache.py",
+      "found_text": "cache.py:249 cache_dtype: CacheDType | str = \"auto\""
+    },
+    "kv_cache_dtypes": {
+      "file_value": [
+        "auto",
+        "bfloat16",
+        "float16",
+        "fp8",
+        "fp8_ds_mla",
+        "fp8_e4m3",
+        "fp8_e5m2",
+        "fp8_inc",
+        "fp8_per_token_head",
+        "int4_per_token_head",
+        "int8_per_token_head",
+        "mxfp4_mla",
+        "nvfp4",
+        "nvfp4_4over6",
+        "nvfp4_ds_mla",
+        "octave_k3v3",
+        "octave_k3v3_compact",
+        "octave_k3v4",
+        "turboquant_3bit_nc",
+        "turboquant_4bit_nc",
+        "turboquant_k3v4_nc",
+        "turboquant_k8v4",
+        "ultraquant_4bit"
+      ],
+      "file_status": "provisional",
+      "extracted": [
+        "auto",
+        "float16",
+        "bfloat16",
+        "fp8",
+        "fp8_e4m3",
+        "fp8_e5m2",
+        "fp8_inc",
+        "fp8_ds_mla",
+        "nvfp4_ds_mla",
+        "turboquant_k8v4",
+        "turboquant_4bit_nc",
+        "turboquant_k3v4_nc",
+        "turboquant_3bit_nc",
+        "octave_k3v4",
+        "octave_k3v3",
+        "octave_k3v3_compact",
+        "ultraquant_4bit",
+        "int4_per_token_head",
+        "int8_per_token_head",
+        "fp8_per_token_head",
+        "nvfp4",
+        "nvfp4_4over6",
+        "mxfp4_mla"
+      ],
+      "match": true,
+      "verdict": "agree",
+      "source_url": "https://github.com/vllm-project/vllm/blob/v0.35.0/vllm/config/cache.py",
+      "found_text": "cache.py:44-67 CacheDType = Literal[...] 23 giá trị, giá trị cuối là \"mxfp4_mla\"; tập hợp trùng khít với file (file sắp xếp theo alphabet)",
+      "comment": "So với khối docs-stable@2026-12-04: thêm đúng mxfp4_mla, không mất kiểu nào (khớp note). Ngoài Literal, cache.py:70-74 cho phép dtype tuỳ biến qua register_kv_cache_dtype."
+    },
+    "cuda_graphs_use_extra_memory": {
+      "file_value": true,
+      "file_status": "provisional",
+      "extracted": true,
+      "match": true,
+      "verdict": "agree",
+      "source_url": "https://github.com/vllm-project/vllm/blob/v0.35.0/docs/configuration/conserving_memory.md",
+      "found_text": "conserving_memory.md:50 By default, we optimize model inference using CUDA graphs which take up extra memory in the GPU."
+    }
+  },
+  "issues": [
+    "extensible_kv_cache_default: giá trị bỏ mất hai điều kiện của nguồn (NIXL không có IMEX channel; driver không có VMM thì quay về sizing ước lượng). Quy tắc 6 yêu cầu ghi đủ điều kiện; đề nghị curator bổ sung vào value hoặc note.",
+    "released_at 2026-12-08 khớp GitHub release v0.35.0 (2026-12-08T11:07:57Z).",
+    "Khối docs-stable@2026-12-04 chỉ đổi định dạng JSON, giá trị không đổi (đã so với HEAD)."
+  ]
+}

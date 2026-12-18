@@ -1,0 +1,88 @@
+{
+  "id": "mlx-lm",
+  "name": "mlx-lm",
+  "repo": "ml-explore/mlx-lm",
+  "status": "provisional",
+  "versions": [
+    {
+      "version": "v0.32.2",
+      "released_at": "2026-10-16",
+      "settings": {
+        "kv_bits_default": {
+          "value": "none",
+          "method": "vendor_spec",
+          "status": "provisional",
+          "note": "null = KV không lượng tử hoá (bf16/f16 theo model).",
+          "sources": [
+            {
+              "url": "https://github.com/ml-explore/mlx-lm/blob/v0.32.2/mlx_lm/generate.py",
+              "retrieved_at": "2026-12-17",
+              "excerpt": "Number of bits for KV cache quantization. Defaults to no quantization."
+            }
+          ]
+        },
+        "kv_group_size_default": {
+          "value": 64,
+          "method": "vendor_spec",
+          "status": "provisional",
+          "sources": [
+            {
+              "url": "https://github.com/ml-explore/mlx-lm/blob/v0.32.2/mlx_lm/generate.py",
+              "retrieved_at": "2026-12-17",
+              "excerpt": "Group size for KV cache quantization."
+            }
+          ]
+        },
+        "quantized_kv_start_default": {
+          "value": 5000,
+          "method": "vendor_spec",
+          "status": "provisional",
+          "sources": [
+            {
+              "url": "https://github.com/ml-explore/mlx-lm/blob/v0.32.2/mlx_lm/SERVER.md",
+              "retrieved_at": "2026-12-17",
+              "excerpt": "token position at which quantization starts (default `5000`)"
+            }
+          ]
+        },
+        "prefill_step_size_default": {
+          "value": 2048,
+          "method": "vendor_spec",
+          "status": "provisional",
+          "sources": [
+            {
+              "url": "https://github.com/ml-explore/mlx-lm/blob/v0.32.2/README.md",
+              "retrieved_at": "2026-12-17",
+              "excerpt": "The default is `2048`"
+            }
+          ]
+        },
+        "max_kv_size_default": {
+          "value": "none",
+          "method": "vendor_spec",
+          "status": "provisional",
+          "note": "Mặc định không giới hạn (cache xoay chỉ bật khi đặt).",
+          "sources": [
+            {
+              "url": "https://github.com/ml-explore/mlx-lm/blob/v0.32.2/README.md",
+              "retrieved_at": "2026-12-17",
+              "excerpt": "To use the rotating key-value cache pass the argument `--max-kv-size n`"
+            }
+          ]
+        },
+        "quantized_kv_no_batching": {
+          "value": true,
+          "method": "vendor_spec",
+          "status": "provisional",
+          "sources": [
+            {
+              "url": "https://github.com/ml-explore/mlx-lm/blob/v0.32.2/mlx_lm/SERVER.md",
+              "retrieved_at": "2026-12-17",
+              "excerpt": "A quantized KV cache does not support batching."
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

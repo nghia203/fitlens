@@ -1,0 +1,126 @@
+{
+  "record": "data/runtimes/llama-cpp.json",
+  "version": "b13413",
+  "verifier": "data-verifier",
+  "date": "2026-12-17",
+  "verdict": "agree",
+  "fields": {
+    "kv_cache_types_allowed": {
+      "file_value": [
+        "f32",
+        "f16",
+        "bf16",
+        "f8_e4m3",
+        "q8_0",
+        "q4_0",
+        "q4_1",
+        "iq4_nl",
+        "q5_0",
+        "q5_1"
+      ],
+      "file_status": "provisional",
+      "extracted": [
+        "f32",
+        "f16",
+        "bf16",
+        "f8_e4m3",
+        "q8_0",
+        "q4_0",
+        "q4_1",
+        "iq4_nl",
+        "q5_0",
+        "q5_1"
+      ],
+      "match": true,
+      "verdict": "agree",
+      "source_url": "https://github.com/ggml-org/llama.cpp/blob/b13413/tools/server/README.md",
+      "found_text": "README.md:71-72 `-ctk`/`-ctv`: allowed values: f32, f16, bf16, f8_e4m3, q8_0, q4_0, q4_1, iq4_nl, q5_0, q5_1"
+    },
+    "kv_cache_type_default": {
+      "file_value": "f16",
+      "file_status": "provisional",
+      "extracted": "f16",
+      "match": true,
+      "verdict": "agree",
+      "source_url": "https://github.com/ggml-org/llama.cpp/blob/b13413/tools/server/README.md",
+      "found_text": "README.md:71-72 (default: f16) cho cả K và V"
+    },
+    "flash_attn_default": {
+      "file_value": "auto",
+      "file_status": "provisional",
+      "extracted": "auto",
+      "match": true,
+      "verdict": "agree",
+      "source_url": "https://github.com/ggml-org/llama.cpp/blob/b13413/tools/server/README.md",
+      "found_text": "README.md:56 set Flash Attention use ('on', 'off', or 'auto', default: 'auto')"
+    },
+    "ctx_size_default": {
+      "file_value": 0,
+      "file_status": "provisional",
+      "extracted": 0,
+      "match": true,
+      "verdict": "agree",
+      "source_url": "https://github.com/ggml-org/llama.cpp/blob/b13413/tools/server/README.md",
+      "found_text": "README.md:50 size of the prompt context (default: 0, 0 = loaded from model); README.md:2314 With `--fit` on (the default) an instance takes the largest context that fits at load time (khớp note)"
+    },
+    "batch_size_default": {
+      "file_value": 2048,
+      "file_status": "provisional",
+      "extracted": 2048,
+      "match": true,
+      "verdict": "agree",
+      "source_url": "https://github.com/ggml-org/llama.cpp/blob/b13413/tools/server/README.md",
+      "found_text": "README.md:52 logical maximum batch size (default: 2048)"
+    },
+    "ubatch_size_default": {
+      "file_value": 512,
+      "file_status": "provisional",
+      "extracted": 512,
+      "match": true,
+      "verdict": "agree",
+      "source_url": "https://github.com/ggml-org/llama.cpp/blob/b13413/tools/server/README.md",
+      "found_text": "README.md:53 physical maximum batch size (default: 512)"
+    },
+    "fit_default": {
+      "file_value": "on",
+      "file_status": "provisional",
+      "extracted": "on",
+      "match": true,
+      "verdict": "agree",
+      "source_url": "https://github.com/ggml-org/llama.cpp/blob/b13413/tools/server/README.md",
+      "found_text": "README.md:89 ('on' or 'off', default: 'on')"
+    },
+    "fit_target_mib_default": {
+      "file_value": 1024,
+      "file_status": "provisional",
+      "extracted": 1024,
+      "match": true,
+      "verdict": "agree",
+      "source_url": "https://github.com/ggml-org/llama.cpp/blob/b13413/tools/server/README.md",
+      "found_text": "README.md:90 `--fit-target MiB0,MiB1,...` target margin per device for --fit ... default: 1024",
+      "unit_check": "MiB (tên cờ ghi MiB) - khớp hậu tố _mib"
+    },
+    "fit_ctx_min_default": {
+      "file_value": 4096,
+      "file_status": "provisional",
+      "extracted": 4096,
+      "match": true,
+      "verdict": "agree",
+      "source_url": "https://github.com/ggml-org/llama.cpp/blob/b13413/tools/server/README.md",
+      "found_text": "README.md:91 minimum ctx size that can be set by --fit option, default: 4096"
+    },
+    "swa_full_default": {
+      "file_value": false,
+      "file_status": "provisional",
+      "extracted": false,
+      "match": true,
+      "verdict": "agree",
+      "source_url": "https://github.com/ggml-org/llama.cpp/blob/b13413/tools/server/README.md",
+      "found_text": "README.md:55 use full-size SWA cache (default: false)"
+    }
+  },
+  "issues": [
+    "released_at 2026-12-17 khớp GitHub release b13413 (published 2026-12-17T09:27:26Z, prerelease=true) - đúng như note ghi là build prerelease.",
+    "Khối unpinned@2026-12-04 chỉ đổi định dạng JSON, giá trị không đổi (đã so với HEAD)."
+  ]
+}
