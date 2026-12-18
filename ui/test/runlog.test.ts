@@ -47,6 +47,9 @@ test("llama.cpp: buffers per device, KV line, context settings and file type", (
 test("llama.cpp: the settings of the run, and what differs from the screen", () => {
   const l = parseLog(LLAMA) as LlamaLog;
   assert.deepEqual(logConfig(l, ["Q4_K_M", "Q8_0"]), { seq: 2, ctx: 16384, kv: "f16", ub: 512, nku: false, quant: "Q4_K_M" });
+  // The b13413 cache types read back as the engine's names.
+  const q51 = parseLog("llama_kv_cache: size = 1536.00 MiB ( 32768 cells,  64 layers,  1/1 seqs), K (q5_1):  768.00 MiB, V (q5_1):  768.00 MiB") as LlamaLog;
+  assert.equal(logConfig(q51, []).kv, "q5_1");
   assert.deepEqual(mismatches(l, { ctx: 16384, seq: 2, kv: "f16", ub: 512, nku: false, quant: "Q4_K_M" }, ["Q4_K_M"]), []);
   // n_ctx is padded up to 256: 16200 asked → 16384 logged is the same run.
   assert.deepEqual(mismatches(l, { ctx: 16200, seq: 2, kv: "f16", ub: 512, nku: false }, ["Q4_K_M"]), []);

@@ -4,7 +4,7 @@
 
 // compressed = DeepSeek-V4 (deepseek_v4) and V4.1 (deepseek_v41_text): per-layer compress_ratios, see dsv4Layers.
 export type Attention = "mha" | "gqa" | "mqa" | "mla" | "hybrid" | "compressed";
-export type KvDtype = "f32" | "f16" | "bf16" | "fp8" | "q8_0" | "q4_0";
+export type KvDtype = "f32" | "f16" | "bf16" | "fp8" | "q8_0" | "q5_1" | "q5_0" | "q4_1" | "q4_0" | "iq4_nl";
 
 export interface ModelShape {
   attention: Attention;
@@ -76,14 +76,19 @@ export interface ModelShape {
   num_experts_per_tok?: number;
 }
 
-// llama.cpp block formats: q8_0 = 34 bytes / 32 values, q4_0 = 18 bytes / 32 values.
+// llama.cpp block formats, 32 values per block (ggml-common.h): q8_0 34 bytes, q5_1 24, q5_0 22, q4_1 20, q4_0 and iq4_nl 18.
+// The order is the KV choice list's: largest first.
 export const KV_BYTES: Record<KvDtype, number> = {
   f32: 4,
   f16: 2,
   bf16: 2,
   fp8: 1,
   q8_0: 34 / 32,
+  q5_1: 24 / 32,
+  q5_0: 22 / 32,
+  q4_1: 20 / 32,
   q4_0: 18 / 32,
+  iq4_nl: 18 / 32,
 };
 
 // Indexer key cache dtype. llama.cpp uses the main cache type (-ctk); vLLM always stores fp8 values
