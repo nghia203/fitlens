@@ -98,7 +98,7 @@ export function ftypeQuant(name: string | null): string | null {
 }
 
 // llama.cpp's cache type names → the engine's KvDtype (f8_e4m3 is fp8).
-const KV_OF: Record<string, string> = { f32: "f32", f16: "f16", bf16: "bf16", f8_e4m3: "fp8", q8_0: "q8_0", q4_0: "q4_0" };
+const KV_OF: Record<string, string> = { f32: "f32", f16: "f16", bf16: "bf16", f8_e4m3: "fp8", q8_0: "q8_0", q5_1: "q5_1", q5_0: "q5_0", q4_1: "q4_1", q4_0: "q4_0", iq4_nl: "iq4_nl" };
 
 export interface LogConfig { ctx: number; seq: number; kv: string; ub: number; nku: boolean; quant?: string }
 // The settings the log ran with, in the app's terms: what to apply so that the estimate describes the same run.

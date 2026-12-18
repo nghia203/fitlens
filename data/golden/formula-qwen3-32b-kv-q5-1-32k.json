@@ -1,0 +1,46 @@
+{
+  "id": "formula-qwen3-32b-kv-q5-1-32k",
+  "kind": "formula",
+  "status": "provisional",
+  "note": "Cùng model Qwen3-32B như ca formula-q8-kv-ratio (64 layer, 8 KV head, head_dim 128), context 32768, 1 chuỗi, KV q5_1 cho cả K và V (-ctk q5_1 -ctv q5_1, llama.cpp b13413). q5_1: 2 fp16 (d, m) + 4 byte bit cao + 16 byte 4 bit thấp = 24 byte / 32 giá trị. KV f16 = 64 x 32768 x 2 x 8 x 128 x 2 byte = 8589934592 (8 GiB); q5_1 = 8589934592 x 24 / 64 = 3221225472 byte (3072.00 MiB, 37.50% so với f16). llama.cpp cấp mỗi hàng K/V bằng ggml_row_size = số phần tử / blck_size x type_size, và 2 x 8 x 128 = 2048 phần tử mỗi token mỗi layer chia hết cho 32.",
+  "input": {
+    "model": {
+      "attention": "gqa",
+      "num_hidden_layers": 64,
+      "num_attention_heads": 64,
+      "num_key_value_heads": 8,
+      "head_dim": 128
+    },
+    "kv_dtype": "q5_1",
+    "context_tokens": 32768,
+    "sequences": 1
+  },
+  "expected": {
+    "metric": "kv_cache_bytes",
+    "value": 3221225472,
+    "unit": "bytes"
+  },
+  "tolerance_pct": 0.01,
+  "sources": [
+    {
+      "url": "https://huggingface.co/Qwen/Qwen3-32B/raw/main/config.json",
+      "retrieved_at": "2026-12-18",
+      "excerpt": "num_hidden_layers 64, num_attention_heads 64, num_key_value_heads 8, head_dim 128"
+    },
+    {
+      "url": "https://github.com/ggml-org/llama.cpp/blob/b13413/ggml/src/ggml-common.h",
+      "retrieved_at": "2026-12-18",
+      "excerpt": "#define QK5_1 32 ... static_assert(sizeof(block_q5_1) == 2 * sizeof(ggml_half) + sizeof(uint32_t) + QK5_1 / 2, \"wrong q5_1 block size/padding\")"
+    },
+    {
+      "url": "https://github.com/ggml-org/llama.cpp/blob/b13413/ggml/src/ggml.c",
+      "retrieved_at": "2026-12-18",
+      "excerpt": "[GGML_TYPE_Q5_1] = { .type_name = \"q5_1\", .blck_size = QK5_1, .type_size = sizeof(block_q5_1), ..."
+    },
+    {
+      "url": "https://github.com/ggml-org/llama.cpp/blob/b13413/common/arg.cpp",
+      "retrieved_at": "2026-12-18",
+      "excerpt": "const std::vector<ggml_type> kv_cache_types = { GGML_TYPE_F32, GGML_TYPE_F16, GGML_TYPE_BF16, GGML_TYPE_F8_E4M3, GGML_TYPE_Q8_0, GGML_TYPE_Q4_0, GGML_TYPE_Q4_1, GGML_TYPE_IQ4_NL, GGML_TYPE_Q5_0, GGML_TYPE_Q5_1 };  [-ctk / -ctv]"
+    }
+  ]
+}

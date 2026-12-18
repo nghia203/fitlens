@@ -68,6 +68,14 @@ check("serve: two GPUs hold more than twice the users", cap1 > 0 && cap2 > 2 * c
 check("serve: per-GPU figures named, the command gets the flag", (await page.isVisible('.stat-label:has-text("Pool KV mỗi GPU")')) && (await page.isVisible("[data-tp]")) && cmd.includes("--tensor-parallel-size 2"), cmd);
 await page.selectOption("[data-f=ngpu] select", "1"); await page.waitForTimeout(1000);
 await page.click('.sidebar a[href*="fit.html"]'); await page.waitForTimeout(1200);
+// llama.cpp b13413 KV types: q5_1 is 24 bytes per 32 values, 3/8 of f16, and the command passes it on.
+const kvNum = async () => Number((await page.$eval(".part-card:has(.sw-kv) .num", (e) => e.textContent)).replace(/[^\d.]/g, ""));
+await page.selectOption("[data-f=kv] select", "f16"); await settle();
+const kf16 = await kvNum();
+await page.selectOption("[data-f=kv] select", "q5_1"); await settle();
+const k51 = await kvNum(), kvCmd = await page.textContent(".run-cmd pre");
+check("fit: KV q5_1 is 3/8 of f16, the command passes it", kf16 > 1 && Math.abs(k51 - 0.375 * kf16) <= 0.1 + 0.02 * kf16 && kvCmd.includes("-ctk q5_1 -ctv q5_1"), `${kf16} → ${k51} | ${kvCmd}`);
+await page.selectOption("[data-f=kv] select", "f16"); await settle();
 
 // ⌘K: a question goes to the view with that config.
 await page.keyboard.press("Control+k"); await settle();

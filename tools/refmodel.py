@@ -48,15 +48,20 @@ import bisect
 import math
 import struct
 
-# Bytes per KV element. q8_0 / q4_0 are llama.cpp block formats:
-# q8_0 = 32 int8 + 1 fp16 scale = 34 bytes per 32 values; q4_0 = 16 + 2 = 18 bytes per 32.
+# Bytes per KV element. The q* / iq4_nl types are llama.cpp blocks of 32 values (ggml-common.h): fp16 scale d, an fp16 min m
+# for the *_1 types, 4 bytes of fifth bits for q5_*, then the packed values (8, 5 or 4 bits each).
+_FP16, _QK = 2, 32
 KV_BYTES = {
     "f32": 4.0,
     "f16": 2.0,
     "bf16": 2.0,
     "fp8": 1.0,
-    "q8_0": 34 / 32,
-    "q4_0": 18 / 32,
+    "q8_0": (_FP16 + _QK) / _QK,
+    "q5_1": (2 * _FP16 + 4 + _QK // 2) / _QK,
+    "q5_0": (_FP16 + 4 + _QK // 2) / _QK,
+    "q4_1": (2 * _FP16 + _QK // 2) / _QK,
+    "q4_0": (_FP16 + _QK // 2) / _QK,
+    "iq4_nl": (_FP16 + _QK // 2) / _QK,  # 4-bit indexes into a fixed non-linear table: same size as q4_0
 }
 
 

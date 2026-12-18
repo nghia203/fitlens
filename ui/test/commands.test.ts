@@ -13,6 +13,11 @@ test("llama-server: -c covers every slot, KV types use llama.cpp names, options 
   const c = llamaServer({ ...base, seq: 4, kv: "fp8", ub: 2048, swa: true, nku: true });
   assert.equal(c.text, "llama-server -m Qwen3.6-27B-Q4_K_M.gguf -c 131072 -ngl 65 -np 4 -ub 2048 -ctk f8_e4m3 -ctv f8_e4m3 --swa-full --no-kv-unified");
   assert.ok(llamaServer({ ...base, kv: "q8_0" }).notes.some((n) => n.includes("-fa")));
+  // b13413 types beyond q8_0 / q4_0, and what a default CUDA build does with them.
+  const q51 = llamaServer({ ...base, kv: "q5_1" });
+  assert.ok(q51.text.endsWith("-ctk q5_1 -ctv q5_1") && q51.notes.some((n) => n.includes("GGML_CUDA_FA_QUANTS=all")));
+  assert.ok(llamaServer({ ...base, kv: "iq4_nl" }).notes.some((n) => n.includes("q4_0")));
+  assert.ok(!llamaServer({ ...base, kv: "q4_0" }).notes.some((n) => n.includes("CUDA")));
   assert.equal(llamaServer({ ...base, ngl: 20, ts: [3, 1] }).text, "llama-server -m Qwen3.6-27B-Q4_K_M.gguf -c 32768 -ngl 20 -ts 3,1");
   assert.ok(llamaServer({ ...base, file: "my model.gguf" }).text.includes("-m 'my model.gguf'"));
 });

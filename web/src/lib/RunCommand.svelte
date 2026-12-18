@@ -18,6 +18,6 @@
     <div class="code run-cmd"><pre class="k">{tab.text}</pre>
       <button type="button" class="btn ghost s icon" title={t("Sao chép lệnh", "Copy command")} aria-label={t("Sao chép lệnh", "Copy command")} onclick={copy}><Icon name="copy" /></button></div>
     {#if tab.notes.length}<ul class="t-small c-secondary run-notes">{#each tab.notes as n (n)}<li>{n}</li>{/each}</ul>{/if}
-    <div class="t-caption c-tertiary">{t("Tham số theo", "Flags from")} {#each tab.sources as s, i (s.url)}{i ? " · " : ""}<a href={s.url} target="_blank" rel="noopener" title={s.title}>{s.url.includes("ollama") ? "Ollama FAQ" : s.url.includes("vllm") ? "vLLM arg_utils.py" : s.url.includes("llama-context") ? "llama-context.cpp" : "llama-server README"}</a>{/each}</div>
+    <div class="t-caption c-tertiary">{t("Tham số theo", "Flags from")} {#each tab.sources as s, i (s.url)}{i ? " · " : ""}<a href={s.url} target="_blank" rel="noopener" title={s.title}>{s.url.includes("ollama") ? "Ollama FAQ" : s.url.includes("vllm") ? "vLLM arg_utils.py" : s.url.includes("README") ? "llama-server README" : s.url.split("#")[0].split("/").pop()}</a>{/each}</div>
   </section>
 {/if}
