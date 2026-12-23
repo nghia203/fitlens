@@ -1,4 +1,4 @@
-<!-- "Vừa khít": a daily game on the engine's numbers. The rules, the deal and the reference players are in ui/src/game.ts; this page draws
+<!-- "OOM!": a daily game on the engine's numbers. The rules, the deal and the reference players are in ui/src/game.ts; this page draws
      the graphics card and the hand, and keeps the day's game in localStorage. -->
 <script lang="ts">
   import { app } from "#lib/app.svelte.ts";
