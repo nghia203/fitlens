@@ -199,6 +199,16 @@
     </div>
   </section>
 
+  <section class="lp-in" id="game">
+    <a class="lp-game" href={href("game.html")}>
+      <span class="lp-game-text"><span class="t-overline c-accent">{t("Trò chơi mỗi ngày", "Daily game")}</span>
+        <span class="lp-game-h">{t("Vừa khít: đoán VRAM, đừng để tràn", "Snug Fit: guess the VRAM, don't overflow")}</span>
+        <span class="c-secondary">{t("Năm card, mỗi card nạp model cho đầy nhất có thể. Ai cũng chơi cùng một bộ bài trong ngày.", "Five cards, each to be filled with models as far as you dare. Everyone gets the same deal each day.")}</span>
+        <span class="btn">{t("Chơi ván hôm nay", "Play today's deal")}<Icon name="arrow-right" /></span></span>
+      <span class="gpu-tank" aria-hidden="true"><span class="gpu-track"><i style="width:30%"></i><i class="kv" style="width:9%"></i><i style="width:17%"></i><i class="kv" style="width:26%"></i><i style="width:8%"></i><i class="kv" style="width:3%"></i><em style="left:95%"></em></span></span>
+    </a>
+  </section>
+
   <section class="lp-section lp-in" id="hardware">
     <div class="lp-head-row">
       <div>
@@ -267,7 +277,7 @@
       <p class="t-small c-tertiary" style="margin-top:12px">{t("Model LLM nào chạy vừa GPU của bạn? Ước lượng bộ nhớ và tốc độ, có nguồn và dải sai số.", "Which LLM fits your GPU? Memory and speed estimates, with sources and error ranges.")}</p></div>
     <div class="lp-foot-cols">
       {#if d}
-        {#each [[t("Công cụ", "Tool"), [[t("Kiểm tra cấu hình", "Check a setup"), href("fit.html")], [t("Context tối đa", "Max context"), href("curve.html")], [t("Chọn quant", "Pick a quant"), href("matrix.html")], [t("So sánh", "Compare"), href("compare.html")]]],
+        {#each [[t("Công cụ", "Tool"), [[t("Kiểm tra cấu hình", "Check a setup"), href("fit.html")], [t("Context tối đa", "Max context"), href("curve.html")], [t("Chọn quant", "Pick a quant"), href("matrix.html")], [t("So sánh", "Compare"), href("compare.html")], [t("Trò chơi", "Game"), href("game.html")]]],
           [t("Dữ liệu", "Data"), [[`${d.models.length} model${t("", "s")}`, `${GITHUB}/tree/main/data/models`], [`${d.hardware.length} ${t("phần cứng", "hardware")}`, `${GITHUB}/tree/main/data/hardware`], [t("Mức quant", "Quants"), `${GITHUB}/tree/main/data/quant`], [t("Phương pháp", "Method"), METHOD]]],
           [t("Dự án", "Project"), [["GitHub", GITHUB], [t("Báo lỗi dữ liệu", "Report a data error"), `${GITHUB}/issues`]]]] as [hd, links] (hd)}
           <div class="lp-foot-col"><span class="t-small" style="font-weight:500">{hd}</span>

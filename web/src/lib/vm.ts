@@ -8,6 +8,7 @@ export * as serve from "../../../ui/src/serve.ts";
 export * as roofline from "../../../ui/src/roofline.ts";
 export * as compare from "../../../ui/src/compare.ts";
 export * as finder from "../../../ui/src/finder.ts";
+export * as game from "../../../ui/src/game.ts";
 export * as run from "../../../ui/src/commands.ts";
 export * as runlog from "../../../ui/src/runlog.ts";
 export * as engine from "../../../engine/src/fit.ts";

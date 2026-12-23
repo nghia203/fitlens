@@ -33,7 +33,7 @@ const scan = (page) => page.evaluate((src) => {
 }, V.source);
 const leftover = async (page) => (await scan(page)).filter((s) => !isData(s));
 
-const VIEWS = ["fit", "find", "curve", "layers", "gpugrid", "matrix", "serve", "roofline", "compare"];
+const VIEWS = ["fit", "find", "curve", "layers", "gpugrid", "matrix", "serve", "roofline", "compare", "game"];
 for (const [vw, vh] of [[1440, 900], [390, 844]]) {
   const ctx = await browser.newContext({ viewport: { width: vw, height: vh }, reducedMotion: "reduce" });
   const page = await ctx.newPage();
@@ -44,7 +44,8 @@ for (const [vw, vh] of [[1440, 900], [390, 844]]) {
   await page.goto(`${base}/en/`); await page.waitForSelector(".lp-tile"); await page.waitForTimeout(500);
   check(`${tag} home: English`, (await leftover(page)).length === 0, (await leftover(page)).join(" | "));
   for (const v of VIEWS) {
-    await page.goto(`${base}/en/${v}.html?model=Qwen%2FQwen3.5-27B&hw=nvidia-rtx-4090&ngpu=2`); // fit: two GPUs, so its per-GPU rows are read too await page.waitForTimeout(1500);
+    await page.goto(`${base}/en/${v}.html?model=Qwen%2FQwen3.5-27B&hw=nvidia-rtx-4090&ngpu=2`); // fit: two GPUs, so its per-GPU rows are read too
+    await page.waitForSelector("#view > :not(.skel):not(.view-head)"); await page.waitForTimeout(1500);
     const found = new Set(await leftover(page));
     // Each clickable number opens the Inspector with its formula and inputs.
     const n = Math.min(8, await page.locator("[data-inspect]").count());

@@ -55,7 +55,7 @@ for (const [size, width, height] of [["desktop", 1440, 900], ["phone", 390, 844]
   await same("home → tool (header button)", () => page.click("header.lp-nav a.btn.primary"));
   await same("tool → home (logo)", () => page.click(".topbar a.logo"));
   await same("home → tool (bento card)", () => page.click(".lp-bento a >> nth=1"));
-  for (const v of ["fit", "find", "layers", "gpugrid", "matrix", "compare", "serve", "roofline", "curve"]) await same(`sidebar → ${v}`, () => open(`.sidebar a[href*="/${v}.html"]`));
+  for (const v of ["fit", "find", "layers", "gpugrid", "matrix", "compare", "serve", "roofline", "game", "curve"]) await same(`sidebar → ${v}`, () => open(`.sidebar a[href*="/${v}.html"]`));
   await same("Back", () => page.goBack());
   await same("Back again", () => page.goBack());
   await same("Forward", () => page.goForward());

@@ -179,6 +179,29 @@ for (const [v, sel] of Object.entries(FIRST)) {
   check(`${v}: inspector`, await page.isVisible(".inspector #insp-title"), v);
   await page.keyboard.press("Escape"); await page.waitForTimeout(200);
 }
+// The game: a card loads with the engine's number, the day's game survives a reload, an overflow scores 0, the result page comes after
+// five cards, and "see the arithmetic" opens the same setup with the same total.
+await page.click('.sidebar a[href*="game.html"]'); await page.waitForSelector(".game-card"); await settle();
+await page.click(".game-card >> nth=0"); await settle();
+const takes = await page.textContent(".game-say"), plate = () => page.textContent(".gpu-plate span");
+check("game: a card shows its size once loaded", /chiếm \d+\.\d GB: \d+\.\d GB trọng số/.test(takes.replace(/\s+/g, " ")), takes);
+const before = await plate();
+await page.reload(); await page.waitForSelector(".game-card"); await settle();
+check("game: a reload keeps today's game", (await plate()) === before && !before.startsWith("0.0"), `${before} → ${await plate()}`);
+await page.click(".game-acts .btn >> nth=1"); await settle();
+check("game: one peek shows the hand", (await page.locator(".game-card .gb.on").count()) === 3 && (await page.isDisabled(".game-acts .btn >> nth=1")), "");
+const playing = async () => (await page.locator(".gpu").count()) > 0 && (await page.getAttribute(".game-card", "aria-disabled")) !== "true";
+for (let i = 0; i < 40 && (await playing()); i++) await page.click(".game-card >> nth=1");
+check("game: past the memory the card scores 0", (await page.locator(".gpu.oom").count()) === 1 && (await page.textContent(".game-pips li >> nth=0")).includes("Tràn"), await plate());
+for (let r = 1; r < 5; r++) {
+  await page.click(".game-acts .primary"); await page.click(".game-card >> nth=0"); await page.click(".game-acts .primary");
+}
+const lastTakes = (await page.textContent(".game-say")).replace(/\s+/g, " ").match(/chiếm (\d+\.\d) GB/)?.[1], fitLink = await page.getAttribute(".game-say a", "href");
+await page.click(".game-acts .primary"); await settle();
+const pips = await page.$$eval(".game-pips b", (b) => b.map((x) => Number(x.textContent) || 0));
+check("game: five cards, then the total and the four reference players", (await page.textContent(".game-total")).startsWith(String(pips.reduce((a, b) => a + b, 0))) && (await page.locator(".game-bars > div").count()) === 5, `${pips} ${await page.textContent(".game-total")}`);
+await page.goto(base + fitLink); await page.waitForSelector(".verdict-text"); await settle();
+check("game: the arithmetic link opens the same setup, same total", (await page.textContent(".verdict-text")).includes(`${lastTakes} GB`), `${lastTakes} | ${await page.textContent(".verdict-text")}`);
 // Home: the ask bar opens the tool on the parsed config; the window changes model without leaving.
 await page.goto(`${base}/`); await page.waitForSelector(".lp-tile"); await settle();
 await page.fill("#ask-in", "gemma 4 31b 3090 8k"); await page.keyboard.press("Enter"); await page.waitForTimeout(1500);

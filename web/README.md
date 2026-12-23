@@ -1,6 +1,6 @@
 # web/ — giao diện FitLens (SvelteKit, Svelte 5)
 
-Toàn bộ site: trang chủ, 9 view và các trang cho công cụ tìm kiếm. Build ra trang tĩnh (`adapter-static`, mọi trang prerender) và deploy lên GitHub Pages bằng `.github/workflows/pages.yml`.
+Toàn bộ site: trang chủ, 9 view, game "Vừa khít" và các trang cho công cụ tìm kiếm. Build ra trang tĩnh (`adapter-static`, mọi trang prerender) và deploy lên GitHub Pages bằng `.github/workflows/pages.yml`.
 
 Chạy từ thư mục gốc repo: `npm run dev` (build `static/data.json` rồi mở server phát triển), `npm run build` (ra `web/build/`), `npm run typecheck` (tsc + svelte-check). Lần đầu: `npm ci --prefix web`.
 
@@ -9,6 +9,7 @@ Chạy từ thư mục gốc repo: `npm run dev` (build `static/data.json` rồi
 - `src/routes/+layout.svelte` — chung cho mọi trang có JS: tải `data.json` một lần, cấu hình lưu trong sessionStorage, thanh địa chỉ luôn gọn (query đi kèm liên kết được đọc rồi bỏ).
 - `src/routes/+page.svelte` — trang chủ.
 - `src/routes/(app)/` — khung app (thanh trên, sidebar, thanh cấu hình, Inspector, ⌘K, tab bar điện thoại) và 9 view; route tên `fit.html`… nên URL giữ nguyên.
+- `src/routes/(app)/game.html/` — game "Vừa khít", nằm trong khung app nhưng không đọc hay đổi cấu hình. Luật, bộ bài và các máy chơi mẫu ở `ui/src/game.ts`: dung lượng mỗi lá tính bằng engine từ `data.json`, bài của ngày sinh từ ngày địa phương của người chơi. Danh sách model trong bộ bài là cố định, để thêm model vào dữ liệu không làm đổi bài giữa ngày. Ván của ngày lưu ở localStorage (`fitlens:game`).
 - `src/routes/vram/`, `src/routes/en/vram/` — trang cho công cụ tìm kiếm, không có JS (`csr = false`): `vram/<model>/<card>.html` (40 model × 14 card) và danh mục, tiếng Việt và tiếng Anh (hreflang hai chiều). `sitemap.xml`, `robots.txt` cũng là route.
 - **Hai ngôn ngữ:** app và trang chủ tiếng Anh nằm dưới `/en/` (`/en/fit.html`…) và dùng chung route với bản tiếng Việt: `src/hooks.ts` (`reroute`) bỏ `/en` trước khi chọn route, layout gốc đặt ngôn ngữ theo URL trước khi vẽ. Mọi chữ hiển thị viết bằng `t("tiếng Việt", "English")` (`ui/src/i18n.ts`) và chỉ được gọi lúc vẽ: hằng chữ là hàm (`TITLE()`, `PAGES()`…), không phải giá trị tính lúc import. Link nội bộ đi qua `path()` để giữ `/en/`; worker nhận ngôn ngữ trong mỗi yêu cầu. Nút đổi ngôn ngữ tải lại trang (cấu hình vẫn giữ trong sessionStorage). Ghi chú nguồn trong dữ liệu viết bằng tiếng Việt; bản tiếng Anh nằm ở `ui/src/data-en.json` (câu tiếng Việt → câu tiếng Anh), `tools/build_ui_data.py` đưa phần đang dùng vào `data.json` (`en`) và trang `/en/` thay chữ một lần khi tải (`localize`). Ghi chú mới chưa có bản dịch thì hiện tiếng Việt trên `/en/`; `npm run data` liệt kê chúng để thêm vào `data-en.json`.
 - `src/lib/app.svelte.ts` — trạng thái chung: dữ liệu, cấu hình, Inspector, ⌘K, liên kết mang theo cấu hình (`hrefFor`).

@@ -23,7 +23,7 @@
     void goto(app.hrefFor(p, q));
   };
   const here = $derived(pageOf(page.url.pathname));
-  const target = $derived(PAGES().some((p) => p[0] === here && here !== "index.html") ? here : "fit.html");
+  const target = $derived(PAGES().some((p) => p[0] === here && here !== "index.html" && here !== "game.html") ? here : "fit.html");
 
   const groups = $derived.by((): [string, Item[]][] => {
     const d = app.data;
