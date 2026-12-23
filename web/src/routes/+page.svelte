@@ -202,7 +202,7 @@
   <section class="lp-in" id="game">
     <a class="lp-game" href={href("game.html")}>
       <span class="lp-game-text"><span class="t-overline c-accent">{t("Trò chơi mỗi ngày", "Daily game")}</span>
-        <span class="lp-game-h">{t("Vừa khít: đoán VRAM, đừng để tràn", "Snug Fit: guess the VRAM, don't overflow")}</span>
+        <span class="lp-game-h">{t("OOM! Đoán VRAM, đừng để tràn", "OOM! Guess the VRAM, don't overflow")}</span>
         <span class="c-secondary">{t("Năm card, mỗi card nạp model cho đầy nhất có thể. Ai cũng chơi cùng một bộ bài trong ngày.", "Five cards, each to be filled with models as far as you dare. Everyone gets the same deal each day.")}</span>
         <span class="btn">{t("Chơi ván hôm nay", "Play today's deal")}<Icon name="arrow-right" /></span></span>
       <span class="gpu-tank" aria-hidden="true"><span class="gpu-track"><i style="width:30%"></i><i class="kv" style="width:9%"></i><i style="width:17%"></i><i class="kv" style="width:26%"></i><i style="width:8%"></i><i class="kv" style="width:3%"></i><em style="left:95%"></em></span></span>

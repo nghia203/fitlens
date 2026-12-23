@@ -1,4 +1,4 @@
-// "Vừa khít" (game.ts): same day, same deal; the numbers on a card are the fit view's; the rules of a round; a saved day comes back.
+// "OOM!" (game.ts): same day, same deal; the numbers on a card are the fit view's; the rules of a round; a saved day comes back.
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
@@ -128,10 +128,10 @@ test("verdict: one line per reference player beaten", () => {
 
 test("share text: date, squares and link in the page's language, no model names", () => {
   const g = { ...start(), round: 5, scores: [96, 81, 0, 40, 100] };
-  assert.equal(G.shareText(rounds, g, "https://x/game.html"), "Vừa khít · 23/12 · 317/500\n🟩🟨🟥⬜🟩\nhttps://x/game.html");
+  assert.equal(G.shareText(rounds, g, "https://x/game.html"), "OOM! · 23/12 · 317/500\n🟩🟨🟥⬜🟩\nhttps://x/game.html");
   setLang("en");
-  assert.equal(G.shareText(rounds, { ...g, mode: "free" }, "u").split("\n")[0], "Snug Fit · practice · 317/500");
-  assert.equal(G.shareText(rounds, g, "u").split("\n")[0], "Snug Fit · 2026-12-23 · 317/500");
+  assert.equal(G.shareText(rounds, { ...g, mode: "free" }, "u").split("\n")[0], "OOM! · practice · 317/500");
+  assert.equal(G.shareText(rounds, g, "u").split("\n")[0], "OOM! · 2026-12-23 · 317/500");
   setLang("vi");
 });
 

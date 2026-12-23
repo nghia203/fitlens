@@ -1,4 +1,4 @@
-// "Vừa khít" (game.html): load models into a card until it is as full as you dare; past its memory the round scores 0. Pure rules: the
+// "OOM!" (game.html): load models into a card until it is as full as you dare; past its memory the round scores 0. Pure rules: the
 // deck, the deal of a day, the moves and the reference players. Every size is the engine's (fitMemory, typical value, llama.cpp, KV f16,
 // one sequence), so a card in the game and the same setup in the fit view show the same number.
 import { fitMemory } from "../../engine/src/fit.ts";
@@ -6,7 +6,7 @@ import { fitInput, type Config, type HardwareRec, type UiData } from "./fitbar.t
 import { ctxLabel } from "./kit.ts";
 import { t } from "./i18n.ts";
 
-export const TITLE = () => t("Vừa khít", "Snug Fit");
+export const TITLE = () => "OOM!"; // out of memory, the same in both languages
 
 // The five cards of a game, smallest first.
 export const CARDS = ["nvidia-rtx-3060-12gb", "nvidia-rtx-4060-ti-16gb", "nvidia-rtx-4090", "nvidia-rtx-5090", "nvidia-rtx-a6000"];

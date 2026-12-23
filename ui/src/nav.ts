@@ -32,7 +32,7 @@ export const DESC = (): Record<string, string> => ({
   "serve.html": t("Cho nhiều người dùng cùng lúc bằng vLLM: sau khi trừ trọng số và phần hao, còn bao nhiêu chỗ cho KV cache.", "Many users at once with vLLM: after the weights and overhead, how much room is left for the KV cache."),
   "roofline.html": t("Ước tính tốc độ sinh chữ (token/giây) theo context, và mỗi token tốn thời gian ở đâu.", "Estimated generation speed (tokens/second) by context, and where each token's time goes."),
   "compare.html": t("Đặt tối đa 3 cấu hình cạnh nhau để so. Chỗ nào khác cấu hình đã ghim sẽ có viền đứt.", "Put up to 3 setups side by side. What differs from the pinned setup gets a dashed border."),
-  "game.html": t("Nạp model cho đầy VRAM, càng sát càng nhiều điểm. Tràn là mất cả vòng.", "Load models until the VRAM is full: the closer, the more points. Overflow and the round is lost."),
+  "game.html": t("Nạp model cho đầy VRAM, càng sát càng nhiều điểm. Tràn là OOM (out of memory, hết bộ nhớ): mất cả vòng.", "Load models until the VRAM is full: the closer, the more points. Overflow is OOM (out of memory): the round is lost."),
 });
 // Sidebar groups of the design: memory, choice, performance; then the game.
 export const GROUPS = (): [string, string[]][] => [
