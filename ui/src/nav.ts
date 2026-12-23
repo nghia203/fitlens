@@ -8,6 +8,7 @@ import { TITLE as serve } from "./serve.ts";
 import { TITLE as roofline } from "./roofline.ts";
 import { TITLE as compare } from "./compare.ts";
 import { TITLE as find } from "./finder.ts";
+import { TITLE as game } from "./game.ts";
 import { t } from "./i18n.ts";
 
 // [file, the question the page answers (its h1, the card title on home), short name for the sidebar, Lucide icon]
@@ -18,6 +19,7 @@ export const PAGES = () => [
   ["gpugrid.html", gpugrid(), t("Nhiều GPU · offload", "Multi-GPU · offload"), "server"], ["matrix.html", matrix(), t("Chọn quant", "Pick a quant"), "grid-3x3"],
   ["serve.html", serve(), t("Phục vụ · vLLM", "Serving · vLLM"), "users"], ["roofline.html", roofline(), t("Tốc độ · roofline", "Speed · roofline"), "zap"],
   ["compare.html", compare(), t("So sánh cấu hình", "Compare setups"), "columns-2"],
+  ["game.html", game(), game(), "gamepad-2"], // not a view of the config: a game on the same numbers
 ] as const;
 // The line under each view's h1 (same text as the page's meta description), so the router can draw the head without the page's HTML.
 export const DESC = (): Record<string, string> => ({
@@ -30,12 +32,14 @@ export const DESC = (): Record<string, string> => ({
   "serve.html": t("Cho nhiều người dùng cùng lúc bằng vLLM: sau khi trừ trọng số và phần hao, còn bao nhiêu chỗ cho KV cache.", "Many users at once with vLLM: after the weights and overhead, how much room is left for the KV cache."),
   "roofline.html": t("Ước tính tốc độ sinh chữ (token/giây) theo context, và mỗi token tốn thời gian ở đâu.", "Estimated generation speed (tokens/second) by context, and where each token's time goes."),
   "compare.html": t("Đặt tối đa 3 cấu hình cạnh nhau để so. Chỗ nào khác cấu hình đã ghim sẽ có viền đứt.", "Put up to 3 setups side by side. What differs from the pinned setup gets a dashed border."),
+  "game.html": t("Nạp model cho đầy VRAM, càng sát càng nhiều điểm. Tràn là mất cả vòng.", "Load models until the VRAM is full: the closer, the more points. Overflow and the round is lost."),
 });
-// Sidebar groups of the design: memory, choice, performance.
+// Sidebar groups of the design: memory, choice, performance; then the game.
 export const GROUPS = (): [string, string[]][] => [
   [t("Bộ nhớ", "Memory"), ["fit.html", "curve.html", "layers.html", "gpugrid.html"]],
   [t("Lựa chọn", "Choice"), ["find.html", "matrix.html", "compare.html"]],
   [t("Hiệu năng", "Performance"), ["serve.html", "roofline.html"]],
+  [t("Chơi", "Play"), ["game.html"]],
 ];
 
 // `theme` is gone (one dark theme); an old link that still has it is read without error and the key is dropped.

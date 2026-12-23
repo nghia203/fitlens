@@ -9,7 +9,7 @@ const exe = `${homedir()}/.cache/ms-playwright/chromium-1243/chrome-linux64/chro
 const Q = "?model=Qwen%2FQwen3.5-27B&hw=nvidia-rtx-4090&quant=Q4_K_M&ctx=32768";
 export const PAGES = [
   ["home", "/" + Q], ["fit", "/fit.html" + Q], ["curve", "/curve.html" + Q], ["layers", "/layers.html" + Q], ["gpugrid", "/gpugrid.html" + Q + "&gpus=nvidia-rtx-4090,nvidia-rtx-4090"],
-  ["matrix", "/matrix.html" + Q], ["serve", "/serve.html" + Q], ["roofline", "/roofline.html" + Q], ["compare", "/compare.html" + Q],
+  ["matrix", "/matrix.html" + Q], ["serve", "/serve.html" + Q], ["roofline", "/roofline.html" + Q], ["compare", "/compare.html" + Q], ["game", "/game.html"],
   ["fit-big", "/fit.html?model=Qwen%2FQwen3.5-27B&hw=nvidia-rtx-4090&quant=Q8_0&ctx=131072"],
   // Search-engine pages (prerendered, no script).
   ["seo-index", "/vram/"], ["seo-pair", "/vram/qwen-qwen3.5-27b/nvidia-rtx-4090.html"], ["seo-en", "/en/vram/qwen-qwen3.5-27b/nvidia-rtx-4090.html"],

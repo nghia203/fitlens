@@ -26,6 +26,8 @@ Có sẵn file GGUF? Bấm nút file cạnh ô model (hoặc kéo thả file và
 
 Ô tìm kiếm (⌘K) hiểu câu hỏi tự nhiên, ví dụ "Gemma 4 31B trên RTX 4090, context 32K", "deepseek v4 flash h100 1m" hay "RTX 3090 chạy được gì".
 
+**Vừa khít** ([hostyourllms.tech/game.html](https://hostyourllms.tech/game.html)) là game mỗi ngày trên chính các con số này: nạp model vào năm card cho đầy nhất có thể, tràn thì mất điểm card đó. Trong ngày, ai cũng chơi cùng một bộ bài.
+
 ## Cách tính
 
 FitLens không đoán bằng hệ số chung. Bộ máy tính (`engine/`) cài lại cách llama.cpp và vLLM cấp phát bộ nhớ cho từng kiến trúc, với dẫn chứng từ mã nguồn của chúng:

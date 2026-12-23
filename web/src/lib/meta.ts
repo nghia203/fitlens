@@ -11,4 +11,5 @@ export const META = (): Record<string, string> => ({
   "serve.html": t("Số người dùng đồng thời với vLLM: trọng số, overhead, rồi phần còn lại thành pool KV (PagedAttention).", "Concurrent users with vLLM: weights, overhead, and the rest becomes the KV pool (PagedAttention)."),
   "roofline.html": t("Tốc độ decode ước lượng theo context, và thời gian mỗi token tiêu vào đâu.", "Estimated decode speed by context, and where each token's time goes."),
   "compare.html": t("Đặt tối đa 3 cấu hình cạnh nhau trên cùng một thang đo. Thông số khác cấu hình ghim có viền đứt.", "Up to 3 setups side by side on one scale. What differs from the pinned setup gets a dashed border."),
+  "game.html": t("Game mỗi ngày về VRAM: nạp các model LLM vào một card đồ hoạ cho thật đầy mà không tràn. Năm card, mọi người cùng một bộ bài, dung lượng lấy từ engine của FitLens.", "A daily VRAM game: load LLMs into a graphics card until it is as full as you dare, without overflowing. Five cards, the same deal for everyone, sizes from the FitLens engine."),
 });
